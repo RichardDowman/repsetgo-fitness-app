@@ -12,11 +12,15 @@ import { apiService } from '../services/api';
 import { COLORS } from '../constants/colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Workout } from '../types';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation, useFocusEffect, CompositeNavigationProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../navigation/types';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { RootStackParamList, AppTabsParamList } from '../navigation/types';
 
-type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type HomeScreenNavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<AppTabsParamList, 'Home'>,
+  NativeStackNavigationProp<RootStackParamList>
+>;
 
 export const HomeScreen: React.FC = () => {
   const { user } = useAuth();
@@ -34,9 +38,11 @@ export const HomeScreen: React.FC = () => {
   const loadWorkouts = async () => {
     try {
       const data = await apiService.getWorkouts();
-      setWorkouts(data);
+      // Ensure data is always an array
+      setWorkouts(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error loading workouts:', error);
+      setWorkouts([]); // Set empty array on error
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -49,17 +55,28 @@ export const HomeScreen: React.FC = () => {
   };
 
   const getWeekWorkouts = () => {
-    const oneWeekAgo = new Date();
-    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-    return workouts.filter((w) => new Date(w.date) >= oneWeekAgo).length;
+    try {
+      if (!Array.isArray(workouts)) return 0;
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+      return workouts.filter((w) => new Date(w.date) >= oneWeekAgo).length;
+    } catch (error) {
+      console.error('Error getting week workouts:', error);
+      return 0;
+    }
   };
 
   const getLastWorkoutDate = () => {
-    if (workouts.length === 0) return 'No workouts yet';
-    const sorted = [...workouts].sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-    );
-    return new Date(sorted[0].date).toLocaleDateString();
+    try {
+      if (!Array.isArray(workouts) || workouts.length === 0) return 'No workouts yet';
+      const sorted = [...workouts].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
+      return new Date(sorted[0].date).toLocaleDateString();
+    } catch (error) {
+      console.error('Error getting last workout date:', error);
+      return 'No workouts yet';
+    }
   };
 
   if (loading) {
@@ -124,14 +141,14 @@ export const HomeScreen: React.FC = () => {
 
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: COLORS.success }]}
-          onPress={() => navigation.navigate('App', { screen: 'Progress' })}
+          onPress={() => navigation.navigate('Progress')}
         >
           <Text style={styles.actionButtonText}>📊 View Progress</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: COLORS.warning }]}
-          onPress={() => navigation.navigate('App', { screen: 'Videos' })}
+          onPress={() => navigation.navigate('Videos')}
         >
           <Text style={styles.actionButtonText}>🎥 PT Videos</Text>
         </TouchableOpacity>
