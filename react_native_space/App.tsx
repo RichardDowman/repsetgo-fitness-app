@@ -117,7 +117,16 @@ const AppTabsNavigator = () => {
 
 // Root Stack Navigator
 const RootNavigator = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  // Log authentication state changes
+  React.useEffect(() => {
+    console.log('RootNavigator: Auth state changed ->', { 
+      isAuthenticated, 
+      isLoading, 
+      userEmail: user?.email || 'null' 
+    });
+  }, [isAuthenticated, isLoading, user]);
 
   if (isLoading) {
     return (
@@ -126,6 +135,8 @@ const RootNavigator = () => {
       </View>
     );
   }
+
+  console.log('RootNavigator: Rendering with isAuthenticated =', isAuthenticated);
 
   return (
     <RootStack.Navigator screenOptions={{ headerShown: true }}>

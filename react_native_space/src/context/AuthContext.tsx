@@ -66,10 +66,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = async () => {
     try {
       console.log('AuthContext: Starting logout...');
+      console.log('AuthContext: Current user before logout:', user?.email);
+      
+      // Clear storage first
       await StorageService.clearAll();
       console.log('AuthContext: Storage cleared');
+      
+      // Set user to null to trigger navigation change
       setUser(null);
-      console.log('AuthContext: User set to null, logout complete');
+      console.log('AuthContext: User set to null');
+      
+      // Small delay to ensure state updates propagate
+      await new Promise(resolve => setTimeout(resolve, 100));
+      console.log('AuthContext: Logout complete, user should be null now');
     } catch (error) {
       console.error('AuthContext: Logout error:', error);
       throw error;

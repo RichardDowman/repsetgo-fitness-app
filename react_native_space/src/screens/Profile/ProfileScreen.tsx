@@ -57,10 +57,12 @@ export const ProfileScreen: React.FC = () => {
           try {
             console.log('ProfileScreen: User confirmed logout, calling logout()...');
             await logout();
-            console.log('ProfileScreen: Logout successful');
+            console.log('ProfileScreen: Logout function completed successfully');
+            console.log('ProfileScreen: Navigation should now redirect to login screen');
+            // No need to navigate manually - the auth state change will trigger navigation
           } catch (error) {
             console.error('ProfileScreen: Logout error:', error);
-            Alert.alert('Error', 'Failed to logout');
+            Alert.alert('Error', 'Failed to logout. Please try again.');
           }
         },
       },
