@@ -16,6 +16,7 @@ import { Workout } from '../../types';
 import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
 import { PlusIcon } from '../../components/TabIcons';
+import { WorkoutSourceModal } from './WorkoutSourceModal';
 
 type JournalScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -24,6 +25,7 @@ export const JournalScreen: React.FC = () => {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [sourceModalVisible, setSourceModalVisible] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -53,14 +55,15 @@ export const JournalScreen: React.FC = () => {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = String(date.getFullYear()).slice(-2);
     
     return {
-      day: days[date.getDay()],
-      date: date.getDate(),
-      month: months[date.getMonth()],
-      year: date.getFullYear(),
+      dayName: days[date.getDay()],
+      dateStr: `${day}/${month}/${year}`,
     };
   };
 
@@ -105,8 +108,8 @@ export const JournalScreen: React.FC = () => {
       >
         <View style={styles.workoutHeader}>
           <View style={styles.dateBox}>
-            <Text style={styles.dateDay}>{dateInfo.day}</Text>
-            <Text style={styles.dateNumber}>{dateInfo.date}</Text>
+            <Text style={styles.dateDay}>{dateInfo.dayName}</Text>
+            <Text style={styles.dateNumber}>{dateInfo.dateStr}</Text>
           </View>
           
           <View style={styles.workoutInfo}>
@@ -188,7 +191,21 @@ export const JournalScreen: React.FC = () => {
         icon={() => <PlusIcon color={COLORS.white} size={24} />}
         style={styles.fab}
         color={COLORS.white}
-        onPress={() => navigation.navigate('NewWorkout')}
+        onPress={() => setSourceModalVisible(true)}
+      />
+
+      <WorkoutSourceModal
+        visible={sourceModalVisible}
+        onDismiss={() => setSourceModalVisible(false)}
+        onSelectBlank={() => {
+          navigation.navigate('NewWorkout', {});
+        }}
+        onSelectTemplate={(template) => {
+          navigation.navigate('NewWorkout', { template });
+        }}
+        onSelectRepSetGo={(workout) => {
+          navigation.navigate('NewWorkout', { repsetgoWorkout: workout });
+        }}
       />
     </SafeAreaView>
   );

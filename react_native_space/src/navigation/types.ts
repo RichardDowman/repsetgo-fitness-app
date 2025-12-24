@@ -18,7 +18,7 @@ export type RootStackParamList = {
   OneRepMax: undefined;
   TDEE: undefined;
   Protein: undefined;
-  NewWorkout: undefined;
+  NewWorkout: { template?: any; repsetgoWorkout?: any };
   WorkoutDetail: { workoutId: string };
   VideoPlayer: { videoId: string };
 };

@@ -9,6 +9,8 @@ import { ProgressModule } from './progress/progress.module';
 import { VideosModule } from './videos/videos.module';
 import { PtAdminModule } from './pt-admin/pt-admin.module';
 import { AdminPanelModule } from './admin-panel/admin-panel.module';
+import { TemplatesModule } from './templates/templates.module';
+import { RepsetgoWorkoutsModule } from './repsetgo-workouts/repsetgo-workouts.module';
 
 @Module({
   imports: [
@@ -32,6 +34,8 @@ import { AdminPanelModule } from './admin-panel/admin-panel.module';
     VideosModule,
     PtAdminModule,
     AdminPanelModule,
+    TemplatesModule,
+    RepsetgoWorkoutsModule,
   ],
 })
 export class AppModule {}

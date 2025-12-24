@@ -33,8 +33,14 @@ interface Exercise {
   sets: Set[];
 }
 
-export const NewWorkoutScreen: React.FC = () => {
+type Props = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'> & {
+  route: { params?: { template?: any; repsetgoWorkout?: any } };
+};
+
+export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const navigation = useNavigation<NewWorkoutScreenNavigationProp>();
+  const { template, repsetgoWorkout } = route?.params || {};
+  
   const [workoutName, setWorkoutName] = useState('');
   const [bodyWeight, setBodyWeight] = useState('');
   const [duration, setDuration] = useState('');
@@ -52,6 +58,27 @@ export const NewWorkoutScreen: React.FC = () => {
       setSuggestedExercises([]);
     }
   }, [workoutName]);
+
+  // Load template or RepSetGo workout
+  useEffect(() => {
+    if (template) {
+      setWorkoutName(template.name || '');
+      setDuration(template.duration_min?.toString() || '');
+      const templateExercises = (template.exercises || []).map((ex: any) => ({
+        name: ex.exerciseName,
+        sets: Array(ex.sets || 3).fill(null).map(() => ({ weight: '', reps: '', notes: '' })),
+      }));
+      setExercises(templateExercises);
+    } else if (repsetgoWorkout) {
+      setWorkoutName(repsetgoWorkout.name || '');
+      setDuration(repsetgoWorkout.duration_min?.toString() || '');
+      const workoutExercises = (repsetgoWorkout.exercises || []).map((ex: any) => ({
+        name: ex.exerciseName,
+        sets: Array(ex.sets || 3).fill(null).map(() => ({ weight: '', reps: '', notes: '' })),
+      }));
+      setExercises(workoutExercises);
+    }
+  }, [template, repsetgoWorkout]);
 
   const addExercise = () => {
     setExercises([
@@ -167,6 +194,35 @@ export const NewWorkoutScreen: React.FC = () => {
       Alert.alert('Error', errorMessage);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveAsTemplate = async () => {
+    if (!workoutName.trim()) {
+      Alert.alert('Error', 'Please enter a workout name');
+      return;
+    }
+
+    if (exercises.length === 0) {
+      Alert.alert('Error', 'Please add at least one exercise');
+      return;
+    }
+
+    try {
+      const templateData = {
+        name: workoutName,
+        description: `Template for ${workoutName}`,
+        exercises: exercises.map((exercise) => ({
+          exerciseName: exercise.name,
+          sets: exercise.sets.length,
+        })),
+      };
+
+      await apiService.createTemplate(templateData);
+      Alert.alert('Success', 'Workout saved as template!');
+    } catch (error: any) {
+      console.error('Error saving template:', error);
+      Alert.alert('Error', 'Failed to save template');
     }
   };
 
@@ -311,8 +367,17 @@ export const NewWorkoutScreen: React.FC = () => {
           <View style={{ height: 100 }} />
         </ScrollView>
 
-        {/* Save Button */}
+        {/* Save Buttons */}
         <View style={styles.footer}>
+          <Button
+            mode="outlined"
+            onPress={handleSaveAsTemplate}
+            disabled={saving}
+            style={[styles.saveButton, { marginBottom: 8 }]}
+            textColor={COLORS.primary}
+          >
+            Save as Template
+          </Button>
           <Button
             mode="contained"
             onPress={handleSave}

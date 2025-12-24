@@ -126,6 +126,47 @@ class ApiService {
     const response = await this.api.get<Video>(`/videos/${id}`);
     return response.data;
   }
+
+  // Template endpoints
+  async getTemplates(): Promise<any[]> {
+    const response = await this.api.get<any[]>('/templates');
+    return response.data;
+  }
+
+  async getTemplate(id: string): Promise<any> {
+    const response = await this.api.get<any>(`/templates/${id}`);
+    return response.data;
+  }
+
+  async createTemplate(data: any): Promise<any> {
+    const response = await this.api.post<any>('/templates', data);
+    return response.data;
+  }
+
+  async deleteTemplate(id: string): Promise<void> {
+    await this.api.delete(`/templates/${id}`);
+  }
+
+  // RepSetGo workouts endpoints
+  async getRepSetGoWorkouts(filters?: { difficulty?: string; tags?: string }): Promise<any[]> {
+    const params = new URLSearchParams();
+    if (filters?.difficulty) params.append('difficulty', filters.difficulty);
+    if (filters?.tags) params.append('tags', filters.tags);
+    const queryString = params.toString();
+    const url = queryString ? `/repsetgo-workouts?${queryString}` : '/repsetgo-workouts';
+    const response = await this.api.get<any[]>(url);
+    return response.data;
+  }
+
+  async getRepSetGoWorkoutsForMe(): Promise<any[]> {
+    const response = await this.api.get<any[]>('/repsetgo-workouts/for-me');
+    return response.data;
+  }
+
+  async getRepSetGoWorkout(id: string): Promise<any> {
+    const response = await this.api.get<any>(`/repsetgo-workouts/${id}`);
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

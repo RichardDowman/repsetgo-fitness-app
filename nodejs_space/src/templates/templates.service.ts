@@ -12,7 +12,7 @@ export class TemplatesService {
         user_id: userId,
         name: createTemplateDto.name,
         description: createTemplateDto.description || '',
-        exercises: createTemplateDto.exercises,
+        exercises: createTemplateDto.exercises as any,
       },
     });
   }
