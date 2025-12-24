@@ -1,20 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
-  FlatList,
+  ScrollView,
   RefreshControl,
-  Alert,
   TouchableOpacity,
+  FlatList,
 } from 'react-native';
-import { Text, Card, Button, FAB, ActivityIndicator } from 'react-native-paper';
+import { Text, FAB, Card, ActivityIndicator, Chip } from 'react-native-paper';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
-import { COLORS } from '../../constants/colors';
 import { Workout } from '../../types';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
+import { PlusIcon } from '../../components/TabIcons';
 
 type JournalScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -33,14 +34,10 @@ export const JournalScreen: React.FC = () => {
   const loadWorkouts = async () => {
     try {
       const data = await apiService.getWorkouts();
-      // Sort by date, newest first
-      const sorted = data.sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
-      setWorkouts(sorted);
+      setWorkouts(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error loading workouts:', error);
-      Alert.alert('Error', 'Failed to load workouts');
+      setWorkouts([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -52,69 +49,75 @@ export const JournalScreen: React.FC = () => {
     loadWorkouts();
   };
 
-  const handleDeleteWorkout = (id: string) => {
-    Alert.alert(
-      'Delete Workout',
-      'Are you sure you want to delete this workout?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await apiService.deleteWorkout(id);
-              setWorkouts((prev) => prev.filter((w) => w.id !== id));
-            } catch (error) {
-              Alert.alert('Error', 'Failed to delete workout');
-            }
-          },
-        },
-      ]
-    );
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    
+    return {
+      day: days[date.getDay()],
+      date: date.getDate(),
+      month: months[date.getMonth()],
+      year: date.getFullYear(),
+    };
   };
 
-  const renderWorkout = ({ item }: { item: Workout }) => {
-    const date = new Date(item.date).toLocaleDateString();
-    const hasPB = item.exercises.some((ex) => ex.is_pb);
+  const groupWorkoutsByMonth = () => {
+    if (!Array.isArray(workouts)) return [];
+    
+    const sorted = [...workouts].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
+
+    const grouped: { month: string; count: number; data: Workout[] }[] = [];
+    
+    sorted.forEach((workout) => {
+      const date = new Date(workout.date);
+      const monthYear = `${date.toLocaleString('default', { month: 'long' })} ${date.getFullYear()}`;
+      
+      const existingGroup = grouped.find(g => g.month === monthYear);
+      if (existingGroup) {
+        existingGroup.data.push(workout);
+        existingGroup.count++;
+      } else {
+        grouped.push({ month: monthYear, count: 1, data: [workout] });
+      }
+    });
+
+    return grouped;
+  };
+
+  const renderWorkoutCard = ({ item }: { item: Workout }) => {
+    const dateInfo = formatDate(item.date);
+    const exerciseCount = item.exercises?.length || 0;
 
     return (
-      <Card style={styles.card}>
-        <Card.Content>
-          <View style={styles.cardHeader}>
-            {hasPB && <Text style={styles.pbStar}>⭐</Text>}
-            <View style={styles.headerText}>
-              <Text style={styles.workoutName}>{item.workout_name}</Text>
-              <Text style={styles.workoutDate}>{date}</Text>
-            </View>
+      <TouchableOpacity
+        style={styles.workoutCard}
+        onPress={() => {
+          // TODO: Navigate to workout detail
+        }}
+      >
+        <View style={styles.workoutHeader}>
+          <View style={styles.dateBox}>
+            <Text style={styles.dateDay}>{dateInfo.day}</Text>
+            <Text style={styles.dateNumber}>{dateInfo.date}</Text>
           </View>
-
+          
           <View style={styles.workoutInfo}>
-            <Text style={styles.infoText}>💪 {item.exercises.length} exercises</Text>
-            <Text style={styles.infoText}>⏱️ {item.duration} min</Text>
-            {item.body_weight && (
-              <Text style={styles.infoText}>⚖️ {item.body_weight} kg</Text>
-            )}
+            <Text style={styles.workoutName}>{item.workout_name}</Text>
+            <Text style={styles.workoutDuration}>{item.duration} min</Text>
           </View>
+        </View>
 
-          {item.notes && (
-            <Text style={styles.notes} numberOfLines={2}>
-              {item.notes}
+        <View style={styles.exerciseList}>
+          {item.exercises?.map((exercise, index) => (
+            <Text key={index} style={styles.exerciseName}>
+              {exercise.sets?.length || 0}x {exercise.exercise_name}
             </Text>
-          )}
-
-          <View style={styles.actions}>
-            <Button
-              mode="outlined"
-              onPress={() => handleDeleteWorkout(item.id)}
-              textColor={COLORS.error}
-              style={styles.actionButton}
-            >
-              Delete
-            </Button>
-          </View>
-        </Card.Content>
-      </Card>
+          ))}
+        </View>
+      </TouchableOpacity>
     );
   };
 
@@ -126,28 +129,47 @@ export const JournalScreen: React.FC = () => {
     );
   }
 
+  const groupedWorkouts = groupWorkoutsByMonth();
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <FlatList
-        data={workouts}
-        renderItem={renderWorkout}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
+      <ScrollView
+        style={styles.scrollView}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-        ListEmptyComponent={
+      >
+        {groupedWorkouts.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No workouts yet</Text>
-            <Text style={styles.emptySubtext}>
-              Tap the + button to log your first workout!
+            <Text style={styles.emptyTitle}>No Workouts Yet</Text>
+            <Text style={styles.emptySubtitle}>
+              Start logging your workouts to track your progress
             </Text>
           </View>
-        }
-      />
+        ) : (
+          groupedWorkouts.map((group, groupIndex) => (
+            <View key={groupIndex} style={styles.monthGroup}>
+              <View style={styles.monthHeader}>
+                <Text style={styles.monthText}>{group.month}</Text>
+                <Chip style={styles.countChip} textStyle={styles.countChipText}>
+                  {group.count} Workout{group.count !== 1 ? 's' : ''}
+                </Chip>
+              </View>
+              
+              {group.data.map((workout) => (
+                <View key={workout.id}>
+                  {renderWorkoutCard({ item: workout })}
+                </View>
+              ))}
+            </View>
+          ))
+        )}
+        
+        <View style={{ height: 100 }} />
+      </ScrollView>
 
       <FAB
-        icon="plus"
+        icon={() => <PlusIcon color={COLORS.white} size={24} />}
         style={styles.fab}
         color={COLORS.white}
         onPress={() => navigation.navigate('NewWorkout')}
@@ -161,78 +183,117 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  scrollView: {
+    flex: 1,
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  listContent: {
-    padding: 16,
+  monthGroup: {
+    marginBottom: 24,
   },
-  card: {
-    marginBottom: 12,
+  monthHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  monthText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  countChip: {
+    backgroundColor: COLORS.background,
+    height: 28,
+  },
+  countChipText: {
+    fontSize: 12,
+    color: COLORS.textLight,
+  },
+  workoutCard: {
+    backgroundColor: COLORS.white,
+    marginHorizontal: 16,
+    marginTop: 12,
     borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
   },
-  cardHeader: {
+  workoutHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 12,
   },
-  pbStar: {
-    fontSize: 24,
-    marginRight: 8,
+  dateBox: {
+    width: 48,
+    height: 48,
+    backgroundColor: COLORS.primary,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
   },
-  headerText: {
+  dateDay: {
+    fontSize: 10,
+    color: COLORS.white,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  dateNumber: {
+    fontSize: 18,
+    color: COLORS.white,
+    fontWeight: 'bold',
+  },
+  workoutInfo: {
     flex: 1,
   },
   workoutName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: COLORS.primary,
+    color: COLORS.text,
+    marginBottom: 2,
   },
-  workoutDate: {
+  workoutDuration: {
     fontSize: 14,
     color: COLORS.textLight,
-    marginTop: 2,
   },
-  workoutInfo: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: 8,
-    gap: 12,
+  exerciseList: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingTop: 12,
   },
-  infoText: {
+  exerciseName: {
     fontSize: 14,
     color: COLORS.text,
-  },
-  notes: {
-    fontSize: 14,
-    color: COLORS.textLight,
-    fontStyle: 'italic',
-    marginTop: 8,
-  },
-  actions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: 12,
-  },
-  actionButton: {
-    borderColor: COLORS.error,
+    marginBottom: 4,
   },
   emptyContainer: {
-    padding: 40,
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
+    paddingTop: 100,
   },
-  emptyText: {
-    fontSize: 18,
-    fontWeight: '600',
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
     color: COLORS.text,
     marginBottom: 8,
   },
-  emptySubtext: {
+  emptySubtitle: {
     fontSize: 14,
     color: COLORS.textLight,
     textAlign: 'center',
+    paddingHorizontal: 32,
   },
   fab: {
     position: 'absolute',

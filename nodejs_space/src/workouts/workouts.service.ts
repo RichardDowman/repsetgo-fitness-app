@@ -50,7 +50,7 @@ export class WorkoutsService {
       }),
     ]);
 
-    const formattedWorkouts = workouts.map((workout) => ({
+    const formattedWorkouts = workouts.map((workout: any) => ({
       id: workout.id,
       workoutName: workout.workout_name,
       date: workout.date.toISOString(),

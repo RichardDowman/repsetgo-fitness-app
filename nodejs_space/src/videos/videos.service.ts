@@ -11,7 +11,7 @@ export class VideosService {
     });
 
     return {
-      videos: videos.map((video) => ({
+      videos: videos.map((video: any) => ({
         id: video.id,
         title: video.title,
         description: video.description,

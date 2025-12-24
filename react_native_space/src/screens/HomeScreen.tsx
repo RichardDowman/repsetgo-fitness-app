@@ -97,7 +97,7 @@ export const HomeScreen: React.FC = () => {
       >
         <View style={styles.header}>
           <Text style={styles.welcomeText}>Welcome back,</Text>
-          <Text style={styles.nameText}>{user?.name || 'Champion'}! 💪</Text>
+          <Text style={styles.nameText}>{user?.name || 'Champion'}!</Text>
         </View>
 
         <View style={styles.statsContainer}>
@@ -129,28 +129,28 @@ export const HomeScreen: React.FC = () => {
           style={[styles.actionButton, { backgroundColor: COLORS.accent }]}
           onPress={() => navigation.navigate('NewWorkout')}
         >
-          <Text style={styles.actionButtonText}>➕ Log Workout</Text>
+          <Text style={styles.actionButtonText}>Log Workout</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: COLORS.primary }]}
           onPress={() => navigation.navigate('Calculators')}
         >
-          <Text style={styles.actionButtonText}>🧮 Calculators</Text>
+          <Text style={styles.actionButtonText}>Calculators</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: COLORS.success }]}
           onPress={() => navigation.navigate('Progress')}
         >
-          <Text style={styles.actionButtonText}>📊 View Progress</Text>
+          <Text style={styles.actionButtonText}>View Progress</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: COLORS.warning }]}
           onPress={() => navigation.navigate('Videos')}
         >
-          <Text style={styles.actionButtonText}>🎥 PT Videos</Text>
+          <Text style={styles.actionButtonText}>PT Videos</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

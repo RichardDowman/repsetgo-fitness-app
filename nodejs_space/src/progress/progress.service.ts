@@ -30,14 +30,14 @@ export class ProgressService {
       orderBy: { date: 'desc' },
     });
 
-    const formattedEntries = entries.map((entry) => ({
+    const formattedEntries = entries.map((entry: any) => ({
       id: entry.id,
       weight: entry.weight,
       date: entry.date.toISOString(),
       createdAt: entry.created_at.toISOString(),
     }));
 
-    const trend = this.calculateTrend(entries.map((e) => e.weight));
+    const trend = this.calculateTrend(entries.map((e: any) => e.weight));
 
     return {
       entries: formattedEntries,

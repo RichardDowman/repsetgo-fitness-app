@@ -125,7 +125,7 @@ export class PtAdminService {
     });
 
     return {
-      users: users.map((user) => ({
+      users: users.map((user: any) => ({
         id: user.id,
         name: user.name,
         email: user.email,
@@ -148,7 +148,7 @@ export class PtAdminService {
       }),
     ]);
 
-    const recentActivity = recentWorkouts.map((workout) => ({
+    const recentActivity = recentWorkouts.map((workout: any) => ({
       type: 'workout',
       userName: workout.user.name,
       details: `Completed ${workout.workout_name}`,

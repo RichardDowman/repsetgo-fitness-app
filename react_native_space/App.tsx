@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { COLORS } from './src/constants/colors';
 import { View, ActivityIndicator } from 'react-native';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { HomeIcon, JournalIcon, ProgressIcon, VideosIcon, ProfileIcon } from './src/components/TabIcons';
 
 // Import screens
 import { LoginScreen } from './src/screens/Auth/LoginScreen';
@@ -73,7 +74,7 @@ const AppTabsNavigator = () => {
         component={HomeScreen}
         options={{
           title: 'RepSetGo',
-          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>🏠</View>,
+          tabBarIcon: ({ color }) => <HomeIcon color={color} size={24} />,
         }}
       />
       <AppTabs.Screen
@@ -81,7 +82,7 @@ const AppTabsNavigator = () => {
         component={JournalScreen}
         options={{
           title: 'Workout Journal',
-          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>📝</View>,
+          tabBarIcon: ({ color }) => <JournalIcon color={color} size={24} />,
         }}
       />
       <AppTabs.Screen
@@ -89,7 +90,7 @@ const AppTabsNavigator = () => {
         component={ProgressScreen}
         options={{
           title: 'Progress',
-          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>📈</View>,
+          tabBarIcon: ({ color }) => <ProgressIcon color={color} size={24} />,
         }}
       />
       <AppTabs.Screen
@@ -97,7 +98,7 @@ const AppTabsNavigator = () => {
         component={VideosScreen}
         options={{
           title: 'PT Videos',
-          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>🎥</View>,
+          tabBarIcon: ({ color }) => <VideosIcon color={color} size={24} />,
         }}
       />
       <AppTabs.Screen
@@ -105,7 +106,7 @@ const AppTabsNavigator = () => {
         component={ProfileScreen}
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>👤</View>,
+          tabBarIcon: ({ color }) => <ProfileIcon color={color} size={24} />,
         }}
       />
     </AppTabs.Navigator>

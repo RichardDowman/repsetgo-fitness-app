@@ -3,282 +3,296 @@ import {
   View,
   StyleSheet,
   ScrollView,
+  TouchableOpacity,
+  TextInput as RNTextInput,
+  Alert,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
-import {
-  TextInput,
-  Button,
-  Text,
-  Card,
-  Checkbox,
-} from 'react-native-paper';
+import { Text, TextInput, Button, IconButton, Card } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { apiService } from '../../services/api';
-import { COLORS } from '../../constants/colors';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { apiService } from '../../services/api';
+import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
+import { PlusIcon } from '../../components/TabIcons';
 
-type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<
-  RootStackParamList,
-  'NewWorkout'
->;
+type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
+
+interface Set {
+  weight: string;
+  reps: string;
+  notes: string;
+}
+
+interface Exercise {
+  name: string;
+  sets: Set[];
+}
 
 export const NewWorkoutScreen: React.FC = () => {
   const navigation = useNavigation<NewWorkoutScreenNavigationProp>();
   const [workoutName, setWorkoutName] = useState('');
-  const [date, setDate] = useState(new Date());
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [bodyWeight, setBodyWeight] = useState('');
   const [duration, setDuration] = useState('');
-  const [notes, setNotes] = useState('');
-  const [exercises, setExercises] = useState([
-    { name: '', sets: [{ reps: '', weight: '', isPB: false }] },
-  ]);
-  const [loading, setLoading] = useState(false);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [saving, setSaving] = useState(false);
 
   const addExercise = () => {
     setExercises([
       ...exercises,
-      { name: '', sets: [{ reps: '', weight: '', isPB: false }] },
+      {
+        name: '',
+        sets: [{ weight: '', reps: '', notes: '' }],
+      },
     ]);
   };
 
-  const addSet = (exerciseIndex: number) => {
-    const newExercises = [...exercises];
-    newExercises[exerciseIndex].sets.push({ reps: '', weight: '', isPB: false });
-    setExercises(newExercises);
+  const removeExercise = (exerciseIndex: number) => {
+    const updated = exercises.filter((_, i) => i !== exerciseIndex);
+    setExercises(updated);
   };
 
   const updateExerciseName = (index: number, name: string) => {
-    const newExercises = [...exercises];
-    newExercises[index].name = name;
-    setExercises(newExercises);
+    const updated = [...exercises];
+    updated[index].name = name;
+    setExercises(updated);
+  };
+
+  const addSet = (exerciseIndex: number) => {
+    const updated = [...exercises];
+    updated[exerciseIndex].sets.push({ weight: '', reps: '', notes: '' });
+    setExercises(updated);
+  };
+
+  const removeSet = (exerciseIndex: number, setIndex: number) => {
+    const updated = [...exercises];
+    updated[exerciseIndex].sets = updated[exerciseIndex].sets.filter((_, i) => i !== setIndex);
+    setExercises(updated);
   };
 
   const updateSet = (
     exerciseIndex: number,
     setIndex: number,
-    field: 'reps' | 'weight',
+    field: 'weight' | 'reps' | 'notes',
     value: string
   ) => {
-    const newExercises = [...exercises];
-    newExercises[exerciseIndex].sets[setIndex][field] = value;
-    setExercises(newExercises);
+    const updated = [...exercises];
+    updated[exerciseIndex].sets[setIndex][field] = value;
+    setExercises(updated);
   };
 
-  const togglePB = (exerciseIndex: number, setIndex: number) => {
-    const newExercises = [...exercises];
-    newExercises[exerciseIndex].sets[setIndex].isPB =
-      !newExercises[exerciseIndex].sets[setIndex].isPB;
-    setExercises(newExercises);
-  };
-
-  const handleSubmit = async () => {
+  const handleSave = async () => {
     if (!workoutName.trim()) {
       Alert.alert('Error', 'Please enter a workout name');
       return;
     }
 
-    if (exercises.length === 0 || !exercises[0].name.trim()) {
+    if (exercises.length === 0) {
       Alert.alert('Error', 'Please add at least one exercise');
       return;
     }
 
-    setLoading(true);
+    // Validate exercises
+    for (let i = 0; i < exercises.length; i++) {
+      if (!exercises[i].name.trim()) {
+        Alert.alert('Error', `Please enter a name for exercise ${i + 1}`);
+        return;
+      }
+      if (exercises[i].sets.length === 0) {
+        Alert.alert('Error', `Please add at least one set for ${exercises[i].name}`);
+        return;
+      }
+    }
+
+    setSaving(true);
     try {
       const workoutData = {
         workout_name: workoutName,
-        date: date.toISOString(),
-        body_weight: parseFloat(bodyWeight) || 0,
-        duration: parseInt(duration) || 0,
-        notes: notes || undefined,
-        exercises: exercises
-          .filter((ex) => ex.name.trim())
-          .map((ex) => ({
-            exercise_name: ex.name,
-            is_pb: ex.sets.some((s) => s.isPB),
-            sets: ex.sets
-              .filter((s) => s.reps && s.weight)
-              .map((s) => ({
-                reps: parseInt(s.reps),
-                weight: parseFloat(s.weight),
-                is_pb: s.isPB,
-              })),
+        date: new Date().toISOString(),
+        body_weight: bodyWeight ? parseFloat(bodyWeight) : 0,
+        duration: duration ? parseInt(duration) : 0,
+        notes: '',
+        exercises: exercises.map((exercise) => ({
+          exercise_name: exercise.name,
+          sets: exercise.sets.map((set) => ({
+            weight: set.weight ? parseFloat(set.weight) : 0,
+            reps: set.reps ? parseInt(set.reps) : 0,
+            notes: set.notes,
           })),
+        })),
       };
 
       await apiService.createWorkout(workoutData);
-      Alert.alert('Success', 'Workout logged successfully!');
-      navigation.goBack();
-    } catch (error) {
-      console.error('Error creating workout:', error);
-      Alert.alert('Error', 'Failed to log workout');
+      Alert.alert('Success', 'Workout logged successfully!', [
+        { text: 'OK', onPress: () => navigation.goBack() },
+      ]);
+    } catch (error: any) {
+      console.error('Error saving workout:', error);
+      Alert.alert('Error', error.response?.data?.message || 'Failed to save workout');
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.flex}
+        style={styles.keyboardView}
       >
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          <Text style={styles.title}>Log New Workout</Text>
-
-          <Card style={styles.card}>
-            <Card.Content>
-              <TextInput
-                label="Workout Name *"
-                value={workoutName}
-                onChangeText={setWorkoutName}
-                mode="outlined"
-                style={styles.input}
-                outlineColor={COLORS.border}
-                activeOutlineColor={COLORS.primary}
-              />
-
-              <Button
-                mode="outlined"
-                onPress={() => setShowDatePicker(true)}
-                style={styles.dateButton}
-              >
-                Date: {date.toLocaleDateString()}
-              </Button>
-
-              {showDatePicker && (
-                <DateTimePicker
-                  value={date}
-                  mode="date"
-                  onChange={(event, selectedDate) => {
-                    setShowDatePicker(false);
-                    if (selectedDate) setDate(selectedDate);
-                  }}
-                />
-              )}
-
+        <ScrollView style={styles.scrollView} keyboardShouldPersistTaps="handled">
+          {/* Workout Info */}
+          <View style={styles.section}>
+            <TextInput
+              label="Workout Name"
+              value={workoutName}
+              onChangeText={setWorkoutName}
+              mode="outlined"
+              style={styles.input}
+              outlineColor={COLORS.border}
+              activeOutlineColor={COLORS.primary}
+              placeholder="e.g., Push Day"
+            />
+            
+            <View style={styles.row}>
               <TextInput
                 label="Body Weight (kg)"
                 value={bodyWeight}
                 onChangeText={setBodyWeight}
-                keyboardType="numeric"
                 mode="outlined"
-                style={styles.input}
+                style={[styles.input, styles.halfInput]}
+                keyboardType="decimal-pad"
                 outlineColor={COLORS.border}
                 activeOutlineColor={COLORS.primary}
               />
-
+              
               <TextInput
-                label="Duration (minutes)"
+                label="Duration (min)"
                 value={duration}
                 onChangeText={setDuration}
-                keyboardType="numeric"
                 mode="outlined"
-                style={styles.input}
+                style={[styles.input, styles.halfInput]}
+                keyboardType="number-pad"
                 outlineColor={COLORS.border}
                 activeOutlineColor={COLORS.primary}
               />
+            </View>
+          </View>
 
-              <TextInput
-                label="Notes"
-                value={notes}
-                onChangeText={setNotes}
-                mode="outlined"
-                multiline
-                numberOfLines={3}
-                style={styles.input}
-                outlineColor={COLORS.border}
-                activeOutlineColor={COLORS.primary}
-              />
-            </Card.Content>
-          </Card>
-
-          <Text style={styles.sectionTitle}>Exercises</Text>
-
+          {/* Exercises */}
           {exercises.map((exercise, exerciseIndex) => (
-            <Card key={exerciseIndex} style={styles.card}>
-              <Card.Content>
-                <Text style={styles.exerciseLabel}>Exercise {exerciseIndex + 1}</Text>
-
+            <Card key={exerciseIndex} style={styles.exerciseCard}>
+              <View style={styles.exerciseHeader}>
                 <TextInput
-                  label="Exercise Name *"
                   value={exercise.name}
                   onChangeText={(text) => updateExerciseName(exerciseIndex, text)}
-                  mode="outlined"
-                  style={styles.input}
-                  outlineColor={COLORS.border}
-                  activeOutlineColor={COLORS.primary}
+                  mode="flat"
+                  style={styles.exerciseNameInput}
+                  placeholder="Exercise Name"
+                  placeholderTextColor={COLORS.textLight}
+                  underlineColor="transparent"
+                  activeUnderlineColor="transparent"
                 />
+                
+                <IconButton
+                  icon="close"
+                  size={20}
+                  iconColor={COLORS.textLight}
+                  onPress={() => removeExercise(exerciseIndex)}
+                />
+              </View>
 
-                {exercise.sets.map((set, setIndex) => (
-                  <View key={setIndex} style={styles.setRow}>
-                    <Text style={styles.setText}>Set {setIndex + 1}:</Text>
-                    <TextInput
-                      label="Reps"
-                      value={set.reps}
-                      onChangeText={(text) =>
-                        updateSet(exerciseIndex, setIndex, 'reps', text)
-                      }
-                      keyboardType="numeric"
-                      mode="outlined"
-                      style={styles.setInput}
-                      dense
-                    />
-                    <TextInput
-                      label="Weight"
-                      value={set.weight}
-                      onChangeText={(text) =>
-                        updateSet(exerciseIndex, setIndex, 'weight', text)
-                      }
-                      keyboardType="numeric"
-                      mode="outlined"
-                      style={styles.setInput}
-                      dense
-                    />
-                    <Checkbox
-                      status={set.isPB ? 'checked' : 'unchecked'}
-                      onPress={() => togglePB(exerciseIndex, setIndex)}
-                    />
-                    <Text>PB</Text>
+              {/* Sets */}
+              {exercise.sets.map((set, setIndex) => (
+                <View key={setIndex} style={styles.setRow}>
+                  <View style={styles.setNumber}>
+                    <Text style={styles.setNumberText}>{setIndex + 1}</Text>
                   </View>
-                ))}
 
-                <Button
-                  mode="text"
-                  onPress={() => addSet(exerciseIndex)}
-                  style={styles.addButton}
-                >
-                  + Add Set
-                </Button>
-              </Card.Content>
+                  <View style={styles.setInputs}>
+                    <View style={styles.setInputGroup}>
+                      <Text style={styles.setLabel}>Weight</Text>
+                      <RNTextInput
+                        value={set.weight}
+                        onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+                        style={styles.setInput}
+                        keyboardType="decimal-pad"
+                        placeholder="0"
+                        placeholderTextColor={COLORS.textLight}
+                      />
+                    </View>
+
+                    <View style={styles.setInputGroup}>
+                      <Text style={styles.setLabel}>Reps</Text>
+                      <RNTextInput
+                        value={set.reps}
+                        onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+                        style={styles.setInput}
+                        keyboardType="number-pad"
+                        placeholder="0"
+                        placeholderTextColor={COLORS.textLight}
+                      />
+                    </View>
+
+                    <View style={[styles.setInputGroup, styles.notesInputGroup]}>
+                      <Text style={styles.setLabel}>Notes</Text>
+                      <RNTextInput
+                        value={set.notes}
+                        onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'notes', text)}
+                        style={[styles.setInput, styles.notesInput]}
+                        placeholder="Optional"
+                        placeholderTextColor={COLORS.textLight}
+                      />
+                    </View>
+                  </View>
+
+                  {exercise.sets.length > 1 && (
+                    <IconButton
+                      icon="close"
+                      size={16}
+                      iconColor={COLORS.textLight}
+                      onPress={() => removeSet(exerciseIndex, setIndex)}
+                      style={styles.removeSetButton}
+                    />
+                  )}
+                </View>
+              ))}
+
+              {/* Add Set Button */}
+              <TouchableOpacity
+                style={styles.addSetButton}
+                onPress={() => addSet(exerciseIndex)}
+              >
+                <Text style={styles.addSetButtonText}>Add Set</Text>
+              </TouchableOpacity>
             </Card>
           ))}
 
-          <Button
-            mode="outlined"
-            onPress={addExercise}
-            style={styles.addExerciseButton}
-            textColor={COLORS.primary}
-          >
-            + Add Exercise
-          </Button>
+          {/* Add Exercise Button */}
+          <TouchableOpacity style={styles.addExerciseButton} onPress={addExercise}>
+            <PlusIcon color={COLORS.primary} size={20} />
+            <Text style={styles.addExerciseText}>Add Exercise</Text>
+          </TouchableOpacity>
 
+          <View style={{ height: 100 }} />
+        </ScrollView>
+
+        {/* Save Button */}
+        <View style={styles.footer}>
           <Button
             mode="contained"
-            onPress={handleSubmit}
-            loading={loading}
-            disabled={loading}
-            style={styles.submitButton}
+            onPress={handleSave}
+            loading={saving}
+            disabled={saving}
+            style={styles.saveButton}
             buttonColor={COLORS.accent}
+            labelStyle={styles.saveButtonLabel}
           >
-            Log Workout
+            Save Workout
           </Button>
-        </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -289,65 +303,145 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  flex: {
+  keyboardView: {
     flex: 1,
   },
-  scrollContent: {
+  scrollView: {
+    flex: 1,
+  },
+  section: {
     padding: 16,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    marginBottom: 16,
-  },
-  card: {
-    borderRadius: 12,
-    marginBottom: 16,
-  },
   input: {
-    marginBottom: 16,
+    marginBottom: 12,
     backgroundColor: COLORS.white,
   },
-  dateButton: {
+  row: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  halfInput: {
+    flex: 1,
+  },
+  exerciseCard: {
+    marginHorizontal: 16,
     marginBottom: 16,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+    overflow: 'hidden',
   },
-  sectionTitle: {
-    fontSize: 20,
+  exerciseHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 16,
+    paddingRight: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  exerciseNameInput: {
+    flex: 1,
+    backgroundColor: 'transparent',
+    fontSize: 18,
     fontWeight: 'bold',
-    color: COLORS.primary,
-    marginBottom: 12,
-  },
-  exerciseLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.primary,
-    marginBottom: 12,
+    height: 56,
   },
   setRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  setNumber: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  setNumberText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  setInputs: {
+    flex: 1,
+    flexDirection: 'row',
     gap: 8,
   },
-  setText: {
-    fontSize: 14,
-    color: COLORS.text,
-    width: 50,
+  setInputGroup: {
+    flex: 1,
+  },
+  notesInputGroup: {
+    flex: 2,
+  },
+  setLabel: {
+    fontSize: 11,
+    color: COLORS.textLight,
+    marginBottom: 4,
+    fontWeight: '500',
   },
   setInput: {
-    flex: 1,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    fontSize: 14,
+    color: COLORS.text,
     backgroundColor: COLORS.white,
   },
-  addButton: {
-    marginTop: 8,
+  notesInput: {
+    minHeight: 36,
+  },
+  removeSetButton: {
+    margin: 0,
+    marginLeft: 4,
+  },
+  addSetButton: {
+    paddingVertical: 12,
+    alignItems: 'center',
+    backgroundColor: COLORS.background,
+  },
+  addSetButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#00BCD4',
   },
   addExerciseButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 16,
     marginBottom: 16,
+    paddingVertical: 16,
+    borderRadius: 12,
+    borderWidth: 2,
     borderColor: COLORS.primary,
+    borderStyle: 'dashed',
+    backgroundColor: COLORS.white,
   },
-  submitButton: {
+  addExerciseText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginLeft: 8,
+  },
+  footer: {
+    padding: 16,
+    backgroundColor: COLORS.white,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  saveButton: {
     paddingVertical: 8,
-    marginBottom: 32,
+    borderRadius: 8,
+  },
+  saveButtonLabel: {
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
