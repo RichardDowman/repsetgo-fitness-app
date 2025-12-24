@@ -1,0 +1,131 @@
+import axios, { AxiosInstance, AxiosError } from 'axios';
+import { API_BASE_URL } from '../constants/api';
+import { StorageService } from './storage';
+import {
+  AuthResponse,
+  User,
+  Workout,
+  ProgressEntry,
+  Video,
+  CreateWorkoutDto,
+  CreateProgressDto,
+} from '../types';
+
+class ApiService {
+  private api: AxiosInstance;
+
+  constructor() {
+    this.api = axios.create({
+      baseURL: API_BASE_URL,
+      timeout: 10000,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    // Request interceptor to add auth token
+    this.api.interceptors.request.use(
+      async (config) => {
+        const token = await StorageService.getToken();
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+      },
+      (error) => Promise.reject(error)
+    );
+
+    // Response interceptor for error handling
+    this.api.interceptors.response.use(
+      (response) => response,
+      async (error: AxiosError) => {
+        if (error.response?.status === 401) {
+          // Token expired or invalid, clear storage
+          await StorageService.clearAll();
+        }
+        return Promise.reject(error);
+      }
+    );
+  }
+
+  // Auth endpoints
+  async register(email: string, password: string, name: string): Promise<AuthResponse> {
+    const response = await this.api.post<AuthResponse>('/auth/register', {
+      email,
+      password,
+      name,
+    });
+    return response.data;
+  }
+
+  async login(email: string, password: string): Promise<AuthResponse> {
+    const response = await this.api.post<AuthResponse>('/auth/login', {
+      email,
+      password,
+    });
+    return response.data;
+  }
+
+  async getProfile(): Promise<User> {
+    const response = await this.api.get<User>('/auth/profile');
+    return response.data;
+  }
+
+  async updateProfile(name: string): Promise<User> {
+    const response = await this.api.patch<User>('/auth/profile', { name });
+    return response.data;
+  }
+
+  // Workout endpoints
+  async getWorkouts(): Promise<Workout[]> {
+    const response = await this.api.get<Workout[]>('/workouts');
+    return response.data;
+  }
+
+  async getWorkout(id: string): Promise<Workout> {
+    const response = await this.api.get<Workout>(`/workouts/${id}`);
+    return response.data;
+  }
+
+  async createWorkout(data: CreateWorkoutDto): Promise<Workout> {
+    const response = await this.api.post<Workout>('/workouts', data);
+    return response.data;
+  }
+
+  async updateWorkout(id: string, data: Partial<CreateWorkoutDto>): Promise<Workout> {
+    const response = await this.api.patch<Workout>(`/workouts/${id}`, data);
+    return response.data;
+  }
+
+  async deleteWorkout(id: string): Promise<void> {
+    await this.api.delete(`/workouts/${id}`);
+  }
+
+  // Progress endpoints
+  async getProgress(): Promise<ProgressEntry[]> {
+    const response = await this.api.get<ProgressEntry[]>('/progress');
+    return response.data;
+  }
+
+  async createProgress(data: CreateProgressDto): Promise<ProgressEntry> {
+    const response = await this.api.post<ProgressEntry>('/progress', data);
+    return response.data;
+  }
+
+  async deleteProgress(id: string): Promise<void> {
+    await this.api.delete(`/progress/${id}`);
+  }
+
+  // Video endpoints
+  async getVideos(): Promise<Video[]> {
+    const response = await this.api.get<Video[]>('/videos');
+    return response.data;
+  }
+
+  async getVideo(id: string): Promise<Video> {
+    const response = await this.api.get<Video>(`/videos/${id}`);
+    return response.data;
+  }
+}
+
+export const apiService = new ApiService();

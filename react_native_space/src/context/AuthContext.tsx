@@ -1,0 +1,109 @@
+import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
+import { apiService } from '../services/api';
+import { StorageService } from '../services/storage';
+import { User, AuthResponse } from '../types';
+
+interface AuthContextType {
+  user: User | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string, name: string) => Promise<void>;
+  logout: () => Promise<void>;
+  updateUser: (name: string) => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    loadUser();
+  }, []);
+
+  const loadUser = async () => {
+    try {
+      const token = await StorageService.getToken();
+      if (token) {
+        const userData = await apiService.getProfile();
+        setUser(userData);
+      }
+    } catch (error) {
+      console.error('Error loading user:', error);
+      await StorageService.clearAll();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const login = async (email: string, password: string) => {
+    try {
+      const response: AuthResponse = await apiService.login(email, password);
+      await StorageService.saveToken(response.access_token);
+      await StorageService.saveUser(response.user);
+      setUser(response.user);
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
+    }
+  };
+
+  const register = async (email: string, password: string, name: string) => {
+    try {
+      const response: AuthResponse = await apiService.register(email, password, name);
+      await StorageService.saveToken(response.access_token);
+      await StorageService.saveUser(response.user);
+      setUser(response.user);
+    } catch (error) {
+      console.error('Register error:', error);
+      throw error;
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await StorageService.clearAll();
+      setUser(null);
+    } catch (error) {
+      console.error('Logout error:', error);
+      throw error;
+    }
+  };
+
+  const updateUser = async (name: string) => {
+    try {
+      const updatedUser = await apiService.updateProfile(name);
+      await StorageService.saveUser(updatedUser);
+      setUser(updatedUser);
+    } catch (error) {
+      console.error('Update user error:', error);
+      throw error;
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        isAuthenticated: !!user,
+        login,
+        register,
+        logout,
+        updateUser,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};

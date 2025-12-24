@@ -1,0 +1,223 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  TouchableOpacity,
+} from 'react-native';
+import { Text, Card, Button, ActivityIndicator } from 'react-native-paper';
+import { useAuth } from '../context/AuthContext';
+import { apiService } from '../services/api';
+import { COLORS } from '../constants/colors';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Workout } from '../types';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/types';
+
+type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+export const HomeScreen: React.FC = () => {
+  const { user } = useAuth();
+  const navigation = useNavigation<HomeScreenNavigationProp>();
+  const [workouts, setWorkouts] = useState<Workout[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      loadWorkouts();
+    }, [])
+  );
+
+  const loadWorkouts = async () => {
+    try {
+      const data = await apiService.getWorkouts();
+      setWorkouts(data);
+    } catch (error) {
+      console.error('Error loading workouts:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadWorkouts();
+  };
+
+  const getWeekWorkouts = () => {
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    return workouts.filter((w) => new Date(w.date) >= oneWeekAgo).length;
+  };
+
+  const getLastWorkoutDate = () => {
+    if (workouts.length === 0) return 'No workouts yet';
+    const sorted = [...workouts].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
+    return new Date(sorted[0].date).toLocaleDateString();
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        <View style={styles.header}>
+          <Text style={styles.welcomeText}>Welcome back,</Text>
+          <Text style={styles.nameText}>{user?.name || 'Champion'}! 💪</Text>
+        </View>
+
+        <View style={styles.statsContainer}>
+          <Card style={styles.statCard}>
+            <Card.Content>
+              <Text style={styles.statNumber}>{workouts.length}</Text>
+              <Text style={styles.statLabel}>Total Workouts</Text>
+            </Card.Content>
+          </Card>
+
+          <Card style={styles.statCard}>
+            <Card.Content>
+              <Text style={styles.statNumber}>{getWeekWorkouts()}</Text>
+              <Text style={styles.statLabel}>This Week</Text>
+            </Card.Content>
+          </Card>
+        </View>
+
+        <Card style={styles.infoCard}>
+          <Card.Content>
+            <Text style={styles.infoLabel}>Last Workout</Text>
+            <Text style={styles.infoValue}>{getLastWorkoutDate()}</Text>
+          </Card.Content>
+        </Card>
+
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+
+        <TouchableOpacity
+          style={[styles.actionButton, { backgroundColor: COLORS.accent }]}
+          onPress={() => navigation.navigate('NewWorkout')}
+        >
+          <Text style={styles.actionButtonText}>➕ Log Workout</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionButton, { backgroundColor: COLORS.primary }]}
+          onPress={() => navigation.navigate('Calculators')}
+        >
+          <Text style={styles.actionButtonText}>🧮 Calculators</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionButton, { backgroundColor: COLORS.success }]}
+          onPress={() => navigation.navigate('App', { screen: 'Progress' })}
+        >
+          <Text style={styles.actionButtonText}>📊 View Progress</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionButton, { backgroundColor: COLORS.warning }]}
+          onPress={() => navigation.navigate('App', { screen: 'Videos' })}
+        >
+          <Text style={styles.actionButtonText}>🎥 PT Videos</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scrollContent: {
+    padding: 16,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  welcomeText: {
+    fontSize: 18,
+    color: COLORS.textLight,
+  },
+  nameText: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginTop: 4,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    marginBottom: 16,
+    gap: 12,
+  },
+  statCard: {
+    flex: 1,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+  },
+  statNumber: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    textAlign: 'center',
+  },
+  statLabel: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  infoCard: {
+    marginBottom: 24,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+  },
+  infoLabel: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    marginBottom: 4,
+  },
+  infoValue: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 16,
+  },
+  actionButton: {
+    paddingVertical: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    alignItems: 'center',
+  },
+  actionButtonText: {
+    color: COLORS.white,
+    fontSize: 18,
+    fontWeight: '600',
+  },
+});

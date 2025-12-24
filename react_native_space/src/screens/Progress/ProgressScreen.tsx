@@ -1,0 +1,383 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  Alert,
+  Dimensions,
+} from 'react-native';
+import {
+  Text,
+  Card,
+  Button,
+  TextInput,
+  FAB,
+  ActivityIndicator,
+} from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { LineChart } from 'react-native-chart-kit';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { apiService } from '../../services/api';
+import { COLORS } from '../../constants/colors';
+import { ProgressEntry } from '../../types';
+import { useFocusEffect } from '@react-navigation/native';
+
+const screenWidth = Dimensions.get('window').width;
+
+export const ProgressScreen: React.FC = () => {
+  const [progress, setProgress] = useState<ProgressEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newWeight, setNewWeight] = useState('');
+  const [newDate, setNewDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      loadProgress();
+    }, [])
+  );
+
+  const loadProgress = async () => {
+    try {
+      const data = await apiService.getProgress();
+      // Sort by date, oldest first for chart
+      const sorted = data.sort(
+        (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+      );
+      setProgress(sorted);
+    } catch (error) {
+      console.error('Error loading progress:', error);
+      Alert.alert('Error', 'Failed to load progress data');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadProgress();
+  };
+
+  const handleAddProgress = async () => {
+    const weight = parseFloat(newWeight);
+    if (!weight || weight <= 0) {
+      Alert.alert('Error', 'Please enter a valid weight');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await apiService.createProgress({
+        weight,
+        date: newDate.toISOString(),
+      });
+      setNewWeight('');
+      setNewDate(new Date());
+      setShowAddForm(false);
+      loadProgress();
+      Alert.alert('Success', 'Weight entry added!');
+    } catch (error) {
+      Alert.alert('Error', 'Failed to add weight entry');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const getChartData = () => {
+    if (progress.length === 0) {
+      return {
+        labels: ['No Data'],
+        datasets: [{ data: [0] }],
+      };
+    }
+
+    // Take last 10 entries for the chart
+    const recentProgress = progress.slice(-10);
+    return {
+      labels: recentProgress.map((p) =>
+        new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      ),
+      datasets: [
+        {
+          data: recentProgress.map((p) => p.weight),
+        },
+      ],
+    };
+  };
+
+  const getLatestWeight = () => {
+    if (progress.length === 0) return null;
+    return progress[progress.length - 1];
+  };
+
+  const getWeightChange = () => {
+    if (progress.length < 2) return null;
+    const latest = progress[progress.length - 1].weight;
+    const previous = progress[progress.length - 2].weight;
+    return (latest - previous).toFixed(1);
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
+  const latestWeight = getLatestWeight();
+  const weightChange = getWeightChange();
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        <Text style={styles.title}>Body Weight Progress</Text>
+
+        {latestWeight ? (
+          <>
+            <Card style={styles.card}>
+              <Card.Content>
+                <Text style={styles.currentWeightLabel}>Current Weight</Text>
+                <Text style={styles.currentWeightValue}>
+                  {latestWeight.weight} kg
+                </Text>
+                <Text style={styles.currentWeightDate}>
+                  {new Date(latestWeight.date).toLocaleDateString()}
+                </Text>
+                {weightChange && (
+                  <Text
+                    style={[
+                      styles.weightChange,
+                      parseFloat(weightChange) > 0
+                        ? styles.weightIncrease
+                        : styles.weightDecrease,
+                    ]}
+                  >
+                    {parseFloat(weightChange) > 0 ? '+' : ''}
+                    {weightChange} kg from last entry
+                  </Text>
+                )}
+              </Card.Content>
+            </Card>
+
+            {progress.length > 1 && (
+              <Card style={styles.card}>
+                <Card.Content>
+                  <Text style={styles.chartTitle}>Weight Trend (Last 10 Entries)</Text>
+                  <LineChart
+                    data={getChartData()}
+                    width={screenWidth - 64}
+                    height={220}
+                    chartConfig={{
+                      backgroundColor: COLORS.white,
+                      backgroundGradientFrom: COLORS.white,
+                      backgroundGradientTo: COLORS.white,
+                      decimalPlaces: 1,
+                      color: (opacity = 1) => `rgba(0, 31, 84, ${opacity})`,
+                      labelColor: (opacity = 1) => `rgba(51, 51, 51, ${opacity})`,
+                      style: {
+                        borderRadius: 16,
+                      },
+                      propsForDots: {
+                        r: '5',
+                        strokeWidth: '2',
+                        stroke: COLORS.accent,
+                      },
+                    }}
+                    bezier
+                    style={styles.chart}
+                  />
+                </Card.Content>
+              </Card>
+            )}
+          </>
+        ) : (
+          <Card style={styles.card}>
+            <Card.Content>
+              <Text style={styles.emptyText}>No weight entries yet</Text>
+              <Text style={styles.emptySubtext}>
+                Start tracking your progress by adding your first weight entry!
+              </Text>
+            </Card.Content>
+          </Card>
+        )}
+
+        {showAddForm && (
+          <Card style={styles.card}>
+            <Card.Content>
+              <Text style={styles.formTitle}>Add Weight Entry</Text>
+
+              <TextInput
+                label="Weight (kg)"
+                value={newWeight}
+                onChangeText={setNewWeight}
+                keyboardType="numeric"
+                mode="outlined"
+                style={styles.input}
+                outlineColor={COLORS.border}
+                activeOutlineColor={COLORS.primary}
+              />
+
+              <Button
+                mode="outlined"
+                onPress={() => setShowDatePicker(true)}
+                style={styles.dateButton}
+              >
+                Date: {newDate.toLocaleDateString()}
+              </Button>
+
+              {showDatePicker && (
+                <DateTimePicker
+                  value={newDate}
+                  mode="date"
+                  onChange={(event, selectedDate) => {
+                    setShowDatePicker(false);
+                    if (selectedDate) setNewDate(selectedDate);
+                  }}
+                />
+              )}
+
+              <View style={styles.formActions}>
+                <Button
+                  mode="outlined"
+                  onPress={() => setShowAddForm(false)}
+                  style={styles.formButton}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  mode="contained"
+                  onPress={handleAddProgress}
+                  loading={submitting}
+                  disabled={submitting}
+                  style={styles.formButton}
+                  buttonColor={COLORS.success}
+                >
+                  Add Entry
+                </Button>
+              </View>
+            </Card.Content>
+          </Card>
+        )}
+      </ScrollView>
+
+      <FAB
+        icon="plus"
+        style={styles.fab}
+        color={COLORS.white}
+        onPress={() => setShowAddForm(!showAddForm)}
+      />
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scrollContent: {
+    padding: 16,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 16,
+  },
+  card: {
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  currentWeightLabel: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    textAlign: 'center',
+  },
+  currentWeightValue: {
+    fontSize: 48,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    textAlign: 'center',
+    marginVertical: 8,
+  },
+  currentWeightDate: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    textAlign: 'center',
+  },
+  weightChange: {
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  weightIncrease: {
+    color: COLORS.accent,
+  },
+  weightDecrease: {
+    color: COLORS.success,
+  },
+  chartTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginBottom: 12,
+  },
+  chart: {
+    marginVertical: 8,
+    borderRadius: 16,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.text,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    textAlign: 'center',
+  },
+  formTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 16,
+  },
+  input: {
+    marginBottom: 16,
+    backgroundColor: COLORS.white,
+  },
+  dateButton: {
+    marginBottom: 16,
+  },
+  formActions: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  formButton: {
+    flex: 1,
+  },
+  fab: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    backgroundColor: COLORS.accent,
+  },
+});

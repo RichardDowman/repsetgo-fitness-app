@@ -1,0 +1,24 @@
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+};
+
+export type AppTabsParamList = {
+  Home: undefined;
+  Journal: undefined;
+  Progress: undefined;
+  Videos: undefined;
+  Profile: undefined;
+};
+
+export type RootStackParamList = {
+  Auth: undefined;
+  App: undefined;
+  Calculators: undefined;
+  OneRepMax: undefined;
+  TDEE: undefined;
+  Protein: undefined;
+  NewWorkout: undefined;
+  WorkoutDetail: { workoutId: string };
+  VideoPlayer: { videoId: string };
+};

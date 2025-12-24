@@ -1,0 +1,211 @@
+import React from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { PaperProvider } from 'react-native-paper';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { COLORS } from './src/constants/colors';
+import { View, ActivityIndicator } from 'react-native';
+
+// Import screens
+import { LoginScreen } from './src/screens/Auth/LoginScreen';
+import { RegisterScreen } from './src/screens/Auth/RegisterScreen';
+import { HomeScreen } from './src/screens/HomeScreen';
+import { JournalScreen } from './src/screens/Journal/JournalScreen';
+import { NewWorkoutScreen } from './src/screens/Journal/NewWorkoutScreen';
+import { ProgressScreen } from './src/screens/Progress/ProgressScreen';
+import { VideosScreen } from './src/screens/Videos/VideosScreen';
+import { ProfileScreen } from './src/screens/Profile/ProfileScreen';
+import { CalculatorsScreen } from './src/screens/Calculators/CalculatorsScreen';
+import { OneRepMaxScreen } from './src/screens/Calculators/OneRepMaxScreen';
+import { TDEEScreen } from './src/screens/Calculators/TDEEScreen';
+import { ProteinScreen } from './src/screens/Calculators/ProteinScreen';
+
+import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
+
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const AppTabs = createBottomTabNavigator<AppTabsParamList>();
+const RootStack = createNativeStackNavigator<RootStackParamList>();
+
+// Auth Stack Navigator
+const AuthNavigator = () => {
+  return (
+    <AuthStack.Navigator
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
+      <AuthStack.Screen name="Login" component={LoginScreen} />
+      <AuthStack.Screen name="Register" component={RegisterScreen} />
+    </AuthStack.Navigator>
+  );
+};
+
+// App Tabs Navigator
+const AppTabsNavigator = () => {
+  return (
+    <AppTabs.Navigator
+      screenOptions={{
+        tabBarActiveTintColor: COLORS.primary,
+        tabBarInactiveTintColor: COLORS.textLight,
+        tabBarStyle: {
+          backgroundColor: COLORS.white,
+          borderTopWidth: 1,
+          borderTopColor: COLORS.border,
+          paddingBottom: 5,
+          paddingTop: 5,
+          height: 60,
+        },
+        headerStyle: {
+          backgroundColor: COLORS.primary,
+        },
+        headerTintColor: COLORS.white,
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+      }}
+    >
+      <AppTabs.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{
+          title: 'REPSPT',
+          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>🏠</View>,
+        }}
+      />
+      <AppTabs.Screen
+        name="Journal"
+        component={JournalScreen}
+        options={{
+          title: 'Workout Journal',
+          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>📝</View>,
+        }}
+      />
+      <AppTabs.Screen
+        name="Progress"
+        component={ProgressScreen}
+        options={{
+          title: 'Progress',
+          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>📈</View>,
+        }}
+      />
+      <AppTabs.Screen
+        name="Videos"
+        component={VideosScreen}
+        options={{
+          title: 'PT Videos',
+          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>🎥</View>,
+        }}
+      />
+      <AppTabs.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>👤</View>,
+        }}
+      />
+    </AppTabs.Navigator>
+  );
+};
+
+// Root Stack Navigator
+const RootNavigator = () => {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background }}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <RootStack.Navigator screenOptions={{ headerShown: true }}>
+      {!isAuthenticated ? (
+        <RootStack.Screen
+          name="Auth"
+          component={AuthNavigator}
+          options={{ headerShown: false }}
+        />
+      ) : (
+        <>
+          <RootStack.Screen
+            name="App"
+            component={AppTabsNavigator}
+            options={{ headerShown: false }}
+          />
+          <RootStack.Screen
+            name="Calculators"
+            component={CalculatorsScreen}
+            options={{
+              title: 'Calculators',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="OneRepMax"
+            component={OneRepMaxScreen}
+            options={{
+              title: '1-Rep Max Calculator',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="TDEE"
+            component={TDEEScreen}
+            options={{
+              title: 'TDEE Calculator',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="Protein"
+            component={ProteinScreen}
+            options={{
+              title: 'Protein Calculator',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="NewWorkout"
+            component={NewWorkoutScreen}
+            options={{
+              title: 'Log Workout',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+        </>
+      )}
+    </RootStack.Navigator>
+  );
+};
+
+// Main App Component
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <PaperProvider>
+        <AuthProvider>
+          <NavigationContainer>
+            <RootNavigator />
+            <StatusBar style="light" />
+          </NavigationContainer>
+        </AuthProvider>
+      </PaperProvider>
+    </SafeAreaProvider>
+  );
+}

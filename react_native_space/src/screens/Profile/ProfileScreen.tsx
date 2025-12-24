@@ -1,0 +1,213 @@
+import React, { useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Alert,
+} from 'react-native';
+import {
+  Text,
+  Card,
+  Button,
+  TextInput,
+  Divider,
+} from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../context/AuthContext';
+import { COLORS } from '../../constants/colors';
+
+export const ProfileScreen: React.FC = () => {
+  const { user, logout, updateUser } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
+  const [name, setName] = useState(user?.name || '');
+  const [loading, setLoading] = useState(false);
+
+  const handleUpdateProfile = async () => {
+    if (!name.trim()) {
+      Alert.alert('Error', 'Name cannot be empty');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await updateUser(name);
+      setIsEditing(false);
+      Alert.alert('Success', 'Profile updated successfully!');
+    } catch (error) {
+      Alert.alert('Error', 'Failed to update profile');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    Alert.alert('Logout', 'Are you sure you want to logout?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await logout();
+          } catch (error) {
+            Alert.alert('Error', 'Failed to logout');
+          }
+        },
+      },
+    ]);
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.title}>Profile</Text>
+
+        <Card style={styles.card}>
+          <Card.Content>
+            <Text style={styles.label}>Name</Text>
+            {isEditing ? (
+              <>
+                <TextInput
+                  value={name}
+                  onChangeText={setName}
+                  mode="outlined"
+                  style={styles.input}
+                  outlineColor={COLORS.border}
+                  activeOutlineColor={COLORS.primary}
+                />
+                <View style={styles.buttonRow}>
+                  <Button
+                    mode="outlined"
+                    onPress={() => {
+                      setIsEditing(false);
+                      setName(user?.name || '');
+                    }}
+                    style={styles.button}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    mode="contained"
+                    onPress={handleUpdateProfile}
+                    loading={loading}
+                    disabled={loading}
+                    style={styles.button}
+                    buttonColor={COLORS.success}
+                  >
+                    Save
+                  </Button>
+                </View>
+              </>
+            ) : (
+              <>
+                <Text style={styles.value}>{user?.name}</Text>
+                <Button
+                  mode="text"
+                  onPress={() => setIsEditing(true)}
+                  textColor={COLORS.primary}
+                >
+                  Edit
+                </Button>
+              </>
+            )}
+
+            <Divider style={styles.divider} />
+
+            <Text style={styles.label}>Email</Text>
+            <Text style={styles.value}>{user?.email}</Text>
+
+            <Divider style={styles.divider} />
+
+            <Text style={styles.label}>Member Since</Text>
+            <Text style={styles.value}>
+              {user?.created_at
+                ? new Date(user.created_at).toLocaleDateString()
+                : 'N/A'}
+            </Text>
+          </Card.Content>
+        </Card>
+
+        <Card style={styles.card}>
+          <Card.Content>
+            <Text style={styles.infoTitle}>About REPSPT</Text>
+            <Text style={styles.infoText}>
+              Version 1.0.0
+            </Text>
+            <Text style={styles.infoText}>
+              © 2025 REPSPT. All rights reserved.
+            </Text>
+          </Card.Content>
+        </Card>
+
+        <Button
+          mode="contained"
+          onPress={handleLogout}
+          style={styles.logoutButton}
+          buttonColor={COLORS.error}
+        >
+          Logout
+        </Button>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  scrollContent: {
+    padding: 16,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 16,
+  },
+  card: {
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textLight,
+    marginBottom: 8,
+  },
+  value: {
+    fontSize: 18,
+    color: COLORS.text,
+    marginBottom: 16,
+  },
+  input: {
+    marginBottom: 16,
+    backgroundColor: COLORS.white,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  button: {
+    flex: 1,
+  },
+  divider: {
+    marginVertical: 16,
+  },
+  infoTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginBottom: 12,
+  },
+  infoText: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    marginBottom: 4,
+  },
+  logoutButton: {
+    paddingVertical: 8,
+    marginBottom: 32,
+  },
+});
