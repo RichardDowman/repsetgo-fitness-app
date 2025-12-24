@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,6 +17,8 @@ import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
 import { PlusIcon } from '../../components/TabIcons';
+import { ExercisePicker } from '../../components/ExercisePicker';
+import { filterExercisesByWorkoutName, ExerciseData } from '../../data/exercises';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
 
@@ -38,6 +40,18 @@ export const NewWorkoutScreen: React.FC = () => {
   const [duration, setDuration] = useState('');
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [saving, setSaving] = useState(false);
+  const [suggestedExercises, setSuggestedExercises] = useState<ExerciseData[]>([]);
+
+  // Update suggested exercises when workout name changes
+  useEffect(() => {
+    if (workoutName.trim()) {
+      const filtered = filterExercisesByWorkoutName(workoutName);
+      setSuggestedExercises(filtered);
+      console.log(`Found ${filtered.length} suggested exercises for "${workoutName}"`);
+    } else {
+      setSuggestedExercises([]);
+    }
+  }, [workoutName]);
 
   const addExercise = () => {
     setExercises([
@@ -84,12 +98,18 @@ export const NewWorkoutScreen: React.FC = () => {
   };
 
   const handleSave = async () => {
+    console.log('Save button pressed');
+    console.log('Workout name:', workoutName);
+    console.log('Exercises:', exercises.length);
+    
     if (!workoutName.trim()) {
+      console.log('Validation failed: No workout name');
       Alert.alert('Error', 'Please enter a workout name');
       return;
     }
 
     if (exercises.length === 0) {
+      console.log('Validation failed: No exercises');
       Alert.alert('Error', 'Please add at least one exercise');
       return;
     }
@@ -97,16 +117,20 @@ export const NewWorkoutScreen: React.FC = () => {
     // Validate exercises
     for (let i = 0; i < exercises.length; i++) {
       if (!exercises[i].name.trim()) {
+        console.log(`Validation failed: Exercise ${i + 1} has no name`);
         Alert.alert('Error', `Please enter a name for exercise ${i + 1}`);
         return;
       }
       if (exercises[i].sets.length === 0) {
+        console.log(`Validation failed: ${exercises[i].name} has no sets`);
         Alert.alert('Error', `Please add at least one set for ${exercises[i].name}`);
         return;
       }
     }
 
+    console.log('Validation passed, preparing workout data...');
     setSaving(true);
+    
     try {
       const workoutData = {
         workout_name: workoutName,
@@ -124,13 +148,24 @@ export const NewWorkoutScreen: React.FC = () => {
         })),
       };
 
-      await apiService.createWorkout(workoutData);
+      console.log('Sending workout data:', JSON.stringify(workoutData, null, 2));
+      
+      const result = await apiService.createWorkout(workoutData);
+      console.log('Workout saved successfully:', result);
+      
       Alert.alert('Success', 'Workout logged successfully!', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error: any) {
       console.error('Error saving workout:', error);
-      Alert.alert('Error', error.response?.data?.message || 'Failed to save workout');
+      console.error('Error response:', error.response?.data);
+      console.error('Error status:', error.response?.status);
+      
+      const errorMessage = error.response?.data?.message 
+        || error.message 
+        || 'Failed to save workout. Please try again.';
+      
+      Alert.alert('Error', errorMessage);
     } finally {
       setSaving(false);
     }
@@ -153,7 +188,7 @@ export const NewWorkoutScreen: React.FC = () => {
               style={styles.input}
               outlineColor={COLORS.border}
               activeOutlineColor={COLORS.primary}
-              placeholder="e.g., Push Day"
+              placeholder="e.g., Chest Day, Pull Day"
             />
             
             <View style={styles.row}>
@@ -185,16 +220,14 @@ export const NewWorkoutScreen: React.FC = () => {
           {exercises.map((exercise, exerciseIndex) => (
             <Card key={exerciseIndex} style={styles.exerciseCard}>
               <View style={styles.exerciseHeader}>
-                <TextInput
-                  value={exercise.name}
-                  onChangeText={(text) => updateExerciseName(exerciseIndex, text)}
-                  mode="flat"
-                  style={styles.exerciseNameInput}
-                  placeholder="Exercise Name"
-                  placeholderTextColor={COLORS.textLight}
-                  underlineColor="transparent"
-                  activeUnderlineColor="transparent"
-                />
+                <View style={styles.exerciseNameContainer}>
+                  <ExercisePicker
+                    value={exercise.name}
+                    onChange={(name) => updateExerciseName(exerciseIndex, name)}
+                    suggestedExercises={suggestedExercises}
+                    placeholder="Select or type exercise name"
+                  />
+                </View>
                 
                 <IconButton
                   icon="close"
@@ -290,7 +323,7 @@ export const NewWorkoutScreen: React.FC = () => {
             buttonColor={COLORS.accent}
             labelStyle={styles.saveButtonLabel}
           >
-            Save Workout
+            {saving ? 'Saving...' : 'Save Workout'}
           </Button>
         </View>
       </KeyboardAvoidingView>
@@ -333,17 +366,12 @@ const styles = StyleSheet.create({
   exerciseHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 16,
     paddingRight: 4,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
-  exerciseNameInput: {
+  exerciseNameContainer: {
     flex: 1,
-    backgroundColor: 'transparent',
-    fontSize: 18,
-    fontWeight: 'bold',
-    height: 56,
   },
   setRow: {
     flexDirection: 'row',
