@@ -137,15 +137,22 @@ export const OnboardingScreen: React.FC = () => {
       // Mark onboarding as complete
       markOnboardingComplete();
       
-      // Show success message
+      // Small delay to ensure state updates
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      console.log('OnboardingScreen: Profile completed, showing success message');
+      
+      // Show success message (non-blocking on web)
       if (Platform.OS === 'web') {
-        window.alert('🎉 Profile completed successfully! Welcome to RepSetGo!');
+        // Use setTimeout to allow navigation to happen
+        setTimeout(() => {
+          window.alert('🎉 Profile completed successfully! Welcome to RepSetGo!');
+        }, 300);
       } else {
         Alert.alert('Success', 'Profile completed successfully! Welcome to RepSetGo!');
       }
       
-      // Navigate will happen automatically due to needsOnboarding becoming false
-      console.log('OnboardingScreen: Navigation will redirect to app automatically');
+      console.log('OnboardingScreen: Navigation should redirect to app now');
     } catch (error) {
       console.error('OnboardingScreen: Error updating profile:', error);
       if (Platform.OS === 'web') {

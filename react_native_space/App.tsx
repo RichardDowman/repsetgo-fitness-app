@@ -139,8 +139,11 @@ const RootNavigator = () => {
 
   console.log('RootNavigator: Rendering with isAuthenticated =', isAuthenticated, 'needsOnboarding =', needsOnboarding);
 
+  // Force navigator to re-mount when onboarding status changes
+  const navigatorKey = needsOnboarding ? 'onboarding' : 'app';
+
   return (
-    <RootStack.Navigator screenOptions={{ headerShown: true }}>
+    <RootStack.Navigator key={navigatorKey} screenOptions={{ headerShown: true }}>
       {!isAuthenticated ? (
         <RootStack.Screen
           name="Auth"
