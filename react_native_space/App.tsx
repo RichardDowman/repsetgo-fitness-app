@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { COLORS } from './src/constants/colors';
 import { View, ActivityIndicator } from 'react-native';
+import { ErrorBoundary } from './src/components/ErrorBoundary';
 
 // Import screens
 import { LoginScreen } from './src/screens/Auth/LoginScreen';
@@ -71,7 +72,7 @@ const AppTabsNavigator = () => {
         name="Home"
         component={HomeScreen}
         options={{
-          title: 'REPSPT',
+          title: 'RepSetGo',
           tabBarIcon: ({ color }) => <View style={{ fontSize: 24 }}>🏠</View>,
         }}
       />
@@ -117,7 +118,7 @@ const RootNavigator = () => {
 
   if (isLoading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.white }}>
         <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
@@ -197,15 +198,17 @@ const RootNavigator = () => {
 // Main App Component
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <PaperProvider>
-        <AuthProvider>
-          <NavigationContainer>
-            <RootNavigator />
-            <StatusBar style="light" />
-          </NavigationContainer>
-        </AuthProvider>
-      </PaperProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider>
+        <PaperProvider>
+          <AuthProvider>
+            <NavigationContainer>
+              <RootNavigator />
+              <StatusBar style="light" />
+            </NavigationContainer>
+          </AuthProvider>
+        </PaperProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
