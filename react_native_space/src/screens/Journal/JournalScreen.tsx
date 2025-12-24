@@ -91,13 +91,16 @@ export const JournalScreen: React.FC = () => {
 
   const renderWorkoutCard = ({ item }: { item: Workout }) => {
     const dateInfo = formatDate(item.date);
-    const exerciseCount = item.exercises?.length || 0;
+    
+    // Handle both camelCase and snake_case from backend
+    const workoutName = (item as any).workoutName || item.workout_name || 'Workout';
+    const exercises = item.exercises || [];
 
     return (
       <TouchableOpacity
         style={styles.workoutCard}
         onPress={() => {
-          // TODO: Navigate to workout detail
+          navigation.navigate('WorkoutDetail', { workoutId: item.id });
         }}
       >
         <View style={styles.workoutHeader}>
@@ -107,18 +110,29 @@ export const JournalScreen: React.FC = () => {
           </View>
           
           <View style={styles.workoutInfo}>
-            <Text style={styles.workoutName}>{item.workout_name}</Text>
+            <Text style={styles.workoutName}>{workoutName}</Text>
             <Text style={styles.workoutDuration}>{item.duration} min</Text>
           </View>
         </View>
 
-        <View style={styles.exerciseList}>
-          {item.exercises?.map((exercise, index) => (
-            <Text key={index} style={styles.exerciseName}>
-              {exercise.sets?.length || 0}x {exercise.exercise_name}
-            </Text>
-          ))}
-        </View>
+        {exercises.length > 0 && (
+          <View style={styles.exerciseList}>
+            {exercises.slice(0, 5).map((exercise, index) => {
+              const exerciseName = (exercise as any).exerciseName || exercise.exercise_name || 'Exercise';
+              const setsCount = exercise.sets?.length || 0;
+              return (
+                <Text key={index} style={styles.exerciseName}>
+                  {setsCount}x {exerciseName}
+                </Text>
+              );
+            })}
+            {exercises.length > 5 && (
+              <Text style={styles.exerciseName}>
+                +{exercises.length - 5} more exercises
+              </Text>
+            )}
+          </View>
+        )}
       </TouchableOpacity>
     );
   };

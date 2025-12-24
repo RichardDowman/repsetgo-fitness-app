@@ -17,6 +17,7 @@ import { RegisterScreen } from './src/screens/Auth/RegisterScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { JournalScreen } from './src/screens/Journal/JournalScreen';
 import { NewWorkoutScreen } from './src/screens/Journal/NewWorkoutScreen';
+import { WorkoutDetailScreen } from './src/screens/Journal/WorkoutDetailScreen';
 import { ProgressScreen } from './src/screens/Progress/ProgressScreen';
 import { VideosScreen } from './src/screens/Videos/VideosScreen';
 import { ProfileScreen } from './src/screens/Profile/ProfileScreen';
@@ -185,6 +186,16 @@ const RootNavigator = () => {
             component={NewWorkoutScreen}
             options={{
               title: 'Log Workout',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="WorkoutDetail"
+            component={WorkoutDetailScreen}
+            options={{
+              title: 'Workout Details',
               headerStyle: { backgroundColor: COLORS.primary },
               headerTintColor: COLORS.white,
               headerTitleStyle: { fontWeight: 'bold' },

@@ -11,7 +11,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 export class ProgressController {
   constructor(private readonly progressService: ProgressService) {}
 
-  @Post('weight')
+  @Post()
   @ApiOperation({ summary: 'Log body weight' })
   @ApiResponse({ status: 201, description: 'Weight entry created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
@@ -20,7 +20,7 @@ export class ProgressController {
     return this.progressService.createWeightEntry(req.user.userId, createProgressDto);
   }
 
-  @Get('weight')
+  @Get()
   @ApiOperation({ summary: 'Get weight progress' })
   @ApiResponse({ status: 200, description: 'Weight progress retrieved successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
