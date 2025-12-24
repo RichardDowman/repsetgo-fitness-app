@@ -78,10 +78,14 @@ export const StorageService = {
 
   async clearAll(): Promise<void> {
     try {
+      console.log('StorageService: Clearing all storage...');
       await this.removeToken();
+      console.log('StorageService: Token removed');
       await this.removeUser();
+      console.log('StorageService: User data removed');
+      console.log('StorageService: All storage cleared successfully');
     } catch (error) {
-      console.error('Error clearing storage:', error);
+      console.error('StorageService: Error clearing storage:', error);
       throw error;
     }
   },

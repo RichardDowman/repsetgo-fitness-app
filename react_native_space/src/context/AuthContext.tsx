@@ -65,10 +65,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = async () => {
     try {
+      console.log('AuthContext: Starting logout...');
       await StorageService.clearAll();
+      console.log('AuthContext: Storage cleared');
       setUser(null);
+      console.log('AuthContext: User set to null, logout complete');
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('AuthContext: Logout error:', error);
       throw error;
     }
   };
