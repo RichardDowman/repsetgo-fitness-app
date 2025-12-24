@@ -37,11 +37,18 @@ export const HomeScreen: React.FC = () => {
 
   const loadWorkouts = async () => {
     try {
-      const data = await apiService.getWorkouts();
+      const response = await apiService.getWorkouts();
+      console.log('HomeScreen: Received workouts response:', response);
+      
+      // Backend returns {workouts: [], total: number, page: number, limit: number}
+      const workoutsArray = response?.workouts || response;
+      
       // Ensure data is always an array
-      setWorkouts(Array.isArray(data) ? data : []);
+      const validWorkouts = Array.isArray(workoutsArray) ? workoutsArray : [];
+      console.log('HomeScreen: Setting workouts:', validWorkouts.length);
+      setWorkouts(validWorkouts);
     } catch (error) {
-      console.error('Error loading workouts:', error);
+      console.error('HomeScreen: Error loading workouts:', error);
       setWorkouts([]); // Set empty array on error
     } finally {
       setLoading(false);

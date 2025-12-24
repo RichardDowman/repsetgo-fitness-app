@@ -33,8 +33,10 @@ export const JournalScreen: React.FC = () => {
 
   const loadWorkouts = async () => {
     try {
-      const data = await apiService.getWorkouts();
-      setWorkouts(Array.isArray(data) ? data : []);
+      const response = await apiService.getWorkouts();
+      // Backend returns {workouts: [], total: number, page: number, limit: number}
+      const workoutsArray = response?.workouts || response;
+      setWorkouts(Array.isArray(workoutsArray) ? workoutsArray : []);
     } catch (error) {
       console.error('Error loading workouts:', error);
       setWorkouts([]);
