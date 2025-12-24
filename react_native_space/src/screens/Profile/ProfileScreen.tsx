@@ -4,6 +4,7 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  Platform,
 } from 'react-native';
 import {
   Text,
@@ -46,27 +47,50 @@ export const ProfileScreen: React.FC = () => {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     console.log('ProfileScreen: Logout button clicked');
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
-      { text: 'Cancel', style: 'cancel', onPress: () => console.log('ProfileScreen: Logout cancelled') },
-      {
-        text: 'Logout',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            console.log('ProfileScreen: User confirmed logout, calling logout()...');
-            await logout();
-            console.log('ProfileScreen: Logout function completed successfully');
-            console.log('ProfileScreen: Navigation should now redirect to login screen');
-            // No need to navigate manually - the auth state change will trigger navigation
-          } catch (error) {
-            console.error('ProfileScreen: Logout error:', error);
-            Alert.alert('Error', 'Failed to logout. Please try again.');
-          }
+    
+    // Web uses window.confirm, mobile uses Alert.alert
+    if (Platform.OS === 'web') {
+      console.log('ProfileScreen: Using web confirmation dialog');
+      const confirmed = window.confirm('Are you sure you want to logout?');
+      console.log('ProfileScreen: User confirmed?', confirmed);
+      
+      if (confirmed) {
+        try {
+          console.log('ProfileScreen: User confirmed logout, calling logout()...');
+          await logout();
+          console.log('ProfileScreen: Logout function completed successfully');
+          console.log('ProfileScreen: Navigation should now redirect to login screen');
+        } catch (error) {
+          console.error('ProfileScreen: Logout error:', error);
+          window.alert('Failed to logout. Please try again.');
+        }
+      } else {
+        console.log('ProfileScreen: Logout cancelled by user');
+      }
+    } else {
+      // Mobile uses Alert.alert
+      console.log('ProfileScreen: Using mobile Alert dialog');
+      Alert.alert('Logout', 'Are you sure you want to logout?', [
+        { text: 'Cancel', style: 'cancel', onPress: () => console.log('ProfileScreen: Logout cancelled') },
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              console.log('ProfileScreen: User confirmed logout, calling logout()...');
+              await logout();
+              console.log('ProfileScreen: Logout function completed successfully');
+              console.log('ProfileScreen: Navigation should now redirect to login screen');
+            } catch (error) {
+              console.error('ProfileScreen: Logout error:', error);
+              Alert.alert('Error', 'Failed to logout. Please try again.');
+            }
+          },
         },
-      },
-    ]);
+      ]);
+    }
   };
 
   return (
