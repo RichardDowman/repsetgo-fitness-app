@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
-import { Text, Button, Chip } from 'react-native-paper';
+import { Text, Button, Chip, ActivityIndicator } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { apiService } from '../../services/api';
@@ -14,6 +14,29 @@ export const OnboardingScreen: React.FC = () => {
   const [goals, setGoals] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  // Load existing profile data
+  React.useEffect(() => {
+    loadProfile();
+  }, []);
+
+  const loadProfile = async () => {
+    try {
+      console.log('OnboardingScreen: Loading existing profile...');
+      const profile = await apiService.getUserProfile();
+      console.log('OnboardingScreen: Loaded profile:', profile);
+      
+      if (profile.skillLevel) setSkillLevel(profile.skillLevel);
+      if (profile.gender) setGender(profile.gender);
+      if (profile.goals && Array.isArray(profile.goals)) setGoals(profile.goals);
+      if (profile.tags && Array.isArray(profile.tags)) setTags(profile.tags);
+    } catch (error) {
+      console.error('OnboardingScreen: Error loading profile:', error);
+    } finally {
+      setInitialLoading(false);
+    }
+  };
 
   const skillLevels = [
     { value: 'beginner', label: 'Beginner' },
@@ -79,22 +102,38 @@ export const OnboardingScreen: React.FC = () => {
 
     setLoading(true);
     try {
-      await apiService.updateUserProfile({
+      const profileData = {
         skillLevel,
         gender,
         goals,
         tags,
-      });
+      };
+      
+      console.log('OnboardingScreen: Saving profile data:', profileData);
+      const response = await apiService.updateUserProfile(profileData);
+      console.log('OnboardingScreen: Profile save response:', response);
 
       await refreshUser();
+      console.log('OnboardingScreen: User refreshed successfully');
       Alert.alert('Success', 'Profile updated successfully!');
     } catch (error) {
-      console.error('Error updating profile:', error);
+      console.error('OnboardingScreen: Error updating profile:', error);
       Alert.alert('Error', 'Failed to update profile');
     } finally {
       setLoading(false);
     }
   };
+
+  if (initialLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+          <Text style={{ marginTop: 16, color: COLORS.textLight }}>Loading profile...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>

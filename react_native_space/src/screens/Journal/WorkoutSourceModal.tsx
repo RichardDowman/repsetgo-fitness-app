@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Modal } from 'react-native';
-import { Text, Button, Card, ActivityIndicator, Chip } from 'react-native-paper';
+import { Text, Button, Card, ActivityIndicator, Chip, SegmentedButtons } from 'react-native-paper';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 
@@ -23,12 +23,13 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
   const [templates, setTemplates] = useState<any[]>([]);
   const [repsetgoWorkouts, setRepsetgoWorkouts] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [filterMode, setFilterMode] = useState<'for-me' | 'all'>('for-me');
 
   useEffect(() => {
     if (visible) {
       loadData();
     }
-  }, [visible, tab]);
+  }, [visible, tab, filterMode]);
 
   const loadData = async () => {
     if (tab === 'templates') {
@@ -44,10 +45,14 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
     } else if (tab === 'repsetgo') {
       setLoading(true);
       try {
-        const data = await apiService.getRepSetGoWorkoutsForMe();
+        console.log('WorkoutSourceModal: Loading RepSetGo workouts, mode:', filterMode);
+        const data = filterMode === 'for-me' 
+          ? await apiService.getRepSetGoWorkoutsForMe()
+          : await apiService.getRepSetGoWorkouts({});
+        console.log('WorkoutSourceModal: Loaded', data.length, 'workouts');
         setRepsetgoWorkouts(data);
       } catch (error) {
-        console.error('Error loading RepSetGo workouts:', error);
+        console.error('WorkoutSourceModal: Error loading RepSetGo workouts:', error);
       } finally {
         setLoading(false);
       }
@@ -150,11 +155,33 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
 
             {tab === 'repsetgo' && (
               <View>
+                <View style={styles.filterContainer}>
+                  <SegmentedButtons
+                    value={filterMode}
+                    onValueChange={(value) => setFilterMode(value as 'for-me' | 'all')}
+                    buttons={[
+                      {
+                        value: 'for-me',
+                        label: 'For Me',
+                        style: filterMode === 'for-me' ? { backgroundColor: COLORS.primary } : {},
+                      },
+                      {
+                        value: 'all',
+                        label: 'All Workouts',
+                        style: filterMode === 'all' ? { backgroundColor: COLORS.primary } : {},
+                      },
+                    ]}
+                    style={styles.segmentedButtons}
+                  />
+                </View>
+
                 {loading ? (
                   <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 20 }} />
                 ) : repsetgoWorkouts.length === 0 ? (
                   <Text style={styles.emptyText}>
-                    No RepSetGo workouts available for your profile
+                    {filterMode === 'for-me' 
+                      ? 'No RepSetGo workouts match your profile. Try "All Workouts" or complete your profile.'
+                      : 'No RepSetGo workouts available'}
                   </Text>
                 ) : (
                   repsetgoWorkouts.map((workout) => (
@@ -317,6 +344,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 32,
     paddingHorizontal: 16,
+  },
+  filterContainer: {
+    marginBottom: 16,
+  },
+  segmentedButtons: {
+    backgroundColor: COLORS.white,
   },
   cancelButton: {
     marginTop: 16,
