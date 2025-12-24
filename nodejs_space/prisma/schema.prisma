@@ -12,9 +12,15 @@ model users {
   email         String      @unique
   password_hash String
   name          String
+  skill_level   String?     // beginner, intermediate, advanced
+  gender        String?     // male, female, other, prefer_not_to_say
+  goals         String[]    @default([]) // weight_loss, muscle_gain, strength, endurance, sport_specific, rehabilitation
+  tags          String[]    @default([]) // wheelchair, injury_recovery, pregnancy, senior, etc.
+  sport         String?     // football, basketball, running, etc.
   created_at    DateTime    @default(now())
   workouts      workouts[]
   progress      progress[]
+  templates     workout_templates[]
 }
 
 model workouts {
@@ -63,6 +69,8 @@ model videos {
   video_url     String
   thumbnail_url String
   uploaded_by   String
+  tags          String[]   @default([]) // beginner, intermediate, advanced, wheelchair, injury, etc.
+  skill_levels  String[]   @default([]) // beginner, intermediate, advanced
   created_at    DateTime   @default(now())
   pt_admin      pt_admins  @relation(fields: [uploaded_by], references: [id])
 
@@ -70,10 +78,39 @@ model videos {
 }
 
 model pt_admins {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  password_hash String
+  id              String             @id @default(uuid())
+  email           String             @unique
+  password_hash   String
+  name            String
+  created_at      DateTime           @default(now())
+  videos          videos[]
+  repsetgo_workouts repsetgo_workouts[]
+}
+
+model workout_templates {
+  id           String   @id @default(uuid())
+  user_id      String
+  name         String
+  description  String?
+  exercises    Json     // Array of {exerciseName: string, sets: number}
+  created_at   DateTime @default(now())
+  user         users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+}
+
+model repsetgo_workouts {
+  id            String     @id @default(uuid())
   name          String
-  created_at    DateTime @default(now())
-  videos        videos[]
+  description   String
+  difficulty    String     // beginner, intermediate, advanced
+  tags          String[]   @default([]) // chest, back, legs, wheelchair, injury_recovery, etc.
+  duration_min  Int
+  exercises     Json       // Array of {exerciseName: string, sets: number, category: string}
+  created_by    String?
+  created_at    DateTime   @default(now())
+  pt_admin      pt_admins? @relation(fields: [created_by], references: [id])
+
+  @@index([difficulty])
+  @@index([created_at])
 }
