@@ -14,6 +14,7 @@ import { HomeIcon, JournalIcon, ProgressIcon, VideosIcon, ProfileIcon } from './
 // Import screens
 import { LoginScreen } from './src/screens/Auth/LoginScreen';
 import { RegisterScreen } from './src/screens/Auth/RegisterScreen';
+import { OnboardingScreen } from './src/screens/Onboarding/OnboardingScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { JournalScreen } from './src/screens/Journal/JournalScreen';
 import { NewWorkoutScreen } from './src/screens/Journal/NewWorkoutScreen';
@@ -140,6 +141,16 @@ const RootNavigator = () => {
             name="App"
             component={AppTabsNavigator}
             options={{ headerShown: false }}
+          />
+          <RootStack.Screen
+            name="Onboarding"
+            component={OnboardingScreen}
+            options={{
+              title: 'Complete Your Profile',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
           />
           <RootStack.Screen
             name="Calculators"

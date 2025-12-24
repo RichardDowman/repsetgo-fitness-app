@@ -1,0 +1,282 @@
+import React, { useState } from 'react';
+import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { Text, Button, Chip } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../context/AuthContext';
+import { apiService } from '../../services/api';
+import { COLORS } from '../../constants/colors';
+
+export const OnboardingScreen: React.FC = () => {
+  const { refreshUser } = useAuth();
+  const [step, setStep] = useState(1);
+  const [skillLevel, setSkillLevel] = useState<string>('');
+  const [gender, setGender] = useState<string>('');
+  const [goals, setGoals] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const skillLevels = [
+    { value: 'beginner', label: 'Beginner' },
+    { value: 'intermediate', label: 'Intermediate' },
+    { value: 'advanced', label: 'Advanced' },
+  ];
+
+  const genders = [
+    { value: 'male', label: 'Male' },
+    { value: 'female', label: 'Female' },
+    { value: 'other', label: 'Other' },
+    { value: 'prefer_not_to_say', label: 'Prefer not to say' },
+  ];
+
+  const goalOptions = [
+    { value: 'weight_loss', label: 'Weight Loss' },
+    { value: 'muscle_gain', label: 'Muscle Gain' },
+    { value: 'strength', label: 'Strength' },
+    { value: 'endurance', label: 'Endurance' },
+    { value: 'sport_specific', label: 'Sport-Specific' },
+    { value: 'rehabilitation', label: 'Rehabilitation' },
+  ];
+
+  const accessibilityOptions = [
+    { value: 'wheelchair', label: 'Wheelchair User' },
+    { value: 'injury_recovery', label: 'Injury Recovery' },
+    { value: 'pregnancy', label: 'Pregnancy' },
+    { value: 'senior', label: 'Senior (60+)' },
+    { value: 'chronic_condition', label: 'Chronic Condition' },
+  ];
+
+  const toggleGoal = (value: string) => {
+    if (goals.includes(value)) {
+      setGoals(goals.filter((g) => g !== value));
+    } else {
+      setGoals([...goals, value]);
+    }
+  };
+
+  const toggleTag = (value: string) => {
+    if (tags.includes(value)) {
+      setTags(tags.filter((t) => t !== value));
+    } else {
+      setTags([...tags, value]);
+    }
+  };
+
+  const handleComplete = async () => {
+    if (!skillLevel) {
+      Alert.alert('Required', 'Please select your skill level');
+      return;
+    }
+
+    if (!gender) {
+      Alert.alert('Required', 'Please select your gender');
+      return;
+    }
+
+    if (goals.length === 0) {
+      Alert.alert('Required', 'Please select at least one goal');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await apiService.updateUserProfile({
+        skillLevel,
+        gender,
+        goals,
+        tags,
+      });
+
+      await refreshUser();
+      Alert.alert('Success', 'Profile updated successfully!');
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      Alert.alert('Error', 'Failed to update profile');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.title}>Welcome to RepSetGo!</Text>
+        <Text style={styles.subtitle}>
+          Let's personalize your experience
+        </Text>
+
+        {/* Step 1: Skill Level */}
+        {step >= 1 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Step 1: What's your fitness level?
+            </Text>
+            <View style={styles.chipContainer}>
+              {skillLevels.map((level) => (
+                <Chip
+                  key={level.value}
+                  selected={skillLevel === level.value}
+                  onPress={() => setSkillLevel(level.value)}
+                  style={[
+                    styles.chip,
+                    skillLevel === level.value && styles.chipSelected,
+                  ]}
+                  textStyle={{
+                    color: skillLevel === level.value ? COLORS.white : COLORS.primary,
+                  }}
+                >
+                  {level.label}
+                </Chip>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Step 2: Gender */}
+        {step >= 1 && skillLevel && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Step 2: Gender</Text>
+            <View style={styles.chipContainer}>
+              {genders.map((g) => (
+                <Chip
+                  key={g.value}
+                  selected={gender === g.value}
+                  onPress={() => setGender(g.value)}
+                  style={[
+                    styles.chip,
+                    gender === g.value && styles.chipSelected,
+                  ]}
+                  textStyle={{
+                    color: gender === g.value ? COLORS.white : COLORS.primary,
+                  }}
+                >
+                  {g.label}
+                </Chip>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Step 3: Goals */}
+        {step >= 1 && gender && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Step 3: What are your goals? (Select all that apply)
+            </Text>
+            <View style={styles.chipContainer}>
+              {goalOptions.map((goal) => (
+                <Chip
+                  key={goal.value}
+                  selected={goals.includes(goal.value)}
+                  onPress={() => toggleGoal(goal.value)}
+                  style={[
+                    styles.chip,
+                    goals.includes(goal.value) && styles.chipSelected,
+                  ]}
+                  textStyle={{
+                    color: goals.includes(goal.value) ? COLORS.white : COLORS.primary,
+                  }}
+                >
+                  {goal.label}
+                </Chip>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Step 4: Accessibility */}
+        {step >= 1 && goals.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Step 4: Any special considerations? (Optional)
+            </Text>
+            <View style={styles.chipContainer}>
+              {accessibilityOptions.map((option) => (
+                <Chip
+                  key={option.value}
+                  selected={tags.includes(option.value)}
+                  onPress={() => toggleTag(option.value)}
+                  style={[
+                    styles.chip,
+                    tags.includes(option.value) && styles.chipSelected,
+                  ]}
+                  textStyle={{
+                    color: tags.includes(option.value) ? COLORS.white : COLORS.primary,
+                  }}
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Complete Button */}
+        {goals.length > 0 && (
+          <Button
+            mode="contained"
+            onPress={handleComplete}
+            loading={loading}
+            disabled={loading}
+            style={styles.completeButton}
+            buttonColor={COLORS.accent}
+          >
+            Complete Setup
+          </Button>
+        )}
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  scrollContent: {
+    padding: 20,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: COLORS.textLight,
+    marginBottom: 32,
+    textAlign: 'center',
+  },
+  section: {
+    marginBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 16,
+  },
+  chipContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chip: {
+    marginRight: 8,
+    marginBottom: 8,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+  },
+  chipSelected: {
+    backgroundColor: COLORS.primary,
+  },
+  completeButton: {
+    marginTop: 24,
+    paddingVertical: 8,
+  },
+});

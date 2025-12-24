@@ -13,6 +13,7 @@ export type AppTabsParamList = {
 
 export type RootStackParamList = {
   Auth: undefined;
+  Onboarding: undefined;
   App: undefined;
   Calculators: undefined;
   OneRepMax: undefined;

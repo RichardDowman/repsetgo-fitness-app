@@ -84,33 +84,48 @@ export class AuthService {
       id: user.id,
       email: user.email,
       name: user.name,
+      skillLevel: user.skill_level,
+      gender: user.gender,
+      goals: user.goals,
+      tags: user.tags,
+      sport: user.sport,
       createdAt: user.created_at.toISOString(),
     };
   }
 
   async updateProfile(userId: string, updateProfileDto: UpdateProfileDto) {
-    if (updateProfileDto.email) {
-      const existingUser = await this.prisma.users.findFirst({
-        where: {
-          email: updateProfileDto.email,
-          NOT: { id: userId },
-        },
-      });
-
-      if (existingUser) {
-        throw new ConflictException('Email already exists');
-      }
+    const updateData: any = {};
+    
+    if (updateProfileDto.skillLevel !== undefined) {
+      updateData.skill_level = updateProfileDto.skillLevel;
+    }
+    if (updateProfileDto.gender !== undefined) {
+      updateData.gender = updateProfileDto.gender;
+    }
+    if (updateProfileDto.goals !== undefined) {
+      updateData.goals = updateProfileDto.goals;
+    }
+    if (updateProfileDto.tags !== undefined) {
+      updateData.tags = updateProfileDto.tags;
+    }
+    if (updateProfileDto.sport !== undefined) {
+      updateData.sport = updateProfileDto.sport;
     }
 
     const user = await this.prisma.users.update({
       where: { id: userId },
-      data: updateProfileDto,
+      data: updateData,
     });
 
     return {
       id: user.id,
       email: user.email,
       name: user.name,
+      skillLevel: user.skill_level,
+      gender: user.gender,
+      goals: user.goals,
+      tags: user.tags,
+      sport: user.sport,
     };
   }
 

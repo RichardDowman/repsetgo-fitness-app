@@ -1,14 +1,29 @@
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { IsString, IsArray, IsOptional } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateProfileDto {
-  @ApiPropertyOptional({ example: 'John Smith' })
+  @ApiPropertyOptional({ example: 'beginner' })
   @IsString()
   @IsOptional()
-  name?: string;
+  skillLevel?: string;
 
-  @ApiPropertyOptional({ example: 'newemail@example.com' })
-  @IsEmail()
+  @ApiPropertyOptional({ example: 'male' })
+  @IsString()
   @IsOptional()
-  email?: string;
+  gender?: string;
+
+  @ApiPropertyOptional({ example: ['weight_loss', 'muscle_gain'] })
+  @IsArray()
+  @IsOptional()
+  goals?: string[];
+
+  @ApiPropertyOptional({ example: ['wheelchair'] })
+  @IsArray()
+  @IsOptional()
+  tags?: string[];
+
+  @ApiPropertyOptional({ example: 'football' })
+  @IsString()
+  @IsOptional()
+  sport?: string;
 }

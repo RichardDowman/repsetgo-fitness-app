@@ -13,11 +13,17 @@ import {
   Divider,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
+import { RootStackParamList } from '../../navigation/types';
+
+type ProfileScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const ProfileScreen: React.FC = () => {
   const { user, logout, updateUser } = useAuth();
+  const navigation = useNavigation<ProfileScreenNavigationProp>();
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(user?.name || '');
   const [loading, setLoading] = useState(false);
@@ -140,6 +146,15 @@ export const ProfileScreen: React.FC = () => {
         </Card>
 
         <Button
+          mode="outlined"
+          onPress={() => navigation.navigate('Onboarding')}
+          style={styles.onboardingButton}
+          textColor={COLORS.primary}
+        >
+          Complete Your Profile
+        </Button>
+
+        <Button
           mode="contained"
           onPress={handleLogout}
           style={styles.logoutButton}
@@ -206,6 +221,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.textLight,
     marginBottom: 4,
+  },
+  onboardingButton: {
+    paddingVertical: 8,
+    marginBottom: 12,
+    borderColor: COLORS.primary,
   },
   logoutButton: {
     paddingVertical: 8,

@@ -43,9 +43,17 @@ export const ProgressScreen: React.FC = () => {
 
   const loadProgress = async () => {
     try {
-      const data = await apiService.getProgress();
+      const response = await apiService.getProgress();
+      console.log('ProgressScreen: Received progress response:', response);
+      
+      // Backend returns {entries: [], trend: string}
+      const entries = response?.entries || response;
+      const dataArray = Array.isArray(entries) ? entries : [];
+      
+      console.log('ProgressScreen: Progress entries:', dataArray.length);
+      
       // Sort by date, oldest first for chart
-      const sorted = data.sort(
+      const sorted = dataArray.sort(
         (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
       );
       setProgress(sorted);

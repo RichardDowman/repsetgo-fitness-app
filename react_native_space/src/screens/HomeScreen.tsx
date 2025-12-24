@@ -16,6 +16,7 @@ import { useNavigation, useFocusEffect, CompositeNavigationProp } from '@react-n
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { RootStackParamList, AppTabsParamList } from '../navigation/types';
+import { WorkoutSourceModal } from './Journal/WorkoutSourceModal';
 
 type HomeScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<AppTabsParamList, 'Home'>,
@@ -28,6 +29,7 @@ export const HomeScreen: React.FC = () => {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [sourceModalVisible, setSourceModalVisible] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -134,7 +136,7 @@ export const HomeScreen: React.FC = () => {
 
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: COLORS.accent }]}
-          onPress={() => navigation.navigate('NewWorkout')}
+          onPress={() => setSourceModalVisible(true)}
         >
           <Text style={styles.actionButtonText}>Log Workout</Text>
         </TouchableOpacity>
@@ -160,6 +162,20 @@ export const HomeScreen: React.FC = () => {
           <Text style={styles.actionButtonText}>PT Videos</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <WorkoutSourceModal
+        visible={sourceModalVisible}
+        onDismiss={() => setSourceModalVisible(false)}
+        onSelectBlank={() => {
+          navigation.navigate('NewWorkout', {});
+        }}
+        onSelectTemplate={(template) => {
+          navigation.navigate('NewWorkout', { template });
+        }}
+        onSelectRepSetGo={(workout) => {
+          navigation.navigate('NewWorkout', { repsetgoWorkout: workout });
+        }}
+      />
     </SafeAreaView>
   );
 };

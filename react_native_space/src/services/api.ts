@@ -167,6 +167,23 @@ class ApiService {
     const response = await this.api.get<any>(`/repsetgo-workouts/${id}`);
     return response.data;
   }
+
+  // User profile endpoints
+  async updateUserProfile(data: {
+    skillLevel?: string;
+    gender?: string;
+    goals?: string[];
+    tags?: string[];
+    sport?: string;
+  }): Promise<any> {
+    const response = await this.api.patch<any>('/auth/profile', data);
+    return response.data;
+  }
+
+  async getUserProfile(): Promise<any> {
+    const response = await this.api.get<any>('/auth/profile');
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

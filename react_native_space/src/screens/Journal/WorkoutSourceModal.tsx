@@ -169,14 +169,14 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
                         <Card.Content>
                           <View style={styles.workoutHeader}>
                             <Text style={styles.workoutName}>{workout.name}</Text>
-                            <Chip style={styles.difficultyChip} textStyle={styles.chipText}>
+                            <Chip style={styles.difficultyChip} textStyle={{ ...styles.chipText, color: COLORS.white }}>
                               {workout.difficulty}
                             </Chip>
                           </View>
                           <Text style={styles.workoutDescription}>{workout.description}</Text>
                           <View style={styles.tagsContainer}>
                             {workout.tags?.slice(0, 3).map((tag: string, index: number) => (
-                              <Chip key={index} style={styles.tagChip} textStyle={styles.chipText}>
+                              <Chip key={index} style={styles.tagChip} textStyle={{ ...styles.chipText, color: COLORS.primary }}>
                                 {tag}
                               </Chip>
                             ))}
@@ -308,6 +308,8 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: 11,
     marginVertical: 0,
+    color: COLORS.white,
+    fontWeight: '600',
   },
   emptyText: {
     fontSize: 14,
