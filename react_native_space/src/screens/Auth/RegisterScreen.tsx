@@ -67,7 +67,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         <Card style={styles.card}>
           <Card.Content>
             <Text style={styles.title}>Create Account</Text>
-            <Text style={styles.subtitle}>Join REPSPT today</Text>
+            <Text style={styles.subtitle}>Join RepSetGo today</Text>
 
             <TextInput
               label="Name"

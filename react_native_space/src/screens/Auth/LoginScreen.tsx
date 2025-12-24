@@ -53,7 +53,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Card style={styles.card}>
           <Card.Content>
-            <Text style={styles.title}>Welcome to REPSPT</Text>
+            <Text style={styles.title}>Welcome to RepSetGo</Text>
             <Text style={styles.subtitle}>Login to continue</Text>
 
             <TextInput
