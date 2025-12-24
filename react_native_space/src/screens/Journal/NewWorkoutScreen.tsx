@@ -133,17 +133,16 @@ export const NewWorkoutScreen: React.FC = () => {
     
     try {
       const workoutData = {
-        workout_name: workoutName,
+        workoutName: workoutName,
         date: new Date().toISOString(),
-        body_weight: bodyWeight ? parseFloat(bodyWeight) : 0,
+        bodyWeight: bodyWeight ? parseFloat(bodyWeight) : 0,
         duration: duration ? parseInt(duration) : 0,
         notes: '',
         exercises: exercises.map((exercise) => ({
-          exercise_name: exercise.name,
+          exerciseName: exercise.name,
           sets: exercise.sets.map((set) => ({
             weight: set.weight ? parseFloat(set.weight) : 0,
             reps: set.reps ? parseInt(set.reps) : 0,
-            notes: set.notes,
           })),
         })),
       };

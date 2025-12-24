@@ -55,18 +55,22 @@ export interface Video {
 }
 
 export interface CreateWorkoutDto {
-  workout_name: string;
+  workoutName: string;
   date: string;
-  body_weight: number;
+  bodyWeight: number;
   duration: number;
   notes?: string;
   exercises: CreateExerciseDto[];
 }
 
 export interface CreateExerciseDto {
-  exercise_name: string;
-  sets: Set[];
-  is_pb: boolean;
+  exerciseName: string;
+  sets: CreateSetDto[];
+}
+
+export interface CreateSetDto {
+  reps: number;
+  weight: number;
 }
 
 export interface CreateProgressDto {
