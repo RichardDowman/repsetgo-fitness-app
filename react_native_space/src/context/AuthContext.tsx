@@ -7,11 +7,14 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  needsOnboarding: boolean;
+  isFirstTimeUser: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (name: string) => Promise<void>;
   refreshUser: () => Promise<void>;
+  markOnboardingComplete: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -19,10 +22,18 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isFirstTimeUser, setIsFirstTimeUser] = useState(false);
 
   useEffect(() => {
     loadUser();
   }, []);
+
+  // Check if user needs onboarding (profile is incomplete)
+  const needsOnboarding = !!user && !user.skillLevel;
+
+  const markOnboardingComplete = () => {
+    setIsFirstTimeUser(false);
+  };
 
   const loadUser = async () => {
     try {
@@ -57,6 +68,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await StorageService.saveToken(response.token);
       await StorageService.saveUser(response.user);
       setUser(response.user);
+      setIsFirstTimeUser(true); // Mark as first-time user for welcome message
     } catch (error) {
       console.error('Register error:', error);
       throw error;
@@ -113,11 +125,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         user,
         isLoading,
         isAuthenticated: !!user,
+        needsOnboarding,
+        isFirstTimeUser,
         login,
         register,
         logout,
         updateUser,
         refreshUser,
+        markOnboardingComplete,
       }}
     >
       {children}

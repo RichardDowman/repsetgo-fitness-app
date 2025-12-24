@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
 import { Text, Button, Chip, ActivityIndicator } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../../context/AuthContext';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
+import type { RootStackParamList } from '../../navigation/types';
+
+type OnboardingNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const OnboardingScreen: React.FC = () => {
-  const { refreshUser } = useAuth();
+  const navigation = useNavigation<OnboardingNavigationProp>();
+  const { refreshUser, markOnboardingComplete } = useAuth();
   const [step, setStep] = useState(1);
   const [skillLevel, setSkillLevel] = useState<string>('');
   const [gender, setGender] = useState<string>('');
@@ -86,17 +92,29 @@ export const OnboardingScreen: React.FC = () => {
 
   const handleComplete = async () => {
     if (!skillLevel) {
-      Alert.alert('Required', 'Please select your skill level');
+      if (Platform.OS === 'web') {
+        window.alert('Please select your skill level');
+      } else {
+        Alert.alert('Required', 'Please select your skill level');
+      }
       return;
     }
 
     if (!gender) {
-      Alert.alert('Required', 'Please select your gender');
+      if (Platform.OS === 'web') {
+        window.alert('Please select your gender');
+      } else {
+        Alert.alert('Required', 'Please select your gender');
+      }
       return;
     }
 
     if (goals.length === 0) {
-      Alert.alert('Required', 'Please select at least one goal');
+      if (Platform.OS === 'web') {
+        window.alert('Please select at least one goal');
+      } else {
+        Alert.alert('Required', 'Please select at least one goal');
+      }
       return;
     }
 
@@ -115,10 +133,26 @@ export const OnboardingScreen: React.FC = () => {
 
       await refreshUser();
       console.log('OnboardingScreen: User refreshed successfully');
-      Alert.alert('Success', 'Profile updated successfully!');
+      
+      // Mark onboarding as complete
+      markOnboardingComplete();
+      
+      // Show success message
+      if (Platform.OS === 'web') {
+        window.alert('🎉 Profile completed successfully! Welcome to RepSetGo!');
+      } else {
+        Alert.alert('Success', 'Profile completed successfully! Welcome to RepSetGo!');
+      }
+      
+      // Navigate will happen automatically due to needsOnboarding becoming false
+      console.log('OnboardingScreen: Navigation will redirect to app automatically');
     } catch (error) {
       console.error('OnboardingScreen: Error updating profile:', error);
-      Alert.alert('Error', 'Failed to update profile');
+      if (Platform.OS === 'web') {
+        window.alert('Failed to update profile. Please try again.');
+      } else {
+        Alert.alert('Error', 'Failed to update profile. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -140,7 +174,7 @@ export const OnboardingScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.title}>Welcome to RepSetGo!</Text>
         <Text style={styles.subtitle}>
-          Let's personalize your experience
+          Just a few more steps to personalize your experience
         </Text>
 
         {/* Step 1: Skill Level */}

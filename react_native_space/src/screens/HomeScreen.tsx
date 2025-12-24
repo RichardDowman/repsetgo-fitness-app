@@ -24,7 +24,7 @@ type HomeScreenNavigationProp = CompositeNavigationProp<
 >;
 
 export const HomeScreen: React.FC = () => {
-  const { user } = useAuth();
+  const { user, isFirstTimeUser } = useAuth();
   const navigation = useNavigation<HomeScreenNavigationProp>();
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,7 +105,9 @@ export const HomeScreen: React.FC = () => {
         }
       >
         <View style={styles.header}>
-          <Text style={styles.welcomeText}>Welcome back,</Text>
+          <Text style={styles.welcomeText}>
+            {isFirstTimeUser ? 'Welcome to RepSetGo,' : 'Welcome back,'}
+          </Text>
           <Text style={styles.nameText}>{user?.name || 'Champion'}!</Text>
         </View>
 

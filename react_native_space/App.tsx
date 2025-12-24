@@ -117,16 +117,17 @@ const AppTabsNavigator = () => {
 
 // Root Stack Navigator
 const RootNavigator = () => {
-  const { isAuthenticated, isLoading, user } = useAuth();
+  const { isAuthenticated, isLoading, user, needsOnboarding } = useAuth();
 
   // Log authentication state changes
   React.useEffect(() => {
     console.log('RootNavigator: Auth state changed ->', { 
       isAuthenticated, 
       isLoading, 
-      userEmail: user?.email || 'null' 
+      userEmail: user?.email || 'null',
+      needsOnboarding 
     });
-  }, [isAuthenticated, isLoading, user]);
+  }, [isAuthenticated, isLoading, user, needsOnboarding]);
 
   if (isLoading) {
     return (
@@ -136,7 +137,7 @@ const RootNavigator = () => {
     );
   }
 
-  console.log('RootNavigator: Rendering with isAuthenticated =', isAuthenticated);
+  console.log('RootNavigator: Rendering with isAuthenticated =', isAuthenticated, 'needsOnboarding =', needsOnboarding);
 
   return (
     <RootStack.Navigator screenOptions={{ headerShown: true }}>
@@ -145,6 +146,15 @@ const RootNavigator = () => {
           name="Auth"
           component={AuthNavigator}
           options={{ headerShown: false }}
+        />
+      ) : needsOnboarding ? (
+        // Show onboarding first if profile is incomplete
+        <RootStack.Screen
+          name="Onboarding"
+          component={OnboardingScreen}
+          options={{
+            headerShown: false, // Hide header for onboarding
+          }}
         />
       ) : (
         <>
