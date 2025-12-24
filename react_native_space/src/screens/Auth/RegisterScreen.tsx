@@ -31,30 +31,67 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleRegister = async () => {
     if (!name || !email || !password || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields');
+      const message = 'Please fill in all fields';
+      if (Platform.OS === 'web') {
+        window.alert(message);
+      } else {
+        Alert.alert('Error', message);
+      }
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
+      const message = 'Passwords do not match';
+      if (Platform.OS === 'web') {
+        window.alert(message);
+      } else {
+        Alert.alert('Error', message);
+      }
       return;
     }
 
     if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters');
+      const message = 'Password must be at least 6 characters';
+      if (Platform.OS === 'web') {
+        window.alert(message);
+      } else {
+        Alert.alert('Error', message);
+      }
       return;
     }
 
     setLoading(true);
     try {
       await register(email, password, name);
-      Alert.alert('Success', 'Account created successfully!');
+      const successMsg = 'Account created successfully!';
+      if (Platform.OS === 'web') {
+        window.alert(successMsg);
+      } else {
+        Alert.alert('Success', successMsg);
+      }
     } catch (error: any) {
       console.error('Registration error:', error);
-      Alert.alert(
-        'Registration Failed',
-        error.response?.data?.message || error.message || 'Could not create account'
-      );
+      
+      // Extract error message
+      let errorMessage = 'Could not create account';
+      if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      // Show user-friendly message for 409 Conflict
+      if (error.response?.status === 409) {
+        errorMessage = 'This email is already registered. Please use a different email or try logging in.';
+      }
+      
+      console.log('Showing error to user:', errorMessage);
+      
+      if (Platform.OS === 'web') {
+        window.alert('Registration Failed: ' + errorMessage);
+      } else {
+        Alert.alert('Registration Failed', errorMessage);
+      }
     } finally {
       setLoading(false);
     }
