@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REPSPT Admin - Dashboard</title>
+    <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>REPSPT</h2>
+            <p>Admin Panel</p>
+        </div>
+        <nav>
+            <a href="/admin/dashboard.html" class="active">📊 Dashboard</a>
+            <a href="/admin/videos.html">🎥 Videos</a>
+            <a href="/admin/users.html">👥 Users</a>
+            <a href="#" id="logoutBtn">🚪 Logout</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Dashboard</h1>
+            <div class="user-info">
+                <span id="adminName"></span>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalUsers">-</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎥</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalVideos">-</div>
+                    <div class="stat-label">Total Videos</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Activity</h2>
+            <div id="recentActivity" class="activity-list">
+                <p class="loading">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/admin/app.js"></script>
+    <script>
+        checkAuth();
+        document.getElementById('adminName').textContent = localStorage.getItem('adminName');
+
+        async function loadDashboard() {
+            try {
+                const data = await apiRequest('/pt-admin/dashboard');
+                
+                document.getElementById('totalUsers').textContent = data.totalUsers;
+                document.getElementById('totalVideos').textContent = data.totalVideos;
+
+                const activityList = document.getElementById('recentActivity');
+                if (data.recentActivity.length === 0) {
+                    activityList.innerHTML = '<p class="empty">No recent activity</p>';
+                } else {
+                    activityList.innerHTML = data.recentActivity.map(activity => `
+                        <div class="activity-item">
+                            <div>
+                                <strong>${activity.userName}</strong> - ${activity.details}
+                            </div>
+                            <div class="activity-time">${formatDate(activity.timestamp)}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                showError('Failed to load dashboard data');
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

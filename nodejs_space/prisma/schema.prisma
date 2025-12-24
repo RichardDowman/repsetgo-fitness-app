@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id            String      @id @default(uuid())
+  email         String      @unique
+  password_hash String
+  name          String
+  created_at    DateTime    @default(now())
+  workouts      workouts[]
+  progress      progress[]
+}
+
+model workouts {
+  id           String      @id @default(uuid())
+  user_id      String
+  workout_name String
+  date         DateTime
+  body_weight  Float
+  duration     Int
+  notes        String?
+  created_at   DateTime    @default(now())
+  user         users       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  exercises    exercises[]
+
+  @@index([user_id])
+  @@index([date])
+}
+
+model exercises {
+  id            String   @id @default(uuid())
+  workout_id    String
+  exercise_name String
+  sets          Json
+  is_pb         Boolean  @default(false)
+  workout       workouts @relation(fields: [workout_id], references: [id], onDelete: Cascade)
+
+  @@index([workout_id])
+}
+
+model progress {
+  id         String   @id @default(uuid())
+  user_id    String
+  weight     Float
+  date       DateTime
+  created_at DateTime @default(now())
+  user       users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([date])
+}
+
+model videos {
+  id            String     @id @default(uuid())
+  title         String
+  description   String
+  video_url     String
+  thumbnail_url String
+  uploaded_by   String
+  created_at    DateTime   @default(now())
+  pt_admin      pt_admins  @relation(fields: [uploaded_by], references: [id])
+
+  @@index([created_at])
+}
+
+model pt_admins {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password_hash String
+  name          String
+  created_at    DateTime @default(now())
+  videos        videos[]
+}

@@ -1,0 +1,37 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
+import { WorkoutsModule } from './workouts/workouts.module';
+import { ProgressModule } from './progress/progress.module';
+import { VideosModule } from './videos/videos.module';
+import { PtAdminModule } from './pt-admin/pt-admin.module';
+import { AdminPanelModule } from './admin-panel/admin-panel.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    ServeStaticModule.forRoot(
+      {
+        rootPath: join(process.cwd(), 'uploads'),
+        serveRoot: '/uploads',
+      },
+      {
+        rootPath: join(process.cwd(), 'src', 'admin-panel', 'public'),
+        serveRoot: '/admin',
+      },
+    ),
+    PrismaModule,
+    AuthModule,
+    WorkoutsModule,
+    ProgressModule,
+    VideosModule,
+    PtAdminModule,
+    AdminPanelModule,
+  ],
+})
+export class AppModule {}
