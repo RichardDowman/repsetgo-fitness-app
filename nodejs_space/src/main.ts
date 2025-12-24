@@ -10,10 +10,15 @@ async function bootstrap() {
 
   // Enable CORS for mobile app
   app.enableCors({
-    origin: '*',
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    origin: true, // Allow all origins in development
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+    exposedHeaders: ['Content-Range', 'X-Content-Range'],
+    maxAge: 3600,
   });
+  
+  logger.log('✅ CORS enabled for all origins');
 
   // Global validation pipe
   app.useGlobalPipes(

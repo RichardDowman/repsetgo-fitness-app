@@ -68,6 +68,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
               outlineColor={COLORS.border}
               activeOutlineColor={COLORS.primary}
+              textColor={COLORS.text}
             />
 
             <TextInput
@@ -85,6 +86,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
               outlineColor={COLORS.border}
               activeOutlineColor={COLORS.primary}
+              textColor={COLORS.text}
             />
 
             <Button
