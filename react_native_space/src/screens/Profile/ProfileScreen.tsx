@@ -167,6 +167,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   card: {
+    backgroundColor: COLORS.white,
     borderRadius: 12,
     marginBottom: 16,
   },

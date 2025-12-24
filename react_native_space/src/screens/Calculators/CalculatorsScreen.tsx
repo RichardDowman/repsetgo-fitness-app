@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../../constants/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
+import { StrengthIcon, FireIcon, ProteinIcon } from '../../components/CalculatorIcons';
 
 type CalculatorsScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -20,19 +21,19 @@ export const CalculatorsScreen: React.FC<Props> = ({ navigation }) => {
     {
       title: '1-Rep Max',
       description: 'Calculate your one-rep maximum',
-      icon: '💪',
+      IconComponent: StrengthIcon,
       screen: 'OneRepMax' as const,
     },
     {
       title: 'TDEE',
       description: 'Total Daily Energy Expenditure',
-      icon: '🔥',
+      IconComponent: FireIcon,
       screen: 'TDEE' as const,
     },
     {
       title: 'Protein',
       description: 'Daily protein requirements',
-      icon: '🍗',
+      IconComponent: ProteinIcon,
       screen: 'Protein' as const,
     },
   ];
@@ -51,7 +52,7 @@ export const CalculatorsScreen: React.FC<Props> = ({ navigation }) => {
             <Card style={styles.card}>
               <Card.Content style={styles.cardContent}>
                 <View style={styles.iconContainer}>
-                  <Text style={styles.icon}>{calc.icon}</Text>
+                  <calc.IconComponent color={COLORS.primary} size={28} />
                 </View>
                 <View style={styles.textContainer}>
                   <Text style={styles.cardTitle}>{calc.title}</Text>

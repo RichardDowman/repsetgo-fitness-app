@@ -64,25 +64,42 @@ export const ProgressScreen: React.FC = () => {
   };
 
   const handleAddProgress = async () => {
+    console.log('handleAddProgress called');
     const weight = parseFloat(newWeight);
+    console.log('Parsed weight:', weight);
+    
     if (!weight || weight <= 0) {
+      console.log('Validation failed: invalid weight');
       Alert.alert('Error', 'Please enter a valid weight');
       return;
     }
 
     setSubmitting(true);
     try {
-      await apiService.createProgress({
+      const data = {
         weight,
         date: newDate.toISOString(),
-      });
+      };
+      console.log('Sending progress data:', data);
+      
+      const result = await apiService.createProgress(data);
+      console.log('Progress created successfully:', result);
+      
       setNewWeight('');
       setNewDate(new Date());
       setShowAddForm(false);
       loadProgress();
       Alert.alert('Success', 'Weight entry added!');
-    } catch (error) {
-      Alert.alert('Error', 'Failed to add weight entry');
+    } catch (error: any) {
+      console.error('Error adding progress:', error);
+      console.error('Error response:', error.response?.data);
+      console.error('Error status:', error.response?.status);
+      
+      const errorMessage = error.response?.data?.message 
+        || error.message 
+        || 'Failed to add weight entry';
+      
+      Alert.alert('Error', errorMessage);
     } finally {
       setSubmitting(false);
     }
@@ -301,6 +318,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   card: {
+    backgroundColor: COLORS.white,
     borderRadius: 12,
     marginBottom: 16,
   },

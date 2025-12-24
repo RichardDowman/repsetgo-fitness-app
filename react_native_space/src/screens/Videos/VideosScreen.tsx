@@ -73,7 +73,12 @@ export const VideosScreen: React.FC = () => {
             />
           ) : (
             <View style={styles.placeholderThumbnail}>
-              <Text style={styles.placeholderText}>🎥</Text>
+              <View style={styles.playIconContainer}>
+                {/* Play icon in placeholder */}
+                <View style={styles.playButton}>
+                  <View style={styles.playTriangle} />
+                </View>
+              </View>
             </View>
           )}
           <Card.Content style={styles.cardContent}>
@@ -137,18 +142,50 @@ const styles = StyleSheet.create({
   card: {
     marginBottom: 16,
     borderRadius: 12,
+    backgroundColor: COLORS.white,
   },
   thumbnail: {
     height: 200,
   },
   placeholderThumbnail: {
     height: 200,
-    backgroundColor: COLORS.border,
+    backgroundColor: COLORS.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  placeholderText: {
-    fontSize: 64,
+  playIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  playButton: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: COLORS.accent,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  playTriangle: {
+    width: 0,
+    height: 0,
+    marginLeft: 4,
+    borderLeftWidth: 20,
+    borderRightWidth: 0,
+    borderTopWidth: 12,
+    borderBottomWidth: 12,
+    borderLeftColor: COLORS.white,
+    borderRightColor: 'transparent',
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
   },
   cardContent: {
     paddingTop: 12,
