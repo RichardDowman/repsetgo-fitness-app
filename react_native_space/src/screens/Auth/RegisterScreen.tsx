@@ -7,7 +7,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { TextInput, Button, Text, Card } from 'react-native-paper';
+import { TextInput, Button, Text } from 'react-native-paper';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -48,10 +48,12 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     setLoading(true);
     try {
       await register(email, password, name);
+      Alert.alert('Success', 'Account created successfully!');
     } catch (error: any) {
+      console.error('Registration error:', error);
       Alert.alert(
         'Registration Failed',
-        error.response?.data?.message || 'Could not create account'
+        error.response?.data?.message || error.message || 'Could not create account'
       );
     } finally {
       setLoading(false);
@@ -64,13 +66,15 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Card style={styles.card}>
-          <Card.Content>
+        <View style={styles.content}>
+          <View style={styles.header}>
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>Join RepSetGo today</Text>
+          </View>
 
+          <View style={styles.form}>
             <TextInput
-              label="Name"
+              label="Full Name"
               value={name}
               onChangeText={setName}
               mode="outlined"
@@ -133,6 +137,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               disabled={loading}
               style={styles.button}
               buttonColor={COLORS.accent}
+              labelStyle={styles.buttonLabel}
             >
               Register
             </Button>
@@ -142,11 +147,12 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               onPress={() => navigation.navigate('Login')}
               style={styles.linkButton}
               textColor={COLORS.primary}
+              labelStyle={styles.linkLabel}
             >
               Already have an account? Login
             </Button>
-          </Card.Content>
-        </Card>
+          </View>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -155,28 +161,34 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.white,
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 20,
+    padding: 24,
   },
-  card: {
-    borderRadius: 12,
+  content: {
+    width: '100%',
+    maxWidth: 500,
+    alignSelf: 'center',
+  },
+  header: {
+    marginBottom: 32,
+    alignItems: 'center',
   },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 'bold',
     color: COLORS.primary,
-    textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
     color: COLORS.textLight,
-    textAlign: 'center',
-    marginBottom: 24,
+  },
+  form: {
+    width: '100%',
   },
   input: {
     marginBottom: 16,
@@ -184,9 +196,17 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: 8,
-    paddingVertical: 6,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  buttonLabel: {
+    fontSize: 16,
+    fontWeight: '600',
   },
   linkButton: {
-    marginTop: 8,
+    marginTop: 16,
+  },
+  linkLabel: {
+    fontSize: 14,
   },
 });
