@@ -8,27 +8,28 @@ datasource db {
 }
 
 model users {
-  id                  String                @id @default(uuid())
-  email               String                @unique
-  password_hash       String
-  name                String
-  skill_level         String?               // beginner, intermediate, advanced
-  gender              String?               // male, female, other, prefer_not_to_say
-  goals               String[]              @default([]) // weight_loss, muscle_gain, strength, endurance, sport_specific, rehabilitation
-  tags                String[]              @default([]) // wheelchair, injury_recovery, pregnancy, senior, etc.
-  sport               String?               // football, basketball, running, etc.
+  id                    String                @id @default(uuid())
+  email                 String                @unique
+  password_hash         String
+  name                  String
+  skill_level           String?               // beginner, intermediate, advanced
+  gender                String?               // male, female, other, prefer_not_to_say
+  goals                 String[]              @default([]) // weight_loss, muscle_gain, strength, endurance, sport_specific, rehabilitation
+  tags                  String[]              @default([]) // wheelchair, injury_recovery, pregnancy, senior, etc.
+  sport                 String?               // football, basketball, running, etc.
+  onboarding_completed  Boolean               @default(false) // Whether user completed onboarding
   
   // Phase 2A - Workout Enhancement
-  rest_timer_default  Int                   @default(90) // Default rest time in seconds
-  current_streak      Int                   @default(0)  // Current consecutive workout days
-  longest_streak      Int                   @default(0)  // Longest streak ever
-  last_workout_date   DateTime?             // Last workout date for streak calculation
+  rest_timer_default    Int                   @default(90) // Default rest time in seconds
+  current_streak        Int                   @default(0)  // Current consecutive workout days
+  longest_streak        Int                   @default(0)  // Longest streak ever
+  last_workout_date     DateTime?             // Last workout date for streak calculation
   
   // Phase 2C - Goals
-  weekly_workout_goal Int                   @default(3)  // Goal workouts per week
-  notifications_enabled Boolean             @default(true)
+  weekly_workout_goal   Int                   @default(3)  // Goal workouts per week
+  notifications_enabled Boolean               @default(true)
   
-  created_at          DateTime              @default(now())
+  created_at            DateTime              @default(now())
   workouts            workouts[]
   progress            progress[]
   templates           workout_templates[]

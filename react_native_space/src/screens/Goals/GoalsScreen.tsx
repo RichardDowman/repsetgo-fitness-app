@@ -41,7 +41,7 @@ export const GoalsScreen: React.FC = () => {
     setSaving(true);
     try {
       const goal = parseInt(weeklyGoal) || 3;
-      await apiService.updateProfile(user.name);
+      await apiService.updateProfile({ weekly_workout_goal: goal });
       loadUser();
       alert('Goal updated successfully!');
     } catch (error) {

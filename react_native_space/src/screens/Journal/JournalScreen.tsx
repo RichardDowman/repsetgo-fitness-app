@@ -55,15 +55,13 @@ export const JournalScreen: React.FC = () => {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = String(date.getFullYear()).slice(-2);
+    const day = String(date.getDate());
     
     return {
       dayName: days[date.getDay()],
-      dateStr: `${day}/${month}/${year}`,
+      dateNumber: day,
     };
   };
 
@@ -109,7 +107,7 @@ export const JournalScreen: React.FC = () => {
         <View style={styles.workoutHeader}>
           <View style={styles.dateBox}>
             <Text style={styles.dateDay}>{dateInfo.dayName}</Text>
-            <Text style={styles.dateNumber}>{dateInfo.dateStr}</Text>
+            <Text style={styles.dateNumber}>{dateInfo.dateNumber}</Text>
           </View>
           
           <View style={styles.workoutInfo}>

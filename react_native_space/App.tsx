@@ -3,12 +3,25 @@ import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { PaperProvider } from 'react-native-paper';
+import { PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { COLORS } from './src/constants/colors';
 import { View, ActivityIndicator } from 'react-native';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+
+// Custom theme for react-native-paper
+const theme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: COLORS.primary,
+    accent: COLORS.accent,
+    error: COLORS.error,
+    onSurface: COLORS.text, // Text color on surfaces
+    onSurfaceVariant: COLORS.text, // Input text color
+  },
+};
 import { HomeIcon, JournalIcon, ProgressIcon, VideosIcon, ProfileIcon } from './src/components/TabIcons';
 
 // Import screens
@@ -318,7 +331,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <SafeAreaProvider>
-        <PaperProvider>
+        <PaperProvider theme={theme}>
           <AuthProvider>
             <NavigationContainer ref={navigationRef}>
               <RootNavigator navigationRef={navigationRef} />

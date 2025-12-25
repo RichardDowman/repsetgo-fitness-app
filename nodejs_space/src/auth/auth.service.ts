@@ -84,20 +84,30 @@ export class AuthService {
       id: user.id,
       email: user.email,
       name: user.name,
-      skillLevel: user.skill_level,
+      skill_level: user.skill_level,
       gender: user.gender,
       goals: user.goals,
       tags: user.tags,
       sport: user.sport,
-      createdAt: user.created_at.toISOString(),
+      onboarding_completed: user.onboarding_completed,
+      weekly_workout_goal: user.weekly_workout_goal,
+      rest_timer_default: user.rest_timer_default,
+      notifications_enabled: user.notifications_enabled,
+      current_streak: user.current_streak,
+      longest_streak: user.longest_streak,
+      last_workout_date: user.last_workout_date,
+      created_at: user.created_at.toISOString(),
     };
   }
 
   async updateProfile(userId: string, updateProfileDto: UpdateProfileDto) {
     const updateData: any = {};
     
-    if (updateProfileDto.skillLevel !== undefined) {
-      updateData.skill_level = updateProfileDto.skillLevel;
+    if (updateProfileDto.name !== undefined) {
+      updateData.name = updateProfileDto.name;
+    }
+    if (updateProfileDto.skill_level !== undefined) {
+      updateData.skill_level = updateProfileDto.skill_level;
     }
     if (updateProfileDto.gender !== undefined) {
       updateData.gender = updateProfileDto.gender;
@@ -111,6 +121,18 @@ export class AuthService {
     if (updateProfileDto.sport !== undefined) {
       updateData.sport = updateProfileDto.sport;
     }
+    if (updateProfileDto.weekly_workout_goal !== undefined) {
+      updateData.weekly_workout_goal = updateProfileDto.weekly_workout_goal;
+    }
+    if (updateProfileDto.rest_timer_default !== undefined) {
+      updateData.rest_timer_default = updateProfileDto.rest_timer_default;
+    }
+    if (updateProfileDto.notifications_enabled !== undefined) {
+      updateData.notifications_enabled = updateProfileDto.notifications_enabled;
+    }
+    if (updateProfileDto.onboarding_completed !== undefined) {
+      updateData.onboarding_completed = updateProfileDto.onboarding_completed;
+    }
 
     const user = await this.prisma.users.update({
       where: { id: userId },
@@ -121,11 +143,18 @@ export class AuthService {
       id: user.id,
       email: user.email,
       name: user.name,
-      skillLevel: user.skill_level,
+      skill_level: user.skill_level,
       gender: user.gender,
       goals: user.goals,
       tags: user.tags,
       sport: user.sport,
+      weekly_workout_goal: user.weekly_workout_goal,
+      rest_timer_default: user.rest_timer_default,
+      notifications_enabled: user.notifications_enabled,
+      onboarding_completed: user.onboarding_completed,
+      current_streak: user.current_streak,
+      longest_streak: user.longest_streak,
+      last_workout_date: user.last_workout_date,
     };
   }
 
