@@ -1,11 +1,19 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, Inject, forwardRef } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateWorkoutDto } from './dto/create-workout.dto';
 import { UpdateWorkoutDto } from './dto/update-workout.dto';
+import { PersonalRecordsService } from '../personal-records/personal-records.service';
+import { AchievementsService } from '../achievements/achievements.service';
 
 @Injectable()
 export class WorkoutsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @Inject(forwardRef(() => PersonalRecordsService))
+    private personalRecordsService: PersonalRecordsService,
+    @Inject(forwardRef(() => AchievementsService))
+    private achievementsService: AchievementsService,
+  ) {}
 
   async create(userId: string, createWorkoutDto: CreateWorkoutDto) {
     const workout = await this.prisma.workouts.create({
@@ -29,7 +37,100 @@ export class WorkoutsService {
       },
     });
 
-    return this.formatWorkout(workout);
+    // Check for Personal Records
+    const prsDetected = [];
+    for (const exercise of workout.exercises) {
+      const sets = exercise.sets as any[];
+      for (const set of sets) {
+        if (set.weight && set.reps) {
+          const prResult = await this.personalRecordsService.checkAndCreatePR(
+            userId,
+            exercise.exercise_name,
+            parseFloat(set.weight),
+            parseInt(set.reps),
+            workout.id,
+          );
+          if (prResult.isNewPR) {
+            prsDetected.push({
+              exercise: exercise.exercise_name,
+              type: prResult.prType,
+              previousValue: prResult.previousValue,
+            });
+          }
+        }
+      }
+    }
+
+    // Update streak
+    await this.updateUserStreak(userId, new Date(createWorkoutDto.date));
+
+    // Check for new achievements
+    const newAchievements = await this.achievementsService.checkAndUnlockAchievements(userId);
+
+    const formattedWorkout = this.formatWorkout(workout);
+    
+    return {
+      ...formattedWorkout,
+      prsDetected,
+      newAchievements: newAchievements.map((a) => a.achievement),
+    };
+  }
+
+  private async updateUserStreak(userId: string, workoutDate: Date) {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) return;
+
+    const today = new Date(workoutDate);
+    today.setHours(0, 0, 0, 0);
+
+    const lastWorkout = user.last_workout_date
+      ? new Date(user.last_workout_date)
+      : null;
+
+    if (lastWorkout) {
+      lastWorkout.setHours(0, 0, 0, 0);
+      const daysDiff = Math.floor(
+        (today.getTime() - lastWorkout.getTime()) / (1000 * 60 * 60 * 24),
+      );
+
+      if (daysDiff === 0) {
+        // Same day, no streak change
+        return;
+      } else if (daysDiff === 1) {
+        // Consecutive day, increase streak
+        const newStreak = user.current_streak + 1;
+        await this.prisma.users.update({
+          where: { id: userId },
+          data: {
+            current_streak: newStreak,
+            longest_streak: Math.max(newStreak, user.longest_streak),
+            last_workout_date: today,
+          },
+        });
+      } else {
+        // Streak broken, reset to 1
+        await this.prisma.users.update({
+          where: { id: userId },
+          data: {
+            current_streak: 1,
+            last_workout_date: today,
+          },
+        });
+      }
+    } else {
+      // First workout
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          current_streak: 1,
+          longest_streak: 1,
+          last_workout_date: today,
+        },
+      });
+    }
   }
 
   async findAll(userId: string, page: number = 1, limit: number = 20) {

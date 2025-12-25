@@ -11,6 +11,13 @@ import { PtAdminModule } from './pt-admin/pt-admin.module';
 import { AdminPanelModule } from './admin-panel/admin-panel.module';
 import { TemplatesModule } from './templates/templates.module';
 import { RepsetgoWorkoutsModule } from './repsetgo-workouts/repsetgo-workouts.module';
+// Phase 2A modules
+import { PersonalRecordsModule } from './personal-records/personal-records.module';
+// Phase 2B modules
+import { BodyMeasurementsModule } from './body-measurements/body-measurements.module';
+// Phase 2C modules
+import { AchievementsModule } from './achievements/achievements.module';
+import { WorkoutProgramsModule } from './workout-programs/workout-programs.module';
 
 @Module({
   imports: [
@@ -36,6 +43,11 @@ import { RepsetgoWorkoutsModule } from './repsetgo-workouts/repsetgo-workouts.mo
     AdminPanelModule,
     TemplatesModule,
     RepsetgoWorkoutsModule,
+    // Phase 2 modules
+    PersonalRecordsModule,
+    BodyMeasurementsModule,
+    AchievementsModule,
+    WorkoutProgramsModule,
   ],
 })
 export class AppModule {}

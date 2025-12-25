@@ -8,19 +8,36 @@ datasource db {
 }
 
 model users {
-  id            String      @id @default(uuid())
-  email         String      @unique
-  password_hash String
-  name          String
-  skill_level   String?     // beginner, intermediate, advanced
-  gender        String?     // male, female, other, prefer_not_to_say
-  goals         String[]    @default([]) // weight_loss, muscle_gain, strength, endurance, sport_specific, rehabilitation
-  tags          String[]    @default([]) // wheelchair, injury_recovery, pregnancy, senior, etc.
-  sport         String?     // football, basketball, running, etc.
-  created_at    DateTime    @default(now())
-  workouts      workouts[]
-  progress      progress[]
-  templates     workout_templates[]
+  id                  String                @id @default(uuid())
+  email               String                @unique
+  password_hash       String
+  name                String
+  skill_level         String?               // beginner, intermediate, advanced
+  gender              String?               // male, female, other, prefer_not_to_say
+  goals               String[]              @default([]) // weight_loss, muscle_gain, strength, endurance, sport_specific, rehabilitation
+  tags                String[]              @default([]) // wheelchair, injury_recovery, pregnancy, senior, etc.
+  sport               String?               // football, basketball, running, etc.
+  
+  // Phase 2A - Workout Enhancement
+  rest_timer_default  Int                   @default(90) // Default rest time in seconds
+  current_streak      Int                   @default(0)  // Current consecutive workout days
+  longest_streak      Int                   @default(0)  // Longest streak ever
+  last_workout_date   DateTime?             // Last workout date for streak calculation
+  
+  // Phase 2C - Goals
+  weekly_workout_goal Int                   @default(3)  // Goal workouts per week
+  notifications_enabled Boolean             @default(true)
+  
+  created_at          DateTime              @default(now())
+  workouts            workouts[]
+  progress            progress[]
+  templates           workout_templates[]
+  body_measurements   body_measurements[]
+  progress_photos     progress_photos[]
+  personal_records    personal_records[]
+  user_achievements   user_achievements[]
+  workout_reminders   workout_reminders[]
+  program_assignments program_assignments[]
 }
 
 model workouts {
@@ -43,7 +60,9 @@ model exercises {
   id            String   @id @default(uuid())
   workout_id    String
   exercise_name String
-  sets          Json
+  sets          Json     // Array of {weight, reps, rpe, notes, setType: 'standard'|'warmup'|'dropset'|'restpause'|'cluster'|'myoreps'|'amrap'}
+  set_type      String   @default("standard") // standard, superset, giant_set
+  superset_group Int?    // Groups exercises in a superset
   is_pb         Boolean  @default(false)
   workout       workouts @relation(fields: [workout_id], references: [id], onDelete: Cascade)
 
@@ -113,4 +132,136 @@ model repsetgo_workouts {
 
   @@index([difficulty])
   @@index([created_at])
+}
+
+// Phase 2A - Personal Records
+model personal_records {
+  id            String   @id @default(uuid())
+  user_id       String
+  exercise_name String
+  record_type   String   // one_rep_max, max_weight, max_reps, max_volume
+  value         Float
+  reps          Int?     // For context
+  date          DateTime
+  workout_id    String?  // Reference to the workout where PR was achieved
+  created_at    DateTime @default(now())
+  user          users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([exercise_name])
+  @@index([date])
+}
+
+// Phase 2B - Body Measurements
+model body_measurements {
+  id         String   @id @default(uuid())
+  user_id    String
+  date       DateTime
+  weight     Float?
+  chest      Float?
+  waist      Float?
+  hips       Float?
+  left_arm   Float?
+  right_arm  Float?
+  left_thigh Float?
+  right_thigh Float?
+  left_calf  Float?
+  right_calf Float?
+  shoulders  Float?
+  neck       Float?
+  notes      String?
+  created_at DateTime @default(now())
+  user       users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([date])
+}
+
+// Phase 2B - Progress Photos
+model progress_photos {
+  id         String   @id @default(uuid())
+  user_id    String
+  photo_url  String
+  photo_type String   // front, back, side, custom
+  date       DateTime
+  notes      String?
+  created_at DateTime @default(now())
+  user       users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([date])
+}
+
+// Phase 2C - Achievements
+model achievements {
+  id              String              @id @default(uuid())
+  name            String
+  description     String
+  badge_icon      String              // SVG icon name or URL
+  category        String              // workout_count, streak, pr, volume, consistency
+  requirement     Json                // Criteria to unlock {type: string, value: number}
+  points          Int                 @default(0)
+  created_at      DateTime            @default(now())
+  user_achievements user_achievements[]
+}
+
+// Phase 2C - User Achievements (Join table)
+model user_achievements {
+  id             String       @id @default(uuid())
+  user_id        String
+  achievement_id String
+  unlocked_at    DateTime     @default(now())
+  user           users        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  achievement    achievements @relation(fields: [achievement_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, achievement_id])
+  @@index([user_id])
+}
+
+// Phase 2C - Workout Reminders
+model workout_reminders {
+  id            String   @id @default(uuid())
+  user_id       String
+  day_of_week   Int      // 0 = Sunday, 6 = Saturday
+  time          String   // HH:MM format
+  enabled       Boolean  @default(true)
+  message       String?
+  created_at    DateTime @default(now())
+  user          users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+}
+
+// Phase 2C - Workout Programs
+model workout_programs {
+  id              String                @id @default(uuid())
+  name            String
+  description     String
+  duration_weeks  Int
+  difficulty      String                // beginner, intermediate, advanced
+  goal            String                // strength, muscle_gain, weight_loss, endurance
+  workouts_per_week Int
+  program_weeks   Json                  // Array of weeks, each with workouts
+  created_by      String?
+  created_at      DateTime              @default(now())
+  assignments     program_assignments[]
+
+  @@index([difficulty])
+  @@index([created_at])
+}
+
+// Phase 2C - Program Assignments (User enrollments)
+model program_assignments {
+  id          String           @id @default(uuid())
+  user_id     String
+  program_id  String
+  started_at  DateTime         @default(now())
+  current_week Int             @default(1)
+  current_day Int              @default(1)
+  completed   Boolean          @default(false)
+  user        users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  program     workout_programs @relation(fields: [program_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([program_id])
 }

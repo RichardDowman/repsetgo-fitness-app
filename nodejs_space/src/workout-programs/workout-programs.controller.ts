@@ -1,0 +1,62 @@
+import { Controller, Get, Post, Body, Param, UseGuards, Query, Patch } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { GetUser } from '../auth/decorators/get-user.decorator';
+import { WorkoutProgramsService } from './workout-programs.service';
+
+@ApiTags('workout-programs')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('workout-programs')
+export class WorkoutProgramsController {
+  constructor(private workoutProgramsService: WorkoutProgramsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Get all workout programs' })
+  async findAll(
+    @Query('difficulty') difficulty?: string,
+    @Query('goal') goal?: string,
+  ) {
+    return this.workoutProgramsService.findAll(difficulty, goal);
+  }
+
+  @Get('user')
+  @ApiOperation({ summary: 'Get user enrolled programs' })
+  async getUserPrograms(@GetUser('sub') userId: string) {
+    return this.workoutProgramsService.getUserPrograms(userId);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get program details' })
+  async findOne(@Param('id') id: string) {
+    return this.workoutProgramsService.findOne(id);
+  }
+
+  @Post(':id/enroll')
+  @ApiOperation({ summary: 'Enroll in a program' })
+  async enroll(
+    @GetUser('sub') userId: string,
+    @Param('id') programId: string,
+  ) {
+    return this.workoutProgramsService.enrollUser(userId, programId);
+  }
+
+  @Patch('assignment/:id/progress')
+  @ApiOperation({ summary: 'Update program progress' })
+  async updateProgress(
+    @GetUser('sub') userId: string,
+    @Param('id') assignmentId: string,
+    @Body() body: { week: number; day: number },
+  ) {
+    return this.workoutProgramsService.updateProgress(assignmentId, userId, body.week, body.day);
+  }
+
+  @Post('assignment/:id/complete')
+  @ApiOperation({ summary: 'Mark program as completed' })
+  async complete(
+    @GetUser('sub') userId: string,
+    @Param('id') assignmentId: string,
+  ) {
+    return this.workoutProgramsService.completeProgram(assignmentId, userId);
+  }
+}

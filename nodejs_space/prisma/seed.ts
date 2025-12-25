@@ -150,6 +150,154 @@ async function main() {
     },
   });
 
+  // Seed achievements for Phase 2C
+  console.log('Seeding achievements...');
+  
+  const achievements = [
+    {
+      name: 'First Workout',
+      description: 'Complete your first workout',
+      badge_icon: 'trophy',
+      category: 'workout_count',
+      requirement: { type: 'workout_count', value: 1 },
+      points: 10,
+    },
+    {
+      name: '10 Workouts',
+      description: 'Complete 10 workouts',
+      badge_icon: 'star',
+      category: 'workout_count',
+      requirement: { type: 'workout_count', value: 10 },
+      points: 50,
+    },
+    {
+      name: '50 Workouts',
+      description: 'Complete 50 workouts',
+      badge_icon: 'fire',
+      category: 'workout_count',
+      requirement: { type: 'workout_count', value: 50 },
+      points: 100,
+    },
+    {
+      name: '100 Workouts',
+      description: 'Complete 100 workouts - Elite status!',
+      badge_icon: 'crown',
+      category: 'workout_count',
+      requirement: { type: 'workout_count', value: 100 },
+      points: 250,
+    },
+    {
+      name: '7 Day Streak',
+      description: 'Work out 7 days in a row',
+      badge_icon: 'flame',
+      category: 'streak',
+      requirement: { type: 'streak', value: 7 },
+      points: 75,
+    },
+    {
+      name: '30 Day Streak',
+      description: 'Work out 30 days in a row - Unstoppable!',
+      badge_icon: 'lightning',
+      category: 'streak',
+      requirement: { type: 'streak', value: 30 },
+      points: 200,
+    },
+    {
+      name: 'First PR',
+      description: 'Set your first personal record',
+      badge_icon: 'medal',
+      category: 'pr',
+      requirement: { type: 'pr_count', value: 1 },
+      points: 25,
+    },
+    {
+      name: '10 PRs',
+      description: 'Set 10 personal records',
+      badge_icon: 'award',
+      category: 'pr',
+      requirement: { type: 'pr_count', value: 10 },
+      points: 100,
+    },
+    {
+      name: 'Volume King',
+      description: 'Lift 10,000 kg total volume in one workout',
+      badge_icon: 'weight',
+      category: 'volume',
+      requirement: { type: 'single_workout_volume', value: 10000 },
+      points: 150,
+    },
+    {
+      name: 'Consistent Athlete',
+      description: 'Work out at least 3 times per week for 4 weeks',
+      badge_icon: 'calendar',
+      category: 'consistency',
+      requirement: { type: 'weekly_consistency', weeks: 4, min_per_week: 3 },
+      points: 100,
+    },
+  ];
+
+  for (const achievement of achievements) {
+    await prisma.achievements.create({
+      data: achievement,
+    });
+  }
+
+  console.log(`Seeded ${achievements.length} achievements`);
+
+  // Seed a sample workout program for Phase 2C
+  console.log('Seeding sample workout program...');
+  
+  await prisma.workout_programs.create({
+    data: {
+      name: '12-Week Beginner Strength Program',
+      description: 'Perfect for those new to strength training. Build a solid foundation with progressive overload.',
+      duration_weeks: 12,
+      difficulty: 'beginner',
+      goal: 'strength',
+      workouts_per_week: 3,
+      program_weeks: [
+        {
+          week: 1,
+          workouts: [
+            {
+              day: 1,
+              name: 'Full Body A',
+              exercises: [
+                { exerciseName: 'Squat', sets: 3, reps: '8-10', category: 'legs' },
+                { exerciseName: 'Bench Press', sets: 3, reps: '8-10', category: 'chest' },
+                { exerciseName: 'Bent Over Row', sets: 3, reps: '8-10', category: 'back' },
+                { exerciseName: 'Plank', sets: 3, reps: '30s hold', category: 'core' },
+              ],
+            },
+            {
+              day: 3,
+              name: 'Full Body B',
+              exercises: [
+                { exerciseName: 'Deadlift', sets: 3, reps: '8-10', category: 'back' },
+                { exerciseName: 'Overhead Press', sets: 3, reps: '8-10', category: 'shoulders' },
+                { exerciseName: 'Leg Press', sets: 3, reps: '10-12', category: 'legs' },
+                { exerciseName: 'Pull Up', sets: 3, reps: 'AMRAP', category: 'back' },
+              ],
+            },
+            {
+              day: 5,
+              name: 'Full Body C',
+              exercises: [
+                { exerciseName: 'Front Squat', sets: 3, reps: '8-10', category: 'legs' },
+                { exerciseName: 'Incline Dumbbell Press', sets: 3, reps: '10-12', category: 'chest' },
+                { exerciseName: 'Cable Row', sets: 3, reps: '10-12', category: 'back' },
+                { exerciseName: 'Bicep Curl', sets: 3, reps: '10-12', category: 'arms' },
+              ],
+            },
+          ],
+        },
+        // Weeks 2-12 would follow similar pattern with progressive overload
+      ],
+    },
+  });
+
+  console.log('Seeded sample workout program');
+
   console.log('✅ Seed data created successfully!');
 }
 
