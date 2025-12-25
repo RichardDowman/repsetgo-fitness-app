@@ -108,7 +108,7 @@ export const GoalsScreen: React.FC = () => {
             />
 
             <Button
-              mode="contained"
+              mode="contained" textColor="white"
               onPress={handleSave}
               loading={saving}
               disabled={saving}

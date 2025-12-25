@@ -90,7 +90,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             />
 
             <Button
-              mode="contained"
+              mode="contained" textColor="white"
               onPress={handleLogin}
               loading={loading}
               disabled={loading}

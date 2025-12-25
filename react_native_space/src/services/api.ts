@@ -167,6 +167,10 @@ class ApiService {
     return response.data;
   }
 
+  async getRepSetGoWorkoutsForMe(): Promise<RepSetGoWorkout[]> {
+    return this.getRepSetGoWorkouts(true);
+  }
+
   // Personal Records endpoints
   async getPersonalRecords(): Promise<any[]> {
     const response = await this.api.get('/personal-records');
@@ -256,6 +260,11 @@ class ApiService {
       params: { type, timeframe },
     });
     console.log('ProgressScreen: Received progress response:', response.data);
+    return response.data;
+  }
+
+  async createProgress(data: any): Promise<any> {
+    const response = await this.api.post('/progress', data);
     return response.data;
   }
 

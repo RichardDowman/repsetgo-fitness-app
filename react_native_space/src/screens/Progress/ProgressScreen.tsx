@@ -312,7 +312,7 @@ export const ProgressScreen: React.FC = () => {
                   Cancel
                 </Button>
                 <Button
-                  mode="contained"
+                  mode="contained" textColor="white"
                   onPress={handleAddProgress}
                   loading={submitting}
                   disabled={submitting}

@@ -379,7 +379,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             Save as Template
           </Button>
           <Button
-            mode="contained"
+            mode="contained" textColor="white"
             onPress={handleSave}
             loading={saving}
             disabled={saving}

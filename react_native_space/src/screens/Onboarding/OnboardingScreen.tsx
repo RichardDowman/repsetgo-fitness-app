@@ -310,7 +310,7 @@ export const OnboardingScreen: React.FC = () => {
         {/* Complete Button */}
         {goals.length > 0 && (
           <Button
-            mode="contained"
+            mode="contained" textColor="white"
             onPress={handleComplete}
             loading={loading}
             disabled={loading}

@@ -97,7 +97,7 @@ export const ProgramDetailScreen: React.FC = () => {
 
         {!isEnrolled ? (
           <Button
-            mode="contained"
+            mode="contained" textColor="white"
             onPress={handleEnroll}
             loading={enrolling}
             disabled={enrolling}

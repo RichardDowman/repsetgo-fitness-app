@@ -65,7 +65,7 @@ export const OneRepMaxScreen: React.FC = () => {
               />
 
               <Button
-                mode="contained"
+                mode="contained" textColor="white"
                 onPress={calculate}
                 style={styles.button}
                 buttonColor={COLORS.accent} textColor="white"

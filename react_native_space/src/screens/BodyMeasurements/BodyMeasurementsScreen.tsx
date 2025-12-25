@@ -137,7 +137,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
 
           {!showForm ? (
             <Button
-              mode="contained"
+              mode="contained" textColor="white"
               onPress={() => setShowForm(true)}
               style={styles.addButton}
               buttonColor={COLORS.primary}
@@ -248,7 +248,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
                     Cancel
                   </Button>
                   <Button
-                    mode="contained"
+                    mode="contained" textColor="white"
                     onPress={handleSave}
                     loading={loading}
                     disabled={loading}

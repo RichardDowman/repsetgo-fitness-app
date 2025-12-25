@@ -114,7 +114,7 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
                   Start with a blank workout and add exercises as you go
                 </Text>
                 <Button
-                  mode="contained"
+                  mode="contained" textColor="white"
                   onPress={() => {
                     onSelectBlank();
                     onDismiss();

@@ -88,7 +88,7 @@ export const ProteinScreen: React.FC = () => {
               </View>
 
               <Button
-                mode="contained"
+                mode="contained" textColor="white"
                 onPress={calculate}
                 style={styles.button}
                 buttonColor={COLORS.accent} textColor="white"

@@ -123,7 +123,7 @@ export const ProfileScreen: React.FC = () => {
                     Cancel
                   </Button>
                   <Button
-                    mode="contained"
+                    mode="contained" textColor="white"
                     onPress={handleUpdateProfile}
                     loading={loading}
                     disabled={loading}
@@ -185,7 +185,7 @@ export const ProfileScreen: React.FC = () => {
         </Button>
 
         <Button
-          mode="contained"
+          mode="contained" textColor="white"
           onPress={handleLogout}
           style={styles.logoutButton}
           buttonColor={COLORS.error} textColor="white"

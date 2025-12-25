@@ -172,7 +172,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             />
 
             <Button
-              mode="contained"
+              mode="contained" textColor="white"
               onPress={handleRegister}
               loading={loading}
               disabled={loading}
