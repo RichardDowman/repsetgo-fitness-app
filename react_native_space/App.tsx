@@ -26,6 +26,14 @@ import { CalculatorsScreen } from './src/screens/Calculators/CalculatorsScreen';
 import { OneRepMaxScreen } from './src/screens/Calculators/OneRepMaxScreen';
 import { TDEEScreen } from './src/screens/Calculators/TDEEScreen';
 import { ProteinScreen } from './src/screens/Calculators/ProteinScreen';
+// Phase 2B - Progress & Analytics
+import { BodyMeasurementsScreen } from './src/screens/BodyMeasurements/BodyMeasurementsScreen';
+import { ExerciseProgressionScreen } from './src/screens/Progress/ExerciseProgressionScreen';
+// Phase 2C - Engagement & Goals
+import { AchievementsScreen } from './src/screens/Achievements/AchievementsScreen';
+import { ProgramsScreen } from './src/screens/Programs/ProgramsScreen';
+import { ProgramDetailScreen } from './src/screens/Programs/ProgramDetailScreen';
+import { GoalsScreen } from './src/screens/Goals/GoalsScreen';
 
 import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
 
@@ -232,6 +240,66 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
             component={WorkoutDetailScreen}
             options={{
               title: 'Workout Details',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="BodyMeasurements"
+            component={BodyMeasurementsScreen}
+            options={{
+              title: 'Body Measurements',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="ExerciseProgression"
+            component={ExerciseProgressionScreen}
+            options={{
+              title: 'Exercise Progression',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="Achievements"
+            component={AchievementsScreen}
+            options={{
+              title: 'Achievements',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="Programs"
+            component={ProgramsScreen}
+            options={{
+              title: 'Training Programs',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="ProgramDetail"
+            component={ProgramDetailScreen}
+            options={{
+              title: 'Program Details',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="Goals"
+            component={GoalsScreen}
+            options={{
+              title: 'Goals',
               headerStyle: { backgroundColor: COLORS.primary },
               headerTintColor: COLORS.white,
               headerTitleStyle: { fontWeight: 'bold' },

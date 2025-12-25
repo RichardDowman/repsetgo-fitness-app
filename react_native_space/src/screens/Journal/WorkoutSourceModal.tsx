@@ -27,6 +27,14 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
 
   useEffect(() => {
     if (visible) {
+      // Reset to blank tab when modal opens
+      setTab('blank');
+      setFilterMode('for-me');
+    }
+  }, [visible]);
+
+  useEffect(() => {
+    if (visible) {
       loadData();
     }
   }, [visible, tab, filterMode]);

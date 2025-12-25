@@ -30,10 +30,12 @@ export const HomeScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [sourceModalVisible, setSourceModalVisible] = useState(false);
+  const [userProfile, setUserProfile] = useState<any>(null);
 
   useFocusEffect(
     React.useCallback(() => {
       loadWorkouts();
+      loadProfile();
     }, [])
   );
 
@@ -55,6 +57,15 @@ export const HomeScreen: React.FC = () => {
     } finally {
       setLoading(false);
       setRefreshing(false);
+    }
+  };
+
+  const loadProfile = async () => {
+    try {
+      const profile = await apiService.getUserProfile();
+      setUserProfile(profile);
+    } catch (error) {
+      console.error('Error loading profile:', error);
     }
   };
 
@@ -125,6 +136,13 @@ export const HomeScreen: React.FC = () => {
               <Text style={styles.statLabel}>This Week</Text>
             </Card.Content>
           </Card>
+
+          <Card style={styles.statCard}>
+            <Card.Content>
+              <Text style={styles.statNumber}>{userProfile?.current_streak || 0}</Text>
+              <Text style={styles.statLabel}>Day Streak</Text>
+            </Card.Content>
+          </Card>
         </View>
 
         <Card style={styles.infoCard}>
@@ -148,6 +166,20 @@ export const HomeScreen: React.FC = () => {
           onPress={() => navigation.navigate('Calculators')}
         >
           <Text style={styles.actionButtonText}>Calculators</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionButton, { backgroundColor: '#f59e0b' }]}
+          onPress={() => navigation.navigate('Achievements')}
+        >
+          <Text style={styles.actionButtonText}>Achievements</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionButton, { backgroundColor: '#10b981' }]}
+          onPress={() => navigation.navigate('Programs')}
+        >
+          <Text style={styles.actionButtonText}>Training Programs</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

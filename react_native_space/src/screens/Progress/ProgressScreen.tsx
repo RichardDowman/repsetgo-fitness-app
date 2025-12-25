@@ -6,6 +6,7 @@ import {
   RefreshControl,
   Alert,
   Dimensions,
+  TouchableOpacity,
 } from 'react-native';
 import {
   Text,
@@ -21,11 +22,16 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 import { ProgressEntry } from '../../types';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../navigation/types';
+
+type ProgressScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const screenWidth = Dimensions.get('window').width;
 
 export const ProgressScreen: React.FC = () => {
+  const navigation = useNavigation<ProgressScreenNavigationProp>();
   const [progress, setProgress] = useState<ProgressEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -166,7 +172,32 @@ export const ProgressScreen: React.FC = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <Text style={styles.title}>Body Weight Progress</Text>
+        <Text style={styles.title}>Progress Tracker</Text>
+
+        <View style={styles.quickActions}>
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: '#8b5cf6' }]}
+            onPress={() => navigation.navigate('BodyMeasurements')}
+          >
+            <Text style={styles.actionButtonText}>Body Measurements</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: COLORS.primary }]}
+            onPress={() => navigation.navigate('ExerciseProgression')}
+          >
+            <Text style={styles.actionButtonText}>Exercise Progression</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: '#f59e0b' }]}
+            onPress={() => navigation.navigate('Goals')}
+          >
+            <Text style={styles.actionButtonText}>Goals & Streaks</Text>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.sectionTitle}>Body Weight</Text>
 
         {latestWeight ? (
           <>
@@ -405,5 +436,25 @@ const styles = StyleSheet.create({
     right: 16,
     bottom: 16,
     backgroundColor: COLORS.accent,
+  },
+  quickActions: {
+    marginBottom: 16,
+  },
+  actionButton: {
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginBottom: 8,
+    alignItems: 'center',
+  },
+  actionButtonText: {
+    color: COLORS.white,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 12,
   },
 });

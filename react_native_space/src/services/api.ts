@@ -184,6 +184,108 @@ class ApiService {
     const response = await this.api.get<any>('/auth/profile');
     return response.data;
   }
+
+  // Phase 2A - Personal Records endpoints
+  async getPersonalRecords(exerciseName?: string): Promise<any[]> {
+    const url = exerciseName ? `/personal-records?exerciseName=${exerciseName}` : '/personal-records';
+    const response = await this.api.get<any[]>(url);
+    return response.data;
+  }
+
+  async getExerciseHistory(exerciseName: string): Promise<any> {
+    const response = await this.api.get<any>(`/personal-records/exercise-history?exerciseName=${exerciseName}`);
+    return response.data;
+  }
+
+  // Phase 2B - Body Measurements endpoints
+  async getBodyMeasurements(): Promise<any[]> {
+    const response = await this.api.get<any[]>('/body-measurements');
+    return response.data;
+  }
+
+  async createBodyMeasurement(data: {
+    chest?: number;
+    waist?: number;
+    hips?: number;
+    thighs?: number;
+    arms?: number;
+    shoulders?: number;
+    calves?: number;
+    neck?: number;
+    forearms?: number;
+    weight?: number;
+    body_fat_percentage?: number;
+    notes?: string;
+  }): Promise<any> {
+    const response = await this.api.post<any>('/body-measurements', data);
+    return response.data;
+  }
+
+  async deleteBodyMeasurement(id: string): Promise<void> {
+    await this.api.delete(`/body-measurements/${id}`);
+  }
+
+  async getMeasurementProgress(measurement: string): Promise<any[]> {
+    const response = await this.api.get<any[]>(`/body-measurements/progress?measurement=${measurement}`);
+    return response.data;
+  }
+
+  // Phase 2C - Achievements endpoints
+  async getAchievements(): Promise<any[]> {
+    const response = await this.api.get<any[]>('/achievements');
+    return response.data;
+  }
+
+  async getUserAchievements(): Promise<any[]> {
+    const response = await this.api.get<any[]>('/achievements/user');
+    return response.data;
+  }
+
+  async getAchievementStats(): Promise<any> {
+    const response = await this.api.get<any>('/achievements/stats');
+    return response.data;
+  }
+
+  async checkAchievements(): Promise<any> {
+    const response = await this.api.post<any>('/achievements/check', {});
+    return response.data;
+  }
+
+  // Phase 2C - Workout Programs endpoints
+  async getWorkoutPrograms(filters?: { difficulty?: string; goal?: string }): Promise<any[]> {
+    const params = new URLSearchParams();
+    if (filters?.difficulty) params.append('difficulty', filters.difficulty);
+    if (filters?.goal) params.append('goal', filters.goal);
+    const queryString = params.toString();
+    const url = queryString ? `/workout-programs?${queryString}` : '/workout-programs';
+    const response = await this.api.get<any[]>(url);
+    return response.data;
+  }
+
+  async getWorkoutProgram(id: string): Promise<any> {
+    const response = await this.api.get<any>(`/workout-programs/${id}`);
+    return response.data;
+  }
+
+  async enrollInProgram(programId: string): Promise<any> {
+    const response = await this.api.post<any>(`/workout-programs/${programId}/enroll`, {});
+    return response.data;
+  }
+
+  async getUserPrograms(): Promise<any[]> {
+    const response = await this.api.get<any[]>('/workout-programs/user');
+    return response.data;
+  }
+
+  async updateProgramProgress(assignmentId: string, data: { week: number; day: number; completed: boolean }): Promise<any> {
+    const response = await this.api.patch<any>(`/workout-programs/assignment/${assignmentId}/progress`, data);
+    return response.data;
+  }
+
+  async completeProgramAssignment(assignmentId: string): Promise<any> {
+    const response = await this.api.post<any>(`/workout-programs/assignment/${assignmentId}/complete`, {});
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

@@ -22,4 +22,12 @@ export type RootStackParamList = {
   NewWorkout: { template?: any; repsetgoWorkout?: any };
   WorkoutDetail: { workoutId: string };
   VideoPlayer: { videoId: string };
+  // Phase 2B - Progress & Analytics
+  BodyMeasurements: undefined;
+  ExerciseProgression: undefined;
+  // Phase 2C - Engagement & Goals
+  Achievements: undefined;
+  Programs: undefined;
+  ProgramDetail: { programId: string };
+  Goals: undefined;
 };
