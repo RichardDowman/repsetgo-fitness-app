@@ -7,7 +7,7 @@ import { join } from 'path';
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, 'admin-panel', 'public'),
       serveRoot: '/admin',
-      exclude: ['/api*', '/auth*', '/workouts*', '/templates*', '/repsetgo-workouts*', '/personal-records*', '/body-measurements*', '/achievements*', '/workout-programs*', '/progress*', '/pt-admin*', '/videos*'],
+      exclude: ['/api/(.*)', '/auth/(.*)', '/workouts/(.*)', '/templates/(.*)', '/repsetgo-workouts/(.*)', '/personal-records/(.*)', '/body-measurements/(.*)', '/achievements/(.*)', '/workout-programs/(.*)', '/progress/(.*)', '/pt-admin/(.*)', '/videos/(.*)'],
     }),
   ],
 })
