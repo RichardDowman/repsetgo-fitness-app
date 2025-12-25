@@ -32,8 +32,8 @@ async function bootstrap() {
   // Swagger documentation setup
   const swaggerPath = 'api-docs';
   const config = new DocumentBuilder()
-    .setTitle('REPSPT Fitness API')
-    .setDescription('Complete fitness tracking API for REPSPT mobile application')
+    .setTitle('RepSetGo Fitness API')
+    .setDescription('Complete fitness tracking API for RepSetGo mobile application')
     .setVersion('1.0')
     .addBearerAuth()
     .build();
@@ -50,7 +50,7 @@ async function bootstrap() {
   });
 
   SwaggerModule.setup(swaggerPath, app, document, {
-    customSiteTitle: 'REPSPT API Documentation',
+    customSiteTitle: 'RepSetGo API Documentation',
     customCss: `
       .swagger-ui .topbar { display: none; }
       .swagger-ui .info { margin: 30px 0; }
@@ -100,7 +100,7 @@ async function bootstrap() {
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
-  logger.log(`🚀 REPSPT API is running on http://localhost:${port}`);
+  logger.log(`🚀 RepSetGo API is running on http://localhost:${port}`);
   logger.log(`📚 API Documentation available at http://localhost:${port}/${swaggerPath}`);
   logger.log(`👤 Admin Panel available at http://localhost:${port}/admin/login`);
 }

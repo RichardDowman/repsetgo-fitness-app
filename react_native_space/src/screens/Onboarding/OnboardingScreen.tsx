@@ -140,9 +140,6 @@ export const OnboardingScreen: React.FC = () => {
       // Mark as completed to prevent reload
       setHasCompleted(true);
       
-      // Mark onboarding as complete in auth context
-      markOnboardingComplete();
-      
       console.log('OnboardingScreen: Profile completed, showing success message and navigating');
       
       // Show success alert with navigation
@@ -155,12 +152,20 @@ export const OnboardingScreen: React.FC = () => {
           // Show success message after navigation
           setTimeout(() => {
             window.alert('🎉 Profile completed successfully! Welcome to RepSetGo!');
+            // Mark onboarding complete AFTER user sees welcome message
+            setTimeout(() => {
+              markOnboardingComplete();
+            }, 100);
           }, 500);
         }, 100);
       } else {
         // On mobile, navigate immediately
         navigation.replace('App' as any);
         Alert.alert('Success', 'Profile completed successfully! Welcome to RepSetGo!');
+        // Mark onboarding complete after a delay
+        setTimeout(() => {
+          markOnboardingComplete();
+        }, 2000);
       }
       
       console.log('OnboardingScreen: Navigation triggered');
