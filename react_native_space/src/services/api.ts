@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from 'axios';
-import { getToken, clearToken } from './storage';
+import { StorageService } from './storage';
 import { API_BASE_URL } from '../constants/api';
 
 export interface User {
@@ -63,7 +63,7 @@ class ApiService {
 
     this.api.interceptors.request.use(
       async (config) => {
-        const token = await getToken();
+        const token = await StorageService.getToken();
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
@@ -76,7 +76,7 @@ class ApiService {
       (response) => response,
       async (error) => {
         if (error.response?.status === 401) {
-          await clearToken();
+          await StorageService.removeToken();
           // Optionally redirect to login
         }
         return Promise.reject(error);
