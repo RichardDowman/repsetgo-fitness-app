@@ -21,11 +21,14 @@ export const OnboardingScreen: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [hasCompleted, setHasCompleted] = useState(false);
 
   // Load existing profile data
   React.useEffect(() => {
-    loadProfile();
-  }, []);
+    if (!hasCompleted) {
+      loadProfile();
+    }
+  }, [hasCompleted]);
 
   const loadProfile = async () => {
     try {
@@ -134,7 +137,10 @@ export const OnboardingScreen: React.FC = () => {
       await refreshUser();
       console.log('OnboardingScreen: User refreshed successfully');
       
-      // Mark onboarding as complete
+      // Mark as completed to prevent reload
+      setHasCompleted(true);
+      
+      // Mark onboarding as complete in auth context
       markOnboardingComplete();
       
       console.log('OnboardingScreen: Profile completed, showing success message and navigating');

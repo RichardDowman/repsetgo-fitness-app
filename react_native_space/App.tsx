@@ -116,7 +116,7 @@ const AppTabsNavigator = () => {
 };
 
 // Root Stack Navigator
-const RootNavigator = () => {
+const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> }) => {
   const { isAuthenticated, isLoading, user, needsOnboarding } = useAuth();
 
   // Log authentication state changes
@@ -129,6 +129,19 @@ const RootNavigator = () => {
     });
   }, [isAuthenticated, isLoading, user, needsOnboarding]);
 
+  // Handle initial onboarding navigation
+  React.useEffect(() => {
+    if (isAuthenticated && !isLoading && needsOnboarding && navigationRef.current) {
+      console.log('RootNavigator: User needs onboarding, navigating to Onboarding screen');
+      // Use a small delay to ensure navigator is ready
+      const timer = setTimeout(() => {
+        console.log('RootNavigator: Calling navigationRef.navigate(Onboarding)');
+        navigationRef.current?.navigate('Onboarding');
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, isLoading, needsOnboarding, navigationRef]);
+
   if (isLoading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.white }}>
@@ -139,25 +152,13 @@ const RootNavigator = () => {
 
   console.log('RootNavigator: Rendering with isAuthenticated =', isAuthenticated, 'needsOnboarding =', needsOnboarding);
 
-  // Force navigator to re-mount when onboarding status changes
-  const navigatorKey = needsOnboarding ? 'onboarding' : 'app';
-
   return (
-    <RootStack.Navigator key={navigatorKey} screenOptions={{ headerShown: true }}>
+    <RootStack.Navigator screenOptions={{ headerShown: true }}>
       {!isAuthenticated ? (
         <RootStack.Screen
           name="Auth"
           component={AuthNavigator}
           options={{ headerShown: false }}
-        />
-      ) : needsOnboarding ? (
-        // Show onboarding first if profile is incomplete
-        <RootStack.Screen
-          name="Onboarding"
-          component={OnboardingScreen}
-          options={{
-            headerShown: false, // Hide header for onboarding
-          }}
         />
       ) : (
         <>
@@ -244,13 +245,15 @@ const RootNavigator = () => {
 
 // Main App Component
 export default function App() {
+  const navigationRef = React.useRef<any>(null);
+
   return (
     <ErrorBoundary>
       <SafeAreaProvider>
         <PaperProvider>
           <AuthProvider>
-            <NavigationContainer>
-              <RootNavigator />
+            <NavigationContainer ref={navigationRef}>
+              <RootNavigator navigationRef={navigationRef} />
               <StatusBar style="light" />
             </NavigationContainer>
           </AuthProvider>
