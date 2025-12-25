@@ -95,7 +95,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               loading={loading}
               disabled={loading}
               style={styles.button}
-              buttonColor={COLORS.accent}
+              buttonColor={COLORS.accent} textColor="white"
               labelStyle={styles.buttonLabel}
             >
               Login

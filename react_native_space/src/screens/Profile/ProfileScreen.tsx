@@ -128,7 +128,7 @@ export const ProfileScreen: React.FC = () => {
                     loading={loading}
                     disabled={loading}
                     style={styles.button}
-                    buttonColor={COLORS.success}
+                    buttonColor={COLORS.success} textColor="white"
                   >
                     Save
                   </Button>
@@ -188,7 +188,7 @@ export const ProfileScreen: React.FC = () => {
           mode="contained"
           onPress={handleLogout}
           style={styles.logoutButton}
-          buttonColor={COLORS.error}
+          buttonColor={COLORS.error} textColor="white"
         >
           Logout
         </Button>

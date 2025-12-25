@@ -20,6 +20,12 @@ async function bootstrap() {
   
   logger.log('✅ CORS enabled for all origins');
 
+  // Root route redirect to admin panel - using getHttpAdapter for early middleware
+  const httpAdapter = app.getHttpAdapter();
+  httpAdapter.get('/', (req: Request, res: Response) => {
+    res.redirect(302, '/admin/login.html');
+  });
+
   // Global validation pipe
   app.useGlobalPipes(
     new ValidationPipe({

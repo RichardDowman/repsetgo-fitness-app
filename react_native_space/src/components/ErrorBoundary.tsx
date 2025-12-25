@@ -71,7 +71,7 @@ export class ErrorBoundary extends Component<Props, State> {
               mode="contained"
               onPress={this.handleReset}
               style={styles.button}
-              buttonColor={COLORS.accent}
+              buttonColor={COLORS.accent} textColor="white"
             >
               Try Again
             </Button>

@@ -103,6 +103,7 @@ export const ProgramDetailScreen: React.FC = () => {
             disabled={enrolling}
             style={styles.enrollButton}
             buttonColor={COLORS.primary}
+            textColor="white"
           >
             Enroll in Program
           </Button>

@@ -91,7 +91,7 @@ export const ProteinScreen: React.FC = () => {
                 mode="contained"
                 onPress={calculate}
                 style={styles.button}
-                buttonColor={COLORS.accent}
+                buttonColor={COLORS.accent} textColor="white"
               >
                 Calculate
               </Button>

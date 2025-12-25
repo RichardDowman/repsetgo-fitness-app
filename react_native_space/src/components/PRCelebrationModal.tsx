@@ -51,7 +51,7 @@ export const PRCelebrationModal: React.FC<PRCelebrationModalProps> = ({ visible,
             </View>
           ))}
 
-          <Button mode="contained" onPress={onDismiss} style={styles.button} buttonColor={COLORS.primary}>
+          <Button mode="contained" onPress={onDismiss} style={styles.button} buttonColor={COLORS.primary} textColor="white">
             Awesome!
           </Button>
         </View>

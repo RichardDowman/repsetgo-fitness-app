@@ -85,7 +85,7 @@ export const RestTimerModal: React.FC<RestTimerModalProps> = ({
                 mode="contained"
                 onPress={() => setIsRunning(true)}
                 style={styles.button}
-                buttonColor={COLORS.primary}
+                buttonColor={COLORS.primary} textColor="white"
                 disabled={seconds === 0}
               >
                 Start

@@ -114,6 +114,7 @@ export const GoalsScreen: React.FC = () => {
               disabled={saving}
               style={styles.saveButton}
               buttonColor={COLORS.primary}
+              textColor="white"
             >
               Save Goal
             </Button>

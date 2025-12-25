@@ -141,6 +141,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
               onPress={() => setShowForm(true)}
               style={styles.addButton}
               buttonColor={COLORS.primary}
+              textColor="white"
             >
               Add New Measurement
             </Button>
@@ -253,6 +254,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
                     disabled={loading}
                     style={[styles.button, { flex: 1 }]}
                     buttonColor={COLORS.primary}
+                    textColor="white"
                   >
                     Save
                   </Button>

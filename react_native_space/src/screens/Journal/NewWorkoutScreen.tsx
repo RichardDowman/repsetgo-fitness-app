@@ -384,7 +384,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             loading={saving}
             disabled={saving}
             style={styles.saveButton}
-            buttonColor={COLORS.accent}
+            buttonColor={COLORS.accent} textColor="white"
             labelStyle={styles.saveButtonLabel}
           >
             {saving ? 'Saving...' : 'Save Workout'}

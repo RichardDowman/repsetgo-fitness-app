@@ -121,6 +121,7 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
                   }}
                   style={styles.startButton}
                   buttonColor={COLORS.primary}
+                  textColor="white"
                 >
                   Start Blank Workout
                 </Button>

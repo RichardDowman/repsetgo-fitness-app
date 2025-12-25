@@ -314,7 +314,7 @@ export const OnboardingScreen: React.FC = () => {
             loading={loading}
             disabled={loading}
             style={styles.completeButton}
-            buttonColor={COLORS.accent}
+            buttonColor={COLORS.accent} textColor="white"
           >
             Complete Setup
           </Button>

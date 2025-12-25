@@ -317,7 +317,7 @@ export const ProgressScreen: React.FC = () => {
                   loading={submitting}
                   disabled={submitting}
                   style={styles.formButton}
-                  buttonColor={COLORS.success}
+                  buttonColor={COLORS.success} textColor="white"
                 >
                   Add Entry
                 </Button>
