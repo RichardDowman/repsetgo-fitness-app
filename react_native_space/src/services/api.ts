@@ -105,6 +105,11 @@ class ApiService {
     return response.data;
   }
 
+  async updateUserProfile(data: Partial<User>): Promise<User> {
+    const response = await this.api.patch<User>('/auth/profile', data);
+    return response.data;
+  }
+
   async markOnboardingComplete(profileData: {
     skill_level: string;
     gender: string;
@@ -121,7 +126,7 @@ class ApiService {
 
   // Workout endpoints
   async getWorkouts(): Promise<Workout[]> {
-    const response = await this.api.get<any>('/workouts/user');
+    const response = await this.api.get<any>('/workouts');
     console.log('HomeScreen: Received workouts response:', response.data);
     if (response.data && response.data.workouts) {
       console.log('HomeScreen: Setting workouts:', response.data.workouts.length);

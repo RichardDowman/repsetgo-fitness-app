@@ -124,10 +124,11 @@ export const OnboardingScreen: React.FC = () => {
     setLoading(true);
     try {
       const profileData = {
-        skillLevel,
+        skill_level: skillLevel,
         gender,
         goals,
         tags,
+        onboarding_completed: true,
       };
       
       console.log('OnboardingScreen: Saving profile data:', profileData);
