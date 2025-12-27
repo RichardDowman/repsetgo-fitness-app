@@ -242,10 +242,10 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           >
             <IconButton icon="lightbulb-on" size={28} iconColor="#1976D2" style={styles.aiCardIcon} />
             <Text variant="titleSmall" style={{ color: '#1976D2', fontWeight: 'bold', textAlign: 'center' }}>
-              Meal Suggestions
+              RepSetGo Suggestions
             </Text>
             <Text variant="bodySmall" style={{ color: '#1565C0', marginTop: 4, textAlign: 'center', fontSize: 11 }}>
-              AI meal ideas
+              Personalized meals
             </Text>
           </TouchableOpacity>
 
@@ -268,7 +268,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           >
             <IconButton icon="chart-line" size={28} iconColor="#F57C00" style={styles.aiCardIcon} />
             <Text variant="titleSmall" style={{ color: '#F57C00', fontWeight: 'bold', textAlign: 'center' }}>
-              AI Insights
+              Insights
             </Text>
             <Text variant="bodySmall" style={{ color: '#FB8C00', marginTop: 4, textAlign: 'center', fontSize: 11 }}>
               Progress analysis

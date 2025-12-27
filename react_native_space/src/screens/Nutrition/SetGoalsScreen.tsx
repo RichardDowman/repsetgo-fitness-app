@@ -171,6 +171,15 @@ export default function SetGoalsScreen({ navigation }: any) {
           <Text variant="bodyMedium" style={styles.subtitle}>
             Set your daily calorie and macro targets based on your fitness goals.
           </Text>
+          
+          <Button
+            mode="outlined"
+            icon="calculator"
+            onPress={() => navigation.navigate('Calculators', { screen: 'TDEECalculator' })}
+            style={styles.calcButton}
+          >
+            Use TDEE Calculator
+          </Button>
 
           {/* Goal Type Selector */}
           <Card style={styles.card}>
@@ -297,6 +306,9 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: '#666',
+    marginBottom: 16,
+  },
+  calcButton: {
     marginBottom: 24,
   },
   card: {

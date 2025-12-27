@@ -175,6 +175,11 @@ class ApiService {
     return response.data;
   }
 
+  async getRepSetGoWorkoutsForMe(): Promise<RepSetGoWorkout[]> {
+    const response = await this.api.get<RepSetGoWorkout[]>('/repsetgo-workouts/for-me');
+    return response.data;
+  }
+
   // Personal Records endpoints
   async getPersonalRecords(): Promise<any[]> {
     const response = await this.api.get('/personal-records');

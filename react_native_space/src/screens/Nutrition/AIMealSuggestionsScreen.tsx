@@ -194,7 +194,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
       <ScrollView style={styles.scrollView}>
         <View style={styles.header}>
           <Text style={styles.title}>
-            AI {getMealTypeEmoji(mealType)} Suggestions
+            {getMealTypeEmoji(mealType)} Suggestions
           </Text>
           <Text style={styles.subtitle}>
             Personalized meals based on your remaining macros
