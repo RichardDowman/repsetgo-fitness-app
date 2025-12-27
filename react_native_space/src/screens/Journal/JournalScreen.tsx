@@ -33,6 +33,20 @@ export const JournalScreen: React.FC = () => {
     }, [])
   );
 
+  const handleWorkoutStart = (workout: any) => {
+    setSourceModalVisible(false);
+    if (!workout) {
+      // Blank workout
+      navigation.navigate('NewWorkout', {});
+    } else if (workout.exercises && workout.difficulty) {
+      // RepSetGo workout
+      navigation.navigate('NewWorkout', { repsetgoWorkout: workout });
+    } else {
+      // Template workout
+      navigation.navigate('NewWorkout', { template: workout });
+    }
+  };
+
   const loadWorkouts = async () => {
     try {
       const response = await apiService.getWorkouts();
@@ -194,16 +208,8 @@ export const JournalScreen: React.FC = () => {
 
       <WorkoutSourceModal
         visible={sourceModalVisible}
-        onDismiss={() => setSourceModalVisible(false)}
-        onSelectBlank={() => {
-          navigation.navigate('NewWorkout', {});
-        }}
-        onSelectTemplate={(template) => {
-          navigation.navigate('NewWorkout', { template });
-        }}
-        onSelectRepSetGo={(workout) => {
-          navigation.navigate('NewWorkout', { repsetgoWorkout: workout });
-        }}
+        onClose={() => setSourceModalVisible(false)}
+        onSelectWorkout={handleWorkoutStart}
       />
     </SafeAreaView>
   );
