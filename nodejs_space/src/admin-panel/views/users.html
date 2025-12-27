@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REPSPT Admin - Users</title>
+    <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>REPSPT</h2>
+            <p>Admin Panel</p>
+        </div>
+        <nav>
+            <a href="/admin/dashboard.html">📊 Dashboard</a>
+            <a href="/admin/videos.html">🎥 Videos</a>
+            <a href="/admin/users.html" class="active">👥 Users</a>
+            <a href="#" id="logoutBtn">🚪 Logout</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Registered Users</h1>
+        </div>
+
+        <div class="card">
+            <div id="usersTable" class="table-container">
+                <p class="loading">Loading users...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/admin/app.js"></script>
+    <script>
+        checkAuth();
+
+        async function loadUsers() {
+            try {
+                const data = await apiRequest('/pt-admin/users');
+                
+                const usersTable = document.getElementById('usersTable');
+                if (data.users.length === 0) {
+                    usersTable.innerHTML = '<p class="empty">No users registered yet</p>';
+                } else {
+                    usersTable.innerHTML = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Workouts</th>
+                                    <th>Join Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.users.map(user => `
+                                    <tr>
+                                        <td>${user.name}</td>
+                                        <td>${user.email}</td>
+                                        <td>${user.workoutCount}</td>
+                                        <td>${formatDate(user.joinDate)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+            } catch (error) {
+                showError('Failed to load users');
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        loadUsers();
+    </script>
+</body>
+</html>

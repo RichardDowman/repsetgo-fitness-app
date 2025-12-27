@@ -1,14 +1,7 @@
 import { Module } from '@nestjs/common';
-import { ServeStaticModule } from '@nestjs/serve-static';
-import { join } from 'path';
+import { AdminPanelController } from './admin-panel.controller';
 
 @Module({
-  imports: [
-    ServeStaticModule.forRoot({
-      rootPath: join(process.cwd(), 'dist', 'admin-panel', 'public'),
-      serveRoot: '/admin',
-      exclude: ['/api/(.*)', '/auth/(.*)', '/workouts/(.*)', '/templates/(.*)', '/repsetgo-workouts/(.*)', '/personal-records/(.*)', '/body-measurements/(.*)', '/achievements/(.*)', '/workout-programs/(.*)', '/progress/(.*)', '/pt-admin/(.*)', '/videos/(.*)'],
-    }),
-  ],
+  controllers: [AdminPanelController],
 })
 export class AdminPanelModule {}

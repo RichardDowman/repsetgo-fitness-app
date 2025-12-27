@@ -6,10 +6,8 @@
     "deleteOutDir": true,
     "outDir": "dist",
     "assets": [
-      {
-        "include": "admin-panel/public/**/*",
-        "outDir": "dist"
-      }
-    ]
+      "admin-panel/public/**/*"
+    ],
+    "watchAssets": true
   }
 }
