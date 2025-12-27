@@ -42,6 +42,9 @@ model users {
   goals_list          goals[]
   user_badges_list    user_badges[]
   streak_records_list streak_records[]
+  nutrition_goals     nutrition_goals?
+  meals               meals[]
+  recent_foods        recent_foods[]
 }
 
 model workouts {
@@ -341,4 +344,92 @@ model streak_records {
 
   @@index([user_id])
   @@index([streak_type])
+}
+
+// Phase 3 - Nutrition Tracking System
+model nutrition_goals {
+  id                String   @id @default(uuid())
+  user_id           String   @unique
+  daily_calories    Int
+  daily_protein     Int      // grams
+  daily_carbs       Int      // grams
+  daily_fats        Int      // grams
+  goal_type         String   @default("maintain") // cutting, maintain, bulking
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+  user              users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model meals {
+  id          String       @id @default(uuid())
+  user_id     String
+  meal_type   String       // breakfast, lunch, dinner, snack
+  meal_name   String?
+  date        DateTime
+  notes       String?
+  created_at  DateTime     @default(now())
+  user        users        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  meal_foods  meal_foods[]
+
+  @@index([user_id])
+  @@index([date])
+  @@index([meal_type])
+}
+
+model meal_foods {
+  id             String   @id @default(uuid())
+  meal_id        String
+  food_id        String?  // Reference to food_database if exists
+  food_name      String
+  serving_size   Float    // in grams
+  servings       Float    @default(1)
+  calories       Float
+  protein        Float
+  carbs          Float
+  fats           Float
+  created_at     DateTime @default(now())
+  meal           meals    @relation(fields: [meal_id], references: [id], onDelete: Cascade)
+  food           food_database? @relation(fields: [food_id], references: [id], onDelete: SetNull)
+
+  @@index([meal_id])
+  @@index([food_id])
+}
+
+model food_database {
+  id                  String       @id @default(uuid())
+  name                String
+  brand               String?
+  barcode             String?      @unique
+  serving_size        Float        // grams per serving
+  calories_per_100g   Float
+  protein_per_100g    Float
+  carbs_per_100g      Float
+  fats_per_100g       Float
+  fiber_per_100g      Float?
+  sugar_per_100g      Float?
+  sodium_per_100g     Float?
+  category            String?      // meat, dairy, vegetables, grains, etc
+  is_verified         Boolean      @default(false)
+  source              String       @default("openfoodfacts") // openfoodfacts, custom, pt_admin
+  created_at          DateTime     @default(now())
+  meal_foods          meal_foods[]
+  recent_foods        recent_foods[]
+
+  @@index([name])
+  @@index([barcode])
+  @@index([category])
+}
+
+model recent_foods {
+  id           String        @id @default(uuid())
+  user_id      String
+  food_id      String
+  last_used_at DateTime      @default(now())
+  use_count    Int           @default(1)
+  user         users         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  food         food_database @relation(fields: [food_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, food_id])
+  @@index([user_id])
+  @@index([last_used_at])
 }

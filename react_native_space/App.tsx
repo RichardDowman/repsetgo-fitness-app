@@ -23,7 +23,7 @@ const theme = {
     onSurfaceVariant: COLORS.text, // Input text color
   },
 };
-import { HomeIcon, JournalIcon, ProgressIcon, VideosIcon, ProfileIcon } from './src/components/TabIcons';
+import { HomeIcon, JournalIcon, ProgressIcon, VideosIcon, ProfileIcon, NutritionIcon } from './src/components/TabIcons';
 
 // Import screens
 import { LoginScreen } from './src/screens/Auth/LoginScreen';
@@ -48,6 +48,8 @@ import { AchievementsScreen } from './src/screens/Achievements/AchievementsScree
 import { ProgramsScreen } from './src/screens/Programs/ProgramsScreen';
 import { ProgramDetailScreen } from './src/screens/Programs/ProgramDetailScreen';
 import { GoalsScreen } from './src/screens/Goals/GoalsScreen';
+// Phase 3 - Nutrition
+import { NutritionDashboardScreen, SetGoalsScreen as NutritionGoalsScreen, AddMealScreen, BarcodeScannerScreen } from './src/screens/Nutrition';
 import { EnhancedGoalsScreen } from './src/screens/Goals/EnhancedGoalsScreen';
 
 import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
@@ -108,6 +110,14 @@ const AppTabsNavigator = () => {
         options={{
           title: 'Workout Journal',
           tabBarIcon: ({ color }) => <JournalIcon color={color} size={24} />,
+        }}
+      />
+      <AppTabs.Screen
+        name="Nutrition"
+        component={NutritionDashboardScreen}
+        options={{
+          title: 'Nutrition',
+          tabBarIcon: ({ color }) => <NutritionIcon color={color} size={24} />,
         }}
       />
       <AppTabs.Screen
@@ -307,6 +317,34 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
               headerStyle: { backgroundColor: COLORS.primary },
               headerTintColor: COLORS.white,
               headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="SetGoals"
+            component={NutritionGoalsScreen}
+            options={{
+              title: 'Set Nutrition Goals',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="AddMeal"
+            component={AddMealScreen}
+            options={{
+              title: 'Add Meal',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="BarcodeScanner"
+            component={BarcodeScannerScreen}
+            options={{
+              title: 'Scan Barcode',
+              headerShown: false,
             }}
           />
         </>

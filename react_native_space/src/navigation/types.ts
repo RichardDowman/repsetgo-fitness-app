@@ -6,6 +6,7 @@ export type AuthStackParamList = {
 export type AppTabsParamList = {
   Home: undefined;
   Journal: undefined;
+  Nutrition: undefined;
   Progress: undefined;
   Videos: undefined;
   Profile: undefined;
@@ -30,4 +31,8 @@ export type RootStackParamList = {
   Programs: undefined;
   ProgramDetail: { programId: string };
   Goals: undefined;
+  // Phase 3 - Nutrition
+  SetGoals: undefined;
+  AddMeal: { scannedFood?: any };
+  BarcodeScanner: undefined;
 };

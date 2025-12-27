@@ -295,6 +295,86 @@ class ApiService {
     const response = await this.api.get(`/workout-programs/${programId}/progress`);
     return response.data;
   }
+
+  // Nutrition endpoints
+  async setNutritionGoals(data: {
+    dailyCalories: number;
+    dailyProtein: number;
+    dailyCarbs: number;
+    dailyFats: number;
+    goalType?: string;
+  }): Promise<any> {
+    const response = await this.api.post('/nutrition/goals', data);
+    return response.data;
+  }
+
+  async getNutritionGoals(): Promise<any> {
+    const response = await this.api.get('/nutrition/goals');
+    return response.data;
+  }
+
+  async createMeal(data: {
+    mealType: string;
+    mealName?: string;
+    date: string;
+    notes?: string;
+    foods: Array<{
+      foodId?: string;
+      foodName: string;
+      servingSize: number;
+      servings: number;
+      calories: number;
+      protein: number;
+      carbs: number;
+      fats: number;
+    }>;
+  }): Promise<any> {
+    const response = await this.api.post('/nutrition/meals', data);
+    return response.data;
+  }
+
+  async getMeals(startDate?: string, endDate?: string): Promise<any[]> {
+    const params: any = {};
+    if (startDate) params.startDate = startDate;
+    if (endDate) params.endDate = endDate;
+    const response = await this.api.get('/nutrition/meals', { params });
+    return response.data;
+  }
+
+  async getTodayMeals(): Promise<any[]> {
+    const response = await this.api.get('/nutrition/meals/today');
+    return response.data;
+  }
+
+  async deleteMeal(mealId: string): Promise<any> {
+    const response = await this.api.delete(`/nutrition/meals/${mealId}`);
+    return response.data;
+  }
+
+  async getDailySummary(date?: string): Promise<any> {
+    const params = date ? { date } : {};
+    const response = await this.api.get('/nutrition/summary', { params });
+    return response.data;
+  }
+
+  async searchFoods(query: string, limit: number = 20): Promise<any[]> {
+    const response = await this.api.get('/nutrition/foods/search', {
+      params: { query, limit },
+    });
+    return response.data;
+  }
+
+  async lookupByBarcode(barcode: string): Promise<any> {
+    const response = await this.api.get(`/nutrition/foods/barcode/${barcode}`);
+    return response.data;
+  }
+
+  async getRecentFoods(limit: number = 10): Promise<any[]> {
+    const response = await this.api.get('/nutrition/foods/recent', {
+      params: { limit },
+    });
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

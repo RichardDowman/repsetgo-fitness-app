@@ -266,3 +266,29 @@ export const GraphIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
     />
   </Svg>
 );
+
+export const NutritionIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12 2C12 2 8 5 8 9C8 11.2091 9.79086 13 12 13C14.2091 13 16 11.2091 16 9C16 5 12 2 12 2Z"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M12 13C12 13 10 14 10 17V22"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Circle
+      cx="12"
+      cy="19"
+      r="3"
+      stroke={color}
+      strokeWidth="2"
+    />
+  </Svg>
+);
