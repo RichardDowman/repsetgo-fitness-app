@@ -15,7 +15,7 @@ export class BodyMeasurementsController {
   @Post()
   @ApiOperation({ summary: 'Create body measurement entry' })
   async create(
-    @GetUser('sub') userId: string,
+    @GetUser('userId') userId: string,
     @Body() createDto: CreateBodyMeasurementDto,
   ) {
     return this.bodyMeasurementsService.create(userId, createDto);
@@ -23,14 +23,14 @@ export class BodyMeasurementsController {
 
   @Get()
   @ApiOperation({ summary: 'Get all body measurements' })
-  async findAll(@GetUser('sub') userId: string) {
+  async findAll(@GetUser('userId') userId: string) {
     return this.bodyMeasurementsService.findAll(userId);
   }
 
   @Get('progress')
   @ApiOperation({ summary: 'Get progress data for specific measurement' })
   async getProgress(
-    @GetUser('sub') userId: string,
+    @GetUser('userId') userId: string,
     @Query('measurement') measurement: string,
   ) {
     return this.bodyMeasurementsService.getProgressData(userId, measurement);
@@ -38,13 +38,13 @@ export class BodyMeasurementsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get specific body measurement' })
-  async findOne(@Param('id') id: string, @GetUser('sub') userId: string) {
+  async findOne(@Param('id') id: string, @GetUser('userId') userId: string) {
     return this.bodyMeasurementsService.findOne(id, userId);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete body measurement' })
-  async remove(@Param('id') id: string, @GetUser('sub') userId: string) {
+  async remove(@Param('id') id: string, @GetUser('userId') userId: string) {
     return this.bodyMeasurementsService.remove(id, userId);
   }
 }

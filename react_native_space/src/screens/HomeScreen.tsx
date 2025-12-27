@@ -59,7 +59,16 @@ export const HomeScreen: React.FC = () => {
 
   const handleWorkoutStart = (workout: any) => {
     setSourceModalVisible(false);
-    navigation.navigate('NewWorkout', { selectedWorkout: workout });
+    if (!workout) {
+      // Blank workout
+      navigation.navigate('NewWorkout', {});
+    } else if (workout.exercises && workout.difficulty) {
+      // RepSetGo workout
+      navigation.navigate('NewWorkout', { repsetgoWorkout: workout });
+    } else {
+      // Template workout
+      navigation.navigate('NewWorkout', { template: workout });
+    }
   };
 
   const getLastWorkoutDate = () => {

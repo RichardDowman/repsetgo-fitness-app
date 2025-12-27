@@ -15,27 +15,34 @@ import {
   Portal,
   Modal,
   IconButton,
+  SegmentedButtons,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 
+type UnitSystem = 'metric' | 'imperial';
+
 export const BodyMeasurementsScreen: React.FC = () => {
   const [measurements, setMeasurements] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const [formData, setFormData] = useState({
     weight: '',
+    height: '',
     chest: '',
     waist: '',
     hips: '',
-    thighs: '',
-    arms: '',
+    left_thigh: '',
+    right_thigh: '',
+    left_arm: '',
+    right_arm: '',
     shoulders: '',
-    calves: '',
+    left_calf: '',
+    right_calf: '',
     neck: '',
-    forearms: '',
     body_fat_percentage: '',
     notes: '',
   });
@@ -64,20 +71,23 @@ export const BodyMeasurementsScreen: React.FC = () => {
       
       // Build measurement object with only non-empty fields
       const measurementData: any = {
-        date: new Date().toISOString(), // Proper ISO 8601 format
+        date: new Date().toISOString(),
       };
 
       // Add numeric fields
       if (formData.weight) measurementData.weight = parseFloat(formData.weight);
+      if (formData.height) measurementData.height = parseFloat(formData.height);
       if (formData.chest) measurementData.chest = parseFloat(formData.chest);
       if (formData.waist) measurementData.waist = parseFloat(formData.waist);
       if (formData.hips) measurementData.hips = parseFloat(formData.hips);
-      if (formData.thighs) measurementData.thighs = parseFloat(formData.thighs);
-      if (formData.arms) measurementData.arms = parseFloat(formData.arms);
+      if (formData.left_thigh) measurementData.left_thigh = parseFloat(formData.left_thigh);
+      if (formData.right_thigh) measurementData.right_thigh = parseFloat(formData.right_thigh);
+      if (formData.left_arm) measurementData.left_arm = parseFloat(formData.left_arm);
+      if (formData.right_arm) measurementData.right_arm = parseFloat(formData.right_arm);
       if (formData.shoulders) measurementData.shoulders = parseFloat(formData.shoulders);
-      if (formData.calves) measurementData.calves = parseFloat(formData.calves);
+      if (formData.left_calf) measurementData.left_calf = parseFloat(formData.left_calf);
+      if (formData.right_calf) measurementData.right_calf = parseFloat(formData.right_calf);
       if (formData.neck) measurementData.neck = parseFloat(formData.neck);
-      if (formData.forearms) measurementData.forearms = parseFloat(formData.forearms);
       if (formData.body_fat_percentage) {
         measurementData.body_fat_percentage = parseFloat(formData.body_fat_percentage);
       }
@@ -140,15 +150,18 @@ export const BodyMeasurementsScreen: React.FC = () => {
   const resetForm = () => {
     setFormData({
       weight: '',
+      height: '',
       chest: '',
       waist: '',
       hips: '',
-      thighs: '',
-      arms: '',
+      left_thigh: '',
+      right_thigh: '',
+      left_arm: '',
+      right_arm: '',
       shoulders: '',
-      calves: '',
+      left_calf: '',
+      right_calf: '',
       neck: '',
-      forearms: '',
       body_fat_percentage: '',
       notes: '',
     });
@@ -161,6 +174,13 @@ export const BodyMeasurementsScreen: React.FC = () => {
       month: '2-digit',
       year: '2-digit',
     });
+  };
+
+  const getUnitLabel = (type: 'weight' | 'length') => {
+    if (type === 'weight') {
+      return unitSystem === 'metric' ? 'kg' : 'lbs';
+    }
+    return unitSystem === 'metric' ? 'cm' : 'inches';
   };
 
   return (
@@ -194,22 +214,31 @@ export const BodyMeasurementsScreen: React.FC = () => {
                 </View>
                 <View style={styles.measurementGrid}>
                   {measurement.weight && (
-                    <Text style={styles.measurementItem}>Weight: {measurement.weight} kg</Text>
+                    <Text style={styles.measurementItem}>Weight: {measurement.weight} {getUnitLabel('weight')}</Text>
+                  )}
+                  {measurement.height && (
+                    <Text style={styles.measurementItem}>Height: {measurement.height} {getUnitLabel('length')}</Text>
                   )}
                   {measurement.chest && (
-                    <Text style={styles.measurementItem}>Chest: {measurement.chest} cm</Text>
+                    <Text style={styles.measurementItem}>Chest: {measurement.chest} {getUnitLabel('length')}</Text>
                   )}
                   {measurement.waist && (
-                    <Text style={styles.measurementItem}>Waist: {measurement.waist} cm</Text>
+                    <Text style={styles.measurementItem}>Waist: {measurement.waist} {getUnitLabel('length')}</Text>
                   )}
                   {measurement.hips && (
-                    <Text style={styles.measurementItem}>Hips: {measurement.hips} cm</Text>
+                    <Text style={styles.measurementItem}>Hips: {measurement.hips} {getUnitLabel('length')}</Text>
                   )}
-                  {measurement.arms && (
-                    <Text style={styles.measurementItem}>Arms: {measurement.arms} cm</Text>
+                  {measurement.left_arm && (
+                    <Text style={styles.measurementItem}>Left Arm: {measurement.left_arm} {getUnitLabel('length')}</Text>
                   )}
-                  {measurement.thighs && (
-                    <Text style={styles.measurementItem}>Thighs: {measurement.thighs} cm</Text>
+                  {measurement.right_arm && (
+                    <Text style={styles.measurementItem}>Right Arm: {measurement.right_arm} {getUnitLabel('length')}</Text>
+                  )}
+                  {measurement.left_thigh && (
+                    <Text style={styles.measurementItem}>Left Thigh: {measurement.left_thigh} {getUnitLabel('length')}</Text>
+                  )}
+                  {measurement.right_thigh && (
+                    <Text style={styles.measurementItem}>Right Thigh: {measurement.right_thigh} {getUnitLabel('length')}</Text>
                   )}
                   {measurement.body_fat_percentage && (
                     <Text style={styles.measurementItem}>
@@ -242,8 +271,37 @@ export const BodyMeasurementsScreen: React.FC = () => {
           <ScrollView showsVerticalScrollIndicator={false}>
             <Text style={styles.modalTitle}>New Measurement</Text>
 
+            <View style={styles.unitToggle}>
+              <SegmentedButtons
+                value={unitSystem}
+                onValueChange={(value) => setUnitSystem(value as UnitSystem)}
+                buttons={[
+                  {
+                    value: 'metric',
+                    label: 'Metric (kg/cm)',
+                    style: {
+                      backgroundColor: unitSystem === 'metric' ? COLORS.primary : 'transparent',
+                    },
+                    labelStyle: {
+                      color: unitSystem === 'metric' ? 'white' : COLORS.primary,
+                    },
+                  },
+                  {
+                    value: 'imperial',
+                    label: 'Imperial (lbs/in)',
+                    style: {
+                      backgroundColor: unitSystem === 'imperial' ? COLORS.primary : 'transparent',
+                    },
+                    labelStyle: {
+                      color: unitSystem === 'imperial' ? 'white' : COLORS.primary,
+                    },
+                  },
+                ]}
+              />
+            </View>
+
             <TextInput
-              label="Weight (kg)"
+              label={`Weight (${getUnitLabel('weight')})`}
               value={formData.weight}
               onChangeText={(text) => setFormData({ ...formData, weight: text })}
               keyboardType="decimal-pad"
@@ -252,7 +310,16 @@ export const BodyMeasurementsScreen: React.FC = () => {
             />
 
             <TextInput
-              label="Chest (cm)"
+              label={`Height (${getUnitLabel('length')})`}
+              value={formData.height}
+              onChangeText={(text) => setFormData({ ...formData, height: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label={`Chest (${getUnitLabel('length')})`}
               value={formData.chest}
               onChangeText={(text) => setFormData({ ...formData, chest: text })}
               keyboardType="decimal-pad"
@@ -261,7 +328,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
             />
 
             <TextInput
-              label="Waist (cm)"
+              label={`Waist (${getUnitLabel('length')})`}
               value={formData.waist}
               onChangeText={(text) => setFormData({ ...formData, waist: text })}
               keyboardType="decimal-pad"
@@ -270,7 +337,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
             />
 
             <TextInput
-              label="Hips (cm)"
+              label={`Hips (${getUnitLabel('length')})`}
               value={formData.hips}
               onChangeText={(text) => setFormData({ ...formData, hips: text })}
               keyboardType="decimal-pad"
@@ -279,25 +346,43 @@ export const BodyMeasurementsScreen: React.FC = () => {
             />
 
             <TextInput
-              label="Thighs (cm)"
-              value={formData.thighs}
-              onChangeText={(text) => setFormData({ ...formData, thighs: text })}
+              label={`Left Arm (${getUnitLabel('length')})`}
+              value={formData.left_arm}
+              onChangeText={(text) => setFormData({ ...formData, left_arm: text })}
               keyboardType="decimal-pad"
               mode="outlined"
               style={styles.input}
             />
 
             <TextInput
-              label="Arms (cm)"
-              value={formData.arms}
-              onChangeText={(text) => setFormData({ ...formData, arms: text })}
+              label={`Right Arm (${getUnitLabel('length')})`}
+              value={formData.right_arm}
+              onChangeText={(text) => setFormData({ ...formData, right_arm: text })}
               keyboardType="decimal-pad"
               mode="outlined"
               style={styles.input}
             />
 
             <TextInput
-              label="Shoulders (cm)"
+              label={`Left Thigh (${getUnitLabel('length')})`}
+              value={formData.left_thigh}
+              onChangeText={(text) => setFormData({ ...formData, left_thigh: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label={`Right Thigh (${getUnitLabel('length')})`}
+              value={formData.right_thigh}
+              onChangeText={(text) => setFormData({ ...formData, right_thigh: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label={`Shoulders (${getUnitLabel('length')})`}
               value={formData.shoulders}
               onChangeText={(text) => setFormData({ ...formData, shoulders: text })}
               keyboardType="decimal-pad"
@@ -306,27 +391,27 @@ export const BodyMeasurementsScreen: React.FC = () => {
             />
 
             <TextInput
-              label="Calves (cm)"
-              value={formData.calves}
-              onChangeText={(text) => setFormData({ ...formData, calves: text })}
+              label={`Left Calf (${getUnitLabel('length')})`}
+              value={formData.left_calf}
+              onChangeText={(text) => setFormData({ ...formData, left_calf: text })}
               keyboardType="decimal-pad"
               mode="outlined"
               style={styles.input}
             />
 
             <TextInput
-              label="Neck (cm)"
+              label={`Right Calf (${getUnitLabel('length')})`}
+              value={formData.right_calf}
+              onChangeText={(text) => setFormData({ ...formData, right_calf: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label={`Neck (${getUnitLabel('length')})`}
               value={formData.neck}
               onChangeText={(text) => setFormData({ ...formData, neck: text })}
-              keyboardType="decimal-pad"
-              mode="outlined"
-              style={styles.input}
-            />
-
-            <TextInput
-              label="Forearms (cm)"
-              value={formData.forearms}
-              onChangeText={(text) => setFormData({ ...formData, forearms: text })}
               keyboardType="decimal-pad"
               mode="outlined"
               style={styles.input}
@@ -460,6 +545,9 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     marginBottom: 16,
     textAlign: 'center',
+  },
+  unitToggle: {
+    marginBottom: 16,
   },
   input: {
     marginBottom: 12,

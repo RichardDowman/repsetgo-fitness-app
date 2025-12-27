@@ -155,24 +155,26 @@ model personal_records {
 
 // Phase 2B - Body Measurements
 model body_measurements {
-  id         String   @id @default(uuid())
-  user_id    String
-  date       DateTime
-  weight     Float?
-  chest      Float?
-  waist      Float?
-  hips       Float?
-  left_arm   Float?
-  right_arm  Float?
-  left_thigh Float?
-  right_thigh Float?
-  left_calf  Float?
-  right_calf Float?
-  shoulders  Float?
-  neck       Float?
-  notes      String?
-  created_at DateTime @default(now())
-  user       users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  id                  String   @id @default(uuid())
+  user_id             String
+  date                DateTime
+  weight              Float?
+  height              Float?
+  chest               Float?
+  waist               Float?
+  hips                Float?
+  left_arm            Float?
+  right_arm           Float?
+  left_thigh          Float?
+  right_thigh         Float?
+  left_calf           Float?
+  right_calf          Float?
+  shoulders           Float?
+  neck                Float?
+  body_fat_percentage Float?
+  notes               String?
+  created_at          DateTime @default(now())
+  user                users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@index([user_id])
   @@index([date])

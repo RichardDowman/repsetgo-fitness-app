@@ -280,7 +280,7 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
                             ))}
                           </View>
                           <Text style={styles.workoutMeta}>
-                            {workout.exercises?.length || 0} exercises • {workout.estimated_duration} min
+                            {workout.exercises?.length || 0} exercises{workout.estimated_duration ? ` • ${workout.estimated_duration} min` : ''}
                           </Text>
                         </Card.Content>
                       </Card>

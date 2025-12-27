@@ -2,14 +2,19 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsDateString, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateBodyMeasurementDto {
-  @ApiProperty({ example: '2025-01-15' })
+  @ApiProperty({ example: '2025-01-15T10:00:00.000Z' })
   @IsDateString()
   date: string;
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, description: 'Weight in kg or lbs' })
   @IsNumber()
   @IsOptional()
   weight?: number;
+
+  @ApiProperty({ required: false, description: 'Height in cm or inches' })
+  @IsNumber()
+  @IsOptional()
+  height?: number;
 
   @ApiProperty({ required: false })
   @IsNumber()
@@ -29,32 +34,32 @@ export class CreateBodyMeasurementDto {
   @ApiProperty({ required: false })
   @IsNumber()
   @IsOptional()
-  leftArm?: number;
+  left_arm?: number;
 
   @ApiProperty({ required: false })
   @IsNumber()
   @IsOptional()
-  rightArm?: number;
+  right_arm?: number;
 
   @ApiProperty({ required: false })
   @IsNumber()
   @IsOptional()
-  leftThigh?: number;
+  left_thigh?: number;
 
   @ApiProperty({ required: false })
   @IsNumber()
   @IsOptional()
-  rightThigh?: number;
+  right_thigh?: number;
 
   @ApiProperty({ required: false })
   @IsNumber()
   @IsOptional()
-  leftCalf?: number;
+  left_calf?: number;
 
   @ApiProperty({ required: false })
   @IsNumber()
   @IsOptional()
-  rightCalf?: number;
+  right_calf?: number;
 
   @ApiProperty({ required: false })
   @IsNumber()
@@ -65,6 +70,11 @@ export class CreateBodyMeasurementDto {
   @IsNumber()
   @IsOptional()
   neck?: number;
+
+  @ApiProperty({ required: false })
+  @IsNumber()
+  @IsOptional()
+  body_fat_percentage?: number;
 
   @ApiProperty({ required: false })
   @IsString()
