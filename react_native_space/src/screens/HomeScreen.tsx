@@ -29,6 +29,7 @@ export const HomeScreen: React.FC = () => {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showProfileBanner, setShowProfileBanner] = useState(false);
+  const [isNewUser, setIsNewUser] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -42,9 +43,13 @@ export const HomeScreen: React.FC = () => {
       const profile = await apiService.getUserProfile();
       setUserProfile(profile);
       
-      // Show banner if profile is incomplete
+      // Check if profile is incomplete
       const isIncomplete = !profile.skill_level || !profile.gender || !profile.goals?.length;
       setShowProfileBanner(isIncomplete);
+      
+      // Check if new user (no workouts yet)
+      const workouts = await apiService.getWorkouts();
+      setIsNewUser(workouts.length === 0);
     } catch (error) {
       console.error('Failed to load profile:', error);
     } finally {
@@ -139,7 +144,9 @@ export const HomeScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.greeting}>Welcome back,</Text>
+          <Text style={styles.greeting}>
+            {isNewUser ? 'Welcome to RepSetGo,' : 'Welcome back,'}
+          </Text>
           <Text style={styles.userName}>{user?.name || 'Athlete'}</Text>
         </View>
 
