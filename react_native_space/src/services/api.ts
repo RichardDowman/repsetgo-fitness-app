@@ -85,12 +85,12 @@ class ApiService {
   }
 
   // Auth endpoints
-  async register(email: string, password: string, name: string): Promise<{ access_token: string; user: User }> {
+  async register(email: string, password: string, name: string): Promise<{ token: string; user: User }> {
     const response = await this.api.post('/auth/register', { email, password, name });
     return response.data;
   }
 
-  async login(email: string, password: string): Promise<{ access_token: string; user: User }> {
+  async login(email: string, password: string): Promise<{ token: string; user: User }> {
     const response = await this.api.post('/auth/login', { email, password });
     return response.data;
   }
