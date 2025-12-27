@@ -1,214 +1,199 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
-  RefreshControl,
   TouchableOpacity,
+  Dimensions,
 } from 'react-native';
-import { Text, Card, Button, ActivityIndicator } from 'react-native-paper';
-import { useAuth } from '../context/AuthContext';
-import { apiService } from '../services/api';
-import { COLORS } from '../constants/colors';
+import { Text, Card, ActivityIndicator } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Workout } from '../types';
-import { useNavigation, useFocusEffect, CompositeNavigationProp } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { RootStackParamList, AppTabsParamList } from '../navigation/types';
+import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../context/AuthContext';
+import { COLORS } from '../constants/colors';
+import { RootStackParamList } from '../navigation/types';
 import { WorkoutSourceModal } from './Journal/WorkoutSourceModal';
+import { apiService } from '../services/api';
 
-type HomeScreenNavigationProp = CompositeNavigationProp<
-  BottomTabNavigationProp<AppTabsParamList, 'Home'>,
-  NativeStackNavigationProp<RootStackParamList>
->;
+type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+const { width } = Dimensions.get('window');
+const CARD_WIDTH = (width - 48) / 2;
 
 export const HomeScreen: React.FC = () => {
-  const { user, isFirstTimeUser } = useAuth();
+  const { user } = useAuth();
   const navigation = useNavigation<HomeScreenNavigationProp>();
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [sourceModalVisible, setSourceModalVisible] = useState(false);
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [showProfileBanner, setShowProfileBanner] = useState(false);
 
   useFocusEffect(
-    React.useCallback(() => {
-      loadWorkouts();
-      loadProfile();
+    useCallback(() => {
+      loadUserProfile();
     }, [])
   );
 
-  const loadWorkouts = async () => {
+  const loadUserProfile = async () => {
     try {
-      const response = await apiService.getWorkouts();
-      console.log('HomeScreen: Received workouts response:', response);
-      
-      // Backend returns {workouts: [], total: number, page: number, limit: number}
-      const workoutsArray = response?.workouts || response;
-      
-      // Ensure data is always an array
-      const validWorkouts = Array.isArray(workoutsArray) ? workoutsArray : [];
-      console.log('HomeScreen: Setting workouts:', validWorkouts.length);
-      setWorkouts(validWorkouts);
-    } catch (error) {
-      console.error('HomeScreen: Error loading workouts:', error);
-      setWorkouts([]); // Set empty array on error
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  const loadProfile = async () => {
-    try {
+      setLoading(true);
       const profile = await apiService.getUserProfile();
       setUserProfile(profile);
+      
+      // Show banner if profile is incomplete
+      const isIncomplete = !profile.skill_level || !profile.gender || !profile.goals?.length;
+      setShowProfileBanner(isIncomplete);
     } catch (error) {
-      console.error('Error loading profile:', error);
+      console.error('Failed to load profile:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadWorkouts();
-  };
-
-  const getWeekWorkouts = () => {
-    try {
-      if (!Array.isArray(workouts)) return 0;
-      const oneWeekAgo = new Date();
-      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-      return workouts.filter((w) => new Date(w.date) >= oneWeekAgo).length;
-    } catch (error) {
-      console.error('Error getting week workouts:', error);
-      return 0;
-    }
+  const handleWorkoutStart = (workout: any) => {
+    setSourceModalVisible(false);
+    navigation.navigate('NewWorkout', { selectedWorkout: workout });
   };
 
   const getLastWorkoutDate = () => {
-    try {
-      if (!Array.isArray(workouts) || workouts.length === 0) return 'No workouts yet';
-      const sorted = [...workouts].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
-      return new Date(sorted[0].date).toLocaleDateString();
-    } catch (error) {
-      console.error('Error getting last workout date:', error);
-      return 'No workouts yet';
-    }
+    if (!userProfile?.last_workout_date) return 'No workouts yet';
+    const date = new Date(userProfile.last_workout_date);
+    const today = new Date();
+    const diffTime = Math.abs(today.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    return `${diffDays} days ago`;
   };
+
+  const quickActions = [
+    {
+      title: 'Log Workout',
+      icon: 'barbell',
+      color: COLORS.accent,
+      onPress: () => setSourceModalVisible(true),
+    },
+    {
+      title: 'Calculators',
+      icon: 'calculator',
+      color: COLORS.primary,
+      onPress: () => navigation.navigate('Calculators'),
+    },
+    {
+      title: 'Progress',
+      icon: 'trending-up',
+      color: '#10b981',
+      onPress: () => navigation.navigate('Progress'),
+    },
+    {
+      title: 'Programs',
+      icon: 'calendar',
+      color: '#8b5cf6',
+      onPress: () => navigation.navigate('Programs'),
+    },
+    {
+      title: 'Achievements',
+      icon: 'trophy',
+      color: '#f59e0b',
+      onPress: () => navigation.navigate('Achievements'),
+    },
+    {
+      title: 'PT Videos',
+      icon: 'play-circle',
+      color: '#06b6d4',
+      onPress: () => navigation.navigate('Videos'),
+    },
+  ];
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-      </View>
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      {showProfileBanner && (
+        <TouchableOpacity
+          style={styles.profileBanner}
+          onPress={() => navigation.navigate('Profile')}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="information-circle" size={18} color={COLORS.primary} />
+          <Text style={styles.profileBannerText}>
+            Complete your profile to personalize your experience
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color={COLORS.primary} />
+        </TouchableOpacity>
+      )}
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
+        showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.welcomeText}>
-            {isFirstTimeUser ? 'Welcome to RepSetGo,' : 'Welcome back,'}
-          </Text>
-          <Text style={styles.nameText}>{user?.name || 'Champion'}!</Text>
+          <Text style={styles.greeting}>Welcome back,</Text>
+          <Text style={styles.userName}>{user?.name || 'Athlete'}</Text>
         </View>
 
         <View style={styles.statsContainer}>
           <Card style={styles.statCard}>
-            <Card.Content>
-              <Text style={styles.statNumber}>{workouts.length}</Text>
-              <Text style={styles.statLabel}>Total Workouts</Text>
-            </Card.Content>
-          </Card>
-
-          <Card style={styles.statCard}>
-            <Card.Content>
-              <Text style={styles.statNumber}>{getWeekWorkouts()}</Text>
-              <Text style={styles.statLabel}>This Week</Text>
-            </Card.Content>
-          </Card>
-
-          <Card style={styles.statCard}>
-            <Card.Content>
+            <Card.Content style={styles.statContent}>
+              <Ionicons name="flame" size={32} color={COLORS.accent} />
               <Text style={styles.statNumber}>{userProfile?.current_streak || 0}</Text>
               <Text style={styles.statLabel}>Day Streak</Text>
             </Card.Content>
           </Card>
+
+          <Card style={styles.statCard}>
+            <Card.Content style={styles.statContent}>
+              <Ionicons name="trophy" size={32} color={COLORS.warning} />
+              <Text style={styles.statNumber}>{userProfile?.longest_streak || 0}</Text>
+              <Text style={styles.statLabel}>Best Streak</Text>
+            </Card.Content>
+          </Card>
         </View>
 
-        <Card style={styles.infoCard}>
-          <Card.Content>
-            <Text style={styles.infoLabel}>Last Workout</Text>
-            <Text style={styles.infoValue}>{getLastWorkoutDate()}</Text>
+        <Card style={styles.lastWorkoutCard}>
+          <Card.Content style={styles.lastWorkoutContent}>
+            <View style={styles.lastWorkoutHeader}>
+              <Ionicons name="time" size={20} color={COLORS.primary} />
+              <Text style={styles.lastWorkoutLabel}>Last Workout</Text>
+            </View>
+            <Text style={styles.lastWorkoutValue}>{getLastWorkoutDate()}</Text>
           </Card.Content>
         </Card>
 
         <Text style={styles.sectionTitle}>Quick Actions</Text>
 
-        <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: COLORS.accent }]}
-          onPress={() => setSourceModalVisible(true)}
-        >
-          <Text style={styles.actionButtonText}>Log Workout</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: COLORS.primary }]}
-          onPress={() => navigation.navigate('Calculators')}
-        >
-          <Text style={styles.actionButtonText}>Calculators</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: '#f59e0b' }]}
-          onPress={() => navigation.navigate('Achievements')}
-        >
-          <Text style={styles.actionButtonText}>Achievements</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: '#10b981' }]}
-          onPress={() => navigation.navigate('Programs')}
-        >
-          <Text style={styles.actionButtonText}>Training Programs</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: COLORS.success }]}
-          onPress={() => navigation.navigate('Progress')}
-        >
-          <Text style={styles.actionButtonText}>View Progress</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: COLORS.warning }]}
-          onPress={() => navigation.navigate('Videos')}
-        >
-          <Text style={styles.actionButtonText}>PT Videos</Text>
-        </TouchableOpacity>
+        <View style={styles.actionsGrid}>
+          {quickActions.map((action, index) => (
+            <TouchableOpacity
+              key={index}
+              style={[styles.actionCard, { backgroundColor: action.color }]}
+              onPress={action.onPress}
+              activeOpacity={0.85}
+            >
+              <View style={styles.actionCardContent}>
+                <Ionicons name={action.icon as any} size={36} color="white" />
+                <Text style={styles.actionCardText}>{action.title}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
       </ScrollView>
 
       <WorkoutSourceModal
         visible={sourceModalVisible}
-        onDismiss={() => setSourceModalVisible(false)}
-        onSelectBlank={() => {
-          navigation.navigate('NewWorkout', {});
-        }}
-        onSelectTemplate={(template) => {
-          navigation.navigate('NewWorkout', { template });
-        }}
-        onSelectRepSetGo={(workout) => {
-          navigation.navigate('NewWorkout', { repsetgoWorkout: workout });
-        }}
+        onClose={() => setSourceModalVisible(false)}
+        onSelectWorkout={handleWorkoutStart}
       />
     </SafeAreaView>
   );
@@ -224,74 +209,120 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  profileBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#dbeafe',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    gap: 8,
+  },
+  profileBannerText: {
+    flex: 1,
+    fontSize: 13,
+    color: COLORS.primary,
+    fontWeight: '500',
+  },
   scrollContent: {
     padding: 16,
   },
   header: {
+    alignItems: 'center',
     marginBottom: 24,
   },
-  welcomeText: {
-    fontSize: 18,
-    color: COLORS.textLight,
-  },
-  nameText: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    marginTop: 4,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    marginBottom: 16,
-    gap: 12,
-  },
-  statCard: {
-    flex: 1,
-    borderRadius: 12,
-    backgroundColor: COLORS.white,
-  },
-  statNumber: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    textAlign: 'center',
-  },
-  statLabel: {
-    fontSize: 14,
-    color: COLORS.textLight,
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  infoCard: {
-    marginBottom: 24,
-    borderRadius: 12,
-    backgroundColor: COLORS.white,
-  },
-  infoLabel: {
-    fontSize: 14,
+  greeting: {
+    fontSize: 16,
     color: COLORS.textLight,
     marginBottom: 4,
   },
-  infoValue: {
+  userName: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+  },
+  statCard: {
+    flex: 1,
+    elevation: 2,
+  },
+  statContent: {
+    alignItems: 'center',
+    paddingVertical: 16,
+  },
+  statNumber: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: COLORS.primary,
+    marginTop: 8,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    marginTop: 4,
+  },
+  lastWorkoutCard: {
+    marginBottom: 24,
+    elevation: 2,
+  },
+  lastWorkoutContent: {
+    paddingVertical: 12,
+  },
+  lastWorkoutHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  lastWorkoutLabel: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    fontWeight: '500',
+  },
+  lastWorkoutValue: {
     fontSize: 18,
     fontWeight: '600',
     color: COLORS.text,
+    textAlign: 'center',
   },
   sectionTitle: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: '700',
     color: COLORS.primary,
     marginBottom: 16,
+    textAlign: 'center',
   },
-  actionButton: {
-    paddingVertical: 16,
-    borderRadius: 12,
-    marginBottom: 12,
+  actionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    justifyContent: 'center',
+  },
+  actionCard: {
+    width: CARD_WIDTH,
+    height: 130,
+    borderRadius: 16,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+  },
+  actionCardContent: {
+    flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+    gap: 12,
   },
-  actionButtonText: {
-    color: COLORS.white,
-    fontSize: 18,
+  actionCardText: {
+    color: 'white',
+    fontSize: 15,
     fontWeight: '600',
+    textAlign: 'center',
   },
 });

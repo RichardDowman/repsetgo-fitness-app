@@ -1,142 +1,161 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
-import { Text, Card, Button, TextInput, ActivityIndicator } from 'react-native-paper';
+import React, { useState, useCallback } from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Alert,
+} from 'react-native';
+import {
+  Text,
+  Card,
+  Button,
+  TextInput,
+  ProgressBar,
+} from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { apiService } from '../../services/api';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/colors';
+import { apiService } from '../../services/api';
 
 export const GoalsScreen: React.FC = () => {
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [user, setUser] = useState<any>(null);
-  const [weeklyGoal, setWeeklyGoal] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [weeklyGoal, setWeeklyGoal] = useState('3');
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [workoutsThisWeek, setWorkoutsThisWeek] = useState(0);
 
   useFocusEffect(
-    React.useCallback(() => {
-      loadUser();
+    useCallback(() => {
+      loadData();
     }, [])
   );
 
-  const loadUser = async () => {
+  const loadData = async () => {
     try {
-      const userData = await apiService.getUserProfile();
-      setUser(userData);
-      setWeeklyGoal(String(userData.weekly_workout_goal || 3));
+      setLoading(true);
+      const profile = await apiService.getUserProfile();
+      setUserProfile(profile);
+      setWeeklyGoal(String(profile.weekly_workout_goal || 3));
+      
+      // Calculate workouts this week
+      const workouts = await apiService.getWorkouts();
+      const startOfWeek = new Date();
+      startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+      
+      const thisWeek = workouts.filter((w: any) => {
+        const workoutDate = new Date(w.date);
+        return workoutDate >= startOfWeek;
+      });
+      
+      setWorkoutsThisWeek(thisWeek.length);
     } catch (error) {
-      console.error('Error loading user:', error);
+      console.error('Failed to load goals:', error);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   };
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadUser();
-  };
+  const handleSaveGoal = async () => {
+    const goalNum = parseInt(weeklyGoal);
+    if (isNaN(goalNum) || goalNum < 1 || goalNum > 7) {
+      Alert.alert('Error', 'Please enter a valid number between 1 and 7');
+      return;
+    }
 
-  const handleSave = async () => {
-    setSaving(true);
     try {
-      const goal = parseInt(weeklyGoal) || 3;
-      await apiService.updateProfile({ weekly_workout_goal: goal });
-      loadUser();
-      alert('Goal updated successfully!');
+      setLoading(true);
+      await apiService.updateUserProfile({
+        weekly_workout_goal: goalNum,
+      });
+      Alert.alert('Success', 'Weekly goal updated!');
+      loadData();
     } catch (error) {
-      console.error('Error saving goal:', error);
-      alert('Failed to save goal');
+      Alert.alert('Error', 'Failed to update goal');
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-      </View>
-    );
-  }
-
-  const currentStreak = user?.current_streak || 0;
-  const longestStreak = user?.longest_streak || 0;
-  const weeklyWorkoutGoal = user?.weekly_workout_goal || 3;
+  const goal = parseInt(weeklyGoal) || 3;
+  const progress = Math.min(workoutsThisWeek / goal, 1);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView
-        style={styles.scrollView}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
-        <Text style={styles.title}>Goals & Streaks</Text>
-        <Text style={styles.subtitle}>Set weekly goals and track your consistency</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.title}>Weekly Goals</Text>
 
-        <Card style={styles.streakCard}>
+        <Card style={styles.card}>
           <Card.Content>
-            <Text style={styles.cardTitle}>Your Streaks</Text>
-            <View style={styles.streakRow}>
-              <View style={styles.streakItem}>
-                <Text style={styles.streakValue}>{currentStreak}</Text>
-                <Text style={styles.streakLabel}>Current Streak</Text>
-              </View>
-              <View style={styles.streakItem}>
-                <Text style={styles.streakValue}>{longestStreak}</Text>
-                <Text style={styles.streakLabel}>Longest Streak</Text>
+            <View style={styles.progressHeader}>
+              <Ionicons name="target" size={32} color={COLORS.primary} />
+              <View style={styles.progressText}>
+                <Text style={styles.progressTitle}>This Week</Text>
+                <Text style={styles.progressSubtitle}>
+                  {workoutsThisWeek} of {goal} workouts completed
+                </Text>
               </View>
             </View>
-            <Text style={styles.streakInfo}>
-              Complete a workout each day to build your streak!
-            </Text>
+            
+            <ProgressBar
+              progress={progress}
+              color={progress >= 1 ? COLORS.success : COLORS.primary}
+              style={styles.progressBar}
+            />
+            
+            {progress >= 1 && (
+              <View style={styles.successBanner}>
+                <Ionicons name="checkmark-circle" size={20} color={COLORS.success} />
+                <Text style={styles.successText}>Goal achieved!</Text>
+              </View>
+            )}
           </Card.Content>
         </Card>
 
-        <Card style={styles.goalCard}>
+        <Card style={styles.card}>
           <Card.Content>
-            <Text style={styles.cardTitle}>Weekly Workout Goal</Text>
-            <Text style={styles.goalDescription}>
-              How many workouts do you want to complete per week?
+            <Text style={styles.cardTitle}>Set Weekly Goal</Text>
+            <Text style={styles.cardSubtitle}>
+              How many workouts do you want to complete each week?
             </Text>
-
+            
             <TextInput
-              label="Workouts per week"
               value={weeklyGoal}
               onChangeText={setWeeklyGoal}
               keyboardType="number-pad"
+              mode="outlined"
+              label="Workouts per week"
               style={styles.input}
             />
-
+            
             <Button
-              mode="contained" textColor="white"
-              onPress={handleSave}
-              loading={saving}
-              disabled={saving}
-              style={styles.saveButton}
+              mode="contained"
+              onPress={handleSaveGoal}
+              loading={loading}
+              disabled={loading}
+              style={styles.button}
               buttonColor={COLORS.primary}
               textColor="white"
             >
               Save Goal
             </Button>
-
-            <Text style={styles.currentGoal}>
-              Current goal: {weeklyWorkoutGoal} workouts/week
-            </Text>
           </Card.Content>
         </Card>
 
-        <Card style={styles.tipsCard}>
+        <Card style={styles.card}>
           <Card.Content>
-            <Text style={styles.cardTitle}>Tips for Success</Text>
-            <Text style={styles.tipText}>- Schedule your workouts like appointments</Text>
-            <Text style={styles.tipText}>- Start with achievable goals</Text>
-            <Text style={styles.tipText}>- Track your progress regularly</Text>
-            <Text style={styles.tipText}>- Celebrate small wins</Text>
-            <Text style={styles.tipText}>- Stay consistent over time</Text>
+            <Text style={styles.cardTitle}>Streak Stats</Text>
+            <View style={styles.statRow}>
+              <View style={styles.stat}>
+                <Text style={styles.statValue}>{userProfile?.current_streak || 0}</Text>
+                <Text style={styles.statLabel}>Current Streak</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statValue}>{userProfile?.longest_streak || 0}</Text>
+                <Text style={styles.statLabel}>Best Streak</Text>
+              </View>
+            </View>
           </Card.Content>
         </Card>
-
-        <View style={{ height: 50 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -147,91 +166,89 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  scrollView: {
-    flex: 1,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+  scrollContent: {
+    padding: 16,
   },
   title: {
     fontSize: 28,
-    fontWeight: 'bold',
+    fontWeight: '700',
     color: COLORS.primary,
-    marginTop: 16,
-    marginHorizontal: 16,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: COLORS.textLight,
-    marginHorizontal: 16,
     marginBottom: 16,
+    textAlign: 'center',
   },
-  streakCard: {
-    marginHorizontal: 16,
+  card: {
     marginBottom: 16,
-    backgroundColor: COLORS.white,
+    elevation: 2,
   },
-  cardTitle: {
-    fontSize: 20,
+  progressHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+    gap: 12,
+  },
+  progressText: {
+    flex: 1,
+  },
+  progressTitle: {
+    fontSize: 18,
     fontWeight: '600',
     color: COLORS.text,
-    marginBottom: 16,
   },
-  streakRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: 16,
-  },
-  streakItem: {
-    alignItems: 'center',
-  },
-  streakValue: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-  },
-  streakLabel: {
-    fontSize: 12,
+  progressSubtitle: {
+    fontSize: 14,
     color: COLORS.textLight,
     marginTop: 4,
   },
-  streakInfo: {
-    fontSize: 14,
-    color: COLORS.textLight,
-    textAlign: 'center',
+  progressBar: {
+    height: 12,
+    borderRadius: 6,
   },
-  goalCard: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-    backgroundColor: COLORS.white,
+  successBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+    gap: 8,
   },
-  goalDescription: {
+  successText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.success,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginBottom: 8,
+  },
+  cardSubtitle: {
     fontSize: 14,
     color: COLORS.textLight,
     marginBottom: 16,
   },
   input: {
+    backgroundColor: 'white',
     marginBottom: 16,
-    backgroundColor: COLORS.white,
   },
-  saveButton: {
-    marginBottom: 12,
+  button: {
+    marginTop: 8,
   },
-  currentGoal: {
-    fontSize: 14,
+  statRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 16,
+  },
+  stat: {
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: 36,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  statLabel: {
+    fontSize: 12,
     color: COLORS.textLight,
-    textAlign: 'center',
-  },
-  tipsCard: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-    backgroundColor: COLORS.white,
-  },
-  tipText: {
-    fontSize: 14,
-    color: COLORS.text,
-    marginBottom: 8,
+    marginTop: 4,
   },
 });

@@ -150,18 +150,7 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
     });
   }, [isAuthenticated, isLoading, user, needsOnboarding]);
 
-  // Handle initial onboarding navigation
-  React.useEffect(() => {
-    if (isAuthenticated && !isLoading && needsOnboarding && navigationRef.current) {
-      console.log('RootNavigator: User needs onboarding, navigating to Onboarding screen');
-      // Use a small delay to ensure navigator is ready
-      const timer = setTimeout(() => {
-        console.log('RootNavigator: Calling navigationRef.navigate(Onboarding)');
-        navigationRef.current?.navigate('Onboarding');
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [isAuthenticated, isLoading, needsOnboarding, navigationRef]);
+  // Onboarding is now handled via banner on HomeScreen, not forced navigation
 
   if (isLoading) {
     return (
