@@ -10,6 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { Text, TextInput, Button, IconButton, Card } from 'react-native-paper';
+import Toast from 'react-native-toast-message';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -179,9 +180,16 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       const result = await apiService.createWorkout(workoutData);
       console.log('Workout saved successfully:', result);
       
-      Alert.alert('Success', 'Workout logged successfully!', [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
+      Toast.show({
+        type: 'success',
+        text1: 'Workout Saved!',
+        text2: 'Your workout has been logged successfully',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+      
+      // Navigate to Journal screen
+      navigation.navigate('App', { screen: 'Journal' });
     } catch (error: any) {
       console.error('Error saving workout:', error);
       console.error('Error response:', error.response?.data);

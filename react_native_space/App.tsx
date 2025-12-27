@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { COLORS } from './src/constants/colors';
 import { View, ActivityIndicator } from 'react-native';
@@ -329,6 +330,7 @@ export default function App() {
           </AuthProvider>
         </PaperProvider>
       </SafeAreaProvider>
+      <Toast />
     </ErrorBoundary>
   );
 }

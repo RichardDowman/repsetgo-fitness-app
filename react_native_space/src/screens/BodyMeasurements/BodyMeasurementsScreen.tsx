@@ -1,336 +1,383 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
-  KeyboardAvoidingView,
+  Alert,
   Platform,
-  RefreshControl,
-  TouchableOpacity,
 } from 'react-native';
-import { Text, TextInput, Button, Card, ActivityIndicator, Chip } from 'react-native-paper';
+import {
+  Text,
+  Card,
+  Button,
+  TextInput,
+  FAB,
+  Portal,
+  Modal,
+  IconButton,
+} from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { apiService } from '../../services/api';
+import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
-import { RootStackParamList } from '../../navigation/types';
-
-type BodyMeasurementsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
+import { apiService } from '../../services/api';
 
 export const BodyMeasurementsScreen: React.FC = () => {
-  const navigation = useNavigation<BodyMeasurementsScreenNavigationProp>();
-  const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const [measurements, setMeasurements] = useState<any[]>([]);
-  const [showForm, setShowForm] = useState(false);
-
-  // Form state
-  const [weight, setWeight] = useState('');
-  const [chest, setChest] = useState('');
-  const [waist, setWaist] = useState('');
-  const [hips, setHips] = useState('');
-  const [thighs, setThighs] = useState('');
-  const [arms, setArms] = useState('');
-  const [shoulders, setShoulders] = useState('');
-  const [calves, setCalves] = useState('');
-  const [neck, setNeck] = useState('');
-  const [forearms, setForearms] = useState('');
-  const [bodyFat, setBodyFat] = useState('');
-  const [notes, setNotes] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [formData, setFormData] = useState({
+    weight: '',
+    chest: '',
+    waist: '',
+    hips: '',
+    thighs: '',
+    arms: '',
+    shoulders: '',
+    calves: '',
+    neck: '',
+    forearms: '',
+    body_fat_percentage: '',
+    notes: '',
+  });
 
   useFocusEffect(
-    React.useCallback(() => {
+    useCallback(() => {
       loadMeasurements();
     }, [])
   );
 
   const loadMeasurements = async () => {
     try {
+      setLoading(true);
       const data = await apiService.getBodyMeasurements();
-      setMeasurements(data || []);
+      setMeasurements(data);
     } catch (error) {
-      console.error('Error loading measurements:', error);
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadMeasurements();
-  };
-
-  const handleSave = async () => {
-    setLoading(true);
-    try {
-      const data: any = {};
-      if (weight) data.weight = parseFloat(weight);
-      if (chest) data.chest = parseFloat(chest);
-      if (waist) data.waist = parseFloat(waist);
-      if (hips) data.hips = parseFloat(hips);
-      if (thighs) data.thighs = parseFloat(thighs);
-      if (arms) data.arms = parseFloat(arms);
-      if (shoulders) data.shoulders = parseFloat(shoulders);
-      if (calves) data.calves = parseFloat(calves);
-      if (neck) data.neck = parseFloat(neck);
-      if (forearms) data.forearms = parseFloat(forearms);
-      if (bodyFat) data.body_fat_percentage = parseFloat(bodyFat);
-      if (notes) data.notes = notes;
-
-      await apiService.createBodyMeasurement(data);
-      setShowForm(false);
-      clearForm();
-      loadMeasurements();
-    } catch (error: any) {
-      console.error('Error saving measurement:', error);
-      alert(error?.response?.data?.message || 'Failed to save measurement');
+      console.error('Failed to load measurements:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const clearForm = () => {
-    setWeight('');
-    setChest('');
-    setWaist('');
-    setHips('');
-    setThighs('');
-    setArms('');
-    setShoulders('');
-    setCalves('');
-    setNeck('');
-    setForearms('');
-    setBodyFat('');
-    setNotes('');
+  const handleSave = async () => {
+    try {
+      setLoading(true);
+      
+      // Build measurement object with only non-empty fields
+      const measurementData: any = {
+        date: new Date().toISOString(), // Proper ISO 8601 format
+      };
+
+      // Add numeric fields
+      if (formData.weight) measurementData.weight = parseFloat(formData.weight);
+      if (formData.chest) measurementData.chest = parseFloat(formData.chest);
+      if (formData.waist) measurementData.waist = parseFloat(formData.waist);
+      if (formData.hips) measurementData.hips = parseFloat(formData.hips);
+      if (formData.thighs) measurementData.thighs = parseFloat(formData.thighs);
+      if (formData.arms) measurementData.arms = parseFloat(formData.arms);
+      if (formData.shoulders) measurementData.shoulders = parseFloat(formData.shoulders);
+      if (formData.calves) measurementData.calves = parseFloat(formData.calves);
+      if (formData.neck) measurementData.neck = parseFloat(formData.neck);
+      if (formData.forearms) measurementData.forearms = parseFloat(formData.forearms);
+      if (formData.body_fat_percentage) {
+        measurementData.body_fat_percentage = parseFloat(formData.body_fat_percentage);
+      }
+      if (formData.notes) measurementData.notes = formData.notes;
+
+      await apiService.createBodyMeasurement(measurementData);
+      
+      const message = 'Measurement saved successfully!';
+      if (Platform.OS === 'web') {
+        window.alert(message);
+      } else {
+        Alert.alert('Success', message);
+      }
+      
+      setModalVisible(false);
+      resetForm();
+      loadMeasurements();
+    } catch (error: any) {
+      console.error('Error saving measurement:', error);
+      const message = error.response?.data?.message || 'Failed to save measurement';
+      if (Platform.OS === 'web') {
+        window.alert('Error: ' + message);
+      } else {
+        Alert.alert('Error', message);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = String(date.getFullYear()).slice(-2);
-    return `${day}/${month}/${year}`;
-  };
+  const handleDelete = async (id: string) => {
+    const confirmDelete = Platform.OS === 'web'
+      ? window.confirm('Are you sure you want to delete this measurement?')
+      : await new Promise((resolve) => {
+          Alert.alert(
+            'Delete Measurement',
+            'Are you sure you want to delete this measurement?',
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+              { text: 'Delete', style: 'destructive', onPress: () => resolve(true) },
+            ]
+          );
+        });
 
-  const deleteMeasurement = async (id: string) => {
+    if (!confirmDelete) return;
+
     try {
       await apiService.deleteBodyMeasurement(id);
       loadMeasurements();
     } catch (error) {
-      console.error('Error deleting measurement:', error);
+      const message = 'Failed to delete measurement';
+      if (Platform.OS === 'web') {
+        window.alert('Error: ' + message);
+      } else {
+        Alert.alert('Error', message);
+      }
     }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      weight: '',
+      chest: '',
+      waist: '',
+      hips: '',
+      thighs: '',
+      arms: '',
+      shoulders: '',
+      calves: '',
+      neck: '',
+      forearms: '',
+      body_fat_percentage: '',
+      notes: '',
+    });
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: '2-digit',
+    });
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView
-          style={styles.scrollView}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        >
-          <Text style={styles.title}>Body Measurements</Text>
-          <Text style={styles.subtitle}>Track your progress over time</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.title}>Body Measurements</Text>
+        <Text style={styles.subtitle}>Track your progress over time</Text>
 
-          {!showForm ? (
-            <Button
-              mode="contained" textColor="white"
-              onPress={() => setShowForm(true)}
-              style={styles.addButton}
-              buttonColor={COLORS.primary}
-              textColor="white"
-            >
-              Add New Measurement
-            </Button>
-          ) : (
-            <Card style={styles.formCard}>
+        {measurements.length === 0 ? (
+          <Card style={styles.emptyCard}>
+            <Card.Content>
+              <Text style={styles.emptyText}>
+                No measurements recorded yet. Tap the + button to add your first measurement!
+              </Text>
+            </Card.Content>
+          </Card>
+        ) : (
+          measurements.map((measurement) => (
+            <Card key={measurement.id} style={styles.measurementCard}>
               <Card.Content>
-                <Text style={styles.formTitle}>New Measurement</Text>
-
-                <TextInput
-                  label="Weight (kg)"
-                  value={weight}
-                  onChangeText={setWeight}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Chest (cm)"
-                  value={chest}
-                  onChangeText={setChest}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Waist (cm)"
-                  value={waist}
-                  onChangeText={setWaist}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Hips (cm)"
-                  value={hips}
-                  onChangeText={setHips}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Thighs (cm)"
-                  value={thighs}
-                  onChangeText={setThighs}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Arms (cm)"
-                  value={arms}
-                  onChangeText={setArms}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Shoulders (cm)"
-                  value={shoulders}
-                  onChangeText={setShoulders}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Calves (cm)"
-                  value={calves}
-                  onChangeText={setCalves}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Neck (cm)"
-                  value={neck}
-                  onChangeText={setNeck}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Forearms (cm)"
-                  value={forearms}
-                  onChangeText={setForearms}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Body Fat %"
-                  value={bodyFat}
-                  onChangeText={setBodyFat}
-                  keyboardType="decimal-pad"
-                  style={styles.input}
-                />
-                <TextInput
-                  label="Notes (optional)"
-                  value={notes}
-                  onChangeText={setNotes}
-                  multiline
-                  numberOfLines={3}
-                  style={styles.input}
-                />
-
-                <View style={styles.buttonRow}>
-                  <Button
-                    mode="outlined"
-                    onPress={() => {
-                      setShowForm(false);
-                      clearForm();
-                    }}
-                    style={[styles.button, { flex: 1 }]}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    mode="contained" textColor="white"
-                    onPress={handleSave}
-                    loading={loading}
-                    disabled={loading}
-                    style={[styles.button, { flex: 1 }]}
-                    buttonColor={COLORS.primary}
-                    textColor="white"
-                  >
-                    Save
-                  </Button>
+                <View style={styles.measurementHeader}>
+                  <Text style={styles.measurementDate}>
+                    {formatDate(measurement.date)}
+                  </Text>
+                  <IconButton
+                    icon="delete"
+                    size={20}
+                    iconColor={COLORS.error}
+                    onPress={() => handleDelete(measurement.id)}
+                  />
                 </View>
+                <View style={styles.measurementGrid}>
+                  {measurement.weight && (
+                    <Text style={styles.measurementItem}>Weight: {measurement.weight} kg</Text>
+                  )}
+                  {measurement.chest && (
+                    <Text style={styles.measurementItem}>Chest: {measurement.chest} cm</Text>
+                  )}
+                  {measurement.waist && (
+                    <Text style={styles.measurementItem}>Waist: {measurement.waist} cm</Text>
+                  )}
+                  {measurement.hips && (
+                    <Text style={styles.measurementItem}>Hips: {measurement.hips} cm</Text>
+                  )}
+                  {measurement.arms && (
+                    <Text style={styles.measurementItem}>Arms: {measurement.arms} cm</Text>
+                  )}
+                  {measurement.thighs && (
+                    <Text style={styles.measurementItem}>Thighs: {measurement.thighs} cm</Text>
+                  )}
+                  {measurement.body_fat_percentage && (
+                    <Text style={styles.measurementItem}>
+                      Body Fat: {measurement.body_fat_percentage}%
+                    </Text>
+                  )}
+                </View>
+                {measurement.notes && (
+                  <Text style={styles.notes}>Notes: {measurement.notes}</Text>
+                )}
               </Card.Content>
             </Card>
-          )}
+          ))
+        )}
+      </ScrollView>
 
-          {measurements.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No measurements yet</Text>
-              <Text style={styles.emptySubtext}>Start tracking your body measurements</Text>
+      <FAB
+        icon="plus"
+        style={styles.fab}
+        color="white"
+        onPress={() => setModalVisible(true)}
+      />
+
+      <Portal>
+        <Modal
+          visible={modalVisible}
+          onDismiss={() => setModalVisible(false)}
+          contentContainerStyle={styles.modalContent}
+        >
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <Text style={styles.modalTitle}>New Measurement</Text>
+
+            <TextInput
+              label="Weight (kg)"
+              value={formData.weight}
+              onChangeText={(text) => setFormData({ ...formData, weight: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Chest (cm)"
+              value={formData.chest}
+              onChangeText={(text) => setFormData({ ...formData, chest: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Waist (cm)"
+              value={formData.waist}
+              onChangeText={(text) => setFormData({ ...formData, waist: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Hips (cm)"
+              value={formData.hips}
+              onChangeText={(text) => setFormData({ ...formData, hips: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Thighs (cm)"
+              value={formData.thighs}
+              onChangeText={(text) => setFormData({ ...formData, thighs: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Arms (cm)"
+              value={formData.arms}
+              onChangeText={(text) => setFormData({ ...formData, arms: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Shoulders (cm)"
+              value={formData.shoulders}
+              onChangeText={(text) => setFormData({ ...formData, shoulders: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Calves (cm)"
+              value={formData.calves}
+              onChangeText={(text) => setFormData({ ...formData, calves: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Neck (cm)"
+              value={formData.neck}
+              onChangeText={(text) => setFormData({ ...formData, neck: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Forearms (cm)"
+              value={formData.forearms}
+              onChangeText={(text) => setFormData({ ...formData, forearms: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Body Fat %"
+              value={formData.body_fat_percentage}
+              onChangeText={(text) => setFormData({ ...formData, body_fat_percentage: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Notes (optional)"
+              value={formData.notes}
+              onChangeText={(text) => setFormData({ ...formData, notes: text })}
+              mode="outlined"
+              multiline
+              numberOfLines={3}
+              style={styles.input}
+            />
+
+            <View style={styles.modalButtons}>
+              <Button
+                mode="outlined"
+                onPress={() => {
+                  setModalVisible(false);
+                  resetForm();
+                }}
+                style={styles.modalButton}
+                textColor={COLORS.primary}
+              >
+                Cancel
+              </Button>
+              <Button
+                mode="contained"
+                onPress={handleSave}
+                loading={loading}
+                disabled={loading}
+                style={styles.modalButton}
+                buttonColor={COLORS.primary}
+                textColor="white"
+              >
+                Save
+              </Button>
             </View>
-          ) : (
-            <View>
-              {measurements.map((measurement) => (
-                <Card key={measurement.id} style={styles.measurementCard}>
-                  <Card.Content>
-                    <View style={styles.cardHeader}>
-                      <Text style={styles.date}>{formatDate(measurement.created_at)}</Text>
-                      <TouchableOpacity onPress={() => deleteMeasurement(measurement.id)}>
-                        <Text style={styles.deleteText}>Delete</Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.measurementGrid}>
-                      {measurement.weight && (
-                        <View style={styles.measurementItem}>
-                          <Text style={styles.measurementLabel}>Weight</Text>
-                          <Text style={styles.measurementValue}>{measurement.weight} kg</Text>
-                        </View>
-                      )}
-                      {measurement.chest && (
-                        <View style={styles.measurementItem}>
-                          <Text style={styles.measurementLabel}>Chest</Text>
-                          <Text style={styles.measurementValue}>{measurement.chest} cm</Text>
-                        </View>
-                      )}
-                      {measurement.waist && (
-                        <View style={styles.measurementItem}>
-                          <Text style={styles.measurementLabel}>Waist</Text>
-                          <Text style={styles.measurementValue}>{measurement.waist} cm</Text>
-                        </View>
-                      )}
-                      {measurement.hips && (
-                        <View style={styles.measurementItem}>
-                          <Text style={styles.measurementLabel}>Hips</Text>
-                          <Text style={styles.measurementValue}>{measurement.hips} cm</Text>
-                        </View>
-                      )}
-                      {measurement.arms && (
-                        <View style={styles.measurementItem}>
-                          <Text style={styles.measurementLabel}>Arms</Text>
-                          <Text style={styles.measurementValue}>{measurement.arms} cm</Text>
-                        </View>
-                      )}
-                      {measurement.body_fat_percentage && (
-                        <View style={styles.measurementItem}>
-                          <Text style={styles.measurementLabel}>Body Fat</Text>
-                          <Text style={styles.measurementValue}>{measurement.body_fat_percentage}%</Text>
-                        </View>
-                      )}
-                    </View>
-
-                    {measurement.notes && (
-                      <Text style={styles.notes}>Notes: {measurement.notes}</Text>
-                    )}
-                  </Card.Content>
-                </Card>
-              ))}
-            </View>
-          )}
-
-          <View style={{ height: 50 }} />
-        </ScrollView>
-      </KeyboardAvoidingView>
+          </ScrollView>
+        </Modal>
+      </Portal>
     </SafeAreaView>
   );
 };
@@ -340,105 +387,90 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  scrollView: {
-    flex: 1,
+  scrollContent: {
+    padding: 16,
+    paddingBottom: 80,
   },
   title: {
     fontSize: 28,
-    fontWeight: 'bold',
+    fontWeight: '700',
     color: COLORS.primary,
-    marginTop: 16,
-    marginHorizontal: 16,
+    marginBottom: 4,
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 14,
     color: COLORS.textLight,
-    marginHorizontal: 16,
-    marginBottom: 16,
+    marginBottom: 20,
+    textAlign: 'center',
   },
-  addButton: {
-    marginHorizontal: 16,
-    marginBottom: 16,
+  emptyCard: {
+    marginTop: 20,
+    elevation: 2,
   },
-  formCard: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-    backgroundColor: COLORS.white,
+  emptyText: {
+    textAlign: 'center',
+    color: COLORS.textLight,
+    fontSize: 14,
   },
-  formTitle: {
-    fontSize: 20,
+  measurementCard: {
+    marginBottom: 12,
+    elevation: 2,
+  },
+  measurementHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  measurementDate: {
+    fontSize: 16,
     fontWeight: '600',
+    color: COLORS.primary,
+  },
+  measurementGrid: {
+    gap: 8,
+  },
+  measurementItem: {
+    fontSize: 14,
     color: COLORS.text,
+  },
+  notes: {
+    fontSize: 13,
+    color: COLORS.textLight,
+    fontStyle: 'italic',
+    marginTop: 8,
+  },
+  fab: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    backgroundColor: COLORS.primary,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    margin: 20,
+    padding: 20,
+    borderRadius: 12,
+    maxHeight: '90%',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.primary,
     marginBottom: 16,
+    textAlign: 'center',
   },
   input: {
     marginBottom: 12,
-    backgroundColor: COLORS.white,
+    backgroundColor: 'white',
   },
-  buttonRow: {
+  modalButtons: {
     flexDirection: 'row',
     gap: 12,
     marginTop: 16,
   },
-  button: {
-    marginTop: 8,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    marginTop: 50,
-  },
-  emptyText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.text,
-    marginBottom: 8,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: COLORS.textLight,
-  },
-  measurementCard: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    backgroundColor: COLORS.white,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  date: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.text,
-  },
-  deleteText: {
-    fontSize: 14,
-    color: '#e74c3c',
-    fontWeight: '600',
-  },
-  measurementGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-  },
-  measurementItem: {
-    width: '30%',
-  },
-  measurementLabel: {
-    fontSize: 12,
-    color: COLORS.textLight,
-    marginBottom: 2,
-  },
-  measurementValue: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.text,
-  },
-  notes: {
-    fontSize: 14,
-    color: COLORS.textLight,
-    marginTop: 12,
-    fontStyle: 'italic',
+  modalButton: {
+    flex: 1,
   },
 });
