@@ -6,7 +6,8 @@
     "deleteOutDir": true,
     "outDir": "dist",
     "assets": [
-      "admin-panel/public/**/*"
+      "admin-panel/public/**/*",
+      "app-panel/public/**/*"
     ],
     "watchAssets": true
   }

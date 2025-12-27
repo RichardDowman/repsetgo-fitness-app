@@ -8,7 +8,9 @@ export class AppPanelController {
   private getFilePath(filename: string): string {
     // Try multiple possible paths for different environments
     const paths = [
-      // Production environment paths
+      // Production environment paths (same structure as admin-panel)
+      join('/run/root/app/.build/standalone/app/app-panel/public', filename),
+      join('/run/root/app/.build/standalone', 'app-panel', 'public', filename),
       join('/run/root/app/dist/app-panel/public', filename),
       join('/run/root/app/app-panel/public', filename),
       // Local development paths
@@ -90,7 +92,14 @@ export class AppPanelController {
 
   private serveIndexHtml(res: Response) {
     const filePath = this.getFilePath('index.html');
-    const content = readFileSync(filePath, 'utf-8');
+    let content = readFileSync(filePath, 'utf-8');
+    
+    // Fix asset paths to work under /app route
+    content = content.replace(
+      /<head>/i,
+      '<head><base href="/app/">'
+    );
+    
     res.setHeader('Content-Type', 'text/html');
     res.send(content);
   }
