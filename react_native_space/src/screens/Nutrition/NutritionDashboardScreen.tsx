@@ -234,6 +234,28 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           </Card.Content>
         </Card>
 
+        {/* AI Suggestions Button */}
+        <Card style={[styles.card, { backgroundColor: '#E3F2FD' }]}>
+          <Card.Content>
+            <View style={styles.aiButtonContainer}>
+              <View style={styles.aiTextContainer}>
+                <Text variant="titleMedium" style={{ color: '#1976D2', fontWeight: 'bold' }}>
+                  AI Meal Suggestions
+                </Text>
+                <Text variant="bodySmall" style={{ color: '#1565C0', marginTop: 4 }}>
+                  Get personalized meal ideas based on your remaining macros
+                </Text>
+              </View>
+              <IconButton
+                icon="lightbulb-on"
+                size={32}
+                iconColor="#1976D2"
+                onPress={() => navigation.navigate('AIMealSuggestions', { mealType: 'lunch' })}
+              />
+            </View>
+          </Card.Content>
+        </Card>
+
         {/* Meals Section */}
         <Text variant="titleLarge" style={styles.sectionTitle}>
           Todays Meals
@@ -409,6 +431,14 @@ const styles = StyleSheet.create({
     color: '#999',
     fontSize: 11,
     marginTop: 2,
+  },
+  aiButtonContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  aiTextContainer: {
+    flex: 1,
   },
   sectionTitle: {
     fontWeight: 'bold',

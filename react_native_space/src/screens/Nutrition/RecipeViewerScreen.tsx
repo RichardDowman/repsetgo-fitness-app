@@ -1,0 +1,329 @@
+import React from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Platform,
+} from 'react-native';
+import {
+  Text,
+  Card,
+  Chip,
+  Surface,
+  Divider,
+} from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRoute } from '@react-navigation/native';
+
+interface Recipe {
+  name: string;
+  description: string;
+  servings: number;
+  prepTime: number;
+  cookTime: number;
+  difficulty: 'easy' | 'medium' | 'hard';
+  ingredients: Array<{ item: string; amount: string }>;
+  instructions: string[];
+  nutrition: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fats: number;
+    fiber: number;
+  };
+  tips: string[];
+}
+
+const RecipeViewerScreen: React.FC = () => {
+  const route = useRoute();
+  const { recipe } = route.params as { recipe: Recipe };
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy':
+        return '#4CAF50';
+      case 'medium':
+        return '#FF9800';
+      case 'hard':
+        return '#F44336';
+      default:
+        return '#999';
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.scrollView}>
+        <View style={styles.header}>
+          <Text style={styles.title}>{recipe.name}</Text>
+          <Text style={styles.description}>{recipe.description}</Text>
+
+          <View style={styles.metaRow}>
+            <Chip
+              icon="account-group"
+              style={styles.metaChip}
+              textStyle={styles.chipText}
+            >
+              {recipe.servings} servings
+            </Chip>
+            <Chip
+              icon="clock-outline"
+              style={styles.metaChip}
+              textStyle={styles.chipText}
+            >
+              {recipe.prepTime + recipe.cookTime} min
+            </Chip>
+            <Chip
+              style={[
+                styles.metaChip,
+                { backgroundColor: getDifficultyColor(recipe.difficulty) },
+              ]}
+              textStyle={[styles.chipText, { color: '#FFF' }]}
+            >
+              {recipe.difficulty}
+            </Chip>
+          </View>
+        </View>
+
+        <Surface style={styles.nutritionCard}>
+          <Text style={styles.sectionTitle}>Nutrition (per serving)</Text>
+          <View style={styles.nutritionGrid}>
+            <View style={styles.nutritionItem}>
+              <Text style={styles.nutritionValue}>{recipe.nutrition.calories}</Text>
+              <Text style={styles.nutritionLabel}>Calories</Text>
+            </View>
+            <View style={styles.nutritionItem}>
+              <Text style={styles.nutritionValue}>{recipe.nutrition.protein}g</Text>
+              <Text style={styles.nutritionLabel}>Protein</Text>
+            </View>
+            <View style={styles.nutritionItem}>
+              <Text style={styles.nutritionValue}>{recipe.nutrition.carbs}g</Text>
+              <Text style={styles.nutritionLabel}>Carbs</Text>
+            </View>
+            <View style={styles.nutritionItem}>
+              <Text style={styles.nutritionValue}>{recipe.nutrition.fats}g</Text>
+              <Text style={styles.nutritionLabel}>Fats</Text>
+            </View>
+            <View style={styles.nutritionItem}>
+              <Text style={styles.nutritionValue}>{recipe.nutrition.fiber}g</Text>
+              <Text style={styles.nutritionLabel}>Fiber</Text>
+            </View>
+          </View>
+        </Surface>
+
+        <Card style={styles.section}>
+          <Card.Content>
+            <Text style={styles.sectionTitle}>Ingredients</Text>
+            {recipe.ingredients.map((ingredient, index) => (
+              <View key={index} style={styles.ingredientRow}>
+                <Text style={styles.bulletPoint}>•</Text>
+                <Text style={styles.ingredientText}>
+                  <Text style={styles.ingredientAmount}>{ingredient.amount}</Text>{' '}
+                  {ingredient.item}
+                </Text>
+              </View>
+            ))}
+          </Card.Content>
+        </Card>
+
+        <Card style={styles.section}>
+          <Card.Content>
+            <Text style={styles.sectionTitle}>Instructions</Text>
+            {recipe.instructions.map((step, index) => (
+              <View key={index} style={styles.stepRow}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>{index + 1}</Text>
+                </View>
+                <Text style={styles.stepText}>{step}</Text>
+              </View>
+            ))}
+          </Card.Content>
+        </Card>
+
+        {recipe.tips && recipe.tips.length > 0 && (
+          <Card style={styles.section}>
+            <Card.Content>
+              <Text style={styles.sectionTitle}>Tips</Text>
+              {recipe.tips.map((tip, index) => (
+                <View key={index} style={styles.tipRow}>
+                  <Text style={styles.tipIcon}>💡</Text>
+                  <Text style={styles.tipText}>{tip}</Text>
+                </View>
+              ))}
+            </Card.Content>
+          </Card>
+        )}
+
+        <View style={styles.footer} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F5F5F5',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  header: {
+    padding: 20,
+    backgroundColor: '#4CAF50',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#FFF',
+    marginBottom: 8,
+  },
+  description: {
+    fontSize: 14,
+    color: '#E8F5E9',
+    marginBottom: 16,
+    lineHeight: 20,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  metaChip: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  chipText: {
+    color: '#FFF',
+    fontSize: 12,
+  },
+  nutritionCard: {
+    margin: 16,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: '#FFF',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  nutritionGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 12,
+  },
+  nutritionItem: {
+    alignItems: 'center',
+  },
+  nutritionValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#4CAF50',
+  },
+  nutritionLabel: {
+    fontSize: 11,
+    color: '#666',
+    marginTop: 4,
+  },
+  section: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 12,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 12,
+  },
+  ingredientRow: {
+    flexDirection: 'row',
+    marginBottom: 8,
+  },
+  bulletPoint: {
+    fontSize: 16,
+    color: '#4CAF50',
+    marginRight: 8,
+    fontWeight: 'bold',
+  },
+  ingredientText: {
+    fontSize: 14,
+    color: '#333',
+    flex: 1,
+  },
+  ingredientAmount: {
+    fontWeight: '600',
+    color: '#666',
+  },
+  stepRow: {
+    flexDirection: 'row',
+    marginBottom: 16,
+  },
+  stepNumber: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#4CAF50',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  stepNumberText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#FFF',
+  },
+  stepText: {
+    fontSize: 14,
+    color: '#333',
+    flex: 1,
+    lineHeight: 20,
+  },
+  tipRow: {
+    flexDirection: 'row',
+    marginBottom: 12,
+  },
+  tipIcon: {
+    fontSize: 16,
+    marginRight: 8,
+  },
+  tipText: {
+    fontSize: 14,
+    color: '#666',
+    flex: 1,
+    lineHeight: 20,
+  },
+  footer: {
+    height: 20,
+  },
+});
+
+export default RecipeViewerScreen;

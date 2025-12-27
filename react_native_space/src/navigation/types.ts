@@ -35,4 +35,6 @@ export type RootStackParamList = {
   SetGoals: undefined;
   AddMeal: { scannedFood?: any };
   BarcodeScanner: undefined;
+  AIMealSuggestions: { mealType: string };
+  RecipeViewer: { recipe: any };
 };

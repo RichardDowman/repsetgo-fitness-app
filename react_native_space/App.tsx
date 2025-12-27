@@ -49,7 +49,7 @@ import { ProgramsScreen } from './src/screens/Programs/ProgramsScreen';
 import { ProgramDetailScreen } from './src/screens/Programs/ProgramDetailScreen';
 import { GoalsScreen } from './src/screens/Goals/GoalsScreen';
 // Phase 3 - Nutrition
-import { NutritionDashboardScreen, SetGoalsScreen as NutritionGoalsScreen, AddMealScreen, BarcodeScannerScreen } from './src/screens/Nutrition';
+import { NutritionDashboardScreen, SetGoalsScreen as NutritionGoalsScreen, AddMealScreen, BarcodeScannerScreen, AIMealSuggestionsScreen, RecipeViewerScreen } from './src/screens/Nutrition';
 import { EnhancedGoalsScreen } from './src/screens/Goals/EnhancedGoalsScreen';
 
 import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
@@ -345,6 +345,22 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
             options={{
               title: 'Scan Barcode',
               headerShown: false,
+            }}
+          />
+          <RootStack.Screen
+            name="AIMealSuggestions"
+            component={AIMealSuggestionsScreen}
+            options={{
+              title: 'AI Meal Suggestions',
+              headerShown: true,
+            }}
+          />
+          <RootStack.Screen
+            name="RecipeViewer"
+            component={RecipeViewerScreen}
+            options={{
+              title: 'Recipe',
+              headerShown: true,
             }}
           />
         </>

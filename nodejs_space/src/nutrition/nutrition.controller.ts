@@ -14,6 +14,9 @@ import { NutritionService } from './nutrition.service';
 import { SetNutritionGoalsDto } from './dto/set-nutrition-goals.dto';
 import { CreateMealDto } from './dto/create-meal.dto';
 import { SearchFoodDto } from './dto/search-food.dto';
+import { AiMealSuggestionsDto } from './dto/ai-meal-suggestions.dto';
+import { AiFoodSwapDto } from './dto/ai-food-swap.dto';
+import { AiRecipeDto } from './dto/ai-recipe.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('nutrition')
@@ -97,5 +100,40 @@ export class NutritionController {
   async getRecentFoods(@Request() req: any, @Query('limit') limit?: string) {
     const limitNum = limit ? parseInt(limit) : 10;
     return this.nutritionService.getRecentFoods(req.user.userId, limitNum);
+  }
+
+  @Post('ai/meal-suggestions')
+  @ApiOperation({ summary: 'Get AI-powered meal suggestions based on remaining macros' })
+  @ApiResponse({ status: 200, description: 'Returns 3 personalized meal suggestions' })
+  async getAiMealSuggestions(@Request() req: any, @Body() dto: AiMealSuggestionsDto) {
+    return this.nutritionService.getAiMealSuggestions(
+      req.user.userId,
+      dto.mealType,
+      dto.dietaryPreferences,
+    );
+  }
+
+  @Post('ai/food-swap')
+  @ApiOperation({ summary: 'Get AI-powered healthier food alternatives' })
+  @ApiResponse({ status: 200, description: 'Returns 3 healthier food alternatives' })
+  async getAiFoodSwap(@Request() req: any, @Body() dto: AiFoodSwapDto) {
+    return this.nutritionService.getAiFoodSwap(
+      req.user.userId,
+      dto.foodName,
+      dto.currentNutrition,
+      dto.swapReason,
+    );
+  }
+
+  @Post('ai/recipe')
+  @ApiOperation({ summary: 'Generate AI-powered custom recipe' })
+  @ApiResponse({ status: 200, description: 'Returns a detailed recipe with nutrition info' })
+  async generateAiRecipe(@Request() req: any, @Body() dto: AiRecipeDto) {
+    return this.nutritionService.generateAiRecipe(
+      req.user.userId,
+      dto.targetNutrition,
+      dto.dietaryPreferences,
+      dto.ingredients,
+    );
   }
 }

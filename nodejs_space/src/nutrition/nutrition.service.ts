@@ -483,6 +483,275 @@ export class NutritionService {
     }
   }
 
+  // AI-powered meal suggestions
+  async getAiMealSuggestions(
+    userId: string,
+    mealType: string,
+    dietaryPreferences?: string[],
+  ) {
+    // Get user's goals and daily summary
+    const goals = await this.getNutritionGoals(userId);
+    const summary = await this.getDailySummary(userId);
+
+    if (!summary.remaining) {
+      throw new BadRequestException('Please set your nutrition goals first');
+    }
+
+    // Build context for AI
+    const timeOfDay = this.getTimeOfDayContext(mealType);
+    const dietaryContext = dietaryPreferences?.length
+      ? `Dietary preferences: ${dietaryPreferences.join(', ')}`
+      : 'No specific dietary restrictions';
+
+    const prompt = `You are a professional nutritionist assistant. Generate 3 meal suggestions for ${mealType}.
+
+Context:
+- Time: ${timeOfDay}
+- ${dietaryContext}
+- Remaining calories: ${summary.remaining.calories} kcal
+- Remaining protein: ${summary.remaining.protein}g
+- Remaining carbs: ${summary.remaining.carbs}g
+- Remaining fats: ${summary.remaining.fats}g
+- Goal type: ${goals.goalType}
+
+Requirements:
+1. Meals should fit within remaining macros
+2. Each meal should be realistic and easy to prepare
+3. Provide variety (protein source, vegetables, grains)
+4. Consider ${mealType} timing appropriateness
+
+Format your response as a JSON array with 3 meal objects, each containing:
+- name: string (meal name)
+- description: string (brief description)
+- calories: number
+- protein: number
+- carbs: number
+- fats: number
+- ingredients: string[] (list of main ingredients)
+- prepTime: number (minutes)
+
+Example:
+[
+  {
+    "name": "Grilled Chicken Salad",
+    "description": "Fresh greens with grilled chicken breast, cherry tomatoes, and balsamic vinaigrette",
+    "calories": 350,
+    "protein": 35,
+    "carbs": 20,
+    "fats": 12,
+    "ingredients": ["chicken breast", "mixed greens", "cherry tomatoes", "cucumber", "olive oil"],
+    "prepTime": 15
+  }
+]
+
+Return ONLY the JSON array, no additional text.`;
+
+    try {
+      const response = await axios.post(
+        'https://apps.abacus.ai/v1/chat/completions',
+        {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
+          },
+          timeout: 30000,
+        },
+      );
+
+      const aiResponse = response.data.choices[0].message.content;
+      const suggestions = JSON.parse(aiResponse.trim());
+
+      return {
+        mealType,
+        remaining: summary.remaining,
+        suggestions,
+      };
+    } catch (error) {
+      console.error('AI meal suggestions error:', error.message);
+      throw new BadRequestException('Failed to generate meal suggestions');
+    }
+  }
+
+  // AI-powered food swap recommendations
+  async getAiFoodSwap(
+    userId: string,
+    foodName: string,
+    currentNutrition: {
+      calories: number;
+      protein: number;
+      carbs: number;
+      fats: number;
+    },
+    swapReason?: string,
+  ) {
+    const goals = await this.getNutritionGoals(userId);
+
+    const prompt = `You are a professional nutritionist. Suggest 3 healthier alternatives to "${foodName}".
+
+Current food nutrition per serving:
+- Calories: ${currentNutrition.calories}
+- Protein: ${currentNutrition.protein}g
+- Carbs: ${currentNutrition.carbs}g
+- Fats: ${currentNutrition.fats}g
+
+Reason for swap: ${swapReason || 'Looking for healthier options'}
+User goal: ${goals.goalType}
+
+Requirements:
+1. Alternatives should have similar macro profile (within 20% variation)
+2. Suggest lower calorie options when possible
+3. Prioritize whole foods and minimally processed options
+4. Consider practical availability
+
+Format your response as a JSON array with 3 swap objects:
+[
+  {
+    "name": "Food name",
+    "reason": "Why this is a better choice (1-2 sentences)",
+    "calories": number,
+    "protein": number,
+    "carbs": number,
+    "fats": number,
+    "servingSize": "description",
+    "benefits": ["benefit 1", "benefit 2"]
+  }
+]
+
+Return ONLY the JSON array, no additional text.`;
+
+    try {
+      const response = await axios.post(
+        'https://apps.abacus.ai/v1/chat/completions',
+        {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
+          },
+          timeout: 30000,
+        },
+      );
+
+      const aiResponse = response.data.choices[0].message.content;
+      const swaps = JSON.parse(aiResponse.trim());
+
+      return {
+        originalFood: foodName,
+        originalNutrition: currentNutrition,
+        alternatives: swaps,
+      };
+    } catch (error) {
+      console.error('AI food swap error:', error.message);
+      throw new BadRequestException('Failed to generate food swaps');
+    }
+  }
+
+  // AI-powered recipe generation
+  async generateAiRecipe(
+    userId: string,
+    targetNutrition: {
+      calories: number;
+      protein?: number;
+      carbs?: number;
+      fats?: number;
+    },
+    dietaryPreferences?: string[],
+    ingredients?: string[],
+  ) {
+    const goals = await this.getNutritionGoals(userId);
+
+    const dietaryContext = dietaryPreferences?.length
+      ? `Dietary preferences: ${dietaryPreferences.join(', ')}`
+      : 'No restrictions';
+
+    const ingredientContext = ingredients?.length
+      ? `Must include: ${ingredients.join(', ')}`
+      : 'Any ingredients';
+
+    const prompt = `You are a professional chef and nutritionist. Create a detailed recipe that meets these requirements:
+
+Target nutrition (approximate):
+- Calories: ${targetNutrition.calories} kcal
+${targetNutrition.protein ? `- Protein: ${targetNutrition.protein}g` : ''}
+${targetNutrition.carbs ? `- Carbs: ${targetNutrition.carbs}g` : ''}
+${targetNutrition.fats ? `- Fats: ${targetNutrition.fats}g` : ''}
+
+Constraints:
+- ${dietaryContext}
+- ${ingredientContext}
+- User goal: ${goals.goalType}
+
+Format your response as a JSON object:
+{
+  "name": "Recipe name",
+  "description": "Brief description",
+  "servings": number,
+  "prepTime": number (minutes),
+  "cookTime": number (minutes),
+  "difficulty": "easy|medium|hard",
+  "ingredients": [
+    {"item": "ingredient name", "amount": "quantity with unit"}
+  ],
+  "instructions": ["step 1", "step 2", "step 3"],
+  "nutrition": {
+    "calories": number (per serving),
+    "protein": number,
+    "carbs": number,
+    "fats": number,
+    "fiber": number
+  },
+  "tips": ["cooking tip 1", "cooking tip 2"]
+}
+
+Return ONLY the JSON object, no additional text.`;
+
+    try {
+      const response = await axios.post(
+        'https://apps.abacus.ai/v1/chat/completions',
+        {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
+          },
+          timeout: 30000,
+        },
+      );
+
+      const aiResponse = response.data.choices[0].message.content;
+      const recipe = JSON.parse(aiResponse.trim());
+
+      return recipe;
+    } catch (error) {
+      console.error('AI recipe generation error:', error.message);
+      throw new BadRequestException('Failed to generate recipe');
+    }
+  }
+
+  // Private helper: Get time of day context
+  private getTimeOfDayContext(mealType: string): string {
+    const hour = new Date().getHours();
+
+    const timeContexts: Record<string, string> = {
+      breakfast: 'Morning meal (6-10 AM) - should provide sustained energy',
+      lunch: 'Midday meal (12-2 PM) - balanced for afternoon productivity',
+      dinner: 'Evening meal (6-8 PM) - satisfying but not too heavy',
+      snack: `${hour < 12 ? 'Mid-morning' : hour < 17 ? 'Afternoon' : 'Evening'} snack - light and nutritious`,
+    };
+
+    return timeContexts[mealType] || 'Meal recommendation';
+  }
+
   // Private helper: Format meal for response
   private formatMeal(meal: any) {
     return {

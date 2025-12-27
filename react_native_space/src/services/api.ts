@@ -375,6 +375,54 @@ class ApiService {
     });
     return response.data;
   }
+
+  // AI-powered nutrition features
+  async getAiMealSuggestions(
+    mealType: string,
+    dietaryPreferences?: string[]
+  ): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/meal-suggestions', {
+      mealType,
+      dietaryPreferences,
+    });
+    return response.data;
+  }
+
+  async getAiFoodSwap(
+    foodName: string,
+    currentNutrition: {
+      calories: number;
+      protein: number;
+      carbs: number;
+      fats: number;
+    },
+    swapReason?: string
+  ): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/food-swap', {
+      foodName,
+      currentNutrition,
+      swapReason,
+    });
+    return response.data;
+  }
+
+  async generateAiRecipe(
+    targetNutrition: {
+      calories: number;
+      protein?: number;
+      carbs?: number;
+      fats?: number;
+    },
+    dietaryPreferences?: string[],
+    ingredients?: string[]
+  ): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/recipe', {
+      targetNutrition,
+      dietaryPreferences,
+      ingredients,
+    });
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();
