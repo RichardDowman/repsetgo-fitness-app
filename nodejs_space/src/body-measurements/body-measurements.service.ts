@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBodyMeasurementDto } from './dto/create-body-measurement.dto';
+import { UpdateBodyMeasurementDto } from './dto/update-body-measurement.dto';
 
 @Injectable()
 export class BodyMeasurementsService {
@@ -40,6 +41,32 @@ export class BodyMeasurementsService {
   async findOne(id: string, userId: string) {
     return this.prisma.body_measurements.findFirst({
       where: { id, user_id: userId },
+    });
+  }
+
+  async update(id: string, userId: string, dto: UpdateBodyMeasurementDto) {
+    const updateData: any = {};
+    
+    if (dto.date !== undefined) updateData.date = new Date(dto.date);
+    if (dto.weight !== undefined) updateData.weight = dto.weight;
+    if (dto.height !== undefined) updateData.height = dto.height;
+    if (dto.chest !== undefined) updateData.chest = dto.chest;
+    if (dto.waist !== undefined) updateData.waist = dto.waist;
+    if (dto.hips !== undefined) updateData.hips = dto.hips;
+    if (dto.left_arm !== undefined) updateData.left_arm = dto.left_arm;
+    if (dto.right_arm !== undefined) updateData.right_arm = dto.right_arm;
+    if (dto.left_thigh !== undefined) updateData.left_thigh = dto.left_thigh;
+    if (dto.right_thigh !== undefined) updateData.right_thigh = dto.right_thigh;
+    if (dto.left_calf !== undefined) updateData.left_calf = dto.left_calf;
+    if (dto.right_calf !== undefined) updateData.right_calf = dto.right_calf;
+    if (dto.shoulders !== undefined) updateData.shoulders = dto.shoulders;
+    if (dto.neck !== undefined) updateData.neck = dto.neck;
+    if (dto.body_fat_percentage !== undefined) updateData.body_fat_percentage = dto.body_fat_percentage;
+    if (dto.notes !== undefined) updateData.notes = dto.notes;
+
+    return this.prisma.body_measurements.update({
+      where: { id, user_id: userId },
+      data: updateData,
     });
   }
 

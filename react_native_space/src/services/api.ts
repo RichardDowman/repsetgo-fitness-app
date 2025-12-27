@@ -151,7 +151,7 @@ class ApiService {
     return response.data;
   }
 
-  async createTemplate(data: { name: string; description?: string; exercises: any[] }): Promise<WorkoutTemplate> {
+  async createTemplate(data: any): Promise<WorkoutTemplate> {
     const response = await this.api.post<WorkoutTemplate>('/templates', data);
     return response.data;
   }
@@ -161,14 +161,18 @@ class ApiService {
   }
 
   // RepSetGo Workouts endpoints
-  async getRepSetGoWorkouts(filterForUser: boolean = false): Promise<RepSetGoWorkout[]> {
-    const url = filterForUser ? '/repsetgo-workouts/for-me' : '/repsetgo-workouts';
-    const response = await this.api.get<RepSetGoWorkout[]>(url);
-    return response.data;
-  }
+  async getRepSetGoWorkouts(filters?: {
+    difficulty?: string;
+    tags?: string[];
+    forMe?: boolean;
+  }): Promise<RepSetGoWorkout[]> {
+    const params = new URLSearchParams();
+    if (filters?.difficulty) params.append('difficulty', filters.difficulty);
+    if (filters?.tags?.length) params.append('tags', filters.tags.join(','));
+    if (filters?.forMe) params.append('forMe', 'true');
 
-  async getRepSetGoWorkoutsForMe(): Promise<RepSetGoWorkout[]> {
-    return this.getRepSetGoWorkouts(true);
+    const response = await this.api.get<RepSetGoWorkout[]>(`/repsetgo-workouts?${params.toString()}`);
+    return response.data;
   }
 
   // Personal Records endpoints
@@ -178,9 +182,7 @@ class ApiService {
   }
 
   async getExerciseHistory(exerciseName: string): Promise<any> {
-    const response = await this.api.get(`/personal-records/exercise-history`, {
-      params: { exerciseName },
-    });
+    const response = await this.api.get(`/personal-records/exercise?exerciseName=${encodeURIComponent(exerciseName)}`);
     return response.data;
   }
 
@@ -195,92 +197,24 @@ class ApiService {
     return response.data;
   }
 
+  async updateBodyMeasurement(id: string, data: any): Promise<any> {
+    const response = await this.api.patch(`/body-measurements/${id}`, data);
+    return response.data;
+  }
+
   async deleteBodyMeasurement(id: string): Promise<void> {
     await this.api.delete(`/body-measurements/${id}`);
   }
 
-  async getMeasurementProgress(field: string): Promise<any> {
-    const response = await this.api.get(`/body-measurements/progress/${field}`);
+  async getBodyMeasurementProgress(measurement: string): Promise<any[]> {
+    const response = await this.api.get(`/body-measurements/progress?measurement=${measurement}`);
     return response.data;
   }
 
-  // Achievements endpoints
-  async getAchievements(): Promise<any[]> {
-    const response = await this.api.get('/achievements');
-    return response.data;
-  }
-
-  async getUserAchievements(): Promise<any[]> {
-    const response = await this.api.get('/achievements/user');
-    return response.data;
-  }
-
-  async getAchievementStats(): Promise<any> {
-    const response = await this.api.get('/achievements/stats');
-    return response.data;
-  }
-
-  async checkAchievements(): Promise<any> {
-    const response = await this.api.post('/achievements/check');
-    return response.data;
-  }
-
-  // Workout Programs endpoints
-  async getWorkoutPrograms(): Promise<any[]> {
-    const response = await this.api.get('/workout-programs');
-    return response.data;
-  }
-
-  async getWorkoutProgram(id: string): Promise<any> {
-    const response = await this.api.get(`/workout-programs/${id}`);
-    return response.data;
-  }
-
-  async enrollInProgram(programId: string): Promise<any> {
-    const response = await this.api.post(`/workout-programs/${programId}/enroll`);
-    return response.data;
-  }
-
-  async getUserPrograms(): Promise<any[]> {
-    const response = await this.api.get('/workout-programs/user/enrollments');
-    return response.data;
-  }
-
-  async updateProgramProgress(assignmentId: string, progress: any): Promise<any> {
-    const response = await this.api.patch(`/workout-programs/assignment/${assignmentId}/progress`, progress);
-    return response.data;
-  }
-
-  async completeProgramAssignment(assignmentId: string): Promise<any> {
-    const response = await this.api.post(`/workout-programs/assignment/${assignmentId}/complete`);
-    return response.data;
-  }
-
-  // Progress endpoints
-  async getProgress(type: string, timeframe: string): Promise<any> {
-    const response = await this.api.get('/progress', {
-      params: { type, timeframe },
-    });
-    console.log('ProgressScreen: Received progress response:', response.data);
-    return response.data;
-  }
-
-  async createProgress(data: any): Promise<any> {
-    const response = await this.api.post('/progress', data);
-    return response.data;
-  }
-
-  // PT Videos endpoints (Phase 2C - Personal Trainer features)
-  async getVideos(): Promise<any[]> {
-    const response = await this.api.get('/videos');
-    return response.data;
-  }
-
-  // Goals endpoints (Phase 3 - Gamification)
-  async getGoals(status?: string): Promise<any[]> {
-    const response = await this.api.get('/goals', {
-      params: status ? { status } : {},
-    });
+  // Goals endpoints
+  async getGoals(status?: 'active' | 'completed' | 'all'): Promise<any[]> {
+    const params = status ? `?status=${status}` : '';
+    const response = await this.api.get(`/goals${params}`);
     return response.data;
   }
 
@@ -290,7 +224,7 @@ class ApiService {
   }
 
   async updateGoal(id: string, data: any): Promise<any> {
-    const response = await this.api.put(`/goals/${id}`, data);
+    const response = await this.api.patch(`/goals/${id}`, data);
     return response.data;
   }
 
@@ -298,13 +232,9 @@ class ApiService {
     await this.api.delete(`/goals/${id}`);
   }
 
-  async updateGoalProgress(): Promise<void> {
-    await this.api.post('/goals/update-progress');
-  }
-
   // Badges endpoints
   async getAllBadges(): Promise<any[]> {
-    const response = await this.api.get('/badges/all');
+    const response = await this.api.get('/badges');
     return response.data;
   }
 
@@ -318,19 +248,8 @@ class ApiService {
     return response.data;
   }
 
-  async markBadgeAsSeen(userBadgeId: string): Promise<any> {
-    const response = await this.api.post(`/badges/${userBadgeId}/mark-seen`);
-    return response.data;
-  }
-
-  async markAllBadgesAsSeen(): Promise<any> {
-    const response = await this.api.post('/badges/mark-all-seen');
-    return response.data;
-  }
-
-  async checkAndAwardBadges(): Promise<any[]> {
-    const response = await this.api.post('/badges/check-awards');
-    return response.data;
+  async markBadgeAsSeen(userBadgeId: string): Promise<void> {
+    await this.api.patch(`/badges/mark-seen/${userBadgeId}`);
   }
 
   // Streaks endpoints
@@ -339,15 +258,42 @@ class ApiService {
     return response.data;
   }
 
-  async getTopStreaks(limit: number = 3): Promise<any[]> {
-    const response = await this.api.get('/streaks/top', {
-      params: { limit },
-    });
+  async getTopStreaks(limit?: number): Promise<any[]> {
+    const params = limit ? `?limit=${limit}` : '';
+    const response = await this.api.get(`/streaks/top${params}`);
     return response.data;
   }
 
-  async updateStreaks(): Promise<void> {
-    await this.api.post('/streaks/update');
+  // Achievements endpoint
+  async getAchievements(): Promise<any[]> {
+    const response = await this.api.get('/achievements');
+    return response.data;
+  }
+
+  // Videos endpoint
+  async getVideos(filters?: { search?: string; category?: string }): Promise<any[]> {
+    const params = new URLSearchParams();
+    if (filters?.search) params.append('search', filters.search);
+    if (filters?.category) params.append('category', filters.category);
+
+    const response = await this.api.get(`/videos?${params.toString()}`);
+    return response.data;
+  }
+
+  // Workout Programs endpoints
+  async getWorkoutPrograms(): Promise<any[]> {
+    const response = await this.api.get('/workout-programs');
+    return response.data;
+  }
+
+  async enrollInProgram(programId: string): Promise<any> {
+    const response = await this.api.post(`/workout-programs/${programId}/enroll`);
+    return response.data;
+  }
+
+  async getMyProgramProgress(programId: string): Promise<any> {
+    const response = await this.api.get(`/workout-programs/${programId}/progress`);
+    return response.data;
   }
 }
 

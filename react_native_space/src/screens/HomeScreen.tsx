@@ -1,12 +1,13 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  Animated,
 } from 'react-native';
-import { Text, Card, ActivityIndicator } from 'react-native-paper';
+import { Text, Card, ActivityIndicator, Chip } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -16,6 +17,8 @@ import { COLORS } from '../constants/colors';
 import { RootStackParamList } from '../navigation/types';
 import { WorkoutSourceModal } from './Journal/WorkoutSourceModal';
 import { apiService } from '../services/api';
+import { BadgeCelebrationModal } from '../components/BadgeCelebrationModal';
+import { BadgeIcon } from '../components/badges/BadgeIcon';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -26,14 +29,45 @@ export const HomeScreen: React.FC = () => {
   const { user } = useAuth();
   const navigation = useNavigation<HomeScreenNavigationProp>();
   const [sourceModalVisible, setSourceModalVisible] = useState(false);
+  const [badgeModalVisible, setBadgeModalVisible] = useState(false);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showProfileBanner, setShowProfileBanner] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
+  const [topStreaks, setTopStreaks] = useState<any[]>([]);
+  const [recentBadges, setRecentBadges] = useState<any[]>([]);
+  const [currentStreakIndex, setCurrentStreakIndex] = useState(0);
+  const fadeAnim = useState(new Animated.Value(1))[0];
+
+  // Rotate streaks every 4 seconds
+  useEffect(() => {
+    if (topStreaks.length <= 1) return;
+
+    const interval = setInterval(() => {
+      Animated.sequence([
+        Animated.timing(fadeAnim, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      setCurrentStreakIndex((prev) => (prev + 1) % topStreaks.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [topStreaks.length]);
 
   useFocusEffect(
     useCallback(() => {
       loadUserProfile();
+      loadStreaksAndBadges();
+      checkForNewBadges();
     }, [])
   );
 
@@ -54,6 +88,30 @@ export const HomeScreen: React.FC = () => {
       console.error('Failed to load profile:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadStreaksAndBadges = async () => {
+    try {
+      const [streaks, badges] = await Promise.all([
+        apiService.getTopStreaks(3),
+        apiService.getMyBadges(),
+      ]);
+      setTopStreaks(streaks.filter(s => s.current_count > 0));
+      setRecentBadges(badges.slice(0, 3));
+    } catch (error) {
+      console.error('Failed to load streaks and badges:', error);
+    }
+  };
+
+  const checkForNewBadges = async () => {
+    try {
+      const unseenBadges = await apiService.getUnseenBadges();
+      if (unseenBadges.length > 0) {
+        setBadgeModalVisible(true);
+      }
+    } catch (error) {
+      console.error('Failed to check for new badges:', error);
     }
   };
 
@@ -187,6 +245,82 @@ export const HomeScreen: React.FC = () => {
           </Card.Content>
         </Card>
 
+        {topStreaks.length > 0 && (
+          <TouchableOpacity
+            style={styles.streaksCard}
+            onPress={() => navigation.navigate('Goals')}
+            activeOpacity={0.8}
+          >
+            <Animated.View style={[styles.streakContent, { opacity: fadeAnim }]}>
+              <View style={styles.streakHeader}>
+                <Ionicons name="stats-chart" size={24} color={COLORS.primary} />
+                <Text style={styles.streakTitle}>Active Streaks</Text>
+              </View>
+              {topStreaks[currentStreakIndex] && (
+                <View style={styles.streakInfo}>
+                  <Text style={styles.streakName}>
+                    {topStreaks[currentStreakIndex].type.replace(/_/g, ' ').toUpperCase()}
+                  </Text>
+                  <View style={styles.streakNumbers}>
+                    <View style={styles.streakStat}>
+                      <Text style={styles.streakValue}>{topStreaks[currentStreakIndex].current_count}</Text>
+                      <Text style={styles.streakLabel}>Current</Text>
+                    </View>
+                    <View style={styles.streakDivider} />
+                    <View style={styles.streakStat}>
+                      <Text style={styles.streakValue}>{topStreaks[currentStreakIndex].best_count}</Text>
+                      <Text style={styles.streakLabel}>Best</Text>
+                    </View>
+                  </View>
+                </View>
+              )}
+            </Animated.View>
+            {topStreaks.length > 1 && (
+              <View style={styles.streakDots}>
+                {topStreaks.map((_, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.streakDot,
+                      index === currentStreakIndex && styles.streakDotActive,
+                    ]}
+                  />
+                ))}
+              </View>
+            )}
+          </TouchableOpacity>
+        )}
+
+        {recentBadges.length > 0 && (
+          <View style={styles.recentBadgesSection}>
+            <View style={styles.badgesHeader}>
+              <Text style={styles.badgesTitle}>Recent Badges</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Goals')}>
+                <Text style={styles.viewAllText}>View All</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.badgesRow}>
+              {recentBadges.map((userBadge, index) => (
+                <View key={index} style={styles.badgeItem}>
+                  <View style={styles.badgeIconContainer}>
+                    <BadgeIcon
+                      iconType={userBadge.badge.icon_type}
+                      tier={userBadge.badge.tier}
+                      size={48}
+                    />
+                  </View>
+                  <Text style={styles.badgeName} numberOfLines={2}>
+                    {userBadge.badge.name}
+                  </Text>
+                  <Chip style={styles.badgeTierChip} textStyle={styles.badgeTierText}>
+                    {userBadge.badge.tier}
+                  </Chip>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
         <Text style={styles.sectionTitle}>Quick Actions</Text>
 
         <View style={styles.actionsGrid}>
@@ -210,6 +344,14 @@ export const HomeScreen: React.FC = () => {
         visible={sourceModalVisible}
         onClose={() => setSourceModalVisible(false)}
         onSelectWorkout={handleWorkoutStart}
+      />
+
+      <BadgeCelebrationModal
+        visible={badgeModalVisible}
+        onDismiss={() => {
+          setBadgeModalVisible(false);
+          loadStreaksAndBadges();
+        }}
       />
     </SafeAreaView>
   );
@@ -340,5 +482,133 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     textAlign: 'center',
+  },
+  streaksCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 20,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+  },
+  streakContent: {
+    minHeight: 100,
+  },
+  streakHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 16,
+  },
+  streakTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.primary,
+  },
+  streakInfo: {
+    alignItems: 'center',
+  },
+  streakName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textLight,
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  streakNumbers: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 24,
+  },
+  streakStat: {
+    alignItems: 'center',
+  },
+  streakValue: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  streakLabel: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    marginTop: 4,
+  },
+  streakDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: COLORS.textLight,
+    opacity: 0.3,
+  },
+  streakDots: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 16,
+  },
+  streakDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.textLight,
+    opacity: 0.3,
+  },
+  streakDotActive: {
+    backgroundColor: COLORS.primary,
+    opacity: 1,
+  },
+  recentBadgesSection: {
+    marginBottom: 20,
+  },
+  badgesHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  badgesTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.primary,
+  },
+  viewAllText: {
+    fontSize: 14,
+    color: COLORS.primary,
+    fontWeight: '500',
+  },
+  badgesRow: {
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'space-between',
+  },
+  badgeItem: {
+    flex: 1,
+    backgroundColor: 'white',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+    elevation: 2,
+  },
+  badgeIconContainer: {
+    marginBottom: 8,
+  },
+  badgeName: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.text,
+    textAlign: 'center',
+    marginBottom: 8,
+    minHeight: 32,
+  },
+  badgeTierChip: {
+    height: 24,
+    backgroundColor: COLORS.background,
+  },
+  badgeTierText: {
+    fontSize: 10,
+    marginVertical: 0,
+    textTransform: 'capitalize',
   },
 });

@@ -19,12 +19,95 @@ import {
   Chip,
   IconButton,
   SegmentedButtons,
+  Menu,
+  Divider,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 import { BadgeIcon } from '../../components/badges/BadgeIcon';
+
+const GOAL_TEMPLATES = [
+  {
+    title: 'Workout 3x per Week',
+    type: 'workout_frequency',
+    target_value: 3,
+    unit: 'workouts',
+    description: 'Complete 3 workouts every week',
+  },
+  {
+    title: 'Workout 5x per Week',
+    type: 'workout_frequency',
+    target_value: 5,
+    unit: 'workouts',
+    description: 'Complete 5 workouts every week',
+  },
+  {
+    title: 'Lose 5kg',
+    type: 'weight_target',
+    target_value: 5,
+    unit: 'kg',
+    description: 'Lose 5 kilograms',
+  },
+  {
+    title: 'Lose 10kg',
+    type: 'weight_target',
+    target_value: 10,
+    unit: 'kg',
+    description: 'Lose 10 kilograms',
+  },
+  {
+    title: 'Gain 5kg Muscle',
+    type: 'weight_target',
+    target_value: 5,
+    unit: 'kg',
+    description: 'Gain 5 kilograms of muscle',
+  },
+  {
+    title: 'Run 5K in 30min',
+    type: 'distance_time',
+    target_value: 30,
+    unit: 'minutes',
+    description: 'Complete a 5K run in 30 minutes or less',
+  },
+  {
+    title: '7 Day Workout Streak',
+    type: 'streak',
+    target_value: 7,
+    unit: 'days',
+    description: 'Workout for 7 consecutive days',
+  },
+  {
+    title: '30 Day Workout Streak',
+    type: 'streak',
+    target_value: 30,
+    unit: 'days',
+    description: 'Workout for 30 consecutive days',
+  },
+  {
+    title: 'Bench Press 100kg',
+    type: 'custom',
+    target_value: 100,
+    unit: 'kg',
+    description: 'Bench press 100 kilograms',
+  },
+  {
+    title: 'Squat 100kg',
+    type: 'custom',
+    target_value: 100,
+    unit: 'kg',
+    description: 'Squat 100 kilograms',
+  },
+  {
+    title: 'Deadlift 150kg',
+    type: 'custom',
+    target_value: 150,
+    unit: 'kg',
+    description: 'Deadlift 150 kilograms',
+  },
+];
 
 export const EnhancedGoalsScreen: React.FC = () => {
   const [goals, setGoals] = useState<any[]>([]);
@@ -33,6 +116,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const [streaks, setStreaks] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [templatesMenuVisible, setTemplatesMenuVisible] = useState(false);
   const [activeTab, setActiveTab] = useState<'goals' | 'badges' | 'streaks'>('goals');
   
   const [formData, setFormData] = useState({
@@ -90,6 +174,34 @@ export const EnhancedGoalsScreen: React.FC = () => {
       }
     } catch (error) {
       console.error('Failed to create goal:', error);
+    }
+  };
+
+  const handleSelectTemplate = async (template: typeof GOAL_TEMPLATES[0]) => {
+    setTemplatesMenuVisible(false);
+    try {
+      await apiService.createGoal({
+        type: template.type,
+        title: template.title,
+        description: template.description,
+        target_value: template.target_value,
+        unit: template.unit,
+      });
+      
+      loadData();
+      
+      if (Platform.OS === 'web') {
+        window.alert('Goal added from template!');
+      } else {
+        Alert.alert('Success', 'Goal added from template!');
+      }
+    } catch (error) {
+      console.error('Failed to create goal from template:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Error: Failed to add goal');
+      } else {
+        Alert.alert('Error', 'Failed to add goal');
+      }
     }
   };
 
@@ -297,12 +409,55 @@ export const EnhancedGoalsScreen: React.FC = () => {
       </ScrollView>
 
       {activeTab === 'goals' && (
-        <FAB
-          icon="plus"
-          style={styles.fab}
-          color="white"
-          onPress={() => setModalVisible(true)}
-        />
+        <>
+          <FAB
+            icon="plus"
+            style={styles.fab}
+            color="white"
+            onPress={() => setModalVisible(true)}
+          />
+          <Menu
+            visible={templatesMenuVisible}
+            onDismiss={() => setTemplatesMenuVisible(false)}
+            anchor={
+              <FAB
+                icon="text-box-multiple"
+                style={styles.templatesFab}
+                color="white"
+                onPress={() => setTemplatesMenuVisible(true)}
+                label="Templates"
+                size="small"
+              />
+            }
+            contentStyle={styles.templatesMenu}
+          >
+            <ScrollView style={{ maxHeight: 400 }}>
+              <Text style={styles.templatesMenuTitle}>Quick Add Goal</Text>
+              <Divider />
+              {GOAL_TEMPLATES.map((template, index) => (
+                <Menu.Item
+                  key={index}
+                  onPress={() => handleSelectTemplate(template)}
+                  title={template.title}
+                  titleStyle={styles.templateItemTitle}
+                  leadingIcon={() => (
+                    <Ionicons
+                      name={
+                        template.type === 'workout_frequency' ? 'barbell' :
+                        template.type === 'weight_target' ? 'scale' :
+                        template.type === 'streak' ? 'flame' :
+                        template.type === 'distance_time' ? 'speedometer' :
+                        'star'
+                      }
+                      size={20}
+                      color={COLORS.primary}
+                    />
+                  )}
+                />
+              ))}
+            </ScrollView>
+          </Menu>
+        </>
       )}
 
       <Portal>
@@ -561,6 +716,25 @@ const styles = StyleSheet.create({
     right: 16,
     bottom: 16,
     backgroundColor: COLORS.primary,
+  },
+  templatesFab: {
+    position: 'absolute',
+    right: 16,
+    bottom: 88,
+    backgroundColor: COLORS.accent,
+  },
+  templatesMenu: {
+    maxWidth: 300,
+    backgroundColor: 'white',
+  },
+  templatesMenuTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.primary,
+    padding: 12,
+  },
+  templateItemTitle: {
+    fontSize: 14,
   },
   modalContent: {
     backgroundColor: 'white',

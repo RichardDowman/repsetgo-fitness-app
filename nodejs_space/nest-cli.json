@@ -4,10 +4,11 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": true,
+    "outDir": "dist",
     "assets": [
       {
         "include": "admin-panel/public/**/*",
-        "outDir": "dist/src"
+        "outDir": "dist"
       }
     ]
   }
