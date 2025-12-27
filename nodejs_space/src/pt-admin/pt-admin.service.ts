@@ -87,6 +87,26 @@ export class PtAdminService {
     };
   }
 
+  async getVideos() {
+    const videos = await this.prisma.videos.findMany({
+      orderBy: {
+        created_at: 'desc',
+      },
+    });
+
+    return {
+      videos: videos.map((video) => ({
+        id: video.id,
+        title: video.title,
+        description: video.description,
+        videoUrl: video.video_url,
+        thumbnailUrl: video.thumbnail_url,
+        uploadedBy: video.uploaded_by,
+        createdAt: video.created_at.toISOString(),
+      })),
+    };
+  }
+
   async deleteVideo(id: string) {
     const video = await this.prisma.videos.findUnique({
       where: { id },

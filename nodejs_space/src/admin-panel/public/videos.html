@@ -69,12 +69,18 @@
 
         async function loadVideos() {
             try {
-                // Get all videos from the regular videos endpoint
-                const data = await fetch('/videos', {
+                // Get all videos from the PT admin endpoint
+                const response = await fetch('/pt-admin/videos', {
                     headers: {
                         'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
                     },
-                }).then(res => res.json());
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Failed to load videos: ${response.status}`);
+                }
+
+                const data = await response.json();
 
                 const videosList = document.getElementById('videosList');
                 if (data.videos.length === 0) {

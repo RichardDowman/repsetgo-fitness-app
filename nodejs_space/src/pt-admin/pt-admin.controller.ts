@@ -93,6 +93,14 @@ export class PtAdminController {
     return this.ptAdminService.updateVideo(id, updateVideoDto, files.thumbnail?.[0]);
   }
 
+  @Get('videos')
+  @ApiOperation({ summary: 'Get all PT videos for admin' })
+  @ApiResponse({ status: 200, description: 'Videos retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async getVideos() {
+    return this.ptAdminService.getVideos();
+  }
+
   @Delete('videos/:id')
   @ApiOperation({ summary: 'Delete a video' })
   @ApiResponse({ status: 200, description: 'Video deleted successfully' })
