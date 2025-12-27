@@ -15,7 +15,7 @@ export class PersonalRecordsController {
   @ApiOperation({ summary: 'Get user personal records' })
   @ApiQuery({ name: 'exerciseName', required: false })
   async getPersonalRecords(
-    @GetUser('sub') userId: string,
+    @GetUser('userId') userId: string,
     @Query('exerciseName') exerciseName?: string,
   ) {
     return this.personalRecordsService.getPersonalRecords(userId, exerciseName);
@@ -25,7 +25,7 @@ export class PersonalRecordsController {
   @ApiOperation({ summary: 'Get exercise progression history' })
   @ApiQuery({ name: 'exerciseName', required: true })
   async getExerciseHistory(
-    @GetUser('sub') userId: string,
+    @GetUser('userId') userId: string,
     @Query('exerciseName') exerciseName: string,
   ) {
     return this.personalRecordsService.getExerciseHistory(userId, exerciseName);

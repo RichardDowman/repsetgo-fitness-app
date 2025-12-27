@@ -64,8 +64,9 @@ export const ExerciseProgressionScreen: React.FC = () => {
 
         <View style={styles.pickerContainer}>
           <ExercisePicker
-            selectedExercise={selectedExercise}
-            onSelectExercise={setSelectedExercise}
+            value={selectedExercise}
+            onChange={setSelectedExercise}
+            placeholder="Select an exercise"
           />
         </View>
 

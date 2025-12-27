@@ -177,8 +177,10 @@ class ApiService {
     return response.data;
   }
 
-  async getExerciseHistory(exerciseName: string): Promise<any[]> {
-    const response = await this.api.get(`/personal-records/exercise-history/${encodeURIComponent(exerciseName)}`);
+  async getExerciseHistory(exerciseName: string): Promise<any> {
+    const response = await this.api.get(`/personal-records/exercise-history`, {
+      params: { exerciseName },
+    });
     return response.data;
   }
 

@@ -125,6 +125,7 @@ export class PersonalRecordsService {
         const exercise = w.exercises[0];
         const sets = exercise.sets as any[];
         const maxWeight = Math.max(...sets.map((s) => parseFloat(s.weight) || 0));
+        const maxReps = Math.max(...sets.map((s) => parseInt(s.reps) || 0));
         const totalVolume = sets.reduce(
           (sum, s) => sum + (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0),
           0,
@@ -132,12 +133,38 @@ export class PersonalRecordsService {
 
         return {
           date: w.date,
-          maxWeight,
-          totalVolume,
+          max_weight: maxWeight,
+          max_reps: maxReps,
+          total_volume: totalVolume,
           sets: sets.length,
         };
       });
 
-    return history;
+    // Calculate personal records
+    let personalRecord = null;
+    if (history.length > 0) {
+      const maxWeight = Math.max(...history.map(h => h.max_weight));
+      const maxReps = Math.max(...history.map(h => h.max_reps));
+      
+      // Calculate estimated 1RM using Brzycki formula: weight × (36 / (37 - reps))
+      const oneRepMax = history.reduce((max, h) => {
+        if (h.max_reps > 0 && h.max_weight > 0) {
+          const estimated1RM = h.max_weight * (36 / (37 - h.max_reps));
+          return Math.max(max, estimated1RM);
+        }
+        return max;
+      }, 0);
+
+      personalRecord = {
+        max_weight: maxWeight,
+        max_reps: maxReps,
+        one_rep_max: Math.round(oneRepMax * 10) / 10,
+      };
+    }
+
+    return {
+      history,
+      personalRecord,
+    };
   }
 }
