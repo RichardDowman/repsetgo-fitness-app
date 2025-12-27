@@ -70,23 +70,23 @@ ALTER TABLE "user_badges" ADD CONSTRAINT "user_badges_badge_id_fkey" FOREIGN KEY
 ALTER TABLE "user_badges" ADD CONSTRAINT "user_badges_goal_id_fkey" FOREIGN KEY ("goal_id") REFERENCES "goals"("id") ON DELETE SET NULL;
 ALTER TABLE "streak_records" ADD CONSTRAINT "streak_records_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;
 
--- Seed initial badges
+-- Seed initial badges (icon field will store SVG component name)
 INSERT INTO "badges" ("id", "name", "description", "icon", "category", "tier", "criteria_type", "criteria_value") VALUES
-  ('badge_streak_7', 'Week Warrior', 'Completed 7 days in a row', '🔥', 'streak', 'bronze', 'streak_days', 7),
-  ('badge_streak_14', 'Two Week Titan', 'Completed 14 days in a row', '🔥🔥', 'streak', 'silver', 'streak_days', 14),
-  ('badge_streak_30', 'Monthly Master', 'Completed 30 days in a row', '🔥🔥🔥', 'streak', 'gold', 'streak_days', 30),
-  ('badge_streak_100', 'Century Champion', 'Completed 100 days in a row', '👑', 'streak', 'platinum', 'streak_days', 100),
-  ('badge_workout_10', 'Getting Started', 'Completed 10 workouts', '💪', 'consistency', 'bronze', 'workout_count', 10),
-  ('badge_workout_50', 'Dedicated Athlete', 'Completed 50 workouts', '💪💪', 'consistency', 'silver', 'workout_count', 50),
-  ('badge_workout_100', 'Fitness Fanatic', 'Completed 100 workouts', '💪💪💪', 'consistency', 'gold', 'workout_count', 100),
-  ('badge_workout_250', 'Iron Will', 'Completed 250 workouts', '🏆', 'consistency', 'platinum', 'workout_count', 250),
-  ('badge_5k_30min', '5K Runner', 'Ran 5K in under 30 minutes', '🏃', 'cardio', 'bronze', 'distance', 5),
-  ('badge_5k_25min', 'Speed Demon', 'Ran 5K in under 25 minutes', '🏃‍♂️', 'cardio', 'silver', 'distance', 5),
-  ('badge_5k_20min', 'Elite Runner', 'Ran 5K in under 20 minutes', '⚡', 'cardio', 'gold', 'distance', 5),
-  ('badge_bench_100kg', 'Bench Presser', 'Benched 100kg', '🏋️', 'strength', 'silver', 'exercise_pr', 100),
-  ('badge_squat_100kg', 'Leg Legend', 'Squatted 100kg', '🦵', 'strength', 'silver', 'exercise_pr', 100),
-  ('badge_deadlift_150kg', 'Deadlift Destroyer', 'Deadlifted 150kg', '💀', 'strength', 'gold', 'exercise_pr', 150),
-  ('badge_weekly_4weeks', 'Consistent Crusader', '4 weeks of 3+ workouts', '📅', 'consistency', 'bronze', 'weekly_consistency', 4),
-  ('badge_weekly_12weeks', 'Habit Hero', '12 weeks of 3+ workouts', '📆', 'consistency', 'silver', 'weekly_consistency', 12),
-  ('badge_weekly_26weeks', 'Half Year Hero', '26 weeks of 3+ workouts', '🗓️', 'consistency', 'gold', 'weekly_consistency', 26)
+  ('badge_streak_7', 'Week Warrior', 'Completed 7 days in a row', 'flame-bronze', 'streak', 'bronze', 'streak_days', 7),
+  ('badge_streak_14', 'Two Week Titan', 'Completed 14 days in a row', 'flame-silver', 'streak', 'silver', 'streak_days', 14),
+  ('badge_streak_30', 'Monthly Master', 'Completed 30 days in a row', 'flame-gold', 'streak', 'gold', 'streak_days', 30),
+  ('badge_streak_100', 'Century Champion', 'Completed 100 days in a row', 'crown-platinum', 'streak', 'platinum', 'streak_days', 100),
+  ('badge_workout_10', 'Getting Started', 'Completed 10 workouts', 'muscle-bronze', 'consistency', 'bronze', 'workout_count', 10),
+  ('badge_workout_50', 'Dedicated Athlete', 'Completed 50 workouts', 'muscle-silver', 'consistency', 'silver', 'workout_count', 50),
+  ('badge_workout_100', 'Fitness Fanatic', 'Completed 100 workouts', 'muscle-gold', 'consistency', 'gold', 'workout_count', 100),
+  ('badge_workout_250', 'Iron Will', 'Completed 250 workouts', 'trophy-platinum', 'consistency', 'platinum', 'workout_count', 250),
+  ('badge_5k_30min', '5K Runner', 'Ran 5K in under 30 minutes', 'runner-bronze', 'cardio', 'bronze', 'distance', 5),
+  ('badge_5k_25min', 'Speed Demon', 'Ran 5K in under 25 minutes', 'runner-silver', 'cardio', 'silver', 'distance', 5),
+  ('badge_5k_20min', 'Elite Runner', 'Ran 5K in under 20 minutes', 'lightning-gold', 'cardio', 'gold', 'distance', 5),
+  ('badge_bench_100kg', 'Bench Presser', 'Benched 100kg', 'barbell-silver', 'strength', 'silver', 'exercise_pr', 100),
+  ('badge_squat_100kg', 'Leg Legend', 'Squatted 100kg', 'squat-silver', 'strength', 'silver', 'exercise_pr', 100),
+  ('badge_deadlift_150kg', 'Deadlift Destroyer', 'Deadlifted 150kg', 'deadlift-gold', 'strength', 'gold', 'exercise_pr', 150),
+  ('badge_weekly_4weeks', 'Consistent Crusader', '4 weeks of 3+ workouts', 'calendar-bronze', 'consistency', 'bronze', 'weekly_consistency', 4),
+  ('badge_weekly_12weeks', 'Habit Hero', '12 weeks of 3+ workouts', 'calendar-silver', 'consistency', 'silver', 'weekly_consistency', 12),
+  ('badge_weekly_26weeks', 'Half Year Hero', '26 weeks of 3+ workouts', 'calendar-gold', 'consistency', 'gold', 'weekly_consistency', 26)
 ON CONFLICT (id) DO NOTHING;

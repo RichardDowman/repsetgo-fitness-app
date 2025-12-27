@@ -275,6 +275,80 @@ class ApiService {
     const response = await this.api.get('/videos');
     return response.data;
   }
+
+  // Goals endpoints (Phase 3 - Gamification)
+  async getGoals(status?: string): Promise<any[]> {
+    const response = await this.api.get('/goals', {
+      params: status ? { status } : {},
+    });
+    return response.data;
+  }
+
+  async createGoal(data: any): Promise<any> {
+    const response = await this.api.post('/goals', data);
+    return response.data;
+  }
+
+  async updateGoal(id: string, data: any): Promise<any> {
+    const response = await this.api.put(`/goals/${id}`, data);
+    return response.data;
+  }
+
+  async deleteGoal(id: string): Promise<void> {
+    await this.api.delete(`/goals/${id}`);
+  }
+
+  async updateGoalProgress(): Promise<void> {
+    await this.api.post('/goals/update-progress');
+  }
+
+  // Badges endpoints
+  async getAllBadges(): Promise<any[]> {
+    const response = await this.api.get('/badges/all');
+    return response.data;
+  }
+
+  async getMyBadges(): Promise<any[]> {
+    const response = await this.api.get('/badges/my-badges');
+    return response.data;
+  }
+
+  async getUnseenBadges(): Promise<any[]> {
+    const response = await this.api.get('/badges/unseen');
+    return response.data;
+  }
+
+  async markBadgeAsSeen(userBadgeId: string): Promise<any> {
+    const response = await this.api.post(`/badges/${userBadgeId}/mark-seen`);
+    return response.data;
+  }
+
+  async markAllBadgesAsSeen(): Promise<any> {
+    const response = await this.api.post('/badges/mark-all-seen');
+    return response.data;
+  }
+
+  async checkAndAwardBadges(): Promise<any[]> {
+    const response = await this.api.post('/badges/check-awards');
+    return response.data;
+  }
+
+  // Streaks endpoints
+  async getStreaks(): Promise<any[]> {
+    const response = await this.api.get('/streaks');
+    return response.data;
+  }
+
+  async getTopStreaks(limit: number = 3): Promise<any[]> {
+    const response = await this.api.get('/streaks/top', {
+      params: { limit },
+    });
+    return response.data;
+  }
+
+  async updateStreaks(): Promise<void> {
+    await this.api.post('/streaks/update');
+  }
 }
 
 export const apiService = new ApiService();

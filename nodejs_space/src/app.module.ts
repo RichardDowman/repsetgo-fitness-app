@@ -18,6 +18,10 @@ import { BodyMeasurementsModule } from './body-measurements/body-measurements.mo
 // Phase 2C modules
 import { AchievementsModule } from './achievements/achievements.module';
 import { WorkoutProgramsModule } from './workout-programs/workout-programs.module';
+// Phase 3 - Gamification modules
+import { GoalsModule } from './goals/goals.module';
+import { BadgesModule } from './badges/badges.module';
+import { StreaksModule } from './streaks/streaks.module';
 
 @Module({
   imports: [
@@ -48,6 +52,10 @@ import { WorkoutProgramsModule } from './workout-programs/workout-programs.modul
     BodyMeasurementsModule,
     AchievementsModule,
     WorkoutProgramsModule,
+    // Phase 3 - Gamification
+    GoalsModule,
+    BadgesModule,
+    StreaksModule,
   ],
 })
 export class AppModule {}

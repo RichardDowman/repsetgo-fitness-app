@@ -1,0 +1,600 @@
+import React, { useState, useCallback } from 'react';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Platform,
+  Alert,
+} from 'react-native';
+import {
+  Text,
+  Card,
+  Button,
+  ProgressBar,
+  FAB,
+  Portal,
+  Modal,
+  TextInput,
+  Chip,
+  IconButton,
+  SegmentedButtons,
+} from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
+import { COLORS } from '../../constants/colors';
+import { apiService } from '../../services/api';
+import { BadgeIcon } from '../../components/badges/BadgeIcon';
+
+export const EnhancedGoalsScreen: React.FC = () => {
+  const [goals, setGoals] = useState<any[]>([]);
+  const [badges, setBadges] = useState<any[]>([]);
+  const [myBadges, setMyBadges] = useState<any[]>([]);
+  const [streaks, setStreaks] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [activeTab, setActiveTab] = useState<'goals' | 'badges' | 'streaks'>('goals');
+  
+  const [formData, setFormData] = useState({
+    type: 'workout_frequency',
+    title: '',
+    description: '',
+    target_value: '',
+    unit: 'workouts',
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [])
+  );
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const [goalsData, badgesData, myBadgesData, streaksData] = await Promise.all([
+        apiService.getGoals('active'),
+        apiService.getAllBadges(),
+        apiService.getMyBadges(),
+        apiService.getStreaks(),
+      ]);
+      setGoals(goalsData);
+      setBadges(badgesData);
+      setMyBadges(myBadgesData);
+      setStreaks(streaksData);
+    } catch (error) {
+      console.error('Failed to load data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreateGoal = async () => {
+    try {
+      await apiService.createGoal({
+        type: formData.type,
+        title: formData.title,
+        description: formData.description,
+        target_value: parseFloat(formData.target_value),
+        unit: formData.unit,
+      });
+      
+      setModalVisible(false);
+      resetForm();
+      loadData();
+      
+      if (Platform.OS === 'web') {
+        window.alert('Goal created successfully!');
+      } else {
+        Alert.alert('Success', 'Goal created successfully!');
+      }
+    } catch (error) {
+      console.error('Failed to create goal:', error);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      type: 'workout_frequency',
+      title: '',
+      description: '',
+      target_value: '',
+      unit: 'workouts',
+    });
+  };
+
+  const getGoalTypeLabel = (type: string) => {
+    const labels: Record<string, string> = {
+      workout_frequency: 'Workout Frequency',
+      distance_time: 'Distance/Time',
+      weight_target: 'Weight Target',
+      streak: 'Streak Goal',
+      custom: 'Custom Goal',
+    };
+    return labels[type] || type;
+  };
+
+  const renderGoals = () => (
+    <View style={styles.tabContent}>
+      {goals.length === 0 ? (
+        <Card style={styles.emptyCard}>
+          <Card.Content>
+            <Text style={styles.emptyText}>
+              No active goals yet. Create your first goal to start tracking progress!
+            </Text>
+          </Card.Content>
+        </Card>
+      ) : (
+        goals.map((goal) => {
+          const progress = Math.min((goal.current_value / goal.target_value) * 100, 100);
+          return (
+            <Card key={goal.id} style={styles.goalCard}>
+              <Card.Content>
+                <View style={styles.goalHeader}>
+                  <Text style={styles.goalTitle}>{goal.title}</Text>
+                  <Chip style={styles.goalTypeChip}>
+                    {getGoalTypeLabel(goal.type)}
+                  </Chip>
+                </View>
+                
+                {goal.description && (
+                  <Text style={styles.goalDescription}>{goal.description}</Text>
+                )}
+                
+                <View style={styles.progressSection}>
+                  <View style={styles.progressLabels}>
+                    <Text style={styles.progressCurrent}>
+                      {goal.current_value} {goal.unit}
+                    </Text>
+                    <Text style={styles.progressTarget}>
+                      Target: {goal.target_value} {goal.unit}
+                    </Text>
+                  </View>
+                  <ProgressBar
+                    progress={progress / 100}
+                    color={progress >= 100 ? '#4CAF50' : COLORS.primary}
+                    style={styles.progressBar}
+                  />
+                  <Text style={styles.progressPercent}>{Math.round(progress)}% Complete</Text>
+                </View>
+
+                {goal.badge && (
+                  <View style={styles.badgeSection}>
+                    <BadgeIcon icon={goal.badge.icon} size={32} />
+                    <Text style={styles.badgeRewardText}>
+                      Reward: {goal.badge.name}
+                    </Text>
+                  </View>
+                )}
+              </Card.Content>
+            </Card>
+          );
+        })
+      )}
+    </View>
+  );
+
+  const renderBadges = () => (
+    <View style={styles.tabContent}>
+      <Text style={styles.sectionTitle}>
+        Earned Badges ({myBadges.length})
+      </Text>
+      
+      {myBadges.length > 0 && (
+        <View style={styles.badgesGrid}>
+          {myBadges.map((userBadge) => (
+            <Card key={userBadge.id} style={styles.badgeCard}>
+              <Card.Content>
+                <BadgeIcon icon={userBadge.badge.icon} size={48} />
+                <Text style={styles.badgeName}>{userBadge.badge.name}</Text>
+                <Text style={styles.badgeDescription}>{userBadge.badge.description}</Text>
+                <Chip style={[styles.tierChip, { backgroundColor: getTierColor(userBadge.badge.tier) }]}>
+                  {userBadge.badge.tier}
+                </Chip>
+              </Card.Content>
+            </Card>
+          ))}
+        </View>
+      )}
+
+      <Text style={[styles.sectionTitle, { marginTop: 24 }]}>
+        Available Badges
+      </Text>
+      <View style={styles.badgesGrid}>
+        {badges
+          .filter(b => !myBadges.some(mb => mb.badge_id === b.id))
+          .map((badge) => (
+            <Card key={badge.id} style={[styles.badgeCard, styles.lockedBadge]}>
+              <Card.Content>
+                <BadgeIcon icon={badge.icon} size={48} />
+                <Text style={styles.badgeName}>{badge.name}</Text>
+                <Text style={styles.badgeDescription}>{badge.description}</Text>
+              </Card.Content>
+            </Card>
+          ))}
+      </View>
+    </View>
+  );
+
+  const renderStreaks = () => (
+    <View style={styles.tabContent}>
+      {streaks.length === 0 ? (
+        <Card style={styles.emptyCard}>
+          <Card.Content>
+            <Text style={styles.emptyText}>
+              No streaks yet. Complete workouts to start building streaks!
+            </Text>
+          </Card.Content>
+        </Card>
+      ) : (
+        streaks.map((streak) => {
+          const isActive = streak.last_activity_date && 
+            (new Date().getTime() - new Date(streak.last_activity_date).getTime()) < 48 * 60 * 60 * 1000;
+          
+          return (
+            <Card key={streak.id} style={styles.streakCard}>
+              <Card.Content>
+                <View style={styles.streakHeader}>
+                  <Text style={styles.streakType}>
+                    {streak.streak_type.replace('_', ' ').toUpperCase()}
+                    {streak.exercise_name && `: ${streak.exercise_name}`}
+                  </Text>
+                  {isActive && (
+                    <Chip style={styles.activeChip} textStyle={{ color: 'white' }}>
+                      Active
+                    </Chip>
+                  )}
+                </View>
+                
+                <View style={styles.streakStats}>
+                  <View style={styles.streakStat}>
+                    <Text style={styles.streakStatValue}>{streak.current_count}</Text>
+                    <Text style={styles.streakStatLabel}>Current</Text>
+                  </View>
+                  <View style={styles.streakStat}>
+                    <Text style={styles.streakStatValue}>{streak.best_count}</Text>
+                    <Text style={styles.streakStatLabel}>Best</Text>
+                  </View>
+                </View>
+              </Card.Content>
+            </Card>
+          );
+        })
+      )}
+    </View>
+  );
+
+  const getTierColor = (tier: string) => {
+    const colors: Record<string, string> = {
+      bronze: '#CD7F32',
+      silver: '#C0C0C0',
+      gold: '#FFD700',
+      platinum: '#E5E4E2',
+    };
+    return colors[tier] || colors.bronze;
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <Text style={styles.title}>Goals & Achievements</Text>
+      
+      <SegmentedButtons
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(value as any)}
+        buttons={[
+          { value: 'goals', label: 'Goals' },
+          { value: 'badges', label: 'Badges' },
+          { value: 'streaks', label: 'Streaks' },
+        ]}
+        style={styles.tabs}
+      />
+
+      <ScrollView style={styles.scrollView}>
+        {activeTab === 'goals' && renderGoals()}
+        {activeTab === 'badges' && renderBadges()}
+        {activeTab === 'streaks' && renderStreaks()}
+        <View style={{ height: 80 }} />
+      </ScrollView>
+
+      {activeTab === 'goals' && (
+        <FAB
+          icon="plus"
+          style={styles.fab}
+          color="white"
+          onPress={() => setModalVisible(true)}
+        />
+      )}
+
+      <Portal>
+        <Modal
+          visible={modalVisible}
+          onDismiss={() => setModalVisible(false)}
+          contentContainerStyle={styles.modalContent}
+        >
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <Text style={styles.modalTitle}>Create New Goal</Text>
+
+            <Text style={styles.inputLabel}>Goal Type</Text>
+            <SegmentedButtons
+              value={formData.type}
+              onValueChange={(value) => setFormData({ ...formData, type: value })}
+              buttons={[
+                { value: 'workout_frequency', label: 'Workouts' },
+                { value: 'weight_target', label: 'Weight' },
+                { value: 'custom', label: 'Custom' },
+              ]}
+              style={styles.typeSelector}
+            />
+
+            <TextInput
+              label="Goal Title"
+              value={formData.title}
+              onChangeText={(text) => setFormData({ ...formData, title: text })}
+              mode="outlined"
+              style={styles.input}
+              placeholder="e.g., Complete 3 workouts per week"
+            />
+
+            <TextInput
+              label="Description (optional)"
+              value={formData.description}
+              onChangeText={(text) => setFormData({ ...formData, description: text })}
+              mode="outlined"
+              multiline
+              numberOfLines={2}
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Target Value"
+              value={formData.target_value}
+              onChangeText={(text) => setFormData({ ...formData, target_value: text })}
+              keyboardType="decimal-pad"
+              mode="outlined"
+              style={styles.input}
+            />
+
+            <TextInput
+              label="Unit"
+              value={formData.unit}
+              onChangeText={(text) => setFormData({ ...formData, unit: text })}
+              mode="outlined"
+              style={styles.input}
+              placeholder="e.g., workouts, kg, km"
+            />
+
+            <View style={styles.modalButtons}>
+              <Button
+                mode="outlined"
+                onPress={() => {
+                  setModalVisible(false);
+                  resetForm();
+                }}
+                style={styles.modalButton}
+              >
+                Cancel
+              </Button>
+              <Button
+                mode="contained"
+                onPress={handleCreateGoal}
+                style={styles.modalButton}
+                buttonColor={COLORS.primary}
+                disabled={!formData.title || !formData.target_value}
+              >
+                Create Goal
+              </Button>
+            </View>
+          </ScrollView>
+        </Modal>
+      </Portal>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: COLORS.primary,
+    textAlign: 'center',
+    marginVertical: 16,
+  },
+  tabs: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  tabContent: {
+    padding: 16,
+  },
+  emptyCard: {
+    marginTop: 20,
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: COLORS.textLight,
+    fontSize: 14,
+  },
+  goalCard: {
+    marginBottom: 16,
+    elevation: 2,
+  },
+  goalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  goalTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.text,
+    flex: 1,
+  },
+  goalTypeChip: {
+    backgroundColor: COLORS.background,
+  },
+  goalDescription: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    marginBottom: 12,
+  },
+  progressSection: {
+    marginTop: 12,
+  },
+  progressLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  progressCurrent: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.primary,
+  },
+  progressTarget: {
+    fontSize: 14,
+    color: COLORS.textLight,
+  },
+  progressBar: {
+    height: 8,
+    borderRadius: 4,
+  },
+  progressPercent: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    textAlign: 'right',
+    marginTop: 4,
+  },
+  badgeSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  badgeRewardText: {
+    marginLeft: 8,
+    fontSize: 14,
+    color: COLORS.text,
+    fontWeight: '500',
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 16,
+  },
+  badgesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  badgeCard: {
+    width: '47%',
+    elevation: 2,
+  },
+  lockedBadge: {
+    opacity: 0.6,
+  },
+  badgeName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  badgeDescription: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  tierChip: {
+    marginTop: 8,
+    alignSelf: 'center',
+  },
+  streakCard: {
+    marginBottom: 16,
+    elevation: 2,
+  },
+  streakHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  streakType: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  activeChip: {
+    backgroundColor: '#4CAF50',
+  },
+  streakStats: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  streakStat: {
+    alignItems: 'center',
+  },
+  streakStatValue: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+  },
+  streakStatLabel: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    marginTop: 4,
+  },
+  fab: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    backgroundColor: COLORS.primary,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    margin: 20,
+    padding: 20,
+    borderRadius: 12,
+    maxHeight: '90%',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.primary,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 8,
+  },
+  typeSelector: {
+    marginBottom: 16,
+  },
+  input: {
+    marginBottom: 12,
+    backgroundColor: 'white',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 16,
+  },
+  modalButton: {
+    flex: 1,
+  },
+});

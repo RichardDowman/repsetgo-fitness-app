@@ -39,6 +39,9 @@ model users {
   user_achievements   user_achievements[]
   workout_reminders   workout_reminders[]
   program_assignments program_assignments[]
+  goals_list          goals[]
+  user_badges_list    user_badges[]
+  streak_records_list streak_records[]
 }
 
 model workouts {
@@ -267,4 +270,75 @@ model program_assignments {
 
   @@index([user_id])
   @@index([program_id])
+}
+
+// Phase 3 - Enhanced Goals & Gamification System
+model goals {
+  id            String         @id @default(uuid())
+  user_id       String
+  type          String         // workout_frequency, distance_time, weight_target, streak, custom
+  title         String
+  description   String?
+  target_value  Float
+  current_value Float          @default(0)
+  unit          String?        // workouts, minutes, kg, km, days, etc
+  start_date    DateTime
+  end_date      DateTime?
+  status        String         @default("active") // active, completed, abandoned
+  metadata      Json?          // Store exercise name, distance, etc
+  badge_id      String?
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+  user          users          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  badge         badges?        @relation(fields: [badge_id], references: [id], onDelete: SetNull)
+  user_badges   user_badges[]
+
+  @@index([user_id])
+  @@index([status])
+}
+
+model badges {
+  id             String        @id @default(uuid())
+  name           String
+  description    String
+  icon           String        // SVG component name
+  category       String        // streak, strength, cardio, consistency, milestone
+  tier           String        @default("bronze") // bronze, silver, gold, platinum
+  criteria_type  String        // workout_count, streak_days, exercise_pr, distance
+  criteria_value Float?
+  created_at     DateTime      @default(now())
+  goals          goals[]
+  user_badges    user_badges[]
+}
+
+model user_badges {
+  id         String   @id @default(uuid())
+  user_id    String
+  badge_id   String
+  goal_id    String?
+  earned_at  DateTime @default(now())
+  seen       Boolean  @default(false)
+  user       users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  badge      badges   @relation(fields: [badge_id], references: [id], onDelete: Cascade)
+  goal       goals?   @relation(fields: [goal_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id])
+  @@index([badge_id])
+}
+
+model streak_records {
+  id                 String    @id @default(uuid())
+  user_id            String
+  streak_type        String    // daily_workout, weekly_consistency, exercise_specific, distance_specific
+  exercise_name      String?   // For exercise-specific streaks
+  current_count      Int       @default(0)
+  best_count         Int       @default(0)
+  last_activity_date DateTime?
+  metadata           Json?     // Store additional context
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+  user               users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([streak_type])
 }

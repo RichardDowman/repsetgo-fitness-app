@@ -48,6 +48,7 @@ import { AchievementsScreen } from './src/screens/Achievements/AchievementsScree
 import { ProgramsScreen } from './src/screens/Programs/ProgramsScreen';
 import { ProgramDetailScreen } from './src/screens/Programs/ProgramDetailScreen';
 import { GoalsScreen } from './src/screens/Goals/GoalsScreen';
+import { EnhancedGoalsScreen } from './src/screens/Goals/EnhancedGoalsScreen';
 
 import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
 
@@ -300,7 +301,7 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
           />
           <RootStack.Screen
             name="Goals"
-            component={GoalsScreen}
+            component={EnhancedGoalsScreen}
             options={{
               title: 'Goals',
               headerStyle: { backgroundColor: COLORS.primary },
