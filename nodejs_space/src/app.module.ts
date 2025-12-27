@@ -28,16 +28,10 @@ import { StreaksModule } from './streaks/streaks.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    ServeStaticModule.forRoot(
-      {
-        rootPath: join(process.cwd(), 'uploads'),
-        serveRoot: '/uploads',
-      },
-      {
-        rootPath: join(process.cwd(), 'src', 'admin-panel', 'public'),
-        serveRoot: '/admin',
-      },
-    ),
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'uploads'),
+      serveRoot: '/uploads',
+    }),
     PrismaModule,
     AuthModule,
     WorkoutsModule,
