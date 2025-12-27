@@ -738,6 +738,319 @@ Return ONLY the JSON object, no additional text.`;
     }
   }
 
+  // AI-powered weekly meal plan generator
+  async generateWeeklyMealPlan(
+    userId: string,
+    dietaryPreferences?: string[],
+    mealsPerDay: number = 3,
+  ) {
+    const goals = await this.getNutritionGoals(userId);
+
+    const dietaryContext = dietaryPreferences?.length
+      ? `Dietary preferences: ${dietaryPreferences.join(', ')}`
+      : 'No restrictions';
+
+    const prompt = `You are a professional meal planning nutritionist. Create a 7-day meal plan for a user with the following requirements:
+
+Daily Goals:
+- Calories: ${goals.dailyCalories} kcal
+- Protein: ${goals.dailyProtein}g
+- Carbs: ${goals.dailyCarbs}g
+- Fats: ${goals.dailyFats}g
+- Goal type: ${goals.goalType}
+
+Constraints:
+- ${dietaryContext}
+- ${mealsPerDay} meals per day (breakfast, lunch, dinner)
+- Meals should be realistic, affordable, and easy to prepare
+- Variety across the week (don't repeat meals)
+- Each day should hit daily macro targets (within 10%)
+
+Format your response as a JSON object with 7 days:
+{
+  "monday": [
+    {
+      "mealType": "breakfast",
+      "name": "Meal name",
+      "description": "Brief description",
+      "calories": number,
+      "protein": number,
+      "carbs": number,
+      "fats": number,
+      "ingredients": ["ingredient 1", "ingredient 2"],
+      "prepTime": number
+    },
+    // ... lunch, dinner
+  ],
+  "tuesday": [...],
+  // ... rest of week
+}
+
+Include daily totals validation - each day should be close to target macros.
+Return ONLY the JSON object, no additional text.`;
+
+    try {
+      const response = await axios.post(
+        'https://apps.abacus.ai/v1/chat/completions',
+        {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
+          },
+          timeout: 45000, // Longer timeout for weekly plan
+        },
+      );
+
+      const aiResponse = response.data.choices[0].message.content;
+      const mealPlan = JSON.parse(aiResponse.trim());
+
+      return {
+        userId,
+        goals: {
+          dailyCalories: goals.dailyCalories,
+          dailyProtein: goals.dailyProtein,
+          dailyCarbs: goals.dailyCarbs,
+          dailyFats: goals.dailyFats,
+        },
+        dietaryPreferences: dietaryPreferences || [],
+        mealPlan,
+      };
+    } catch (error) {
+      console.error('AI meal plan generation error:', error.message);
+      throw new BadRequestException('Failed to generate weekly meal plan');
+    }
+  }
+
+  // AI-powered nutrition insights and analysis
+  async getNutritionInsights(userId: string) {
+    // Get last 7 days of meals
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+    const meals = await this.prisma.meals.findMany({
+      where: {
+        user_id: userId,
+        date: {
+          gte: sevenDaysAgo,
+        },
+      },
+      include: {
+        meal_foods: true,
+      },
+      orderBy: {
+        date: 'desc',
+      },
+    });
+
+    if (meals.length === 0) {
+      throw new BadRequestException('Not enough nutrition data for insights');
+    }
+
+    const goals = await this.getNutritionGoals(userId);
+
+    // Calculate daily averages and patterns
+    const dailyData: Record<string, any> = {};
+
+    meals.forEach((meal) => {
+      const dateKey = meal.date.toISOString().split('T')[0];
+      if (!dailyData[dateKey]) {
+        dailyData[dateKey] = {
+          calories: 0,
+          protein: 0,
+          carbs: 0,
+          fats: 0,
+          mealsCount: 0,
+        };
+      }
+
+      meal.meal_foods.forEach((food) => {
+        dailyData[dateKey].calories += food.calories * food.servings;
+        dailyData[dateKey].protein += food.protein * food.servings;
+        dailyData[dateKey].carbs += food.carbs * food.servings;
+        dailyData[dateKey].fats += food.fats * food.servings;
+      });
+      dailyData[dateKey].mealsCount++;
+    });
+
+    const dailyEntries = Object.values(dailyData);
+    const avgCalories =
+      dailyEntries.reduce((sum: number, day: any) => sum + day.calories, 0) /
+      dailyEntries.length;
+    const avgProtein =
+      dailyEntries.reduce((sum: number, day: any) => sum + day.protein, 0) /
+      dailyEntries.length;
+    const avgCarbs =
+      dailyEntries.reduce((sum: number, day: any) => sum + day.carbs, 0) /
+      dailyEntries.length;
+    const avgFats =
+      dailyEntries.reduce((sum: number, day: any) => sum + day.fats, 0) /
+      dailyEntries.length;
+
+    // Build context for AI
+    const prompt = `You are a nutrition analysis expert. Analyze this user's nutrition data and provide actionable insights.
+
+User's Goals:
+- Daily Calories: ${goals.dailyCalories} kcal
+- Daily Protein: ${goals.dailyProtein}g
+- Daily Carbs: ${goals.dailyCarbs}g
+- Daily Fats: ${goals.dailyFats}g
+- Goal Type: ${goals.goalType}
+
+7-Day Averages:
+- Avg Calories: ${Math.round(avgCalories)} kcal (${((avgCalories / goals.dailyCalories) * 100).toFixed(1)}% of goal)
+- Avg Protein: ${Math.round(avgProtein)}g (${((avgProtein / goals.dailyProtein) * 100).toFixed(1)}% of goal)
+- Avg Carbs: ${Math.round(avgCarbs)}g (${((avgCarbs / goals.dailyCarbs) * 100).toFixed(1)}% of goal)
+- Avg Fats: ${Math.round(avgFats)}g (${((avgFats / goals.dailyFats) * 100).toFixed(1)}% of goal)
+
+Provide insights and recommendations:
+
+Format your response as a JSON object:
+{
+  "overallScore": number (1-10, how well they're hitting goals),
+  "summary": "2-3 sentence overview",
+  "insights": [
+    {
+      "type": "success|warning|info",
+      "title": "Insight title",
+      "description": "Detailed explanation",
+      "recommendation": "Specific action to take"
+    }
+  ],
+  "strengths": ["strength 1", "strength 2"],
+  "improvements": ["area 1", "area 2"],
+  "nextSteps": ["actionable step 1", "actionable step 2"]
+}
+
+Be specific, actionable, and encouraging. Return ONLY the JSON object.`;
+
+    try {
+      const response = await axios.post(
+        'https://apps.abacus.ai/v1/chat/completions',
+        {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
+          },
+          timeout: 30000,
+        },
+      );
+
+      const aiResponse = response.data.choices[0].message.content;
+      const insights = JSON.parse(aiResponse.trim());
+
+      return {
+        period: '7 days',
+        goals: {
+          dailyCalories: goals.dailyCalories,
+          dailyProtein: goals.dailyProtein,
+          dailyCarbs: goals.dailyCarbs,
+          dailyFats: goals.dailyFats,
+        },
+        averages: {
+          calories: Math.round(avgCalories),
+          protein: Math.round(avgProtein),
+          carbs: Math.round(avgCarbs),
+          fats: Math.round(avgFats),
+        },
+        adherence: {
+          calories: Math.round((avgCalories / goals.dailyCalories) * 100),
+          protein: Math.round((avgProtein / goals.dailyProtein) * 100),
+          carbs: Math.round((avgCarbs / goals.dailyCarbs) * 100),
+          fats: Math.round((avgFats / goals.dailyFats) * 100),
+        },
+        ...insights,
+      };
+    } catch (error) {
+      console.error('AI nutrition insights error:', error.message);
+      throw new BadRequestException('Failed to generate nutrition insights');
+    }
+  }
+
+  // AI-powered grocery list generator from meal plan
+  async generateGroceryList(mealPlan: any, servings: number = 1) {
+    // Extract all ingredients from meal plan
+    const allIngredients: string[] = [];
+
+    Object.values(mealPlan).forEach((dayMeals: any) => {
+      dayMeals.forEach((meal: any) => {
+        if (meal.ingredients) {
+          allIngredients.push(...meal.ingredients);
+        }
+      });
+    });
+
+    const prompt = `You are a grocery shopping assistant. Create a smart grocery list from these meal plan ingredients:
+
+Ingredients needed across the week:
+${allIngredients.join(', ')}
+
+Number of servings: ${servings}
+
+Create a consolidated grocery list that:
+1. Combines duplicate ingredients with proper quantities
+2. Groups items by category (Produce, Protein, Grains, Dairy, Pantry, etc.)
+3. Provides estimated quantities in standard units
+4. Suggests bulk buying where appropriate
+5. Marks items that are typically pantry staples
+
+Format your response as a JSON object:
+{
+  "categories": [
+    {
+      "name": "Produce",
+      "items": [
+        {
+          "name": "Item name",
+          "quantity": "2 lbs" or "6 pieces",
+          "isPantryStaple": false,
+          "notes": "Optional buying tips"
+        }
+      ]
+    }
+  ],
+  "estimatedCost": number (USD),
+  "shoppingTips": ["tip 1", "tip 2"]
+}
+
+Return ONLY the JSON object, no additional text.`;
+
+    try {
+      const response = await axios.post(
+        'https://apps.abacus.ai/v1/chat/completions',
+        {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
+          },
+          timeout: 30000,
+        },
+      );
+
+      const aiResponse = response.data.choices[0].message.content;
+      const groceryList = JSON.parse(aiResponse.trim());
+
+      return {
+        servings,
+        ...groceryList,
+      };
+    } catch (error) {
+      console.error('AI grocery list generation error:', error.message);
+      throw new BadRequestException('Failed to generate grocery list');
+    }
+  }
+
   // Private helper: Get time of day context
   private getTimeOfDayContext(mealType: string): string {
     const hour = new Date().getHours();

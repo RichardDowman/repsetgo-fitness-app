@@ -91,6 +91,93 @@ const AIMealSuggestionsScreen: React.FC = () => {
     return emojis[type] || 'Meal';
   };
 
+  const handleGenerateRecipe = async (meal: MealSuggestion) => {
+    try {
+      Alert.alert(
+        'Generate Recipe',
+        `Generate a detailed recipe for "${meal.name}"?`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Generate',
+            onPress: async () => {
+              try {
+                setLoading(true);
+                const recipe = await apiService.generateAiRecipe(
+                  {
+                    calories: meal.calories,
+                    protein: meal.protein,
+                    carbs: meal.carbs,
+                    fats: meal.fats,
+                  },
+                  selectedPreferences,
+                  meal.ingredients
+                );
+                setLoading(false);
+                navigation.navigate('RecipeViewer' as never, { recipe } as never);
+              } catch (error: any) {
+                setLoading(false);
+                Alert.alert('Error', 'Failed to generate recipe');
+              }
+            },
+          },
+        ]
+      );
+    } catch (error) {
+      console.error('Recipe generation error:', error);
+    }
+  };
+
+  const handleAddMeal = async (meal: MealSuggestion) => {
+    try {
+      Alert.alert(
+        'Add to Meals',
+        `Add "${meal.name}" to your meals for today?`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Add',
+            onPress: async () => {
+              try {
+                setLoading(true);
+                // Convert ingredients to food items (estimate servings)
+                const foods = meal.ingredients.map((ingredient) => ({
+                  foodName: ingredient,
+                  servingSize: 100, // Default 100g
+                  servings: 1,
+                  calories: Math.round(meal.calories / meal.ingredients.length),
+                  protein: Math.round(meal.protein / meal.ingredients.length),
+                  carbs: Math.round(meal.carbs / meal.ingredients.length),
+                  fats: Math.round(meal.fats / meal.ingredients.length),
+                }));
+
+                await apiService.addMealFromSuggestion({
+                  mealType,
+                  mealName: meal.name,
+                  notes: `AI suggested meal - ${meal.description}`,
+                  foods,
+                });
+
+                setLoading(false);
+                Alert.alert('Success', 'Meal added successfully!', [
+                  {
+                    text: 'OK',
+                    onPress: () => navigation.goBack(),
+                  },
+                ]);
+              } catch (error: any) {
+                setLoading(false);
+                Alert.alert('Error', 'Failed to add meal');
+              }
+            },
+          },
+        ]
+      );
+    } catch (error) {
+      console.error('Add meal error:', error);
+    }
+  };
+
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -204,6 +291,27 @@ const AIMealSuggestionsScreen: React.FC = () => {
                     </Chip>
                   ))}
                 </View>
+              </View>
+
+              <View style={styles.actionButtons}>
+                <Button
+                  mode="outlined"
+                  onPress={() => handleGenerateRecipe(meal)}
+                  style={styles.actionButton}
+                  icon="chef-hat"
+                  compact
+                >
+                  View Recipe
+                </Button>
+                <Button
+                  mode="contained"
+                  onPress={() => handleAddMeal(meal)}
+                  style={styles.actionButton}
+                  icon="plus-circle"
+                  compact
+                >
+                  Add to Meals
+                </Button>
               </View>
             </Card.Content>
           </Card>
@@ -411,6 +519,14 @@ const styles = StyleSheet.create({
     marginRight: 6,
     marginBottom: 6,
     backgroundColor: '#F5F5F5',
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 16,
+  },
+  actionButton: {
+    flex: 1,
   },
   footer: {
     padding: 20,

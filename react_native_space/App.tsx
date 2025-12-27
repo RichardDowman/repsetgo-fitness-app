@@ -49,7 +49,7 @@ import { ProgramsScreen } from './src/screens/Programs/ProgramsScreen';
 import { ProgramDetailScreen } from './src/screens/Programs/ProgramDetailScreen';
 import { GoalsScreen } from './src/screens/Goals/GoalsScreen';
 // Phase 3 - Nutrition
-import { NutritionDashboardScreen, SetGoalsScreen as NutritionGoalsScreen, AddMealScreen, BarcodeScannerScreen, AIMealSuggestionsScreen, RecipeViewerScreen } from './src/screens/Nutrition';
+import { NutritionDashboardScreen, SetGoalsScreen as NutritionGoalsScreen, AddMealScreen, BarcodeScannerScreen, AIMealSuggestionsScreen, RecipeViewerScreen, MealPlannerScreen, NutritionInsightsScreen, GroceryListScreen } from './src/screens/Nutrition';
 import { EnhancedGoalsScreen } from './src/screens/Goals/EnhancedGoalsScreen';
 
 import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
@@ -360,6 +360,30 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
             component={RecipeViewerScreen}
             options={{
               title: 'Recipe',
+              headerShown: true,
+            }}
+          />
+          <RootStack.Screen
+            name="MealPlanner"
+            component={MealPlannerScreen}
+            options={{
+              title: 'Weekly Meal Plan',
+              headerShown: true,
+            }}
+          />
+          <RootStack.Screen
+            name="NutritionInsights"
+            component={NutritionInsightsScreen}
+            options={{
+              title: 'Nutrition Insights',
+              headerShown: true,
+            }}
+          />
+          <RootStack.Screen
+            name="GroceryList"
+            component={GroceryListScreen}
+            options={{
+              title: 'Grocery List',
               headerShown: true,
             }}
           />

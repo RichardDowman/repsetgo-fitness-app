@@ -423,6 +423,49 @@ class ApiService {
     });
     return response.data;
   }
+
+  async generateWeeklyMealPlan(
+    dietaryPreferences?: string[],
+    mealsPerDay: number = 3
+  ): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/meal-plan', {
+      dietaryPreferences,
+      mealsPerDay,
+    });
+    return response.data;
+  }
+
+  async getNutritionInsights(): Promise<any> {
+    const response = await this.api.get('/nutrition/ai/insights');
+    return response.data;
+  }
+
+  async generateGroceryList(mealPlan: any, servings: number = 1): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/grocery-list', {
+      mealPlan,
+      servings,
+    });
+    return response.data;
+  }
+
+  async addMealFromSuggestion(meal: {
+    mealType: string;
+    mealName: string;
+    notes?: string;
+    foods: Array<{
+      foodId?: string;
+      foodName: string;
+      servingSize: number;
+      servings: number;
+      calories: number;
+      protein: number;
+      carbs: number;
+      fats: number;
+    }>;
+  }): Promise<any> {
+    const response = await this.api.post('/nutrition/meals/from-suggestion', meal);
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

@@ -4,3 +4,6 @@ export { default as AddMealScreen } from './AddMealScreen';
 export { default as BarcodeScannerScreen } from './BarcodeScannerScreen';
 export { default as AIMealSuggestionsScreen } from './AIMealSuggestionsScreen';
 export { default as RecipeViewerScreen } from './RecipeViewerScreen';
+export { default as MealPlannerScreen } from './MealPlannerScreen';
+export { default as NutritionInsightsScreen } from './NutritionInsightsScreen';
+export { default as GroceryListScreen } from './GroceryListScreen';

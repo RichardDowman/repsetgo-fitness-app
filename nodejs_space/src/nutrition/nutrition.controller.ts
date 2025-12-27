@@ -17,6 +17,8 @@ import { SearchFoodDto } from './dto/search-food.dto';
 import { AiMealSuggestionsDto } from './dto/ai-meal-suggestions.dto';
 import { AiFoodSwapDto } from './dto/ai-food-swap.dto';
 import { AiRecipeDto } from './dto/ai-recipe.dto';
+import { GenerateMealPlanDto, GenerateGroceryListDto } from './dto/meal-plan.dto';
+import { AddMealFromSuggestionDto } from './dto/add-meal-from-suggestion.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('nutrition')
@@ -135,5 +137,47 @@ export class NutritionController {
       dto.dietaryPreferences,
       dto.ingredients,
     );
+  }
+
+  @Post('ai/meal-plan')
+  @ApiOperation({ summary: 'Generate AI-powered weekly meal plan' })
+  @ApiResponse({ status: 200, description: 'Returns a 7-day meal plan with recipes' })
+  async generateWeeklyMealPlan(@Request() req: any, @Body() dto: GenerateMealPlanDto) {
+    return this.nutritionService.generateWeeklyMealPlan(
+      req.user.userId,
+      dto.dietaryPreferences,
+      dto.mealsPerDay || 3,
+    );
+  }
+
+  @Get('ai/insights')
+  @ApiOperation({ summary: 'Get AI-powered nutrition insights and recommendations' })
+  @ApiResponse({ status: 200, description: 'Returns personalized nutrition insights based on last 7 days' })
+  async getNutritionInsights(@Request() req: any) {
+    return this.nutritionService.getNutritionInsights(req.user.userId);
+  }
+
+  @Post('ai/grocery-list')
+  @ApiOperation({ summary: 'Generate smart grocery list from meal plan' })
+  @ApiResponse({ status: 200, description: 'Returns consolidated grocery list with categories' })
+  async generateGroceryList(@Body() dto: GenerateGroceryListDto) {
+    return this.nutritionService.generateGroceryList(
+      dto.mealPlan,
+      dto.servings || 1,
+    );
+  }
+
+  @Post('meals/from-suggestion')
+  @ApiOperation({ summary: 'Add meal from AI suggestion' })
+  @ApiResponse({ status: 201, description: 'Meal added successfully from AI suggestion' })
+  async addMealFromSuggestion(@Request() req: any, @Body() dto: AddMealFromSuggestionDto) {
+    const createMealDto = {
+      mealType: dto.mealType,
+      mealName: dto.mealName,
+      date: new Date().toISOString(),
+      notes: dto.notes,
+      foods: dto.foods,
+    };
+    return this.nutritionService.createMeal(req.user.userId, createMealDto);
   }
 }
