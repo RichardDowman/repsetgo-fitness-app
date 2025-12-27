@@ -9,6 +9,7 @@ import { ProgressModule } from './progress/progress.module';
 import { VideosModule } from './videos/videos.module';
 import { PtAdminModule } from './pt-admin/pt-admin.module';
 import { AdminPanelModule } from './admin-panel/admin-panel.module';
+import { AppPanelModule } from './app-panel/app-panel.module';
 import { TemplatesModule } from './templates/templates.module';
 import { RepsetgoWorkoutsModule } from './repsetgo-workouts/repsetgo-workouts.module';
 // Phase 2A modules
@@ -40,6 +41,7 @@ import { NutritionModule } from './nutrition/nutrition.module';
     VideosModule,
     PtAdminModule,
     AdminPanelModule,
+    AppPanelModule,
     TemplatesModule,
     RepsetgoWorkoutsModule,
     // Phase 2 modules
