@@ -503,48 +503,12 @@ export class NutritionService {
       ? `Dietary preferences: ${dietaryPreferences.join(', ')}`
       : 'No specific dietary restrictions';
 
-    const prompt = `You are a professional nutritionist assistant. Generate 3 meal suggestions for ${mealType}.
+    const prompt = `Generate 3 ${mealType} meal suggestions for ${goals.goalType} goal. ${dietaryContext}. Remaining: ${summary.remaining.calories}kcal P${summary.remaining.protein} C${summary.remaining.carbs} F${summary.remaining.fats}.
 
-Context:
-- Time: ${timeOfDay}
-- ${dietaryContext}
-- Remaining calories: ${summary.remaining.calories} kcal
-- Remaining protein: ${summary.remaining.protein}g
-- Remaining carbs: ${summary.remaining.carbs}g
-- Remaining fats: ${summary.remaining.fats}g
-- Goal type: ${goals.goalType}
+Return ONLY valid JSON array:
+[{"name":"Meal name","description":"Brief description","calories":300,"protein":25,"carbs":30,"fats":10,"ingredients":["item1","item2"],"prepTime":15}]
 
-Requirements:
-1. Meals should fit within remaining macros
-2. Each meal should be realistic and easy to prepare
-3. Provide variety (protein source, vegetables, grains)
-4. Consider ${mealType} timing appropriateness
-
-Format your response as a JSON array with 3 meal objects, each containing:
-- name: string (meal name)
-- description: string (brief description)
-- calories: number
-- protein: number
-- carbs: number
-- fats: number
-- ingredients: string[] (list of main ingredients)
-- prepTime: number (minutes)
-
-Example:
-[
-  {
-    "name": "Grilled Chicken Salad",
-    "description": "Fresh greens with grilled chicken breast, cherry tomatoes, and balsamic vinaigrette",
-    "calories": 350,
-    "protein": 35,
-    "carbs": 20,
-    "fats": 12,
-    "ingredients": ["chicken breast", "mixed greens", "cherry tomatoes", "cucumber", "olive oil"],
-    "prepTime": 15
-  }
-]
-
-Return ONLY the JSON array, no additional text.`;
+Keep each meal within remaining macros, realistic, and appropriate for ${mealType}.`;
 
     try {
       const response = await axios.post(
