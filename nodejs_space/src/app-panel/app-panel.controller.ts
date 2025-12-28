@@ -55,6 +55,55 @@ export class AppPanelController {
     this.serveIndexHtml(res);
   }
 
+  @Get('_expo/*')
+  async getExpoAsset(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    try {
+      // Remove /app/ prefix and serve the file
+      const requestedPath = req.path.replace('/app/', '');
+      const filePath = this.getFilePath(requestedPath);
+      
+      const content = readFileSync(filePath);
+      const contentType = this.getContentType(requestedPath);
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.send(content);
+    } catch (error) {
+      console.error('Error serving expo asset:', error);
+      res.status(404).send('Asset not found');
+    }
+  }
+
+  @Get('assets/*')
+  async getAsset(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    try {
+      const requestedPath = req.path.replace('/app/', '');
+      const filePath = this.getFilePath(requestedPath);
+      
+      const content = readFileSync(filePath);
+      const contentType = this.getContentType(requestedPath);
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.send(content);
+    } catch (error) {
+      console.error('Error serving asset:', error);
+      res.status(404).send('Asset not found');
+    }
+  }
+
+  @Get('favicon.ico')
+  async getFavicon(@Res({ passthrough: false }) res: Response) {
+    try {
+      const filePath = this.getFilePath('favicon.ico');
+      const content = readFileSync(filePath);
+      res.setHeader('Content-Type', 'image/x-icon');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.send(content);
+    } catch (error) {
+      console.error('Error serving favicon:', error);
+      res.status(404).send('Favicon not found');
+    }
+  }
+
   @Get('*')
   async getFile(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
     try {
@@ -94,11 +143,12 @@ export class AppPanelController {
     const filePath = this.getFilePath('index.html');
     let content = readFileSync(filePath, 'utf-8');
     
-    // Fix asset paths to work under /app route
-    content = content.replace(
-      /<head>/i,
-      '<head><base href="/app/">'
-    );
+    // Update asset paths to include /app prefix
+    content = content.replace(/src="\/_expo\//g, 'src="/app/_expo/');
+    content = content.replace(/href="\/_expo\//g, 'href="/app/_expo/');
+    content = content.replace(/href="\/assets\//g, 'href="/app/assets/');
+    content = content.replace(/src="\/assets\//g, 'src="/app/assets/');
+    content = content.replace(/href="\/favicon.ico"/g, 'href="/app/favicon.ico"');
     
     res.setHeader('Content-Type', 'text/html');
     res.send(content);
