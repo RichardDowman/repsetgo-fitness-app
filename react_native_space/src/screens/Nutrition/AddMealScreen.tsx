@@ -444,7 +444,6 @@ const styles = StyleSheet.create({
   },
   resultsContainer: {
     marginTop: 8,
-    maxHeight: 300,
   },
   resultItem: {
     flexDirection: 'row',
