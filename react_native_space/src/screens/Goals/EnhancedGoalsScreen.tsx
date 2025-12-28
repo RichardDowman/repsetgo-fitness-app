@@ -440,11 +440,11 @@ export const EnhancedGoalsScreen: React.FC = () => {
                   title={template.title}
                   titleStyle={styles.templateItemTitle}
                   leadingIcon={() => (
-                    <Ionicons
-                      name={
-                        template.type === 'workout_frequency' ? 'barbell' :
+                    <Icon
+                      source={
+                        template.type === 'workout_frequency' ? 'dumbbell' :
                         template.type === 'weight_target' ? 'scale' :
-                        template.type === 'streak' ? 'flame' :
+                        template.type === 'streak' ? 'fire' :
                         template.type === 'distance_time' ? 'speedometer' :
                         'star'
                       }
