@@ -9,9 +9,11 @@ import {
 import { TextInput, Button, Text, Card, SegmentedButtons } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Picker } from '@react-native-picker/picker';
+import { useNavigation } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
 
 export const TDEEScreen: React.FC = () => {
+  const navigation = useNavigation();
   const [age, setAge] = useState('');
   const [gender, setGender] = useState<'male' | 'female'>('male');
   const [weight, setWeight] = useState('');

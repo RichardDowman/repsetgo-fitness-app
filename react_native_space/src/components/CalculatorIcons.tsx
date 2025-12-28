@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 interface IconProps {
   color: string;
@@ -11,7 +11,7 @@ export const StrengthIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
 );
 
 export const FireIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
-  <Ionicons name="flame" size={size} color={color} />
+  <MaterialCommunityIcons name="fire" size={size} color={color} />
 );
 
 export const ProteinIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
@@ -19,5 +19,5 @@ export const ProteinIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
 );
 
 export const PlayIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
-  <Ionicons name="play-circle" size={size} color={color} />
+  <MaterialCommunityIcons name="play-circle" size={size} color={color} />
 );

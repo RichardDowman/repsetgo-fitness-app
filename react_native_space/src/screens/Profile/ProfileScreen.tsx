@@ -61,6 +61,14 @@ export const ProfileScreen: React.FC = () => {
       setSport(profile.sport || '');
       setGoals(profile.goals || []);
       setTags(profile.tags || []);
+      
+      // Auto-enable edit mode if profile is incomplete
+      const isProfileIncomplete = !profile.skill_level || !profile.gender || !profile.sport || 
+                                   (profile.goals && profile.goals.length === 0);
+      if (isProfileIncomplete) {
+        console.log('Profile incomplete, enabling edit mode');
+        setIsEditing(true);
+      }
     } catch (error) {
       console.error('Failed to load profile:', error);
     } finally {

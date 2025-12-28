@@ -219,6 +219,22 @@ export default function SetGoalsScreen({ navigation }: any) {
             Set your daily calorie and macro targets based on your fitness goals.
           </Text>
 
+          {/* TDEE Calculator Tip */}
+          <Card style={styles.tipCard}>
+            <Card.Content>
+              <Text variant="bodyMedium" style={styles.tipText}>
+                Tip: Use the{' '}
+                <Text
+                  style={styles.linkText}
+                  onPress={() => navigation.navigate('TDEE')}
+                >
+                  TDEE Calculator
+                </Text>
+                {' '}to determine your daily calorie needs based on your activity level and goals.
+              </Text>
+            </Card.Content>
+          </Card>
+
           {/* Goal Type Selector */}
           <Card style={styles.card}>
             <Card.Content>
@@ -303,22 +319,6 @@ export default function SetGoalsScreen({ navigation }: any) {
             </Card.Content>
           </Card>
 
-          {/* Info Card */}
-          <Card style={styles.infoCard}>
-            <Card.Content>
-              <Text variant="bodySmall" style={styles.infoText}>
-                Tip: Use the{' '}
-                <Text
-                  style={styles.linkText}
-                  onPress={() => navigation.navigate('Calculators', { screen: 'TDEECalculator' })}
-                >
-                  TDEE Calculator
-                </Text>
-                {' '}to determine your daily calorie needs based on your activity level and goals.
-              </Text>
-            </Card.Content>
-          </Card>
-
           {/* Save Button */}
           <Button
             mode="contained"
@@ -400,6 +400,17 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontWeight: '600',
     textDecorationLine: 'underline',
+  },
+  tipCard: {
+    marginTop: 16,
+    marginBottom: 8,
+    backgroundColor: '#E3F2FD',
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.primary,
+  },
+  tipText: {
+    color: '#1976D2',
+    lineHeight: 20,
   },
   saveButton: {
     marginTop: 8,

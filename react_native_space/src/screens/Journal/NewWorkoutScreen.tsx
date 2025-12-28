@@ -206,12 +206,18 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   };
 
   const handleSaveAsTemplate = async () => {
+    console.log('handleSaveAsTemplate called');
+    console.log('Workout name:', workoutName);
+    console.log('Exercises count:', exercises.length);
+    
     if (!workoutName.trim()) {
+      console.log('Validation failed: no workout name');
       Alert.alert('Error', 'Please enter a workout name');
       return;
     }
 
     if (exercises.length === 0) {
+      console.log('Validation failed: no exercises');
       Alert.alert('Error', 'Please add at least one exercise');
       return;
     }
@@ -226,11 +232,14 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         })),
       };
 
-      await apiService.createTemplate(templateData);
+      console.log('Template data:', JSON.stringify(templateData, null, 2));
+      const response = await apiService.createTemplate(templateData);
+      console.log('Template created successfully:', response);
       Alert.alert('Success', 'Workout saved as template!');
     } catch (error: any) {
       console.error('Error saving template:', error);
-      Alert.alert('Error', 'Failed to save template');
+      console.error('Error response:', error.response?.data);
+      Alert.alert('Error', error.response?.data?.message || 'Failed to save template');
     }
   };
 
