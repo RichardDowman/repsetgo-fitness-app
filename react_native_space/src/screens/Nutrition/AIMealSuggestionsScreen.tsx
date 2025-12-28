@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   Alert,
   Platform,
+  Animated,
 } from 'react-native';
 import {
   Text,
@@ -14,6 +15,7 @@ import {
   Chip,
   IconButton,
   Surface,
+  ProgressBar,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
@@ -39,6 +41,10 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);
   const [remaining, setRemaining] = useState<any>(null);
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingMessage, setLoadingMessage] = useState('Analyzing your nutritional goals...');
+  const progressAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(1)).current;
 
   const dietaryOptions = [
     'Vegetarian',
@@ -50,23 +56,99 @@ const AIMealSuggestionsScreen: React.FC = () => {
     'Keto',
   ];
 
+  const loadingMessages = [
+    'Analyzing your nutritional goals...',
+    'Mapping dietary preferences...',
+    'Calculating optimal macros...',
+    'Curating meal options...',
+    'Optimizing for your goals...',
+    'Balancing nutrition profiles...',
+    'Finalizing suggestions...',
+  ];
+
   useEffect(() => {
     loadSuggestions();
   }, []);
 
+  useEffect(() => {
+    if (loading) {
+      // Animate progress bar
+      let progress = 0;
+      let messageIndex = 0;
+      const progressInterval = setInterval(() => {
+        progress += 0.02; // Increment by 2%
+        if (progress > 0.95) progress = 0.95; // Cap at 95% until complete
+        
+        setLoadingProgress(progress);
+        
+        // Animate progress bar smoothly
+        Animated.timing(progressAnim, {
+          toValue: progress,
+          duration: 200,
+          useNativeDriver: false,
+        }).start();
+      }, 400); // Update every 400ms
+
+      // Rotate messages every 2.5 seconds
+      const messageInterval = setInterval(() => {
+        messageIndex = (messageIndex + 1) % loadingMessages.length;
+        
+        // Fade out
+        Animated.timing(fadeAnim, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }).start(() => {
+          setLoadingMessage(loadingMessages[messageIndex]);
+          // Fade in
+          Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+          }).start();
+        });
+      }, 2500);
+
+      return () => {
+        clearInterval(progressInterval);
+        clearInterval(messageInterval);
+      };
+    }
+  }, [loading]);
+
   const loadSuggestions = async () => {
     try {
       setLoading(true);
+      setLoadingProgress(0);
+      setLoadingMessage('Analyzing your nutritional goals...');
+      
       const data = await apiService.getAiMealSuggestions(
         mealType,
         selectedPreferences.length > 0 ? selectedPreferences : undefined
       );
+      
+      // Complete progress to 100%
+      setLoadingProgress(1);
+      setLoadingMessage('Complete! Loading your meals...');
+      
+      // Small delay to show completion
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
       setSuggestions(data.suggestions);
       setRemaining(data.remaining);
     } catch (error: any) {
+      const isTimeout = error.code === 'ECONNABORTED' || error.message?.includes('timeout');
+      const errorMessage = isTimeout 
+        ? 'AI suggestions are taking longer than usual. Please try again.'
+        : error.response?.data?.message || 'Failed to generate suggestions';
+      
       Alert.alert(
-        'Error',
-        error.response?.data?.message || 'Failed to load AI suggestions'
+        isTimeout ? 'Request Timeout' : 'Error',
+        errorMessage,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Retry', onPress: loadSuggestions }
+        ]
       );
     } finally {
       setLoading(false);
@@ -181,9 +263,41 @@ const AIMealSuggestionsScreen: React.FC = () => {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#2196F3" />
-          <Text style={styles.loadingText}>Generating AI suggestions...</Text>
+        <View style={styles.premiumLoadingContainer}>
+          {/* Header */}
+          <View style={styles.loadingHeader}>
+            <Text style={styles.loadingTitle}>RepSetGo AI</Text>
+            <Text style={styles.loadingSubtitle}>Creating Your Perfect Meals</Text>
+          </View>
+
+          {/* Animated Icon/Spinner */}
+          <View style={styles.iconContainer}>
+            <ActivityIndicator size="large" color="#2196F3" />
+          </View>
+
+          {/* Progress Bar */}
+          <View style={styles.progressContainer}>
+            <ProgressBar 
+              progress={loadingProgress} 
+              color="#2196F3"
+              style={styles.progressBar}
+            />
+            <Text style={styles.progressText}>
+              {Math.round(loadingProgress * 100)}%
+            </Text>
+          </View>
+
+          {/* Dynamic Loading Message */}
+          <Animated.View style={[styles.messageContainer, { opacity: fadeAnim }]}>
+            <Text style={styles.loadingMessage}>{loadingMessage}</Text>
+          </Animated.View>
+
+          {/* Info Text */}
+          <View style={styles.infoContainer}>
+            <Text style={styles.infoText}>
+              Our AI is analyzing thousands of meal combinations to find the perfect match for your goals
+            </Text>
+          </View>
         </View>
       </SafeAreaView>
     );
@@ -341,10 +455,95 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
   },
+  premiumLoadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 32,
+    backgroundColor: '#F5F5F5',
+  },
+  loadingHeader: {
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  loadingTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#2196F3',
+    marginBottom: 8,
+  },
+  loadingSubtitle: {
+    fontSize: 16,
+    color: '#666',
+    fontWeight: '500',
+  },
+  iconContainer: {
+    marginBottom: 40,
+    padding: 20,
+    backgroundColor: '#fff',
+    borderRadius: 60,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#2196F3',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
+  },
+  progressContainer: {
+    width: '100%',
+    maxWidth: 320,
+    marginBottom: 32,
+  },
+  progressBar: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#E0E0E0',
+  },
+  progressText: {
+    marginTop: 12,
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#2196F3',
+    textAlign: 'center',
+  },
+  messageContainer: {
+    minHeight: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  loadingMessage: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  infoContainer: {
+    maxWidth: 300,
+    paddingHorizontal: 20,
+  },
+  infoText: {
+    fontSize: 13,
+    color: '#999',
+    textAlign: 'center',
+    lineHeight: 20,
+    fontStyle: 'italic',
+  },
   loadingText: {
     marginTop: 16,
     fontSize: 16,
     color: '#666',
+  },
+  loadingSubtext: {
+    marginTop: 8,
+    fontSize: 14,
+    color: '#999',
+    fontStyle: 'italic',
   },
   header: {
     padding: 20,

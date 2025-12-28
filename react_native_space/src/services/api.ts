@@ -59,6 +59,7 @@ class ApiService {
       headers: {
         'Content-Type': 'application/json',
       },
+      timeout: 35000, // 35 seconds (slightly more than backend's 30s)
     });
 
     this.api.interceptors.request.use(

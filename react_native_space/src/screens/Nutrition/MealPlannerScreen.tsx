@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
-import { Text, Card, Button, ActivityIndicator, Chip, FAB } from 'react-native-paper';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, StyleSheet, ScrollView, Alert, Platform, Animated } from 'react-native';
+import { Text, Card, Button, ActivityIndicator, Chip, FAB, ProgressBar } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
 import { useNavigation } from '@react-navigation/native';
@@ -11,8 +11,61 @@ const MealPlannerScreen: React.FC = () => {
   const [mealPlan, setMealPlan] = useState<any>(null);
   const [selectedDay, setSelectedDay] = useState('monday');
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingMessage, setLoadingMessage] = useState('Planning your week...');
+  const progressAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(1)).current;
 
   const dietaryOptions = ['Vegetarian', 'Vegan', 'Gluten-Free', 'Dairy-Free', 'High-Protein', 'Low-Carb', 'Keto'];
+  
+  const mealPlanLoadingMessages = [
+    'Planning your weekly meals...',
+    'Balancing nutrition across 7 days...',
+    'Optimizing for variety...',
+    'Calculating daily macros...',
+    'Creating breakfast options...',
+    'Designing lunch meals...',
+    'Preparing dinner selections...',
+    'Finalizing your meal plan...',
+  ];
+
+  useEffect(() => {
+    if (loading) {
+      let progress = 0;
+      let messageIndex = 0;
+      const progressInterval = setInterval(() => {
+        progress += 0.015;
+        if (progress > 0.95) progress = 0.95;
+        setLoadingProgress(progress);
+        Animated.timing(progressAnim, {
+          toValue: progress,
+          duration: 200,
+          useNativeDriver: false,
+        }).start();
+      }, 500);
+
+      const messageInterval = setInterval(() => {
+        messageIndex = (messageIndex + 1) % mealPlanLoadingMessages.length;
+        Animated.timing(fadeAnim, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }).start(() => {
+          setLoadingMessage(mealPlanLoadingMessages[messageIndex]);
+          Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+          }).start();
+        });
+      }, 3000);
+
+      return () => {
+        clearInterval(progressInterval);
+        clearInterval(messageInterval);
+      };
+    }
+  }, [loading]);
   const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
   const generatePlan = async () => {
@@ -51,9 +104,36 @@ const MealPlannerScreen: React.FC = () => {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#4CAF50" />
-          <Text style={styles.loadingText}>{mealPlan ? 'Generating grocery list...' : 'Creating your meal plan...'}</Text>
+        <View style={styles.premiumLoadingContainer}>
+          <View style={styles.loadingHeader}>
+            <Text style={styles.loadingTitle}>7-Day Meal Planner</Text>
+            <Text style={styles.loadingSubtitle}>AI-Powered Weekly Planning</Text>
+          </View>
+          
+          <View style={styles.iconContainer}>
+            <ActivityIndicator size="large" color="#4CAF50" />
+          </View>
+          
+          <View style={styles.progressContainer}>
+            <ProgressBar 
+              progress={loadingProgress} 
+              color="#4CAF50"
+              style={styles.progressBar}
+            />
+            <Text style={[styles.progressText, { color: '#4CAF50' }]}>
+              {Math.round(loadingProgress * 100)}%
+            </Text>
+          </View>
+          
+          <Animated.View style={[styles.messageContainer, { opacity: fadeAnim }]}>
+            <Text style={styles.loadingMessage}>{loadingMessage}</Text>
+          </Animated.View>
+          
+          <View style={styles.infoContainer}>
+            <Text style={styles.infoText}>
+              Creating a comprehensive meal plan with balanced nutrition for every day of the week
+            </Text>
+          </View>
         </View>
       </SafeAreaView>
     );
@@ -188,6 +268,18 @@ const styles = StyleSheet.create({
   scrollView: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
   loadingText: { marginTop: 16, fontSize: 16, color: '#666' },
+  premiumLoadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32, backgroundColor: '#F5F5F5' },
+  loadingHeader: { alignItems: 'center', marginBottom: 40 },
+  loadingTitle: { fontSize: 28, fontWeight: 'bold', color: '#4CAF50', marginBottom: 8 },
+  loadingSubtitle: { fontSize: 16, color: '#666', fontWeight: '500' },
+  iconContainer: { marginBottom: 40, padding: 20, backgroundColor: '#fff', borderRadius: 60, ...Platform.select({ ios: { shadowColor: '#4CAF50', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 }, android: { elevation: 8 } }) },
+  progressContainer: { width: '100%', maxWidth: 320, marginBottom: 32 },
+  progressBar: { height: 8, borderRadius: 4, backgroundColor: '#E0E0E0' },
+  progressText: { marginTop: 12, fontSize: 16, fontWeight: '600', textAlign: 'center' },
+  messageContainer: { minHeight: 50, justifyContent: 'center', alignItems: 'center', marginBottom: 24 },
+  loadingMessage: { fontSize: 16, color: '#333', fontWeight: '500', textAlign: 'center' },
+  infoContainer: { maxWidth: 300, paddingHorizontal: 20 },
+  infoText: { fontSize: 13, color: '#999', textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
   header: { padding: 20, backgroundColor: '#4CAF50', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 }, android: { elevation: 4 } }) },
   title: { fontSize: 24, fontWeight: 'bold', color: '#FFF', marginBottom: 4 },
   subtitle: { fontSize: 14, color: '#E8F5E9' },
