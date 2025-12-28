@@ -175,7 +175,14 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
   console.log('RootNavigator: Rendering with isAuthenticated =', isAuthenticated, 'needsOnboarding =', needsOnboarding);
 
   return (
-    <RootStack.Navigator screenOptions={{ headerShown: true }}>
+    <RootStack.Navigator 
+      screenOptions={{ 
+        headerShown: true,
+        headerStyle: { backgroundColor: COLORS.primary },
+        headerTintColor: COLORS.white,
+        headerTitleStyle: { fontWeight: 'bold' },
+      }}
+    >
       {!isAuthenticated ? (
         <RootStack.Screen
           name="Auth"

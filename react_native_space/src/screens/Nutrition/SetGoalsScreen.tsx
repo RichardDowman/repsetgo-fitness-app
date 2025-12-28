@@ -171,15 +171,6 @@ export default function SetGoalsScreen({ navigation }: any) {
           <Text variant="bodyMedium" style={styles.subtitle}>
             Set your daily calorie and macro targets based on your fitness goals.
           </Text>
-          
-          <Button
-            mode="outlined"
-            icon="calculator"
-            onPress={() => navigation.navigate('Calculators', { screen: 'TDEECalculator' })}
-            style={styles.calcButton}
-          >
-            Use TDEE Calculator
-          </Button>
 
           {/* Goal Type Selector */}
           <Card style={styles.card}>
@@ -269,8 +260,14 @@ export default function SetGoalsScreen({ navigation }: any) {
           <Card style={styles.infoCard}>
             <Card.Content>
               <Text variant="bodySmall" style={styles.infoText}>
-                Tip: Use the TDEE Calculator to determine your daily calorie needs based on
-                your activity level and goals.
+                Tip: Use the{' '}
+                <Text
+                  style={styles.linkText}
+                  onPress={() => navigation.navigate('Calculators', { screen: 'TDEECalculator' })}
+                >
+                  TDEE Calculator
+                </Text>
+                {' '}to determine your daily calorie needs based on your activity level and goals.
               </Text>
             </Card.Content>
           </Card>
@@ -306,9 +303,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: '#666',
-    marginBottom: 16,
-  },
-  calcButton: {
     marginBottom: 24,
   },
   card: {
@@ -341,6 +335,11 @@ const styles = StyleSheet.create({
   },
   infoText: {
     color: '#2C5F6F',
+  },
+  linkText: {
+    color: COLORS.primary,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
   saveButton: {
     marginTop: 8,

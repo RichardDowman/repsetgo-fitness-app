@@ -34,6 +34,15 @@ import { NutritionModule } from './nutrition/nutrition.module';
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
     }),
+    // Serve app-panel assets at /assets for mobile web app
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'dist', 'app-panel', 'public', 'assets'),
+      serveRoot: '/assets',
+      serveStaticOptions: {
+        index: false,
+        redirect: false,
+      },
+    }),
     PrismaModule,
     AuthModule,
     WorkoutsModule,
