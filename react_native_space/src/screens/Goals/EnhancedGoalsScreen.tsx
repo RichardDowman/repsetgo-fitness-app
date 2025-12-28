@@ -21,10 +21,9 @@ import {
   SegmentedButtons,
   Menu,
   Divider,
-} from 'react-native-paper';
+, Icon } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 import { BadgeIcon } from '../../components/badges/BadgeIcon';

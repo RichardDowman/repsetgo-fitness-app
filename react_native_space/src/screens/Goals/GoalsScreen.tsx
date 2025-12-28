@@ -11,10 +11,9 @@ import {
   Button,
   TextInput,
   ProgressBar,
-} from 'react-native-paper';
+, Icon } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 
@@ -87,7 +86,7 @@ export const GoalsScreen: React.FC = () => {
         <Card style={styles.card}>
           <Card.Content>
             <View style={styles.progressHeader}>
-              <Ionicons name="target" size={32} color={COLORS.primary} />
+              <Icon source="target" size={32} color={COLORS.primary} />
               <View style={styles.progressText}>
                 <Text style={styles.progressTitle}>This Week</Text>
                 <Text style={styles.progressSubtitle}>
@@ -104,7 +103,7 @@ export const GoalsScreen: React.FC = () => {
             
             {progress >= 1 && (
               <View style={styles.successBanner}>
-                <Ionicons name="checkmark-circle" size={20} color={COLORS.success} />
+                <Icon source="check-circle" size={20} color={COLORS.success} />
                 <Text style={styles.successText}>Goal achieved!</Text>
               </View>
             )}

@@ -7,11 +7,10 @@ import {
   Dimensions,
   Animated,
 } from 'react-native';
-import { Text, Card, ActivityIndicator, Chip } from 'react-native-paper';
+import { Text, Card, ActivityIndicator, Chip, Icon } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../constants/colors';
 import { RootStackParamList } from '../navigation/types';
@@ -144,7 +143,7 @@ export const HomeScreen: React.FC = () => {
   const quickActions = [
     {
       title: 'Log Workout',
-      icon: 'barbell',
+      icon: 'dumbbell',
       color: COLORS.accent,
       onPress: () => setSourceModalVisible(true),
     },
@@ -156,7 +155,7 @@ export const HomeScreen: React.FC = () => {
     },
     {
       title: 'Progress',
-      icon: 'trending-up',
+      icon: 'chart-line-variant',
       color: '#10b981',
       onPress: () => navigation.navigate('Progress'),
     },
@@ -198,11 +197,11 @@ export const HomeScreen: React.FC = () => {
           onPress={() => navigation.navigate('Profile')}
           activeOpacity={0.8}
         >
-          <Ionicons name="information-circle" size={18} color={COLORS.primary} />
+          <Icon source="information" size={18} color={COLORS.primary} />
           <Text style={styles.profileBannerText}>
             Complete your profile to personalize your experience
           </Text>
-          <Ionicons name="chevron-forward" size={18} color={COLORS.primary} />
+          <Icon source="chevron-right" size={18} color={COLORS.primary} />
         </TouchableOpacity>
       )}
 
@@ -220,7 +219,7 @@ export const HomeScreen: React.FC = () => {
         <View style={styles.statsContainer}>
           <Card style={styles.statCard}>
             <Card.Content style={styles.statContent}>
-              <Ionicons name="flame" size={32} color={COLORS.accent} />
+              <Icon source="fire" size={32} color={COLORS.accent} />
               <Text style={styles.statNumber}>{userProfile?.current_streak || 0}</Text>
               <Text style={styles.statLabel}>Day Streak</Text>
             </Card.Content>
@@ -228,7 +227,7 @@ export const HomeScreen: React.FC = () => {
 
           <Card style={styles.statCard}>
             <Card.Content style={styles.statContent}>
-              <Ionicons name="trophy" size={32} color={COLORS.warning} />
+              <Icon source="trophy" size={32} color={COLORS.warning} />
               <Text style={styles.statNumber}>{userProfile?.longest_streak || 0}</Text>
               <Text style={styles.statLabel}>Best Streak</Text>
             </Card.Content>
@@ -238,7 +237,7 @@ export const HomeScreen: React.FC = () => {
         <Card style={styles.lastWorkoutCard}>
           <Card.Content style={styles.lastWorkoutContent}>
             <View style={styles.lastWorkoutHeader}>
-              <Ionicons name="time" size={20} color={COLORS.primary} />
+              <Icon source="clock-outline" size={20} color={COLORS.primary} />
               <Text style={styles.lastWorkoutLabel}>Last Workout</Text>
             </View>
             <Text style={styles.lastWorkoutValue}>{getLastWorkoutDate()}</Text>
@@ -253,7 +252,7 @@ export const HomeScreen: React.FC = () => {
           >
             <Animated.View style={[styles.streakContent, { opacity: fadeAnim }]}>
               <View style={styles.streakHeader}>
-                <Ionicons name="stats-chart" size={24} color={COLORS.primary} />
+                <Icon source="chart-line" size={24} color={COLORS.primary} />
                 <Text style={styles.streakTitle}>Active Streaks</Text>
               </View>
               {topStreaks[currentStreakIndex] && (
@@ -332,7 +331,7 @@ export const HomeScreen: React.FC = () => {
               activeOpacity={0.85}
             >
               <View style={styles.actionCardContent}>
-                <Ionicons name={action.icon as any} size={36} color="white" />
+                <Icon source={action.icon} size={36} color="white" />
                 <Text style={styles.actionCardText}>{action.title}</Text>
               </View>
             </TouchableOpacity>

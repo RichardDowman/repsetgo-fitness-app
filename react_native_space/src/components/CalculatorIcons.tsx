@@ -1,5 +1,6 @@
 import React from 'react';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { View } from 'react-native';
+import { Icon } from 'react-native-paper';
 
 interface IconProps {
   color: string;
@@ -7,17 +8,25 @@ interface IconProps {
 }
 
 export const StrengthIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
-  <MaterialCommunityIcons name="dumbbell" size={size} color={color} />
+  <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+    <Icon source="dumbbell" size={size} color={color} />
+  </View>
 );
 
 export const FireIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
-  <MaterialCommunityIcons name="fire" size={size} color={color} />
+  <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+    <Icon source="fire" size={size} color={color} />
+  </View>
 );
 
 export const ProteinIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
-  <MaterialCommunityIcons name="food-drumstick" size={size} color={color} />
+  <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+    <Icon source="food-drumstick" size={size} color={color} />
+  </View>
 );
 
 export const PlayIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
-  <MaterialCommunityIcons name="play-circle" size={size} color={color} />
+  <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+    <Icon source="play-circle" size={size} color={color} />
+  </View>
 );

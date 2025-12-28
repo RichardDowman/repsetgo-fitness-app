@@ -15,11 +15,11 @@ import {
   RadioButton,
   Chip,
   Divider,
+  Icon,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
@@ -150,8 +150,8 @@ export const ProfileScreen: React.FC = () => {
         <View style={styles.header}>
           <Text style={styles.title}>Profile</Text>
           <TouchableOpacity onPress={() => setIsEditing(!isEditing)}>
-            <Ionicons
-              name={isEditing ? 'close' : 'pencil'}
+            <Icon
+              source={isEditing ? 'close' : 'pencil'}
               size={24}
               color={COLORS.primary}
             />

@@ -39,7 +39,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const token = await StorageService.getToken();
       if (token) {
-        const userData = await apiService.getProfile();
+        const userData = await apiService.getUserProfile();
         setUser(userData);
       }
     } catch (error) {
