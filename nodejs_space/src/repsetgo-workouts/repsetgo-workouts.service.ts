@@ -40,28 +40,94 @@ export class RepsetgoWorkoutsService {
     });
   }
 
-  async findForUser(userProfile: {
-    skillLevel?: string;
-    tags?: string[];
-  }) {
-    const where: any = {};
+  async findForUser(userId: string) {
+    this.logger.log(`Fetching user profile for user ID: ${userId}`);
+    
+    // Fetch user profile from database
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        skill_level: true,
+        gender: true,
+        sport: true,
+        goals: true,
+        tags: true,
+      },
+    });
 
-    if (userProfile.skillLevel) {
-      where.difficulty = userProfile.skillLevel;
+    if (!user) {
+      this.logger.warn(`User not found: ${userId}`);
+      // Return all workouts if user profile not found
+      return this.findAll();
     }
 
-    if (userProfile.tags && userProfile.tags.length > 0) {
+    this.logger.log(`User profile: ${JSON.stringify(user)}`);
+
+    // Build query based on user profile
+    const where: any = {};
+
+    // Match difficulty to skill level
+    if (user.skill_level) {
+      // Map skill levels: beginner -> beginner, intermediate -> intermediate, advanced -> advanced
+      where.difficulty = user.skill_level.toLowerCase();
+    }
+
+    // Match tags based on sport, goals, and tags
+    const userTags: string[] = [];
+    
+    if (user.sport) {
+      userTags.push(user.sport.toLowerCase());
+    }
+    
+    if (user.goals && user.goals.length > 0) {
+      // Goals is an array of strings
+      const goals = user.goals.map((g) => g.trim().toLowerCase());
+      userTags.push(...goals);
+    }
+    
+    if (user.tags && user.tags.length > 0) {
+      // Tags is an array of strings
+      const tags = user.tags.map((t) => t.trim().toLowerCase());
+      userTags.push(...tags);
+    }
+
+    this.logger.log(`User tags for matching: ${userTags.join(', ')}`);
+
+    // If we have tags, match workouts that have at least one matching tag
+    if (userTags.length > 0) {
       where.tags = {
-        hasSome: userProfile.tags,
+        hasSome: userTags,
       };
     }
 
-    this.logger.log(`findForUser query where: ${JSON.stringify(where)}, userProfile: ${JSON.stringify(userProfile)}`);
-    const workouts = await this.prisma.repsetgo_workouts.findMany({
+    this.logger.log(`Finding workouts with query: ${JSON.stringify(where)}`);
+    
+    let workouts = await this.prisma.repsetgo_workouts.findMany({
       where,
       orderBy: { created_at: 'desc' },
       take: 20,
     });
+
+    // If no workouts found with strict matching, try without tags
+    if (workouts.length === 0 && where.tags) {
+      this.logger.log(`No workouts found with tags, trying without tags filter`);
+      delete where.tags;
+      workouts = await this.prisma.repsetgo_workouts.findMany({
+        where,
+        orderBy: { created_at: 'desc' },
+        take: 20,
+      });
+    }
+
+    // If still no workouts and we had difficulty filter, try without it
+    if (workouts.length === 0 && where.difficulty) {
+      this.logger.log(`No workouts found with difficulty, returning all workouts`);
+      workouts = await this.prisma.repsetgo_workouts.findMany({
+        orderBy: { created_at: 'desc' },
+        take: 20,
+      });
+    }
+
     this.logger.log(`findForUser returned ${workouts.length} workouts`);
     return workouts;
   }

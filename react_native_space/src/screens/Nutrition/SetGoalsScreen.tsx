@@ -6,6 +6,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  ToastAndroid,
 } from 'react-native';
 import {
   Text,
@@ -14,12 +15,17 @@ import {
   Card,
   SegmentedButtons,
   ActivityIndicator,
+  Snackbar,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRoute } from '@react-navigation/native';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 
 export default function SetGoalsScreen({ navigation }: any) {
+  const route = useRoute();
+  const tdeeData = (route.params as any)?.tdeeData;
+  
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [goalType, setGoalType] = useState('maintain');
@@ -27,10 +33,29 @@ export default function SetGoalsScreen({ navigation }: any) {
   const [dailyProtein, setDailyProtein] = useState('');
   const [dailyCarbs, setDailyCarbs] = useState('');
   const [dailyFats, setDailyFats] = useState('');
+  const [showToast, setShowToast] = useState(false);
 
   useEffect(() => {
     loadExistingGoals();
   }, []);
+
+  useEffect(() => {
+    // Auto-populate from TDEE calculator if data is provided
+    if (tdeeData) {
+      console.log('TDEE data received:', tdeeData);
+      setDailyCalories(tdeeData.maintenance.toString());
+      setDailyProtein(tdeeData.protein.toString());
+      setDailyCarbs(tdeeData.carbs.toString());
+      setDailyFats(tdeeData.fats.toString());
+      
+      // Show toast notification
+      if (Platform.OS === 'android') {
+        ToastAndroid.show('TDEE values imported! Adjust for your goal (Cutting/Bulking).', ToastAndroid.LONG);
+      } else {
+        setShowToast(true);
+      }
+    }
+  }, [tdeeData]);
 
   const loadExistingGoals = async () => {
     try {
@@ -74,8 +99,12 @@ export default function SetGoalsScreen({ navigation }: any) {
   };
 
   const handleSave = async () => {
+    console.log('handleSave called');
+    console.log('Current values:', { dailyCalories, dailyProtein, dailyCarbs, dailyFats });
+    
     // Validation
     if (!dailyCalories || !dailyProtein || !dailyCarbs || !dailyFats) {
+      console.log('Validation failed: empty fields');
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
@@ -84,6 +113,8 @@ export default function SetGoalsScreen({ navigation }: any) {
     const protein = parseInt(dailyProtein);
     const carbs = parseInt(dailyCarbs);
     const fats = parseInt(dailyFats);
+
+    console.log('Parsed values:', { calories, protein, carbs, fats });
 
     if (
       isNaN(calories) ||
@@ -95,6 +126,7 @@ export default function SetGoalsScreen({ navigation }: any) {
       carbs <= 0 ||
       fats <= 0
     ) {
+      console.log('Validation failed: invalid numbers');
       Alert.alert('Error', 'Please enter valid positive numbers');
       return;
     }
@@ -103,7 +135,10 @@ export default function SetGoalsScreen({ navigation }: any) {
     const macroCalories = protein * 4 + carbs * 4 + fats * 9;
     const difference = Math.abs(macroCalories - calories);
     
+    console.log('Macro validation:', { macroCalories, calories, difference });
+    
     if (difference > calories * 0.15) {
+      console.log('Macro mismatch detected, showing alert');
       Alert.alert(
         'Macro Mismatch',
         `Your macros (${Math.round(macroCalories)} cal) don't match your calorie goal (${calories} cal). Continue anyway?`,
@@ -118,6 +153,7 @@ export default function SetGoalsScreen({ navigation }: any) {
       return;
     }
 
+    console.log('All validation passed, calling saveGoals');
     await saveGoals(calories, protein, carbs, fats);
   };
 
@@ -128,23 +164,34 @@ export default function SetGoalsScreen({ navigation }: any) {
     fats: number
   ) => {
     try {
+      console.log('saveGoals called with:', { calories, protein, carbs, fats, goalType });
       setSaving(true);
-      await apiService.setNutritionGoals({
+      
+      const payload = {
         dailyCalories: calories,
         dailyProtein: protein,
         dailyCarbs: carbs,
         dailyFats: fats,
         goalType,
-      });
+      };
+      
+      console.log('API payload:', payload);
+      const response = await apiService.setNutritionGoals(payload);
+      console.log('API response:', response);
+      
       Alert.alert('Success', 'Nutrition goals saved successfully!', [
         {
           text: 'OK',
           onPress: () => navigation.goBack(),
         },
       ]);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to save nutrition goals');
+    } catch (error: any) {
       console.error('Error saving goals:', error);
+      console.error('Error response:', error.response?.data);
+      console.error('Error status:', error.response?.status);
+      
+      const errorMessage = error.response?.data?.message || 'Failed to save nutrition goals. Please try again.';
+      Alert.alert('Error', errorMessage);
     } finally {
       setSaving(false);
     }
@@ -284,6 +331,19 @@ export default function SetGoalsScreen({ navigation }: any) {
           </Button>
         </ScrollView>
       </KeyboardAvoidingView>
+      
+      {/* Toast/Snackbar for TDEE import confirmation */}
+      <Snackbar
+        visible={showToast}
+        onDismiss={() => setShowToast(false)}
+        duration={4000}
+        action={{
+          label: 'OK',
+          onPress: () => setShowToast(false),
+        }}
+      >
+        TDEE values imported! Adjust for your goal (Cutting/Bulking).
+      </Snackbar>
     </SafeAreaView>
   );
 }

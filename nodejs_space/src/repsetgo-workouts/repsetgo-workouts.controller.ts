@@ -32,12 +32,10 @@ export class RepsetgoWorkoutsController {
   @ApiOperation({ summary: 'Get workouts tailored for current user' })
   @ApiResponse({ status: 200, description: 'Personalized workouts retrieved' })
   async findForMe(@Request() req: any) {
-    this.logger.log(`Finding workouts for user: skillLevel=${req.user.skillLevel}, tags=${req.user.tags?.join(',')}`);
-    const workouts = await this.workoutsService.findForUser({
-      skillLevel: req.user.skillLevel,
-      tags: req.user.tags,
-    });
-    this.logger.log(`Found ${workouts.length} personalized workouts`);
+    const userId = req.user.sub || req.user.id;
+    this.logger.log(`Finding personalized workouts for user: ${userId}`);
+    const workouts = await this.workoutsService.findForUser(userId);
+    this.logger.log(`Found ${workouts.length} personalized workouts for user ${userId}`);
     return workouts;
   }
 

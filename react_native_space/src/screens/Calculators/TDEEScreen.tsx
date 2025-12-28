@@ -130,16 +130,95 @@ export const TDEEScreen: React.FC = () => {
               </Button>
 
               {result && (
-                <View style={styles.resultContainer}>
-                  <View style={styles.resultRow}>
-                    <Text style={styles.resultLabel}>BMR:</Text>
-                    <Text style={styles.resultValue}>{result.bmr} cal/day</Text>
+                <>
+                  <View style={styles.resultContainer}>
+                    <View style={styles.resultRow}>
+                      <Text style={styles.resultLabel}>BMR:</Text>
+                      <Text style={styles.resultValue}>{result.bmr} cal/day</Text>
+                    </View>
+                    <View style={styles.resultRow}>
+                      <Text style={styles.resultLabel}>TDEE:</Text>
+                      <Text style={styles.resultValue}>{result.tdee} cal/day</Text>
+                    </View>
                   </View>
-                  <View style={styles.resultRow}>
-                    <Text style={styles.resultLabel}>TDEE:</Text>
-                    <Text style={styles.resultValue}>{result.tdee} cal/day</Text>
+
+                  {/* Goal-based Recommendations */}
+                  <View style={styles.goalRecommendations}>
+                    <Text style={styles.goalTitle}>Based on Your Goals:</Text>
+                    
+                    <View style={styles.goalOption}>
+                      <Text style={styles.goalLabel}>Cutting (Fat Loss)</Text>
+                      <Text style={styles.goalCalories}>
+                        {Math.round(result.tdee * 0.85)} - {Math.round(result.tdee * 0.9)} cal/day
+                      </Text>
+                      <Text style={styles.goalSubtext}>10-15% below TDEE</Text>
+                    </View>
+
+                    <View style={styles.goalOption}>
+                      <Text style={styles.goalLabel}>Maintenance</Text>
+                      <Text style={styles.goalCalories}>{result.tdee} cal/day</Text>
+                      <Text style={styles.goalSubtext}>Maintain current weight</Text>
+                    </View>
+
+                    <View style={styles.goalOption}>
+                      <Text style={styles.goalLabel}>Bulking (Muscle Gain)</Text>
+                      <Text style={styles.goalCalories}>
+                        {Math.round(result.tdee * 1.1)} - {Math.round(result.tdee * 1.15)} cal/day
+                      </Text>
+                      <Text style={styles.goalSubtext}>10-15% above TDEE</Text>
+                    </View>
                   </View>
-                </View>
+
+                  {/* Macro Breakdown */}
+                  <View style={styles.macroBreakdown}>
+                    <Text style={styles.macroTitle}>Recommended Macros (Maintenance):</Text>
+                    <View style={styles.macroGrid}>
+                      <View style={styles.macroItem}>
+                        <Text style={styles.macroLabel}>Protein</Text>
+                        <Text style={styles.macroValue}>
+                          {Math.round(parseInt(weight) * 2.2)}g
+                        </Text>
+                        <Text style={styles.macroSubtext}>30-35% of calories</Text>
+                      </View>
+                      <View style={styles.macroItem}>
+                        <Text style={styles.macroLabel}>Carbs</Text>
+                        <Text style={styles.macroValue}>
+                          {Math.round((result.tdee * 0.4) / 4)}g
+                        </Text>
+                        <Text style={styles.macroSubtext}>40-45% of calories</Text>
+                      </View>
+                      <View style={styles.macroItem}>
+                        <Text style={styles.macroLabel}>Fats</Text>
+                        <Text style={styles.macroValue}>
+                          {Math.round((result.tdee * 0.25) / 9)}g
+                        </Text>
+                        <Text style={styles.macroSubtext}>20-25% of calories</Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Save to Nutrition Goals Button */}
+                  <Button
+                    mode="contained"
+                    onPress={() => {
+                      // Navigate to SetGoals with calculated values
+                      navigation.navigate('SetGoals', {
+                        tdeeData: {
+                          maintenance: result.tdee,
+                          cutting: Math.round(result.tdee * 0.85),
+                          bulking: Math.round(result.tdee * 1.1),
+                          protein: Math.round(parseInt(weight) * 2.2),
+                          carbs: Math.round((result.tdee * 0.4) / 4),
+                          fats: Math.round((result.tdee * 0.25) / 9),
+                        }
+                      });
+                    }}
+                    style={styles.saveButton}
+                    icon="content-save"
+                  >
+                    Save to Nutrition Goals
+                  </Button>
+                </>
               )}
             </Card.Content>
           </Card>
@@ -249,5 +328,83 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.text,
     lineHeight: 20,
+  },
+  goalRecommendations: {
+    marginTop: 24,
+    padding: 16,
+    backgroundColor: '#F5F7FA',
+    borderRadius: 12,
+  },
+  goalTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1A1A2E',
+    marginBottom: 16,
+  },
+  goalOption: {
+    marginBottom: 16,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E0E0E0',
+  },
+  goalLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 6,
+  },
+  goalCalories: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 4,
+  },
+  goalSubtext: {
+    fontSize: 13,
+    color: '#666',
+    fontStyle: 'italic',
+  },
+  macroBreakdown: {
+    marginTop: 16,
+    padding: 16,
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  macroTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1A1A2E',
+    marginBottom: 16,
+  },
+  macroGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  macroItem: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 8,
+  },
+  macroLabel: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 6,
+  },
+  macroValue: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 4,
+  },
+  macroSubtext: {
+    fontSize: 11,
+    color: '#999',
+    textAlign: 'center',
+  },
+  saveButton: {
+    marginTop: 20,
+    paddingVertical: 6,
   },
 });
