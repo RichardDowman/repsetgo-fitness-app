@@ -211,16 +211,23 @@ export default function AddMealScreen({ navigation, route }: any) {
               <Text variant="titleMedium" style={styles.cardTitle}>
                 Meal Type
               </Text>
-              <SegmentedButtons
-                value={mealType}
-                onValueChange={setMealType}
-                buttons={[
-                  { value: 'breakfast', label: 'Breakfast' },
-                  { value: 'lunch', label: 'Lunch' },
-                  { value: 'dinner', label: 'Dinner' },
-                  { value: 'snack', label: 'Snack' },
-                ]}
-              />
+              <View style={styles.mealTypeContainer}>
+                {['breakfast', 'lunch', 'dinner', 'snack'].map((type) => (
+                  <Chip
+                    key={type}
+                    selected={mealType === type}
+                    onPress={() => setMealType(type)}
+                    style={[
+                      styles.mealTypeChip,
+                      mealType === type && styles.mealTypeChipSelected
+                    ]}
+                    textStyle={mealType === type && styles.mealTypeChipText}
+                    mode={mealType === type ? 'flat' : 'outlined'}
+                  >
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </Chip>
+                ))}
+              </View>
             </Card.Content>
           </Card>
 
@@ -411,6 +418,22 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 12,
     color: '#1A1A2E',
+  },
+  mealTypeContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 8,
+  },
+  mealTypeChip: {
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  mealTypeChipSelected: {
+    backgroundColor: COLORS.primary,
+  },
+  mealTypeChipText: {
+    color: '#FFFFFF',
   },
   input: {
     backgroundColor: '#FFFFFF',

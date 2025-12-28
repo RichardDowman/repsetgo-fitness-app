@@ -118,23 +118,105 @@ export default function NutritionDashboardScreen({ navigation }: any) {
     );
   }
 
+  // Onboarding Screen when no goals are set
   if (!hasGoals) {
     return (
       <SafeAreaView style={styles.container}>
-        <ScrollView contentContainerStyle={styles.centered}>
-          <Text variant="headlineSmall" style={styles.emptyTitle}>
-            Set Your Nutrition Goals
-          </Text>
-          <Text variant="bodyMedium" style={styles.emptyText}>
-            To start tracking your meals, you need to set your daily calorie and macro goals first.
-          </Text>
+        <ScrollView contentContainerStyle={styles.onboardingContainer}>
+          {/* Welcome Header */}
+          <View style={styles.onboardingHeader}>
+            <Text variant="headlineLarge" style={styles.onboardingTitle}>
+              Welcome to Nutrition Tracking
+            </Text>
+            <Text variant="bodyLarge" style={styles.onboardingSubtitle}>
+              Let's get you started on your nutrition journey
+            </Text>
+          </View>
+
+          {/* 3-Step Process */}
+          <View style={styles.stepsContainer}>
+            {/* Step 1 */}
+            <Surface style={styles.stepCard} elevation={2}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>1</Text>
+              </View>
+              <View style={styles.stepContent}>
+                <Text variant="titleMedium" style={styles.stepTitle}>
+                  Set Your Goals
+                </Text>
+                <Text variant="bodyMedium" style={styles.stepDescription}>
+                  Define your daily calorie and macro targets based on your fitness goals
+                </Text>
+              </View>
+            </Surface>
+
+            {/* Step 2 */}
+            <Surface style={styles.stepCard} elevation={2}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>2</Text>
+              </View>
+              <View style={styles.stepContent}>
+                <Text variant="titleMedium" style={styles.stepTitle}>
+                  Log Your Meals
+                </Text>
+                <Text variant="bodyMedium" style={styles.stepDescription}>
+                  Scan barcodes or search our 2M+ food database to track what you eat
+                </Text>
+              </View>
+            </Surface>
+
+            {/* Step 3 */}
+            <Surface style={styles.stepCard} elevation={2}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>3</Text>
+              </View>
+              <View style={styles.stepContent}>
+                <Text variant="titleMedium" style={styles.stepTitle}>
+                  Monitor Progress
+                </Text>
+                <Text variant="bodyMedium" style={styles.stepDescription}>
+                  Track your daily intake and get AI-powered insights and meal suggestions
+                </Text>
+              </View>
+            </Surface>
+          </View>
+
+          {/* Features List */}
+          <View style={styles.featuresContainer}>
+            <Text variant="titleMedium" style={styles.featuresTitle}>
+              What You'll Get:
+            </Text>
+            {[
+              'Daily calorie and macro tracking',
+              'Barcode scanner for instant logging',
+              'AI meal suggestions and recipes',
+              'Weekly meal planning',
+              'Nutrition insights and tips',
+            ].map((feature, index) => (
+              <View key={index} style={styles.featureItem}>
+                <Text style={styles.featureBullet}>✓</Text>
+                <Text variant="bodyMedium" style={styles.featureText}>
+                  {feature}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          {/* CTA Button */}
           <Button
             mode="contained"
             onPress={() => navigation.navigate('SetGoals')}
-            style={styles.button}
+            style={styles.onboardingButton}
+            contentStyle={styles.onboardingButtonContent}
+            labelStyle={styles.onboardingButtonLabel}
           >
-            Set Goals Now
+            Get Started - Set Your Goals
           </Button>
+
+          {/* Helper Text */}
+          <Text variant="bodySmall" style={styles.helperText}>
+            Takes less than 2 minutes to set up
+          </Text>
         </ScrollView>
       </SafeAreaView>
     );
@@ -544,5 +626,106 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 16,
     right: 16,
+  },
+  // Onboarding Styles
+  onboardingContainer: {
+    padding: 24,
+    paddingBottom: 40,
+  },
+  onboardingHeader: {
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  onboardingTitle: {
+    fontWeight: 'bold',
+    textAlign: 'center',
+    color: '#1A1A2E',
+    marginBottom: 12,
+  },
+  onboardingSubtitle: {
+    textAlign: 'center',
+    color: '#666',
+  },
+  stepsContainer: {
+    marginBottom: 32,
+  },
+  stepCard: {
+    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    alignItems: 'flex-start',
+  },
+  stepNumber: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: COLORS.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  stepNumberText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  stepContent: {
+    flex: 1,
+    paddingTop: 4,
+  },
+  stepTitle: {
+    fontWeight: 'bold',
+    color: '#1A1A2E',
+    marginBottom: 8,
+  },
+  stepDescription: {
+    color: '#666',
+    lineHeight: 22,
+  },
+  featuresContainer: {
+    backgroundColor: '#F5F7FA',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 32,
+  },
+  featuresTitle: {
+    fontWeight: 'bold',
+    color: '#1A1A2E',
+    marginBottom: 16,
+  },
+  featureItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  featureBullet: {
+    fontSize: 18,
+    color: COLORS.primary,
+    fontWeight: 'bold',
+    marginRight: 12,
+    marginTop: 2,
+  },
+  featureText: {
+    flex: 1,
+    color: '#333',
+    lineHeight: 22,
+  },
+  onboardingButton: {
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+  onboardingButtonContent: {
+    paddingVertical: 8,
+  },
+  onboardingButtonLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  helperText: {
+    textAlign: 'center',
+    color: '#999',
+    fontStyle: 'italic',
   },
 });

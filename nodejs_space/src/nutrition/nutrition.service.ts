@@ -296,6 +296,9 @@ export class NutritionService {
             action: 'process',
             json: 1,
             page_size: 20,
+            lc: 'en',  // Language: English
+            cc: 'uk',  // Country: United Kingdom
+            fields: 'code,product_name,brands,nutriments,serving_quantity',
           },
           timeout: 5000,
         },
@@ -360,7 +363,13 @@ export class NutritionService {
     try {
       const response = await axios.get(
         `https://world.openfoodfacts.org/api/v0/product/${barcode}.json`,
-        { timeout: 5000 },
+        { 
+          params: {
+            lc: 'en',  // Language: English
+            cc: 'uk',  // Country: United Kingdom
+          },
+          timeout: 5000 
+        },
       );
 
       if (response.data.status === 0 || !response.data.product) {
