@@ -15,9 +15,9 @@ export class VideosService {
         id: video.id,
         title: video.title,
         description: video.description,
-        videoUrl: video.video_url,
-        thumbnailUrl: video.thumbnail_url,
-        createdAt: video.created_at.toISOString(),
+        video_url: video.video_url,
+        thumbnail_url: video.thumbnail_url,
+        created_at: video.created_at.toISOString(),
       })),
     };
   }
@@ -35,9 +35,9 @@ export class VideosService {
       id: video.id,
       title: video.title,
       description: video.description,
-      videoUrl: video.video_url,
-      thumbnailUrl: video.thumbnail_url,
-      createdAt: video.created_at.toISOString(),
+      video_url: video.video_url,
+      thumbnail_url: video.thumbnail_url,
+      created_at: video.created_at.toISOString(),
     };
   }
 }

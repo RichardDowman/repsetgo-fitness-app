@@ -31,6 +31,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [hasGoals, setHasGoals] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -344,22 +345,28 @@ export default function NutritionDashboardScreen({ navigation }: any) {
 
       {/* Floating Action Buttons */}
       <FAB.Group
-        open={false}
+        open={fabOpen}
         visible
-        icon="plus"
+        icon={fabOpen ? 'close' : 'plus'}
         actions={[
           {
             icon: 'barcode-scan',
             label: 'Scan Barcode',
-            onPress: () => navigation.navigate('BarcodeScanner'),
+            onPress: () => {
+              setFabOpen(false);
+              navigation.navigate('BarcodeScanner');
+            },
           },
           {
             icon: 'food',
             label: 'Add Meal',
-            onPress: () => navigation.navigate('AddMeal'),
+            onPress: () => {
+              setFabOpen(false);
+              navigation.navigate('AddMeal');
+            },
           },
         ]}
-        onStateChange={() => {}}
+        onStateChange={({ open }) => setFabOpen(open)}
         style={styles.fab}
       />
     </SafeAreaView>
