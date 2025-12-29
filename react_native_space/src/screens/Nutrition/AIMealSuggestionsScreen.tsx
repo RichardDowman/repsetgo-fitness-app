@@ -56,14 +56,14 @@ const AIMealSuggestionsScreen: React.FC = () => {
     'Keto',
   ];
 
-  const loadingMessages = [
-    'Analysing your nutritional goals...',
-    'Mapping dietary preferences...',
-    'Calculating optimal macros...',
-    'Curating meal options...',
-    'Optimising for your goals...',
-    'Balancing nutrition profiles...',
-    'Finalising suggestions...',
+  // Adaptive loading messages synced with progress milestones
+  const loadingMilestones = [
+    { progress: 0.15, message: 'Analysing your nutritional goals...' },
+    { progress: 0.30, message: 'Consulting AI nutrition expert...' },
+    { progress: 0.50, message: 'Mapping dietary preferences...' },
+    { progress: 0.65, message: 'Generating personalized meals...' },
+    { progress: 0.80, message: 'Calculating optimal macros...' },
+    { progress: 0.90, message: 'Finalising suggestions...' },
   ];
 
   useEffect(() => {
@@ -72,46 +72,63 @@ const AIMealSuggestionsScreen: React.FC = () => {
 
   useEffect(() => {
     if (loading) {
-      // Animate progress bar
+      // Adaptive progress animation with variable speeds
       let progress = 0;
-      let messageIndex = 0;
-      const progressInterval = setInterval(() => {
-        progress += 0.02; // Increment by 2%
-        if (progress > 0.95) progress = 0.95; // Cap at 95% until complete
+      let milestoneIndex = 0;
+      
+      const updateProgress = () => {
+        // Variable speed based on current progress
+        let increment = 0.03; // Default 3%
+        
+        if (progress < 0.5) {
+          increment = 0.04; // Fast initial climb: 0-50%
+        } else if (progress < 0.8) {
+          increment = 0.025; // Moderate: 50-80%
+        } else {
+          increment = 0.015; // Slow: 80-95%
+        }
+        
+        progress += increment;
+        if (progress > 0.95) progress = 0.95; // Cap at 95% until API responds
         
         setLoadingProgress(progress);
+        
+        // Check if we've hit a milestone and need to change message
+        if (milestoneIndex < loadingMilestones.length && 
+            progress >= loadingMilestones[milestoneIndex].progress) {
+          const milestone = loadingMilestones[milestoneIndex];
+          
+          // Fade out current message
+          Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 150,
+            useNativeDriver: true,
+          }).start(() => {
+            setLoadingMessage(milestone.message);
+            // Fade in new message
+            Animated.timing(fadeAnim, {
+              toValue: 1,
+              duration: 150,
+              useNativeDriver: true,
+            }).start();
+          });
+          
+          milestoneIndex++;
+        }
         
         // Animate progress bar smoothly
         Animated.timing(progressAnim, {
           toValue: progress,
-          duration: 200,
+          duration: 300,
           useNativeDriver: false,
         }).start();
-      }, 400); // Update every 400ms
-
-      // Rotate messages every 2.5 seconds
-      const messageInterval = setInterval(() => {
-        messageIndex = (messageIndex + 1) % loadingMessages.length;
-        
-        // Fade out
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start(() => {
-          setLoadingMessage(loadingMessages[messageIndex]);
-          // Fade in
-          Animated.timing(fadeAnim, {
-            toValue: 1,
-            duration: 200,
-            useNativeDriver: true,
-          }).start();
-        });
-      }, 2500);
+      };
+      
+      // Update progress every 400ms
+      const progressInterval = setInterval(updateProgress, 400);
 
       return () => {
         clearInterval(progressInterval);
-        clearInterval(messageInterval);
       };
     }
   }, [loading]);
@@ -124,7 +141,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
       
       const data = await apiService.getAiMealSuggestions(
         mealType,
-        selectedPreferences.length > 0 ? selectedPreferences : undefined
+        selectedPreferences // Always pass array, even if empty
       );
       
       // Complete progress to 100%

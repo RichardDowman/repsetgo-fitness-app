@@ -86,16 +86,21 @@ export class BadgesService {
       }
 
       if (badge.criteria_type === 'weekly_consistency') {
-        // Count weeks with 3+ workouts
-        const fourWeeksAgo = new Date();
-        fourWeeksAgo.setDate(fourWeeksAgo.getDate() - (badge.criteria_value || 4) * 7);
+        // Check for consecutive weeks with required workout count
+        // For "Consistency King": 12 weeks with 4+ workouts each
+        const requiredWeeks = badge.criteria_value || 4;
+        const minWorkoutsPerWeek = badge.name === 'Consistency King' ? 4 : 3;
+        
+        const weeksAgo = new Date();
+        weeksAgo.setDate(weeksAgo.getDate() - requiredWeeks * 7);
 
         const workouts = await this.prisma.workouts.findMany({
           where: {
             user_id: userId,
-            date: { gte: fourWeeksAgo },
+            date: { gte: weeksAgo },
           },
           select: { date: true },
+          orderBy: { date: 'asc' },
         });
 
         // Group workouts by week
@@ -105,8 +110,23 @@ export class BadgesService {
           weekCounts.set(weekKey, (weekCounts.get(weekKey) || 0) + 1);
         });
 
-        const consistentWeeks = Array.from(weekCounts.values()).filter(count => count >= 3).length;
-        shouldAward = consistentWeeks >= (badge.criteria_value || 0);
+        // Check for consecutive weeks meeting the criteria
+        let consecutiveWeeks = 0;
+        let maxConsecutiveWeeks = 0;
+        const sortedWeeks = Array.from(weekCounts.keys()).sort();
+        
+        sortedWeeks.forEach((weekKey, index) => {
+          const count = weekCounts.get(weekKey) || 0;
+          
+          if (count >= minWorkoutsPerWeek) {
+            consecutiveWeeks++;
+            maxConsecutiveWeeks = Math.max(maxConsecutiveWeeks, consecutiveWeeks);
+          } else {
+            consecutiveWeeks = 0;
+          }
+        });
+
+        shouldAward = maxConsecutiveWeeks >= requiredWeeks;
       }
 
       if (shouldAward) {

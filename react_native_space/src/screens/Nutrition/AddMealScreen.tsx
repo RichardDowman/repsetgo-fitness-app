@@ -20,6 +20,8 @@ import {
   Divider,
   ActivityIndicator,
   Chip,
+  Portal,
+  Dialog,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
@@ -37,6 +39,8 @@ export default function AddMealScreen({ navigation, route }: any) {
   const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadingRecent, setLoadingRecent] = useState(true);
+  const [showFoodAddedDialog, setShowFoodAddedDialog] = useState(false);
+  const [lastAddedFood, setLastAddedFood] = useState<any>(null);
 
   useEffect(() => {
     loadRecentFoods();
@@ -117,8 +121,34 @@ export default function AddMealScreen({ navigation, route }: any) {
     };
     
     setSelectedFoods([...selectedFoods, newFood]);
+    setLastAddedFood(newFood);
     setSearchQuery('');
     setSearchResults([]);
+    
+    // Show "Food Added" dialog with options
+    setShowFoodAddedDialog(true);
+  };
+
+  const calculateFoodNutrition = (food: any) => {
+    const multiplier = (food.servingSize / 100) * food.servings;
+    return {
+      calories: Math.round(food.caloriesPer100g * multiplier),
+      protein: Math.round(food.proteinPer100g * multiplier * 10) / 10,
+      carbs: Math.round(food.carbsPer100g * multiplier * 10) / 10,
+      fats: Math.round(food.fatsPer100g * multiplier * 10) / 10,
+    };
+  };
+
+  const calculateTotalNutrition = () => {
+    return selectedFoods.reduce((total, food) => {
+      const nutrition = calculateFoodNutrition(food);
+      return {
+        calories: total.calories + nutrition.calories,
+        protein: total.protein + nutrition.protein,
+        carbs: total.carbs + nutrition.carbs,
+        fats: total.fats + nutrition.fats,
+      };
+    }, { calories: 0, protein: 0, carbs: 0, fats: 0 });
   };
 
   const detectSmartQuantity = (foodName: string, servingSize: number): number => {
@@ -466,6 +496,53 @@ export default function AddMealScreen({ navigation, route }: any) {
           <View style={{ height: 50 }} />
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Food Added Dialog */}
+      <Portal>
+        <Dialog visible={showFoodAddedDialog} onDismiss={() => setShowFoodAddedDialog(false)}>
+          <Dialog.Title>🎉 Food Added!</Dialog.Title>
+          <Dialog.Content>
+            {lastAddedFood && (
+              <View>
+                <Text style={styles.dialogFoodName}>{lastAddedFood.foodName}</Text>
+                <Text style={styles.dialogNutrition}>
+                  {calculateFoodNutrition(lastAddedFood).calories} cal • 
+                  P: {calculateFoodNutrition(lastAddedFood).protein}g • 
+                  C: {calculateFoodNutrition(lastAddedFood).carbs}g • 
+                  F: {calculateFoodNutrition(lastAddedFood).fats}g
+                </Text>
+                <Divider style={{ marginVertical: 12 }} />
+                <Text style={styles.dialogTotalLabel}>Current Meal Total:</Text>
+                <Text style={styles.dialogTotalValue}>
+                  {calculateTotalNutrition().calories} calories
+                </Text>
+              </View>
+            )}
+          </Dialog.Content>
+          <Dialog.Actions style={styles.dialogActions}>
+            <Button 
+              mode="outlined" 
+              onPress={() => {
+                setShowFoodAddedDialog(false);
+                // Focus search bar to add another food
+              }}
+              style={styles.dialogButton}
+            >
+              Add More
+            </Button>
+            <Button 
+              mode="contained" 
+              onPress={async () => {
+                setShowFoodAddedDialog(false);
+                await handleSaveMeal();
+              }}
+              style={styles.dialogButton}
+            >
+              Finish Logging
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </SafeAreaView>
   );
 }
@@ -630,5 +707,34 @@ const styles = StyleSheet.create({
   saveButton: {
     marginTop: 8,
     paddingVertical: 6,
+  },
+  // Dialog styles
+  dialogFoodName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1A1A2E',
+    marginBottom: 8,
+  },
+  dialogNutrition: {
+    fontSize: 14,
+    color: '#666',
+  },
+  dialogTotalLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1A1A2E',
+    marginBottom: 4,
+  },
+  dialogTotalValue: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+  },
+  dialogActions: {
+    paddingHorizontal: 8,
+    paddingBottom: 8,
+  },
+  dialogButton: {
+    marginHorizontal: 4,
   },
 });

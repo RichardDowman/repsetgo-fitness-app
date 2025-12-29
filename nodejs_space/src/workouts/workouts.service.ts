@@ -4,6 +4,7 @@ import { CreateWorkoutDto } from './dto/create-workout.dto';
 import { UpdateWorkoutDto } from './dto/update-workout.dto';
 import { PersonalRecordsService } from '../personal-records/personal-records.service';
 import { AchievementsService } from '../achievements/achievements.service';
+import { BadgesService } from '../badges/badges.service';
 
 @Injectable()
 export class WorkoutsService {
@@ -13,6 +14,8 @@ export class WorkoutsService {
     private personalRecordsService: PersonalRecordsService,
     @Inject(forwardRef(() => AchievementsService))
     private achievementsService: AchievementsService,
+    @Inject(forwardRef(() => BadgesService))
+    private badgesService: BadgesService,
   ) {}
 
   async create(userId: string, createWorkoutDto: CreateWorkoutDto) {
@@ -67,12 +70,16 @@ export class WorkoutsService {
     // Check for new achievements
     const newAchievements = await this.achievementsService.checkAndUnlockAchievements(userId);
 
+    // Check and award badges (automated badge system)
+    const newBadges = await this.badgesService.checkAndAwardBadges(userId);
+
     const formattedWorkout = this.formatWorkout(workout);
     
     return {
       ...formattedWorkout,
       prsDetected,
       newAchievements: newAchievements.map((a) => a.achievement),
+      newBadges: newBadges.map((b) => b.badge),
     };
   }
 

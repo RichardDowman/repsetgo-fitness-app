@@ -97,6 +97,16 @@ async function seedBadges() {
       criteria_type: 'completed_goals',
       criteria_value: 5,
     },
+    // NEW: 50TH BADGE - CONSISTENCY KING 👑
+    {
+      name: 'Consistency King',
+      description: 'Maintain 4+ workouts per week for 12 consecutive weeks',
+      icon: 'crown-platinum',
+      category: 'consistency',
+      tier: 'platinum',
+      criteria_type: 'weekly_consistency',
+      criteria_value: 12,
+    },
   ];
 
   for (const badge of badges) {
