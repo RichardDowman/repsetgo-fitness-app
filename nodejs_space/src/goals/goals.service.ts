@@ -76,6 +76,7 @@ export class GoalsService {
   // Auto-update goal progress based on workout completion, PRs, body measurements, etc.
   async updateGoalProgress(userId: string) {
     const activeGoals = await this.findAll(userId, 'active');
+    const completedGoals: any[] = [];
 
     for (const goal of activeGoals) {
       let newValue = goal.current_value;
@@ -240,10 +241,11 @@ export class GoalsService {
         // Check if goal is completed
         const isCompleted = newValue >= goal.target_value;
         const newStatus = isCompleted ? 'completed' : 'active';
+        const wasJustCompleted = isCompleted && goal.status !== 'completed';
 
         // Only update if value has changed
         if (newValue !== goal.current_value || newStatus !== goal.status) {
-          await this.update(goal.id, userId, {
+          const updatedGoal = await this.update(goal.id, userId, {
             current_value: newValue,
             status: newStatus,
           });
@@ -251,10 +253,16 @@ export class GoalsService {
           this.logger.log(
             `Updated goal "${goal.title}" for user ${userId}: ${goal.current_value} → ${newValue} (target: ${goal.target_value})`,
           );
+
+          // Track newly completed goals for celebration
+          if (wasJustCompleted) {
+            completedGoals.push(updatedGoal);
+            this.logger.log(`🎉 Goal COMPLETED: ${goal.title}`);
+          }
         }
 
         // Award badge if goal has associated badge and is completed
-        if (isCompleted && goal.badge_id && newStatus !== goal.status) {
+        if (isCompleted && goal.badge_id && wasJustCompleted) {
           await this.prisma.user_badges.create({
             data: {
               user_id: userId,
@@ -271,6 +279,8 @@ export class GoalsService {
         );
       }
     }
+
+    return completedGoals;
   }
 
   // Helper method to extract exercise name from goal title

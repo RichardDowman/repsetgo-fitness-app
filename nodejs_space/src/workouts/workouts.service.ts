@@ -77,7 +77,7 @@ export class WorkoutsService {
     const newBadges = await this.badgesService.checkAndAwardBadges(userId);
 
     // Update goal progress (SMART tracking)
-    await this.goalsService.updateGoalProgress(userId);
+    const completedGoals = await this.goalsService.updateGoalProgress(userId);
 
     const formattedWorkout = this.formatWorkout(workout);
     
@@ -86,6 +86,7 @@ export class WorkoutsService {
       prsDetected,
       newAchievements: newAchievements.map((a) => a.achievement),
       newBadges: newBadges.map((b) => b.badge),
+      completedGoals: completedGoals || [],
     };
   }
 

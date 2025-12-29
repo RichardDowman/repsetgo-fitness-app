@@ -287,19 +287,19 @@ export const HomeScreen: React.FC = () => {
                 <Icon source="chart-line" size={24} color={COLORS.primary} />
                 <Text style={styles.streakTitle}>Active Streaks</Text>
               </View>
-              {topStreaks[currentStreakIndex] && (
+              {topStreaks[currentStreakIndex] && topStreaks[currentStreakIndex].type && (
                 <View style={styles.streakInfo}>
                   <Text style={styles.streakName}>
-                    {topStreaks[currentStreakIndex].type.replace(/_/g, ' ').toUpperCase()}
+                    {(topStreaks[currentStreakIndex].type || 'workout').replace(/_/g, ' ').toUpperCase()}
                   </Text>
                   <View style={styles.streakNumbers}>
                     <View style={styles.streakStat}>
-                      <Text style={styles.streakValue}>{topStreaks[currentStreakIndex].current_count}</Text>
+                      <Text style={styles.streakValue}>{topStreaks[currentStreakIndex].current_count || 0}</Text>
                       <Text style={styles.streakLabel}>Current</Text>
                     </View>
                     <View style={styles.streakDivider} />
                     <View style={styles.streakStat}>
-                      <Text style={styles.streakValue}>{topStreaks[currentStreakIndex].best_count}</Text>
+                      <Text style={styles.streakValue}>{topStreaks[currentStreakIndex].best_count || 0}</Text>
                       <Text style={styles.streakLabel}>Best</Text>
                     </View>
                   </View>

@@ -20,6 +20,7 @@ import { RootStackParamList } from '../../navigation/types';
 import { PlusIcon } from '../../components/TabIcons';
 import { ExercisePicker } from '../../components/ExercisePicker';
 import { filterExercisesByWorkoutName, ExerciseData } from '../../data/exercises';
+import { GoalCelebrationModal } from '../../components/GoalCelebrationModal';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
 
@@ -48,6 +49,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [saving, setSaving] = useState(false);
   const [suggestedExercises, setSuggestedExercises] = useState<ExerciseData[]>([]);
+  const [showGoalCelebration, setShowGoalCelebration] = useState(false);
+  const [completedGoal, setCompletedGoal] = useState<any>(null);
 
   // Update suggested exercises when workout name changes
   useEffect(() => {
@@ -229,16 +232,23 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       const result = await apiService.createWorkout(workoutData);
       console.log('Workout saved successfully:', result);
       
-      Toast.show({
-        type: 'success',
-        text1: 'Workout Saved!',
-        text2: 'Your workout has been logged successfully',
-        position: 'top',
-        visibilityTime: 3000,
-      });
-      
-      // Navigate to Journal screen
-      navigation.navigate('App', { screen: 'Journal' });
+      // Check if any goals were completed
+      if (result.completedGoals && result.completedGoals.length > 0) {
+        console.log('🎉 Goals completed:', result.completedGoals);
+        const firstCompletedGoal = result.completedGoals[0];
+        setCompletedGoal(firstCompletedGoal);
+        setShowGoalCelebration(true);
+      } else {
+        // No goals completed - show normal toast and navigate
+        Toast.show({
+          type: 'success',
+          text1: 'Workout Saved!',
+          text2: 'Your workout has been logged successfully',
+          position: 'top',
+          visibilityTime: 3000,
+        });
+        navigation.navigate('App', { screen: 'Journal' });
+      }
     } catch (error: any) {
       console.error('Error saving workout:', error);
       console.error('Error response:', error.response?.data);
@@ -469,6 +479,22 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
           </Button>
         </View>
       </KeyboardAvoidingView>
+
+      <GoalCelebrationModal
+        visible={showGoalCelebration}
+        onDismiss={() => {
+          setShowGoalCelebration(false);
+          Toast.show({
+            type: 'success',
+            text1: 'Workout Saved!',
+            text2: 'Your workout has been logged successfully',
+            position: 'top',
+            visibilityTime: 3000,
+          });
+          navigation.navigate('App', { screen: 'Journal' });
+        }}
+        goal={completedGoal}
+      />
     </SafeAreaView>
   );
 };
