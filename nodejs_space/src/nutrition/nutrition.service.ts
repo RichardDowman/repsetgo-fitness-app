@@ -538,7 +538,7 @@ Keep each meal within remaining macros, realistic, and appropriate for ${mealTyp
             'Content-Type': 'application/json',
             Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
           },
-          timeout: 60000, // Increased to 60 seconds
+          timeout: 90000, // 90 seconds for LLM response
         },
       );
 

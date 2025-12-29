@@ -41,6 +41,9 @@ export default function AddMealScreen({ navigation, route }: any) {
   const [loadingRecent, setLoadingRecent] = useState(true);
   const [showFoodAddedDialog, setShowFoodAddedDialog] = useState(false);
   const [lastAddedFood, setLastAddedFood] = useState<any>(null);
+  const [showQuantityDialog, setShowQuantityDialog] = useState(false);
+  const [pendingFood, setPendingFood] = useState<any>(null);
+  const [quantityInput, setQuantityInput] = useState('1');
 
   useEffect(() => {
     loadRecentFoods();
@@ -104,28 +107,46 @@ export default function AddMealScreen({ navigation, route }: any) {
   }, [searchQuery]);
 
   const handleAddFood = (food: any) => {
-    // Smart serving size detection
+    // Step 1: Store the pending food and show quantity input dialog
     const servingSize = food.servingSize || 100;
     const defaultQuantity = detectSmartQuantity(food.name, servingSize);
     
-    const newFood = {
-      foodId: food.id,
-      foodName: food.name + (food.brand ? ` (${food.brand})` : ''),
-      servingSize: servingSize,
-      servings: defaultQuantity,
-      caloriesPer100g: food.nutritionPer100g.calories,
-      proteinPer100g: food.nutritionPer100g.protein,
-      carbsPer100g: food.nutritionPer100g.carbs,
-      fatsPer100g: food.nutritionPer100g.fats,
+    setPendingFood({
+      ...food,
+      servingSize,
       unit: detectUnit(food.name),
+    });
+    setQuantityInput(defaultQuantity.toString());
+    setSearchQuery('');
+    setSearchResults([]);
+    
+    // Show quantity input dialog BEFORE adding
+    setShowQuantityDialog(true);
+  };
+
+  const handleConfirmQuantity = () => {
+    if (!pendingFood) return;
+    
+    const quantity = parseFloat(quantityInput) || 1;
+    
+    // Step 2: Add food with user-specified quantity
+    const newFood = {
+      foodId: pendingFood.id,
+      foodName: pendingFood.name + (pendingFood.brand ? ` (${pendingFood.brand})` : ''),
+      servingSize: pendingFood.servingSize,
+      servings: quantity,
+      caloriesPer100g: pendingFood.nutritionPer100g.calories,
+      proteinPer100g: pendingFood.nutritionPer100g.protein,
+      carbsPer100g: pendingFood.nutritionPer100g.carbs,
+      fatsPer100g: pendingFood.nutritionPer100g.fats,
+      unit: pendingFood.unit,
     };
     
     setSelectedFoods([...selectedFoods, newFood]);
     setLastAddedFood(newFood);
-    setSearchQuery('');
-    setSearchResults([]);
+    setShowQuantityDialog(false);
     
-    // Show "Food Added" dialog with options
+    // Step 3: Show "Food Added" confirmation
     setShowFoodAddedDialog(true);
   };
 
@@ -497,10 +518,45 @@ export default function AddMealScreen({ navigation, route }: any) {
         </ScrollView>
       </KeyboardAvoidingView>
 
+      {/* Quantity Input Dialog */}
+      <Portal>
+        <Dialog visible={showQuantityDialog} onDismiss={() => setShowQuantityDialog(false)}>
+          <Dialog.Title>Enter Quantity</Dialog.Title>
+          <Dialog.Content>
+            {pendingFood && (
+              <View>
+                <Text style={styles.dialogFoodName}>{pendingFood.name}</Text>
+                {pendingFood.brand && (
+                  <Text style={styles.dialogBrand}>{pendingFood.brand}</Text>
+                )}
+                <Text style={styles.dialogServingInfo}>
+                  Nutrition per 100g: {pendingFood.nutritionPer100g.calories} cal • 
+                  P: {pendingFood.nutritionPer100g.protein}g • 
+                  C: {pendingFood.nutritionPer100g.carbs}g • 
+                  F: {pendingFood.nutritionPer100g.fats}g
+                </Text>
+                <TextInput
+                  label={`Amount (${pendingFood.unit})`}
+                  value={quantityInput}
+                  onChangeText={setQuantityInput}
+                  keyboardType="numeric"
+                  mode="outlined"
+                  style={{ marginTop: 16 }}
+                />
+              </View>
+            )}
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setShowQuantityDialog(false)}>Cancel</Button>
+            <Button mode="contained" onPress={handleConfirmQuantity}>Add to Meal</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+
       {/* Food Added Dialog */}
       <Portal>
         <Dialog visible={showFoodAddedDialog} onDismiss={() => setShowFoodAddedDialog(false)}>
-          <Dialog.Title>🎉 Food Added!</Dialog.Title>
+          <Dialog.Title>Food Added!</Dialog.Title>
           <Dialog.Content>
             {lastAddedFood && (
               <View>
@@ -713,7 +769,17 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#1A1A2E',
+    marginBottom: 4,
+  },
+  dialogBrand: {
+    fontSize: 14,
+    color: '#666',
     marginBottom: 8,
+  },
+  dialogServingInfo: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 8,
   },
   dialogNutrition: {
     fontSize: 14,
