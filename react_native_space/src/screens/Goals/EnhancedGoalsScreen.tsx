@@ -127,6 +127,32 @@ export const EnhancedGoalsScreen: React.FC = () => {
     unit: 'workouts',
   });
 
+  const getPlaceholderForType = (type: string) => {
+    switch (type) {
+      case 'workout_frequency':
+        return 'e.g., Complete 3 workouts per week';
+      case 'weight_target':
+        return 'e.g., Lose 10kg or Gain 5kg muscle';
+      case 'custom':
+        return 'e.g., Run 5K in under 30 minutes';
+      default:
+        return 'Enter your goal title';
+    }
+  };
+
+  const getDefaultUnitForType = (type: string) => {
+    switch (type) {
+      case 'workout_frequency':
+        return 'workouts';
+      case 'weight_target':
+        return 'kg';
+      case 'custom':
+        return 'units';
+      default:
+        return 'units';
+    }
+  };
+
   useFocusEffect(
     useCallback(() => {
       loadData();
@@ -472,9 +498,15 @@ export const EnhancedGoalsScreen: React.FC = () => {
             <Text style={styles.inputLabel}>Goal Type</Text>
             <SegmentedButtons
               value={formData.type}
-              onValueChange={(value) => setFormData({ ...formData, type: value })}
+              onValueChange={(value) => {
+                setFormData({ 
+                  ...formData, 
+                  type: value,
+                  unit: getDefaultUnitForType(value)
+                });
+              }}
               buttons={[
-                { value: 'workout_frequency', label: 'Workouts' },
+                { value: 'workout_frequency', label: 'Workout' },
                 { value: 'weight_target', label: 'Weight' },
                 { value: 'custom', label: 'Custom' },
               ]}
@@ -487,7 +519,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
               onChangeText={(text) => setFormData({ ...formData, title: text })}
               mode="outlined"
               style={styles.input}
-              placeholder="e.g., Complete 3 workouts per week"
+              placeholder={getPlaceholderForType(formData.type)}
             />
 
             <TextInput
