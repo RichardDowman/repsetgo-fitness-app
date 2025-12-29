@@ -357,6 +357,18 @@ class ApiService {
     return response.data;
   }
 
+  async searchFoods(query: string): Promise<any[]> {
+    const response = await this.api.get('/nutrition/foods/search', {
+      params: { query },
+    });
+    return response.data;
+  }
+
+  async getRecentFoods(): Promise<any[]> {
+    const response = await this.api.get('/nutrition/foods/recent');
+    return response.data;
+  }
+
   // Progress (Body Weight Tracking)
   async getProgress(): Promise<{ entries: ProgressEntry[]; trend?: string }> {
     const response = await this.api.get('/progress');
