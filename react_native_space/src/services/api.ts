@@ -329,6 +329,12 @@ class ApiService {
     return response.data;
   }
 
+  async getDailySummary(date?: string): Promise<any> {
+    const queryParam = date ? `?date=${date}` : '';
+    const response = await this.api.get(`/nutrition/summary/daily${queryParam}`);
+    return response.data;
+  }
+
   async getMealsByDateRange(startDate: string, endDate: string): Promise<any[]> {
     const response = await this.api.get(`/nutrition/meals?start_date=${startDate}&end_date=${endDate}`);
     return response.data;

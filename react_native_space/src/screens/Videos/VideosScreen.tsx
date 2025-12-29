@@ -30,8 +30,10 @@ export const VideosScreen: React.FC = () => {
   const loadVideos = async () => {
     try {
       const data = await apiService.getVideos();
+      // Ensure data is an array
+      const videosArray = Array.isArray(data) ? data : [];
       // Sort by date, newest first
-      const sorted = data.sort(
+      const sorted = videosArray.sort(
         (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
       setVideos(sorted);

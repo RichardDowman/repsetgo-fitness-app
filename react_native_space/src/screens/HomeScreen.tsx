@@ -114,17 +114,37 @@ export const HomeScreen: React.FC = () => {
     }
   };
 
-  const handleWorkoutStart = (workout: any) => {
+  const handleWorkoutStart = (workoutSelection: any) => {
     setSourceModalVisible(false);
-    if (!workout) {
+    
+    // Handle null/undefined (blank workout)
+    if (!workoutSelection) {
+      navigation.navigate('NewWorkout', {});
+      return;
+    }
+    
+    // Handle structured format from WorkoutSourceModal
+    if (workoutSelection.type && workoutSelection.data) {
+      if (workoutSelection.type === 'repsetgo') {
+        navigation.navigate('NewWorkout', { repsetgoWorkout: workoutSelection.data });
+      } else if (workoutSelection.type === 'template') {
+        navigation.navigate('NewWorkout', { template: workoutSelection.data });
+      } else {
+        navigation.navigate('NewWorkout', {});
+      }
+      return;
+    }
+    
+    // Handle direct workout object (backwards compatibility)
+    if (workoutSelection.exercises && workoutSelection.difficulty) {
+      // RepSetGo workout
+      navigation.navigate('NewWorkout', { repsetgoWorkout: workoutSelection });
+    } else if (workoutSelection.exercises) {
+      // Template workout
+      navigation.navigate('NewWorkout', { template: workoutSelection });
+    } else {
       // Blank workout
       navigation.navigate('NewWorkout', {});
-    } else if (workout.exercises && workout.difficulty) {
-      // RepSetGo workout
-      navigation.navigate('NewWorkout', { repsetgoWorkout: workout });
-    } else {
-      // Template workout
-      navigation.navigate('NewWorkout', { template: workout });
     }
   };
 

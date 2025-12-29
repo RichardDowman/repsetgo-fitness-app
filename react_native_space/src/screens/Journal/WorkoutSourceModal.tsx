@@ -379,10 +379,14 @@ const styles = StyleSheet.create({
     height: 28,
     backgroundColor: 'transparent',
     borderColor: COLORS.primary,
+    borderRadius: 20, // Rounded bubble effect
   },
   tagText: {
     fontSize: 11,
     color: COLORS.primary,
+    fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 16,
   },
   startButton: {
     marginTop: 8,
