@@ -30,6 +30,36 @@ import { apiService } from '../../services/api';
 import { BadgeIcon } from '../../components/badges/BadgeIcon';
 
 const GOAL_TEMPLATES = [
+  // Strength Goals
+  {
+    title: 'Bench Press 100kg',
+    type: 'strength_pr',
+    target_value: 100,
+    unit: 'kg',
+    description: 'Bench press 100kg for 1 rep',
+  },
+  {
+    title: 'Squat 140kg',
+    type: 'strength_pr',
+    target_value: 140,
+    unit: 'kg',
+    description: 'Squat 140kg for 1 rep',
+  },
+  {
+    title: 'Deadlift 180kg',
+    type: 'strength_pr',
+    target_value: 180,
+    unit: 'kg',
+    description: 'Deadlift 180kg for 1 rep',
+  },
+  {
+    title: 'Overhead Press 60kg',
+    type: 'strength_pr',
+    target_value: 60,
+    unit: 'kg',
+    description: 'Overhead press 60kg for 1 rep',
+  },
+  // Frequency Goals
   {
     title: 'Workout 3x per Week',
     type: 'workout_frequency',
@@ -44,6 +74,7 @@ const GOAL_TEMPLATES = [
     unit: 'workouts',
     description: 'Complete 5 workouts every week',
   },
+  // Weight Goals
   {
     title: 'Lose 5kg',
     type: 'weight_target',
@@ -65,6 +96,7 @@ const GOAL_TEMPLATES = [
     unit: 'kg',
     description: 'Gain 5 kilograms of muscle',
   },
+  // Cardio Goals
   {
     title: 'Run 5K in 30min',
     type: 'distance_time',
@@ -72,6 +104,7 @@ const GOAL_TEMPLATES = [
     unit: 'minutes',
     description: 'Complete a 5K run in 30 minutes or less',
   },
+  // Streak Goals
   {
     title: '7 Day Workout Streak',
     type: 'streak',
@@ -572,47 +605,55 @@ export const EnhancedGoalsScreen: React.FC = () => {
             color="white"
             onPress={() => setModalVisible(true)}
           />
-          <Menu
-            visible={templatesMenuVisible}
-            onDismiss={() => setTemplatesMenuVisible(false)}
-            anchor={
-              <FAB
-                icon="text-box-multiple"
-                style={styles.templatesFab}
-                color="white"
-                onPress={() => setTemplatesMenuVisible(true)}
-                label="Templates"
-                size="small"
-              />
-            }
-            contentStyle={styles.templatesMenu}
-          >
-            <ScrollView style={{ maxHeight: 400 }}>
-              <Text style={styles.templatesMenuTitle}>Quick Add Goal</Text>
-              <Divider />
-              {GOAL_TEMPLATES.map((template, index) => (
-                <Menu.Item
-                  key={index}
-                  onPress={() => handleSelectTemplate(template)}
-                  title={template.title}
-                  titleStyle={styles.templateItemTitle}
-                  leadingIcon={() => (
-                    <Icon
-                      source={
-                        template.type === 'workout_frequency' ? 'dumbbell' :
-                        template.type === 'weight_target' ? 'scale' :
-                        template.type === 'streak' ? 'fire' :
-                        template.type === 'distance_time' ? 'speedometer' :
-                        'star'
-                      }
-                      size={20}
-                      color={COLORS.primary}
-                    />
-                  )}
-                />
-              ))}
-            </ScrollView>
-          </Menu>
+          <FAB
+            icon="text-box-multiple"
+            style={styles.templatesFab}
+            color="white"
+            onPress={() => {
+              console.log('[EnhancedGoals] Templates button pressed');
+              setTemplatesMenuVisible(!templatesMenuVisible);
+            }}
+            label="Templates"
+            size="small"
+          />
+          <Portal>
+            <Menu
+              visible={templatesMenuVisible}
+              onDismiss={() => {
+                console.log('[EnhancedGoals] Templates menu dismissed');
+                setTemplatesMenuVisible(false);
+              }}
+              anchor={{ x: 300, y: 700 }}
+              contentStyle={styles.templatesMenu}
+            >
+              <ScrollView style={{ maxHeight: 400 }}>
+                <Text style={styles.templatesMenuTitle}>Quick Add Goal</Text>
+                <Divider />
+                {GOAL_TEMPLATES.map((template, index) => (
+                  <Menu.Item
+                    key={index}
+                    onPress={() => handleSelectTemplate(template)}
+                    title={template.title}
+                    titleStyle={styles.templateItemTitle}
+                    leadingIcon={() => (
+                      <Icon
+                        source={
+                          template.type === 'strength_pr' ? 'weight-lifter' :
+                          template.type === 'workout_frequency' ? 'dumbbell' :
+                          template.type === 'weight_target' ? 'scale' :
+                          template.type === 'streak' ? 'fire' :
+                          template.type === 'distance_time' ? 'speedometer' :
+                          'star'
+                        }
+                        size={20}
+                        color={COLORS.primary}
+                      />
+                    )}
+                  />
+                ))}
+              </ScrollView>
+            </Menu>
+          </Portal>
         </>
       )}
 

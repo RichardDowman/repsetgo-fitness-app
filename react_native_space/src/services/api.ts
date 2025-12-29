@@ -121,6 +121,11 @@ class ApiService {
     return response.data;
   }
 
+  // Alias for getWorkoutById for consistency
+  async getWorkout(id: string): Promise<any> {
+    return this.getWorkoutById(id);
+  }
+
   async createWorkout(data: any): Promise<any> {
     const response = await this.api.post('/workouts', data);
     return response.data;

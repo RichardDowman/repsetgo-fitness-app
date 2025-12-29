@@ -277,9 +277,9 @@ export class GoalsService {
   private extractExerciseName(title: string): string | null {
     const lowerTitle = title.toLowerCase();
     
-    // Common exercises
-    const exercises = [
-      'bench press',
+    // Common exercises - check for these keywords
+    const exerciseKeywords = [
+      'bench', // Matches: Bench Press, Flat Bench, Incline Bench, etc.
       'squat',
       'deadlift',
       'overhead press',
@@ -290,22 +290,29 @@ export class GoalsService {
       'leg press',
       'bicep curl',
       'tricep extension',
+      'row',
+      'press',
+      'curl',
+      'extension',
     ];
 
-    for (const exercise of exercises) {
-      if (lowerTitle.includes(exercise)) {
-        return exercise;
+    for (const keyword of exerciseKeywords) {
+      if (lowerTitle.includes(keyword)) {
+        this.logger.log(`Extracted exercise keyword "${keyword}" from goal title: ${title}`);
+        return keyword;
       }
     }
 
     // Try to extract from pattern like "Lift 100kg on bench"
     const match = lowerTitle.match(
-      /(?:lift|press|squat|deadlift|row|curl|on)\s+(\w+(?:\s+\w+)?)/,
+      /(?:lift|achieve|hit|reach|do)\s+\d+\s*kg\s+(?:on|in|for)\s+(\w+(?:\s+\w+)?)/,
     );
     if (match) {
+      this.logger.log(`Extracted exercise "${match[1]}" from pattern in goal title: ${title}`);
       return match[1];
     }
 
+    this.logger.warn(`Could not extract exercise name from goal title: ${title}`);
     return null;
   }
 }

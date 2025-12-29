@@ -544,7 +544,17 @@ Keep each meal within remaining macros, realistic, and appropriate for ${mealTyp
       );
 
       console.log('[NutritionService] LLM API response received');
-      const aiResponse = response.data.choices[0].message.content;
+      let aiResponse = response.data.choices[0].message.content;
+      console.log('[NutritionService] Raw AI response:', aiResponse.substring(0, 200));
+      
+      // Strip markdown code fences if present
+      aiResponse = aiResponse.trim();
+      if (aiResponse.startsWith('```json')) {
+        aiResponse = aiResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (aiResponse.startsWith('```')) {
+        aiResponse = aiResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
       console.log('[NutritionService] Parsing AI response...');
       const suggestions = JSON.parse(aiResponse.trim());
       console.log('[NutritionService] Returning suggestions:', suggestions.length);
