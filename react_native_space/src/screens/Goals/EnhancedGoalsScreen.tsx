@@ -246,9 +246,10 @@ export const EnhancedGoalsScreen: React.FC = () => {
   };
 
   const handleSelectTemplate = async (template: typeof GOAL_TEMPLATES[0]) => {
+    console.log('[EnhancedGoals] Template selected:', template);
     setTemplatesMenuVisible(false);
     try {
-      await apiService.createGoal({
+      console.log('[EnhancedGoals] Creating goal with data:', {
         type: template.type,
         title: template.title,
         description: template.description,
@@ -256,19 +257,37 @@ export const EnhancedGoalsScreen: React.FC = () => {
         unit: template.unit,
       });
       
-      loadData();
+      const result = await apiService.createGoal({
+        type: template.type,
+        title: template.title,
+        description: template.description,
+        target_value: template.target_value,
+        unit: template.unit,
+      });
+      
+      console.log('[EnhancedGoals] Goal created successfully:', result);
+      
+      await loadData();
       
       if (Platform.OS === 'web') {
         window.alert('Goal added from template!');
       } else {
         Alert.alert('Success', 'Goal added from template!');
       }
-    } catch (error) {
-      console.error('Failed to create goal from template:', error);
+    } catch (error: any) {
+      console.error('[EnhancedGoals] Failed to create goal from template:', {
+        error: error,
+        message: error?.message,
+        response: error?.response?.data,
+        status: error?.response?.status,
+      });
+      
+      const errorMsg = error?.response?.data?.message || error?.message || 'Failed to add goal';
+      
       if (Platform.OS === 'web') {
-        window.alert('Error: Failed to add goal');
+        window.alert('Error: ' + errorMsg);
       } else {
-        Alert.alert('Error', 'Failed to add goal');
+        Alert.alert('Error', errorMsg);
       }
     }
   };

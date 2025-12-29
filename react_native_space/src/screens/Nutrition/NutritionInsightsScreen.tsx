@@ -53,7 +53,7 @@ const NutritionInsightsScreen: React.FC = () => {
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#2196F3" />
-          <Text style={styles.loadingText}>Analyzing your nutrition data...</Text>
+          <Text style={styles.loadingText}>Analysing your nutrition data...</Text>
         </View>
       </SafeAreaView>
     );

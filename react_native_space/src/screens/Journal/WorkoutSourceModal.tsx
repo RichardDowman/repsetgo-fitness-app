@@ -100,7 +100,7 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
       });
       
       if (!isProfileComplete) {
-        const message = 'Please complete your profile to get personalized workout recommendations';
+        const message = 'Please complete your profile to get personalised workout recommendations';
         if (Platform.OS === 'web') {
           const shouldNavigate = window.confirm(message + '\n\nGo to profile now?');
           if (shouldNavigate) {

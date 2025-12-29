@@ -1,60 +1,13 @@
 import axios, { AxiosInstance } from 'axios';
-import { StorageService } from './storage';
+import { getToken } from './storage';
 import { API_BASE_URL } from '../constants/api';
 
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  skill_level?: string;
-  gender?: string;
-  goals?: string[];
-  tags?: string[];
-  sport?: string;
-  onboarding_completed?: boolean;
-  current_streak?: number;
-  longest_streak?: number;
-  weekly_workout_goal?: number;
-  last_workout_date?: string;
-  rest_timer_default?: number;
-  notifications_enabled?: boolean;
-}
-
-export interface Workout {
-  id: string;
-  user_id: string;
-  name: string;
-  date: string;
-  duration_min: number;
-  exercises: any[];
-  notes?: string;
-  created_at: string;
-}
-
-export interface WorkoutTemplate {
-  id: string;
-  user_id: string;
-  name: string;
-  description?: string;
-  exercises: any[];
-  created_at: string;
-}
-
-export interface RepSetGoWorkout {
-  id: string;
-  name: string;
-  description: string;
-  difficulty: string;
-  tags: string[];
-  duration_min: number;
-  exercises: any[];
-}
-
-export interface ProgressEntry {
+interface ProgressEntry {
   id: string;
   weight: number;
   date: string;
   notes?: string;
+  createdAt: string;
 }
 
 class ApiService {
@@ -70,91 +23,85 @@ class ApiService {
 
     this.api.interceptors.request.use(
       async (config) => {
-        const token = await StorageService.getToken();
+        const token = await getToken();
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
       },
-      (error) => Promise.reject(error)
-    );
-
-    this.api.interceptors.response.use(
-      (response) => response,
-      async (error) => {
-        if (error.response?.status === 401) {
-          await StorageService.removeToken();
-        }
+      (error) => {
         return Promise.reject(error);
       }
     );
   }
 
-  async register(email: string, password: string, name: string): Promise<{ token: string; user: User }> {
-    const response = await this.api.post('/auth/register', { email, password, name });
+  // Auth
+  async register(data: {
+    email: string;
+    password: string;
+    name: string;
+  }): Promise<{ token: string; user: any }> {
+    const response = await this.api.post('/auth/register', data);
     return response.data;
   }
 
-  async login(email: string, password: string): Promise<{ token: string; user: User }> {
-    const response = await this.api.post('/auth/login', { email, password });
+  async login(data: {
+    email: string;
+    password: string;
+  }): Promise<{ token: string; user: any }> {
+    const response = await this.api.post('/auth/login', data);
     return response.data;
   }
 
-  async getUserProfile(): Promise<User> {
+  async getUserProfile(): Promise<any> {
     const response = await this.api.get('/auth/profile');
     return response.data;
   }
 
-  async updateProfile(data: Partial<User>): Promise<User> {
+  async updateUserProfile(data: any): Promise<any> {
     const response = await this.api.patch('/auth/profile', data);
     return response.data;
   }
 
-  async updateUserProfile(data: Partial<User>): Promise<User> {
-    const response = await this.api.patch('/auth/profile', data);
+  async updateOnboarding(data: any): Promise<any> {
+    const response = await this.api.patch('/auth/onboarding', data);
     return response.data;
   }
 
-  async markOnboardingComplete(profileData: {
-    skill_level: string;
-    gender: string;
-    goals: string[];
-    tags?: string[];
-    sport?: string;
-  }): Promise<User> {
-    const response = await this.api.patch('/auth/profile', {
-      ...profileData,
-      onboarding_completed: true,
-    });
-    return response.data;
-  }
-
-  // Workouts
-  async getWorkouts(): Promise<Workout[]> {
-    const response = await this.api.get('/workouts');
-    if (response.data.workouts) {
-      return response.data.workouts;
-    }
-    return response.data;
-  }
-
-  async createWorkout(data: any): Promise<any> {
-    const response = await this.api.post('/workouts', data);
-    return response.data;
-  }
-
-  async getWorkout(id: string): Promise<Workout> {
-    const response = await this.api.get(`/workouts/${id}`);
-    return response.data;
+  async changePassword(data: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<void> {
+    await this.api.patch('/auth/change-password', data);
   }
 
   // Templates
-  async getTemplates(): Promise<WorkoutTemplate[]> {
-    const response = await this.api.get('/templates');
+  async getTemplates(filters?: {
+    category?: string;
+    difficulty?: string;
+    equipment?: string;
+    search?: string;
+  }): Promise<any[]> {
+    const params = new URLSearchParams();
+    if (filters?.category) params.append('category', filters.category);
+    if (filters?.difficulty) params.append('difficulty', filters.difficulty);
+    if (filters?.equipment) params.append('equipment', filters.equipment);
+    if (filters?.search) params.append('search', filters.search);
+    const response = await this.api.get(`/templates?${params.toString()}`);
     return response.data;
   }
 
-  async createTemplate(data: any): Promise<WorkoutTemplate> {
+  async getTemplateById(id: string): Promise<any> {
+    const response = await this.api.get(`/templates/${id}`);
+    return response.data;
+  }
+
+  async getMyTemplates(): Promise<any[]> {
+    const response = await this.api.get('/templates/my-templates');
+    return response.data;
+  }
+
+  async createTemplate(data: any): Promise<any> {
     const response = await this.api.post('/templates', data);
     return response.data;
   }
@@ -163,21 +110,43 @@ class ApiService {
     await this.api.delete(`/templates/${id}`);
   }
 
-  // RepSetGo Workouts
-  async getRepSetGoWorkouts(filters?: {
-    difficulty?: string;
-    tags?: string[];
-  }): Promise<RepSetGoWorkout[]> {
-    const params = new URLSearchParams();
-    if (filters?.difficulty) params.append('difficulty', filters.difficulty);
-    if (filters?.tags) {
-      filters.tags.forEach(tag => params.append('tags', tag));
-    }
-    const response = await this.api.get(`/repsetgo-workouts?${params.toString()}`);
+  // Workouts
+  async getWorkouts(): Promise<any[]> {
+    const response = await this.api.get('/workouts');
     return response.data;
   }
 
-  async getRepSetGoWorkoutsForMe(): Promise<RepSetGoWorkout[]> {
+  async getWorkoutById(id: string): Promise<any> {
+    const response = await this.api.get(`/workouts/${id}`);
+    return response.data;
+  }
+
+  async createWorkout(data: any): Promise<any> {
+    const response = await this.api.post('/workouts', data);
+    return response.data;
+  }
+
+  async updateWorkout(id: string, data: any): Promise<any> {
+    const response = await this.api.patch(`/workouts/${id}`, data);
+    return response.data;
+  }
+
+  async deleteWorkout(id: string): Promise<void> {
+    await this.api.delete(`/workouts/${id}`);
+  }
+
+  async getExercises(): Promise<any[]> {
+    const response = await this.api.get('/workouts/exercises');
+    return response.data;
+  }
+
+  // RepSetGo Workouts
+  async getRepSetGoWorkouts(): Promise<any[]> {
+    const response = await this.api.get('/repsetgo-workouts');
+    return response.data;
+  }
+
+  async getRepSetGoWorkoutsForMe(): Promise<any[]> {
     const response = await this.api.get('/repsetgo-workouts/for-me');
     return response.data;
   }
@@ -188,14 +157,20 @@ class ApiService {
     return response.data;
   }
 
-  async getExerciseHistory(exerciseName: string): Promise<any> {
-    const response = await this.api.get(`/personal-records/exercise/${encodeURIComponent(exerciseName)}`);
+  async getTopPersonalRecords(limit: number = 5): Promise<any[]> {
+    const response = await this.api.get(`/personal-records/top?limit=${limit}`);
     return response.data;
   }
 
   // Body Measurements
-  async getBodyMeasurements(): Promise<any[]> {
-    const response = await this.api.get('/body-measurements');
+  async getBodyMeasurements(type?: string): Promise<any[]> {
+    const typeParam = type ? `?type=${type}` : '';
+    const response = await this.api.get(`/body-measurements${typeParam}`);
+    return response.data;
+  }
+
+  async getLatestMeasurement(type: string): Promise<any> {
+    const response = await this.api.get(`/body-measurements/latest/${type}`);
     return response.data;
   }
 
@@ -255,17 +230,21 @@ class ApiService {
     return response.data;
   }
 
-  async markBadgeAsSeen(userBadgeId: string): Promise<void> {
-    await this.api.patch(`/badges/seen/${userBadgeId}`);
+  async markBadgeSeen(userBadgeId: string): Promise<void> {
+    await this.api.post(`/badges/${userBadgeId}/mark-seen`);
+  }
+
+  async markAllBadgesSeen(): Promise<void> {
+    await this.api.post('/badges/mark-all-seen');
   }
 
   // Streaks
-  async getStreaks(): Promise<any[]> {
+  async getStreaks(): Promise<any> {
     const response = await this.api.get('/streaks');
     return response.data;
   }
 
-  async getTopStreaks(limit?: number): Promise<any[]> {
+  async getTopStreaks(limit: number = 10): Promise<any[]> {
     const params = limit ? `?limit=${limit}` : '';
     const response = await this.api.get(`/streaks/top${params}`);
     return response.data;
@@ -380,7 +359,8 @@ class ApiService {
       fats: number;
     }>;
   }): Promise<any> {
-    const response = await this.api.post('/nutrition/ai/add-meal', data);
+    // FIX: Changed from /nutrition/ai/add-meal to /nutrition/meals/from-suggestion
+    const response = await this.api.post('/nutrition/meals/from-suggestion', data);
     return response.data;
   }
 

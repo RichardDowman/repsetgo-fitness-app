@@ -61,7 +61,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
     { progress: 0.15, message: 'Analysing your nutritional goals...' },
     { progress: 0.30, message: 'Consulting AI nutrition expert...' },
     { progress: 0.50, message: 'Mapping dietary preferences...' },
-    { progress: 0.65, message: 'Generating personalized meals...' },
+    { progress: 0.65, message: 'Generating personalised meals...' },
     { progress: 0.80, message: 'Calculating optimal macros...' },
     { progress: 0.90, message: 'Finalising suggestions...' },
   ];
@@ -339,7 +339,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
           {/* Info Text */}
           <View style={styles.infoContainer}>
             <Text style={styles.infoText}>
-              Our AI is analyzing thousands of meal combinations to find the perfect match for your goals
+              Our AI is analysing thousands of meal combinations to find the perfect match for your goals
             </Text>
           </View>
         </View>
@@ -355,7 +355,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
             {getMealTypeEmoji(mealType)} Suggestions
           </Text>
           <Text style={styles.subtitle}>
-            Personalized meals based on your remaining macros
+            Personalised meals based on your remaining macros
           </Text>
         </View>
 
@@ -477,7 +477,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            Suggestions powered by AI nutritionist
+            Suggestions powered by RepSetGo AI nutritionist
           </Text>
         </View>
       </ScrollView>

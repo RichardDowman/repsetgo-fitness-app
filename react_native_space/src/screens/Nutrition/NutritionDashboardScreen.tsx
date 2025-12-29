@@ -354,7 +354,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
               RepSetGo Suggestions
             </Text>
             <Text variant="bodySmall" style={{ color: '#1565C0', marginTop: 4, textAlign: 'center', fontSize: 11 }}>
-              Personalized meals
+              Personalised meals
             </Text>
           </TouchableOpacity>
 
@@ -387,7 +387,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
 
         {/* Meals Section */}
         <Text variant="titleLarge" style={styles.sectionTitle}>
-          Todays Meals
+          Today's Meals
         </Text>
 
         {todayMeals.length === 0 ? (
@@ -571,7 +571,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: 16,
     gap: 12,
-    marginBottom: 16,
+    marginBottom: 24,
+    marginTop: 8,
   },
   aiCard: {
     flex: 1,
