@@ -63,20 +63,32 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   // Load template or RepSetGo workout
   useEffect(() => {
     if (template) {
+      console.log('Loading template:', template);
       setWorkoutName(template.name || '');
       setDuration(template.duration_min?.toString() || '');
-      const templateExercises = (template.exercises || []).map((ex: any) => ({
-        name: ex.exerciseName,
-        sets: Array(ex.sets || 3).fill(null).map(() => ({ weight: '', reps: '', notes: '' })),
-      }));
+      
+      // FIXED: Handle both formats - template from backend might have 'sets' as a number or array
+      const templateExercises = (template.exercises || []).map((ex: any) => {
+        const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
+        return {
+          name: ex.exerciseName || ex.name,
+          sets: Array(numSets).fill(null).map(() => ({ weight: '', reps: '', notes: '' })),
+        };
+      });
+      console.log('Loaded template exercises:', templateExercises);
       setExercises(templateExercises);
     } else if (repsetgoWorkout) {
+      console.log('Loading RepSetGo workout:', repsetgoWorkout);
       setWorkoutName(repsetgoWorkout.name || '');
       setDuration(repsetgoWorkout.duration_min?.toString() || '');
-      const workoutExercises = (repsetgoWorkout.exercises || []).map((ex: any) => ({
-        name: ex.exerciseName,
-        sets: Array(ex.sets || 3).fill(null).map(() => ({ weight: '', reps: '', notes: '' })),
-      }));
+      const workoutExercises = (repsetgoWorkout.exercises || []).map((ex: any) => {
+        const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
+        return {
+          name: ex.exerciseName || ex.name,
+          sets: Array(numSets).fill(null).map(() => ({ weight: '', reps: '', notes: '' })),
+        };
+      });
+      console.log('Loaded RepSetGo exercises:', workoutExercises);
       setExercises(workoutExercises);
     }
   }, [template, repsetgoWorkout]);
@@ -235,7 +247,19 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       console.log('Template data:', JSON.stringify(templateData, null, 2));
       const response = await apiService.createTemplate(templateData);
       console.log('Template created successfully:', response);
-      Alert.alert('Success', 'Workout saved as template!');
+      
+      // FIXED: Show Toast for better feedback
+      Toast.show({
+        type: 'success',
+        text1: 'Template Saved!',
+        text2: `"${workoutName}" has been saved as a template`,
+        position: 'top',
+        visibilityTime: 3000,
+      });
+      
+      if (Platform.OS === 'web') {
+        Alert.alert('Success', 'Workout saved as template!');
+      }
     } catch (error: any) {
       console.error('Error saving template:', error);
       console.error('Error response:', error.response?.data);

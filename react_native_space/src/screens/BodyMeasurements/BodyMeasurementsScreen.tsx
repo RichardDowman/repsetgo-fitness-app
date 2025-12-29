@@ -347,19 +347,20 @@ export const BodyMeasurementsScreen: React.FC = () => {
               width={Math.max(Dimensions.get('window').width - 80, graphData.length * 60)}
               height={220}
               chartConfig={{
-                backgroundColor: COLORS.primary,
-                backgroundGradientFrom: COLORS.primary,
-                backgroundGradientTo: COLORS.accent,
+                // FIXED: Match Progress screen styling (white background, blue dots)
+                backgroundColor: '#FFFFFF',
+                backgroundGradientFrom: '#FFFFFF',
+                backgroundGradientTo: '#FFFFFF',
                 decimalPlaces: 1,
-                color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-                labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+                color: (opacity = 1) => `rgba(0, 31, 84, ${opacity})`,
+                labelColor: (opacity = 1) => `rgba(51, 51, 51, ${opacity})`,
                 style: {
                   borderRadius: 16,
                 },
                 propsForDots: {
-                  r: '6',
+                  r: '5',
                   strokeWidth: '2',
-                  stroke: '#fff',
+                  stroke: COLORS.accent,
                 },
               }}
               bezier

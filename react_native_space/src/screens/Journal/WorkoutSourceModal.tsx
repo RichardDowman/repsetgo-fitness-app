@@ -216,6 +216,11 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
                           {template.description}
                         </Text>
                       )}
+                      {template.exercises && template.exercises.length > 0 && (
+                        <Text variant="bodySmall" style={styles.exerciseCount}>
+                          {template.exercises.length} exercises
+                        </Text>
+                      )}
                       <Button
                         mode="outlined"
                         onPress={() => handleSelectTemplate(template)}
@@ -262,14 +267,25 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
                           {workout.description}
                         </Text>
                       )}
+                      {/* FIXED: Better tag styling with proper sizing and spacing */}
                       <View style={styles.tagContainer}>
                         {workout.difficulty && (
-                          <Chip style={styles.tag} textStyle={{ fontSize: 11 }}>
+                          <Chip 
+                            mode="outlined"
+                            compact
+                            style={styles.tag} 
+                            textStyle={styles.tagText}
+                          >
                             {workout.difficulty.toUpperCase()}
                           </Chip>
                         )}
                         {workout.estimated_duration && (
-                          <Chip style={styles.tag} textStyle={{ fontSize: 11 }}>
+                          <Chip 
+                            mode="outlined"
+                            compact
+                            style={styles.tag} 
+                            textStyle={styles.tagText}
+                          >
                             {workout.estimated_duration} min
                           </Chip>
                         )}
@@ -345,8 +361,13 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   description: {
+    marginBottom: 4,
+    color: COLORS.textLight,
+  },
+  exerciseCount: {
     marginBottom: 8,
     color: COLORS.textLight,
+    fontStyle: 'italic',
   },
   tagContainer: {
     flexDirection: 'row',
@@ -355,7 +376,13 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   tag: {
-    height: 24,
+    height: 28,
+    backgroundColor: 'transparent',
+    borderColor: COLORS.primary,
+  },
+  tagText: {
+    fontSize: 11,
+    color: COLORS.primary,
   },
   startButton: {
     marginTop: 8,

@@ -96,7 +96,8 @@ export const ProgressScreen: React.FC = () => {
       };
       console.log('Sending progress data:', data);
       
-      const result = await apiService.createProgress(data);
+      // FIXED: Use correct API method name
+      const result = await apiService.addProgressEntry(data);
       console.log('Progress created successfully:', result);
       
       setNewWeight('');
