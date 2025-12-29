@@ -8,7 +8,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { COLORS } from './src/constants/colors';
-import { View, ActivityIndicator, Platform } from 'react-native';
+import { View, ActivityIndicator, Platform, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 
 // Load Material Design Icons for web
@@ -184,12 +185,21 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
 
   return (
     <RootStack.Navigator 
-      screenOptions={{ 
+      screenOptions={({ navigation, route }) => ({
         headerShown: true,
         headerStyle: { backgroundColor: COLORS.primary },
         headerTintColor: COLORS.white,
         headerTitleStyle: { fontWeight: 'bold' },
-      }}
+        // Add home icon to all authenticated screens except "App" (which is the tabs navigator containing Home)
+        headerRight: isAuthenticated && route.name !== 'App' ? () => (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('App')}
+            style={{ marginRight: 15 }}
+          >
+            <Ionicons name="home" size={24} color={COLORS.white} />
+          </TouchableOpacity>
+        ) : undefined,
+      })}
     >
       {!isAuthenticated ? (
         <RootStack.Screen

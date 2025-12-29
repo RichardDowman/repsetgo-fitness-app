@@ -389,7 +389,7 @@ class ApiService {
   ): Promise<any> {
     const response = await this.api.post('/nutrition/ai/meal-suggestions', {
       mealType,
-      dietaryPreferences,
+      dietaryPreferences: dietaryPreferences || [],
     });
     return response.data;
   }

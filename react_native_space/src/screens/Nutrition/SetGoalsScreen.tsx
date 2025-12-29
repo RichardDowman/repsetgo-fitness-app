@@ -219,7 +219,7 @@ export default function SetGoalsScreen({ navigation }: any) {
             Set your daily calorie and macro targets based on your fitness goals.
           </Text>
 
-          {/* TDEE Calculator Tip */}
+          {/* TDEE Calculator Tip - FIXED: Removed left shadow, cleaner design */}
           <Card style={styles.tipCard}>
             <Card.Content>
               <Text variant="bodyMedium" style={styles.tipText}>
@@ -401,16 +401,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textDecorationLine: 'underline',
   },
+  // FIXED: Removed left shadow, cleaner spacing
   tipCard: {
     marginTop: 16,
-    marginBottom: 8,
+    marginBottom: 16,
     backgroundColor: '#E3F2FD',
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.primary,
+    borderRadius: 12,
   },
   tipText: {
     color: '#1976D2',
-    lineHeight: 20,
+    lineHeight: 22,
   },
   saveButton: {
     marginTop: 8,
