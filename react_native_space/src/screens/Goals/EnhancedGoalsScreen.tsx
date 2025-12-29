@@ -109,6 +109,39 @@ const GOAL_TEMPLATES = [
   },
 ];
 
+// Smart goal type detection based on title
+const detectGoalType = (title: string): { type: string; unit?: string } => {
+  const lower = title.toLowerCase();
+  
+  // Workout frequency detection
+  if (lower.match(/workout|train|exercise|gym/i) && lower.match(/\d+\s*(x|times?|per|\/)/i)) {
+    return { type: 'workout_frequency', unit: 'workouts' };
+  }
+  
+  // Weight/body composition detection
+  if (lower.match(/lose|gain|weight|kg|lbs|body\s*fat/i)) {
+    return { type: 'weight_target', unit: lower.includes('lbs') ? 'lbs' : 'kg' };
+  }
+  
+  // Strength/PR detection (bench, squat, deadlift, etc.)
+  if (lower.match(/bench|squat|deadlift|press|curl|row|pull/i) && lower.match(/\d+\s*(kg|lbs)/i)) {
+    return { type: 'strength_pr', unit: lower.includes('lbs') ? 'lbs' : 'kg' };
+  }
+  
+  // Distance/endurance detection
+  if (lower.match(/run|jog|walk|cycle|swim/i) && lower.match(/\d+\s*(km|k|miles?|mi)/i)) {
+    return { type: 'distance_target', unit: lower.includes('mi') ? 'miles' : 'km' };
+  }
+  
+  // Streak detection
+  if (lower.match(/streak|consecutive|days?\s*in\s*a\s*row/i)) {
+    return { type: 'streak', unit: 'days' };
+  }
+  
+  // Default to custom
+  return { type: 'custom', unit: '' };
+};
+
 export const EnhancedGoalsScreen: React.FC = () => {
   const [goals, setGoals] = useState<any[]>([]);
   const [badges, setBadges] = useState<any[]>([]);
@@ -591,33 +624,27 @@ export const EnhancedGoalsScreen: React.FC = () => {
         >
           <ScrollView showsVerticalScrollIndicator={false}>
             <Text style={styles.modalTitle}>Create New Goal</Text>
-
-            <Text style={styles.inputLabel}>Goal Type</Text>
-            <SegmentedButtons
-              value={formData.type}
-              onValueChange={(value) => {
-                setFormData({ 
-                  ...formData, 
-                  type: value,
-                  unit: getDefaultUnitForType(value)
-                });
-              }}
-              buttons={[
-                { value: 'workout_frequency', label: 'Workouts', style: { flex: 1 } },
-                { value: 'weight_target', label: 'Weight', style: { flex: 1 } },
-                { value: 'custom', label: 'Custom', style: { flex: 1 } },
-              ]}
-              style={styles.typeSelector}
-              density="small"
-            />
+            <Text style={styles.modalSubtitle}>What would you like to achieve?</Text>
 
             <TextInput
-              label="Goal Title"
+              label="Goal Title *"
               value={formData.title}
-              onChangeText={(text) => setFormData({ ...formData, title: text })}
+              onChangeText={(text) => {
+                setFormData({ ...formData, title: text });
+                // Smart detection of goal type
+                const detected = detectGoalType(text);
+                if (detected.type !== formData.type) {
+                  setFormData(prev => ({ 
+                    ...prev, 
+                    title: text,
+                    type: detected.type,
+                    unit: detected.unit || prev.unit 
+                  }));
+                }
+              }}
               mode="outlined"
               style={styles.input}
-              placeholder={getPlaceholderForType(formData.type)}
+              placeholder="e.g., Workout 4x per week, Lose 5kg, Bench press 100kg"
             />
 
             <TextInput
@@ -907,6 +934,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     color: COLORS.primary,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  modalSubtitle: {
+    fontSize: 14,
+    color: '#666',
     marginBottom: 16,
     textAlign: 'center',
   },

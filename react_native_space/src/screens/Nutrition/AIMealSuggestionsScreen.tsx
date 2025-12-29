@@ -774,6 +774,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
+    marginBottom: 8,
   },
   ingredientChip: {
     marginRight: 6,
@@ -784,9 +785,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     marginTop: 16,
+    width: '100%',
+    paddingHorizontal: 0,
   },
   actionButton: {
     flex: 1,
+    maxWidth: '48%',
   },
   footer: {
     padding: 20,

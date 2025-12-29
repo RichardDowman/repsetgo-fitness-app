@@ -532,13 +532,14 @@ Keep each meal within remaining macros, realistic, and appropriate for ${mealTyp
         {
           messages: [{ role: 'user', content: prompt }],
           stream: false,
+          model: 'gpt-4o-mini', // Fast, efficient model for meal suggestions
         },
         {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
           },
-          timeout: 90000, // 90 seconds for LLM response
+          timeout: 30000, // 30 seconds with faster model
         },
       );
 
@@ -704,13 +705,14 @@ Return ONLY the JSON object, no additional text.`;
         {
           messages: [{ role: 'user', content: prompt }],
           stream: false,
+          model: 'gpt-4o-mini', // Faster model for recipe generation
         },
         {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
           },
-          timeout: 30000,
+          timeout: 45000, // 45 seconds for recipe generation
         },
       );
 
