@@ -357,6 +357,33 @@ class ApiService {
     return response.data;
   }
 
+  async generateAiRecipe(targetNutrition: any, dietaryPreferences?: string[], ingredients?: string[]): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/recipe', {
+      targetNutrition,
+      dietaryPreferences: dietaryPreferences || [],
+      ingredients: ingredients || [],
+    });
+    return response.data;
+  }
+
+  async addMealFromSuggestion(data: {
+    mealType: string;
+    mealName: string;
+    notes?: string;
+    foods: Array<{
+      foodName: string;
+      servingSize: number;
+      servings: number;
+      calories: number;
+      protein: number;
+      carbs: number;
+      fats: number;
+    }>;
+  }): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/add-meal', data);
+    return response.data;
+  }
+
   async searchFoods(query: string): Promise<any[]> {
     const response = await this.api.get('/nutrition/foods/search', {
       params: { query },

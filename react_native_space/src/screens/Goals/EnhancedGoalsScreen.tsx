@@ -203,6 +203,48 @@ export const EnhancedGoalsScreen: React.FC = () => {
     }
   };
 
+  const handleDeleteGoal = async (goalId: string) => {
+    console.log('[EnhancedGoals] Delete goal:', goalId);
+    
+    // Web-compatible confirmation
+    const confirmed = Platform.OS === 'web'
+      ? window.confirm('Are you sure you want to delete this goal? This action cannot be undone.')
+      : await new Promise<boolean>((resolve) => {
+          Alert.alert(
+            'Delete Goal',
+            'Are you sure you want to delete this goal? This action cannot be undone.',
+            [
+              { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
+              { text: 'Delete', onPress: () => resolve(true), style: 'destructive' },
+            ]
+          );
+        });
+    
+    if (!confirmed) {
+      console.log('[EnhancedGoals] Delete cancelled');
+      return;
+    }
+    
+    try {
+      await apiService.deleteGoal(goalId);
+      console.log('[EnhancedGoals] Goal deleted successfully');
+      loadData();
+      
+      if (Platform.OS === 'web') {
+        window.alert('Goal deleted successfully!');
+      } else {
+        Alert.alert('Success', 'Goal deleted successfully!');
+      }
+    } catch (error) {
+      console.error('[EnhancedGoals] Delete error:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to delete goal');
+      } else {
+        Alert.alert('Error', 'Failed to delete goal');
+      }
+    }
+  };
+
   const handleSelectTemplate = async (template: typeof GOAL_TEMPLATES[0]) => {
     setTemplatesMenuVisible(false);
     try {
@@ -269,10 +311,18 @@ export const EnhancedGoalsScreen: React.FC = () => {
             <Card key={goal.id} style={styles.goalCard}>
               <Card.Content>
                 <View style={styles.goalHeader}>
-                  <Text style={styles.goalTitle}>{goal.title}</Text>
-                  <Chip style={styles.goalTypeChip}>
-                    {getGoalTypeLabel(goal.type)}
-                  </Chip>
+                  <View style={styles.goalTitleRow}>
+                    <Text style={styles.goalTitle}>{goal.title}</Text>
+                    <Chip style={styles.goalTypeChip}>
+                      {getGoalTypeLabel(goal.type)}
+                    </Chip>
+                  </View>
+                  <IconButton
+                    icon="delete"
+                    size={20}
+                    iconColor="#F44336"
+                    onPress={() => handleDeleteGoal(goal.id)}
+                  />
                 </View>
                 
                 {goal.description && (
@@ -534,11 +584,12 @@ export const EnhancedGoalsScreen: React.FC = () => {
                 });
               }}
               buttons={[
-                { value: 'workout_frequency', label: 'Workout' },
-                { value: 'weight_target', label: 'Weight' },
-                { value: 'custom', label: 'Custom' },
+                { value: 'workout_frequency', label: 'Workouts', style: { flex: 1 } },
+                { value: 'weight_target', label: 'Weight', style: { flex: 1 } },
+                { value: 'custom', label: 'Custom', style: { flex: 1 } },
               ]}
               style={styles.typeSelector}
+              density="small"
             />
 
             <TextInput
@@ -643,8 +694,15 @@ const styles = StyleSheet.create({
   goalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 8,
+  },
+  goalTitleRow: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginRight: 8,
   },
   goalTitle: {
     fontSize: 18,
