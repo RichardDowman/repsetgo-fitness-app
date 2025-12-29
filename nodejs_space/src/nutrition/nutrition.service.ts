@@ -499,10 +499,16 @@ export class NutritionService {
     dietaryPreferences?: string[],
   ) {
     // Get user's goals and daily summary
+    console.log(`[NutritionService] getAiMealSuggestions called for user ${userId}, mealType: ${mealType}`);
+    
     const goals = await this.getNutritionGoals(userId);
+    console.log('[NutritionService] Goals:', goals);
+    
     const summary = await this.getDailySummary(userId);
+    console.log('[NutritionService] Daily summary:', summary);
 
-    if (!summary.remaining) {
+    if (!summary || !summary.remaining) {
+      console.error('[NutritionService] No remaining macros found');
       throw new BadRequestException('Please set your nutrition goals first');
     }
 

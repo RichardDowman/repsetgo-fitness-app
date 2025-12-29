@@ -198,27 +198,51 @@ export default function AddMealScreen({ navigation, route }: any) {
         notes: undefined,
         foods: selectedFoods.map((food) => {
           const multiplier = (food.servingSize / 100) * food.servings;
+          console.log('[AddMealScreen] Food calculation:', {
+            name: food.foodName,
+            servingSize: food.servingSize,
+            servings: food.servings,
+            caloriesPer100g: food.caloriesPer100g,
+            multiplier,
+            finalCalories: food.caloriesPer100g * multiplier,
+          });
           return {
             foodId: food.foodId,
             foodName: food.foodName,
             servingSize: food.servingSize,
             servings: food.servings,
-            calories: food.caloriesPer100g * multiplier,
-            protein: food.proteinPer100g * multiplier,
-            carbs: food.carbsPer100g * multiplier,
-            fats: food.fatsPer100g * multiplier,
+            calories: Math.round(food.caloriesPer100g * multiplier),
+            protein: Math.round(food.proteinPer100g * multiplier * 10) / 10,
+            carbs: Math.round(food.carbsPer100g * multiplier * 10) / 10,
+            fats: Math.round(food.fatsPer100g * multiplier * 10) / 10,
           };
         }),
       };
 
+      console.log('[AddMealScreen] Final mealData:', JSON.stringify(mealData, null, 2));
       await apiService.logMeal(mealData);
       
-      Alert.alert('Success', 'Meal logged successfully!', [
-        {
-          text: 'OK',
-          onPress: () => navigation.goBack(),
-        },
-      ]);
+      // Show success modal with options
+      Alert.alert(
+        '✅ Meal Logged!',
+        `Successfully logged ${selectedFoods.length} food item(s)`,
+        [
+          {
+            text: 'Log Another Meal',
+            onPress: () => {
+              // Reset form
+              setSelectedFoods([]);
+              setMealType('breakfast');
+              setMealName('');
+            },
+          },
+          {
+            text: 'Done',
+            style: 'cancel',
+            onPress: () => navigation.goBack(),
+          },
+        ]
+      );
     } catch (error) {
       Alert.alert('Error', 'Failed to log meal');
       console.error('Save meal error:', error);

@@ -115,11 +115,22 @@ export class NutritionController {
   @ApiOperation({ summary: 'Get AI-powered meal suggestions based on remaining macros' })
   @ApiResponse({ status: 200, description: 'Returns 3 personalized meal suggestions' })
   async getAiMealSuggestions(@Request() req: any, @Body() dto: AiMealSuggestionsDto) {
-    return this.nutritionService.getAiMealSuggestions(
-      req.user.userId,
-      dto.mealType,
-      dto.dietaryPreferences || [],
-    );
+    console.log('[NutritionController] AI meal suggestions request:', {
+      userId: req.user?.userId,
+      dto: dto,
+    });
+    try {
+      const result = await this.nutritionService.getAiMealSuggestions(
+        req.user.userId,
+        dto.mealType,
+        dto.dietaryPreferences || [],
+      );
+      console.log('[NutritionController] AI meal suggestions success');
+      return result;
+    } catch (error) {
+      console.error('[NutritionController] AI meal suggestions error:', error);
+      throw error;
+    }
   }
 
   @Post('ai/food-swap')
