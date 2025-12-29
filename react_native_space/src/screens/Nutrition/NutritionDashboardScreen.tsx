@@ -7,6 +7,7 @@ import {
   Alert,
   TouchableOpacity,
   Dimensions,
+  Platform,
 } from 'react-native';
 import {
   Text,
@@ -75,28 +76,49 @@ export default function NutritionDashboardScreen({ navigation }: any) {
 
   const handleDeleteMeal = async (mealId: string) => {
     console.log('[NutritionDashboard] Delete meal called with ID:', mealId);
-    Alert.alert(
-      'Delete Meal',
-      'Are you sure you want to delete this meal?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              console.log('[NutritionDashboard] Deleting meal:', mealId);
-              await apiService.deleteMeal(mealId);
-              console.log('[NutritionDashboard] Delete successful, reloading data');
-              loadData();
-            } catch (error) {
-              console.error('[NutritionDashboard] Delete error:', error);
-              Alert.alert('Error', 'Failed to delete meal');
-            }
+    
+    // Web-compatible confirmation dialog
+    if (Platform.OS === 'web') {
+      const confirmed = window.confirm('Are you sure you want to delete this meal?');
+      if (!confirmed) {
+        console.log('[NutritionDashboard] Delete cancelled by user');
+        return;
+      }
+      
+      try {
+        console.log('[NutritionDashboard] Deleting meal:', mealId);
+        await apiService.deleteMeal(mealId);
+        console.log('[NutritionDashboard] Delete successful, reloading data');
+        loadData();
+      } catch (error) {
+        console.error('[NutritionDashboard] Delete error:', error);
+        window.alert('Failed to delete meal');
+      }
+    } else {
+      // Native Alert for mobile
+      Alert.alert(
+        'Delete Meal',
+        'Are you sure you want to delete this meal?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                console.log('[NutritionDashboard] Deleting meal:', mealId);
+                await apiService.deleteMeal(mealId);
+                console.log('[NutritionDashboard] Delete successful, reloading data');
+                loadData();
+              } catch (error) {
+                console.error('[NutritionDashboard] Delete error:', error);
+                Alert.alert('Error', 'Failed to delete meal');
+              }
+            },
           },
-        },
-      ]
-    );
+        ]
+      );
+    }
   };
 
   const getMealTypeIcon = (type: string) => {

@@ -174,89 +174,116 @@ const AIMealSuggestionsScreen: React.FC = () => {
   };
 
   const handleGenerateRecipe = async (meal: MealSuggestion) => {
+    console.log('[AIMealSuggestions] Generate recipe for:', meal.name);
+    
+    // Web-compatible confirmation
+    const confirmed = Platform.OS === 'web' 
+      ? window.confirm(`Generate a detailed recipe for "${meal.name}"?`)
+      : await new Promise<boolean>((resolve) => {
+          Alert.alert(
+            'Generate Recipe',
+            `Generate a detailed recipe for "${meal.name}"?`,
+            [
+              { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
+              { text: 'Generate', onPress: () => resolve(true) },
+            ]
+          );
+        });
+    
+    if (!confirmed) {
+      console.log('[AIMealSuggestions] Recipe generation cancelled');
+      return;
+    }
+    
     try {
-      Alert.alert(
-        'Generate Recipe',
-        `Generate a detailed recipe for "${meal.name}"?`,
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Generate',
-            onPress: async () => {
-              try {
-                setLoading(true);
-                const recipe = await apiService.generateAiRecipe(
-                  {
-                    calories: meal.calories,
-                    protein: meal.protein,
-                    carbs: meal.carbs,
-                    fats: meal.fats,
-                  },
-                  selectedPreferences,
-                  meal.ingredients
-                );
-                setLoading(false);
-                navigation.navigate('RecipeViewer' as never, { recipe } as never);
-              } catch (error: any) {
-                setLoading(false);
-                Alert.alert('Error', 'Failed to generate recipe');
-              }
-            },
-          },
-        ]
+      setLoading(true);
+      const recipe = await apiService.generateAiRecipe(
+        {
+          calories: meal.calories,
+          protein: meal.protein,
+          carbs: meal.carbs,
+          fats: meal.fats,
+        },
+        selectedPreferences,
+        meal.ingredients
       );
-    } catch (error) {
-      console.error('Recipe generation error:', error);
+      setLoading(false);
+      navigation.navigate('RecipeViewer' as never, { recipe } as never);
+    } catch (error: any) {
+      setLoading(false);
+      console.error('[AIMealSuggestions] Recipe generation error:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to generate recipe');
+      } else {
+        Alert.alert('Error', 'Failed to generate recipe');
+      }
     }
   };
 
   const handleAddMeal = async (meal: MealSuggestion) => {
+    console.log('[AIMealSuggestions] Add meal:', meal.name);
+    
+    // Web-compatible confirmation
+    const confirmed = Platform.OS === 'web' 
+      ? window.confirm(`Add "${meal.name}" to your meals for today?`)
+      : await new Promise<boolean>((resolve) => {
+          Alert.alert(
+            'Add to Meals',
+            `Add "${meal.name}" to your meals for today?`,
+            [
+              { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
+              { text: 'Add', onPress: () => resolve(true) },
+            ]
+          );
+        });
+    
+    if (!confirmed) {
+      console.log('[AIMealSuggestions] Add meal cancelled');
+      return;
+    }
+    
     try {
-      Alert.alert(
-        'Add to Meals',
-        `Add "${meal.name}" to your meals for today?`,
-        [
-          { text: 'Cancel', style: 'cancel' },
+      setLoading(true);
+      // Convert ingredients to food items (estimate servings)
+      const foods = meal.ingredients.map((ingredient) => ({
+        foodName: ingredient,
+        servingSize: 100, // Default 100g
+        servings: 1,
+        calories: Math.round(meal.calories / meal.ingredients.length),
+        protein: Math.round(meal.protein / meal.ingredients.length),
+        carbs: Math.round(meal.carbs / meal.ingredients.length),
+        fats: Math.round(meal.fats / meal.ingredients.length),
+      }));
+
+      await apiService.addMealFromSuggestion({
+        mealType,
+        mealName: meal.name,
+        notes: `AI suggested meal - ${meal.description}`,
+        foods,
+      });
+
+      setLoading(false);
+      console.log('[AIMealSuggestions] Meal added successfully');
+      
+      if (Platform.OS === 'web') {
+        window.alert('Meal added successfully!');
+        navigation.goBack();
+      } else {
+        Alert.alert('Success', 'Meal added successfully!', [
           {
-            text: 'Add',
-            onPress: async () => {
-              try {
-                setLoading(true);
-                // Convert ingredients to food items (estimate servings)
-                const foods = meal.ingredients.map((ingredient) => ({
-                  foodName: ingredient,
-                  servingSize: 100, // Default 100g
-                  servings: 1,
-                  calories: Math.round(meal.calories / meal.ingredients.length),
-                  protein: Math.round(meal.protein / meal.ingredients.length),
-                  carbs: Math.round(meal.carbs / meal.ingredients.length),
-                  fats: Math.round(meal.fats / meal.ingredients.length),
-                }));
-
-                await apiService.addMealFromSuggestion({
-                  mealType,
-                  mealName: meal.name,
-                  notes: `AI suggested meal - ${meal.description}`,
-                  foods,
-                });
-
-                setLoading(false);
-                Alert.alert('Success', 'Meal added successfully!', [
-                  {
-                    text: 'OK',
-                    onPress: () => navigation.goBack(),
-                  },
-                ]);
-              } catch (error: any) {
-                setLoading(false);
-                Alert.alert('Error', 'Failed to add meal');
-              }
-            },
+            text: 'OK',
+            onPress: () => navigation.goBack(),
           },
-        ]
-      );
-    } catch (error) {
-      console.error('Add meal error:', error);
+        ]);
+      }
+    } catch (error: any) {
+      setLoading(false);
+      console.error('[AIMealSuggestions] Add meal error:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to add meal');
+      } else {
+        Alert.alert('Error', 'Failed to add meal');
+      }
     }
   };
 

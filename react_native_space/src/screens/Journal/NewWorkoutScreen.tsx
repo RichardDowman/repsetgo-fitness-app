@@ -66,20 +66,34 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     console.log('[NewWorkoutScreen] template:', JSON.stringify(template, null, 2));
     console.log('[NewWorkoutScreen] repsetgoWorkout:', JSON.stringify(repsetgoWorkout, null, 2));
     
-    if (template) {
-      console.log('[NewWorkoutScreen] Loading template:', template.name);
-      console.log('[NewWorkoutScreen] Template exercises:', template.exercises);
-      setWorkoutName(template.name || '');
-      setDuration(template.duration_min?.toString() || '');
+    // CRITICAL FIX: Unwrap structured object if present
+    // HomeScreen passes { type: 'template', data: {...} } but we need just the data
+    let actualTemplate = template;
+    let actualRepSetGo = repsetgoWorkout;
+    
+    if (template && template.type === 'template' && template.data) {
+      console.log('[NewWorkoutScreen] Unwrapping structured template object');
+      actualTemplate = template.data;
+    } else if (template && template.type === 'repsetgo' && template.data) {
+      console.log('[NewWorkoutScreen] Template has repsetgo type, moving to repsetgo');
+      actualRepSetGo = template.data;
+      actualTemplate = null;
+    }
+    
+    if (actualTemplate) {
+      console.log('[NewWorkoutScreen] Loading template:', actualTemplate.name);
+      console.log('[NewWorkoutScreen] Template exercises:', actualTemplate.exercises);
+      setWorkoutName(actualTemplate.name || '');
+      setDuration(actualTemplate.duration_min?.toString() || '');
       
-      if (!template.exercises || template.exercises.length === 0) {
+      if (!actualTemplate.exercises || actualTemplate.exercises.length === 0) {
         console.error('[NewWorkoutScreen] Template has no exercises!');
         setExercises([]);
         return;
       }
       
       // FIXED: Handle both formats - template from backend might have 'sets' as a number or array
-      const templateExercises = (template.exercises || []).map((ex: any, idx: number) => {
+      const templateExercises = (actualTemplate.exercises || []).map((ex: any, idx: number) => {
         console.log(`[NewWorkoutScreen] Processing template exercise ${idx}:`, ex);
         const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
         return {
@@ -89,19 +103,19 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       });
       console.log('[NewWorkoutScreen] Loaded template exercises:', templateExercises);
       setExercises(templateExercises);
-    } else if (repsetgoWorkout) {
-      console.log('[NewWorkoutScreen] Loading RepSetGo workout:', repsetgoWorkout.name);
-      console.log('[NewWorkoutScreen] RepSetGo exercises:', repsetgoWorkout.exercises);
-      setWorkoutName(repsetgoWorkout.name || '');
-      setDuration(repsetgoWorkout.duration_min?.toString() || '');
+    } else if (actualRepSetGo) {
+      console.log('[NewWorkoutScreen] Loading RepSetGo workout:', actualRepSetGo.name);
+      console.log('[NewWorkoutScreen] RepSetGo exercises:', actualRepSetGo.exercises);
+      setWorkoutName(actualRepSetGo.name || '');
+      setDuration(actualRepSetGo.duration_min?.toString() || '');
       
-      if (!repsetgoWorkout.exercises || repsetgoWorkout.exercises.length === 0) {
+      if (!actualRepSetGo.exercises || actualRepSetGo.exercises.length === 0) {
         console.error('[NewWorkoutScreen] RepSetGo workout has no exercises!');
         setExercises([]);
         return;
       }
       
-      const workoutExercises = (repsetgoWorkout.exercises || []).map((ex: any, idx: number) => {
+      const workoutExercises = (actualRepSetGo.exercises || []).map((ex: any, idx: number) => {
         console.log(`[NewWorkoutScreen] Processing RepSetGo exercise ${idx}:`, ex);
         const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
         return {
