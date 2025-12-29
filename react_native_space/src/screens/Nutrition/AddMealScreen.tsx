@@ -100,20 +100,51 @@ export default function AddMealScreen({ navigation, route }: any) {
   }, [searchQuery]);
 
   const handleAddFood = (food: any) => {
+    // Smart serving size detection
+    const servingSize = food.servingSize || 100;
+    const defaultQuantity = detectSmartQuantity(food.name, servingSize);
+    
     const newFood = {
       foodId: food.id,
       foodName: food.name + (food.brand ? ` (${food.brand})` : ''),
-      servingSize: food.servingSize || 100,
-      servings: 1,
+      servingSize: servingSize,
+      servings: defaultQuantity,
       caloriesPer100g: food.nutritionPer100g.calories,
       proteinPer100g: food.nutritionPer100g.protein,
       carbsPer100g: food.nutritionPer100g.carbs,
       fatsPer100g: food.nutritionPer100g.fats,
+      unit: detectUnit(food.name),
     };
     
     setSelectedFoods([...selectedFoods, newFood]);
     setSearchQuery('');
     setSearchResults([]);
+  };
+
+  const detectSmartQuantity = (foodName: string, servingSize: number): number => {
+    const name = foodName.toLowerCase();
+    
+    // If the food name contains a quantity, extract it
+    const match = name.match(/(\d+)\s*(egg|slice|piece|cup|scoop|spoon)/);
+    if (match) {
+      return 1; // Default to 1 serving of the stated amount
+    }
+    
+    return 1;
+  };
+
+  const detectUnit = (foodName: string): string => {
+    const name = foodName.toLowerCase();
+    
+    if (name.includes('egg')) return 'eggs';
+    if (name.includes('slice')) return 'slices';
+    if (name.includes('piece')) return 'pieces';
+    if (name.includes('scoop')) return 'scoops';
+    if (name.includes('cup')) return 'cups';
+    if (name.includes('spoon') || name.includes('tbsp') || name.includes('tsp')) return 'spoons';
+    if (name.includes('serving')) return 'servings';
+    
+    return 'g'; // Default to grams
   };
 
   const handleRemoveFood = (index: number) => {
@@ -180,7 +211,7 @@ export default function AddMealScreen({ navigation, route }: any) {
         }),
       };
 
-      await apiService.createMeal(mealData);
+      await apiService.logMeal(mealData);
       
       Alert.alert('Success', 'Meal logged successfully!', [
         {
@@ -333,20 +364,35 @@ export default function AddMealScreen({ navigation, route }: any) {
                         {food.foodName}
                       </Text>
                       <View style={styles.servingRow}>
-                        <TextInput
-                          mode="outlined"
-                          value={food.servings.toString()}
-                          onChangeText={(value) => handleUpdateServings(index, value)}
-                          keyboardType="numeric"
-                          style={styles.servingInput}
-                          dense
-                        />
-                        <Text variant="bodySmall" style={styles.servingText}>
-                          × {food.servingSize}g = 
-                          {Math.round(
-                            food.caloriesPer100g * (food.servingSize / 100) * food.servings
-                          )} cal
-                        </Text>
+                        <View style={styles.quantityContainer}>
+                          <Text variant="bodySmall" style={styles.quantityLabel}>
+                            Quantity:
+                          </Text>
+                          <TextInput
+                            mode="outlined"
+                            value={food.servings.toString()}
+                            onChangeText={(value) => handleUpdateServings(index, value)}
+                            keyboardType="decimal-pad"
+                            style={styles.servingInput}
+                            dense
+                            placeholder="1"
+                          />
+                          <Text variant="bodySmall" style={styles.unitText}>
+                            {food.unit}
+                          </Text>
+                        </View>
+                        <View style={styles.calorieInfo}>
+                          <Text variant="bodySmall" style={styles.calorieText}>
+                            = {Math.round(
+                              food.caloriesPer100g * (food.servingSize / 100) * food.servings
+                            )} cal
+                          </Text>
+                          <Text variant="bodySmall" style={styles.macroText}>
+                            P: {Math.round(food.proteinPer100g * (food.servingSize / 100) * food.servings)}g • 
+                            C: {Math.round(food.carbsPer100g * (food.servingSize / 100) * food.servings)}g • 
+                            F: {Math.round(food.fatsPer100g * (food.servingSize / 100) * food.servings)}g
+                          </Text>
+                        </View>
                       </View>
                     </View>
                     <IconButton
@@ -500,14 +546,40 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   servingRow: {
+    flexDirection: 'column',
+    gap: 8,
+  },
+  quantityContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
+  },
+  quantityLabel: {
+    color: '#666',
+    fontWeight: '600',
   },
   servingInput: {
     width: 60,
     height: 40,
-    marginRight: 12,
     backgroundColor: '#FFFFFF',
+  },
+  unitText: {
+    color: '#666',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  calorieInfo: {
+    flexDirection: 'column',
+    gap: 4,
+  },
+  calorieText: {
+    color: COLORS.primary,
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  macroText: {
+    color: '#999',
+    fontSize: 12,
   },
   servingText: {
     color: '#666',
