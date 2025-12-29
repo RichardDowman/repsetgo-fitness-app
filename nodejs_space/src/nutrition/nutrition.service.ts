@@ -526,6 +526,7 @@ Return ONLY valid JSON array:
 Keep each meal within remaining macros, realistic, and appropriate for ${mealType}.`;
 
     try {
+      console.log('[NutritionService] Calling LLM API for meal suggestions...');
       const response = await axios.post(
         'https://apps.abacus.ai/v1/chat/completions',
         {
@@ -537,12 +538,15 @@ Keep each meal within remaining macros, realistic, and appropriate for ${mealTyp
             'Content-Type': 'application/json',
             Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
           },
-          timeout: 30000,
+          timeout: 60000, // Increased to 60 seconds
         },
       );
 
+      console.log('[NutritionService] LLM API response received');
       const aiResponse = response.data.choices[0].message.content;
+      console.log('[NutritionService] Parsing AI response...');
       const suggestions = JSON.parse(aiResponse.trim());
+      console.log('[NutritionService] Returning suggestions:', suggestions.length);
 
       return {
         mealType,
@@ -550,8 +554,11 @@ Keep each meal within remaining macros, realistic, and appropriate for ${mealTyp
         suggestions,
       };
     } catch (error) {
-      console.error('AI meal suggestions error:', error.message);
-      throw new BadRequestException('Failed to generate meal suggestions');
+      console.error('[NutritionService] AI meal suggestions error:', error.message);
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        throw new BadRequestException('Request timed out. Please try again.');
+      }
+      throw new BadRequestException('Failed to generate meal suggestions. Please try again.');
     }
   }
 

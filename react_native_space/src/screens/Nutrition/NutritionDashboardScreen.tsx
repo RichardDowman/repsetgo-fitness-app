@@ -74,6 +74,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
   };
 
   const handleDeleteMeal = async (mealId: string) => {
+    console.log('[NutritionDashboard] Delete meal called with ID:', mealId);
     Alert.alert(
       'Delete Meal',
       'Are you sure you want to delete this meal?',
@@ -84,9 +85,12 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           style: 'destructive',
           onPress: async () => {
             try {
+              console.log('[NutritionDashboard] Deleting meal:', mealId);
               await apiService.deleteMeal(mealId);
+              console.log('[NutritionDashboard] Delete successful, reloading data');
               loadData();
             } catch (error) {
+              console.error('[NutritionDashboard] Delete error:', error);
               Alert.alert('Error', 'Failed to delete meal');
             }
           },

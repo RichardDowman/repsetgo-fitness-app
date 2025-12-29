@@ -42,7 +42,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const [remaining, setRemaining] = useState<any>(null);
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
   const [loadingProgress, setLoadingProgress] = useState(0);
-  const [loadingMessage, setLoadingMessage] = useState('Analyzing your nutritional goals...');
+  const [loadingMessage, setLoadingMessage] = useState('Analysing your nutritional goals...');
   const progressAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(1)).current;
 
@@ -57,13 +57,13 @@ const AIMealSuggestionsScreen: React.FC = () => {
   ];
 
   const loadingMessages = [
-    'Analyzing your nutritional goals...',
+    'Analysing your nutritional goals...',
     'Mapping dietary preferences...',
     'Calculating optimal macros...',
     'Curating meal options...',
-    'Optimizing for your goals...',
+    'Optimising for your goals...',
     'Balancing nutrition profiles...',
-    'Finalizing suggestions...',
+    'Finalising suggestions...',
   ];
 
   useEffect(() => {
@@ -120,7 +120,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
     try {
       setLoading(true);
       setLoadingProgress(0);
-      setLoadingMessage('Analyzing your nutritional goals...');
+      setLoadingMessage('Analysing your nutritional goals...');
       
       const data = await apiService.getAiMealSuggestions(
         mealType,
