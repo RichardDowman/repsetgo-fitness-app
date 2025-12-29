@@ -37,6 +37,7 @@ export const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<ProfileScreenNavigationProp>();
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isProfileComplete, setIsProfileComplete] = useState(false);
 
   const [name, setName] = useState('');
   const [skillLevel, setSkillLevel] = useState('');
@@ -55,22 +56,33 @@ export const ProfileScreen: React.FC = () => {
     try {
       setLoading(true);
       const profile = await apiService.getUserProfile();
+      console.log('Loaded profile:', profile);
       setName(profile.name || user?.name || '');
       setSkillLevel(profile.skill_level || '');
       setGender(profile.gender || '');
       setSport(profile.sport || '');
-      setGoals(profile.goals || []);
-      setTags(profile.tags || []);
+      setGoals(Array.isArray(profile.goals) ? profile.goals : []);
+      setTags(Array.isArray(profile.tags) ? profile.tags : []);
       
-      // Auto-enable edit mode if profile is incomplete
-      const isProfileIncomplete = !profile.skill_level || !profile.gender || !profile.sport || 
-                                   (profile.goals && profile.goals.length === 0);
-      if (isProfileIncomplete) {
+      // Check if profile is complete
+      const complete = !!(profile.skill_level && profile.gender && 
+                         Array.isArray(profile.goals) && profile.goals.length > 0);
+      setIsProfileComplete(complete);
+      
+      console.log('Profile complete:', complete);
+      
+      // Only auto-enable edit mode if profile is incomplete
+      if (!complete) {
         console.log('Profile incomplete, enabling edit mode');
         setIsEditing(true);
+      } else {
+        console.log('Profile complete, showing summary view');
+        setIsEditing(false);
       }
     } catch (error) {
       console.error('Failed to load profile:', error);
+      // If profile doesn't exist, enable edit mode
+      setIsEditing(true);
     } finally {
       setLoading(false);
     }
@@ -79,6 +91,12 @@ export const ProfileScreen: React.FC = () => {
   const handleSaveProfile = async () => {
     if (!name.trim()) {
       Alert.alert('Error', 'Name is required');
+      return;
+    }
+
+    // Validate required fields
+    if (!skillLevel || !gender || goals.length === 0) {
+      Alert.alert('Error', 'Please complete all required fields: Skill Level, Gender, and at least one Training Goal');
       return;
     }
 
@@ -95,6 +113,7 @@ export const ProfileScreen: React.FC = () => {
       });
       
       setIsEditing(false);
+      setIsProfileComplete(true);
       Alert.alert('Success', 'Profile updated successfully!');
     } catch (error) {
       console.error('Profile update error:', error);
@@ -149,13 +168,15 @@ export const ProfileScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <Text style={styles.title}>Profile</Text>
-          <TouchableOpacity onPress={() => setIsEditing(!isEditing)}>
-            <Icon
-              source={isEditing ? 'close' : 'pencil'}
-              size={24}
-              color={COLORS.primary}
-            />
-          </TouchableOpacity>
+          {isProfileComplete && (
+            <TouchableOpacity onPress={() => setIsEditing(!isEditing)}>
+              <Icon
+                source={isEditing ? 'close' : 'pencil'}
+                size={24}
+                color={COLORS.primary}
+              />
+            </TouchableOpacity>
+          )}
         </View>
 
         <Card style={styles.card}>
@@ -177,13 +198,13 @@ export const ProfileScreen: React.FC = () => {
               style={styles.input}
             />
 
-            {isEditing && (
+            {isEditing ? (
               <>
                 <Divider style={styles.divider} />
 
                 <Text style={styles.sectionTitle}>Fitness Profile</Text>
 
-                <Text style={styles.label}>Skill Level</Text>
+                <Text style={styles.label}>Skill Level *</Text>
                 <RadioButton.Group
                   onValueChange={setSkillLevel}
                   value={skillLevel}
@@ -198,7 +219,7 @@ export const ProfileScreen: React.FC = () => {
                   ))}
                 </RadioButton.Group>
 
-                <Text style={styles.label}>Gender</Text>
+                <Text style={styles.label}>Gender *</Text>
                 <RadioButton.Group onValueChange={setGender} value={gender}>
                   {GENDERS.map(g => (
                     <View key={g} style={styles.radioRow}>
@@ -219,7 +240,7 @@ export const ProfileScreen: React.FC = () => {
                   style={styles.input}
                 />
 
-                <Text style={styles.label}>Training Goals</Text>
+                <Text style={styles.label}>Training Goals *</Text>
                 <View style={styles.chipContainer}>
                   {GOAL_OPTIONS.map(goal => (
                     <Chip
@@ -249,11 +270,10 @@ export const ProfileScreen: React.FC = () => {
                   ))}
                 </View>
               </>
-            )}
-
-            {!isEditing && (
+            ) : (
               <>
                 <Divider style={styles.divider} />
+                <Text style={styles.sectionTitle}>Fitness Profile</Text>
                 <View style={styles.infoRow}>
                   <Text style={styles.infoLabel}>Skill Level:</Text>
                   <Text style={styles.infoValue}>
@@ -266,26 +286,26 @@ export const ProfileScreen: React.FC = () => {
                     {gender ? gender.charAt(0).toUpperCase() + gender.slice(1) : 'Not set'}
                   </Text>
                 </View>
-                {sport && (
+                {sport ? (
                   <View style={styles.infoRow}>
                     <Text style={styles.infoLabel}>Sport:</Text>
                     <Text style={styles.infoValue}>{sport}</Text>
                   </View>
-                )}
-                {goals.length > 0 && (
+                ) : null}
+                {goals.length > 0 ? (
                   <View style={styles.infoRow}>
                     <Text style={styles.infoLabel}>Goals:</Text>
                     <Text style={styles.infoValue}>
                       {goals.map(g => g.replace('_', ' ')).join(', ')}
                     </Text>
                   </View>
-                )}
-                {tags.length > 0 && (
+                ) : null}
+                {tags.length > 0 ? (
                   <View style={styles.infoRow}>
                     <Text style={styles.infoLabel}>Styles:</Text>
                     <Text style={styles.infoValue}>{tags.join(', ')}</Text>
                   </View>
-                )}
+                ) : null}
               </>
             )}
           </Card.Content>
@@ -383,6 +403,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
   },
   infoLabel: {
     fontSize: 14,

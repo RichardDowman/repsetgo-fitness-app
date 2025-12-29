@@ -37,14 +37,15 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
   }, [visible]);
 
   useEffect(() => {
-    if (visible) {
+    if (visible && tab !== 'blank') {
       loadData();
     }
-  }, [visible, tab, filterMode]);
+  }, [tab, filterMode, visible]);
 
   const loadUserProfile = async () => {
     try {
       const profile = await apiService.getUserProfile();
+      console.log('WorkoutSourceModal - Loaded profile:', profile);
       setUserProfile(profile);
     } catch (error) {
       console.error('Error loading profile:', error);
@@ -65,12 +66,16 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
     } else if (tab === 'repsetgo') {
       setLoading(true);
       try {
-        const data = filterMode === 'for-me'
-          ? await apiService.getRepSetGoWorkoutsForMe()
-          : await apiService.getRepSetGoWorkouts(false);
+        let data;
+        if (filterMode === 'for-me') {
+          data = await apiService.getRepSetGoWorkoutsForMe();
+        } else {
+          data = await apiService.getRepSetGoWorkouts();
+        }
         setRepsetgoWorkouts(data);
       } catch (error) {
         console.error('Error loading RepSetGo workouts:', error);
+        Alert.alert('Error', 'Failed to load workouts');
       } finally {
         setLoading(false);
       }
@@ -79,8 +84,20 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
 
   const handleFilterChange = (value: string) => {
     if (value === 'for-me') {
-      // Check if profile is complete
-      const isProfileComplete = userProfile?.skill_level && userProfile?.gender && userProfile?.goals?.length > 0;
+      // Check if profile is complete - FIXED: Better validation
+      const hasSkillLevel = !!userProfile?.skill_level;
+      const hasGender = !!userProfile?.gender;
+      const hasGoals = Array.isArray(userProfile?.goals) && userProfile.goals.length > 0;
+      
+      const isProfileComplete = hasSkillLevel && hasGender && hasGoals;
+      
+      console.log('Profile check:', {
+        hasSkillLevel,
+        hasGender,
+        hasGoals,
+        goals: userProfile?.goals,
+        isProfileComplete
+      });
       
       if (!isProfileComplete) {
         const message = 'Please complete your profile to get personalized workout recommendations';
@@ -119,315 +136,245 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
 
   const handleSelectTemplate = (template: any) => {
     onClose();
-    onSelectWorkout(template);
+    onSelectWorkout({ type: 'template', data: template });
   };
 
   const handleSelectRepSetGo = (workout: any) => {
     onClose();
-    onSelectWorkout(workout);
+    onSelectWorkout({ type: 'repsetgo', data: workout });
   };
 
   return (
     <Modal
       visible={visible}
       animationType="slide"
-      transparent={true}
+      transparent={false}
       onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>Start Workout</Text>
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Start Workout</Text>
+          <TouchableOpacity onPress={onClose}>
+            <Text style={styles.closeButton}>✕</Text>
+          </TouchableOpacity>
+        </View>
 
-          <View style={styles.tabContainer}>
-            <TouchableOpacity
-              style={[styles.tab, tab === 'blank' && styles.activeTab]}
-              onPress={() => setTab('blank')}
-            >
-              <Text style={[styles.tabText, tab === 'blank' && styles.activeTabText]}>
-                Blank
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.tab, tab === 'templates' && styles.activeTab]}
-              onPress={() => setTab('templates')}
-            >
-              <Text style={[styles.tabText, tab === 'templates' && styles.activeTabText]}>
-                My Templates
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.tab, tab === 'repsetgo' && styles.activeTab]}
-              onPress={() => setTab('repsetgo')}
-            >
-              <Text style={[styles.tabText, tab === 'repsetgo' && styles.activeTabText]}>
-                RepSetGo
-              </Text>
-            </TouchableOpacity>
-          </View>
+        <SegmentedButtons
+          value={tab}
+          onValueChange={(value) => setTab(value as 'blank' | 'templates' | 'repsetgo')}
+          buttons={[
+            { value: 'blank', label: 'Blank' },
+            { value: 'templates', label: 'Templates' },
+            { value: 'repsetgo', label: 'RepSetGo' },
+          ]}
+          style={styles.tabs}
+        />
 
-          <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-            {tab === 'blank' && (
-              <View>
-                <Text style={styles.description}>
-                  Start with a blank workout and add exercises as you go.
+        <ScrollView style={styles.content}>
+          {tab === 'blank' && (
+            <Card style={styles.card}>
+              <Card.Content>
+                <Text variant="titleLarge" style={styles.cardTitle}>
+                  Start Blank Workout
+                </Text>
+                <Text variant="bodyMedium" style={styles.cardDescription}>
+                  Create a custom workout from scratch.
                 </Text>
                 <Button
                   mode="contained"
                   onPress={handleSelectBlank}
                   style={styles.startButton}
-                  buttonColor={COLORS.primary}
-                  textColor="white"
                 >
                   Start Blank Workout
                 </Button>
-              </View>
-            )}
+              </Card.Content>
+            </Card>
+          )}
 
-            {tab === 'templates' && (
-              <View>
-                {loading ? (
-                  <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 20 }} />
-                ) : templates.length === 0 ? (
-                  <Text style={styles.emptyText}>
-                    No templates saved yet. Complete a workout and save it as a template!
-                  </Text>
-                ) : (
-                  templates.map((template) => (
-                    <TouchableOpacity
-                      key={template.id}
-                      onPress={() => handleSelectTemplate(template)}
-                    >
-                      <Card style={styles.workoutCard}>
-                        <Card.Content>
-                          <Text style={styles.workoutName}>{template.name}</Text>
-                          <Text style={styles.workoutMeta}>
-                            {template.exercises?.length || 0} exercises
-                          </Text>
-                        </Card.Content>
-                      </Card>
-                    </TouchableOpacity>
-                  ))
-                )}
-              </View>
-            )}
+          {tab === 'templates' && (
+            <>
+              {loading ? (
+                <ActivityIndicator size="large" style={styles.loader} />
+              ) : templates.length === 0 ? (
+                <Card style={styles.card}>
+                  <Card.Content>
+                    <Text style={styles.emptyText}>No templates found</Text>
+                    <Text style={styles.emptySubtext}>
+                      Create a workout template from your workout history.
+                    </Text>
+                  </Card.Content>
+                </Card>
+              ) : (
+                templates.map((template) => (
+                  <Card key={template.id} style={styles.card}>
+                    <Card.Content>
+                      <Text variant="titleMedium" style={styles.workoutName}>
+                        {template.name}
+                      </Text>
+                      {template.description && (
+                        <Text variant="bodySmall" style={styles.description}>
+                          {template.description}
+                        </Text>
+                      )}
+                      <Button
+                        mode="outlined"
+                        onPress={() => handleSelectTemplate(template)}
+                        style={styles.selectButton}
+                      >
+                        Use Template
+                      </Button>
+                    </Card.Content>
+                  </Card>
+                ))
+              )}
+            </>
+          )}
 
-            {tab === 'repsetgo' && (
-              <View>
-                <View style={styles.filterContainer}>
-                  <SegmentedButtons
-                    value={filterMode}
-                    onValueChange={handleFilterChange}
-                    buttons={[
-                      {
-                        value: 'all',
-                        label: 'All Workouts',
-                        style: {
-                          backgroundColor: filterMode === 'all' ? COLORS.primary : 'transparent',
-                        },
-                        labelStyle: {
-                          color: filterMode === 'all' ? 'white' : COLORS.primary,
-                        },
-                      },
-                      {
-                        value: 'for-me',
-                        label: 'For Me',
-                        style: {
-                          backgroundColor: filterMode === 'for-me' ? COLORS.primary : 'transparent',
-                        },
-                        labelStyle: {
-                          color: filterMode === 'for-me' ? 'white' : COLORS.primary,
-                        },
-                      },
-                    ]}
-                    style={styles.segmentedButtons}
-                  />
-                </View>
+          {tab === 'repsetgo' && (
+            <>
+              <SegmentedButtons
+                value={filterMode}
+                onValueChange={handleFilterChange}
+                buttons={[
+                  { value: 'all', label: 'All Workouts' },
+                  { value: 'for-me', label: 'For Me' },
+                ]}
+                style={styles.filterButtons}
+              />
 
-                {loading ? (
-                  <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 20 }} />
-                ) : repsetgoWorkouts.length === 0 ? (
-                  <Text style={styles.emptyText}>
-                    {filterMode === 'for-me'
-                      ? 'No workouts match your profile. Try "All Workouts" or complete your profile.'
-                      : 'No RepSetGo workouts available'}
-                  </Text>
-                ) : (
-                  repsetgoWorkouts.map((workout) => (
-                    <TouchableOpacity
-                      key={workout.id}
-                      onPress={() => handleSelectRepSetGo(workout)}
-                    >
-                      <Card style={styles.workoutCard}>
-                        <Card.Content>
-                          <View style={styles.workoutHeader}>
-                            <Text style={styles.workoutName}>{workout.name}</Text>
-                            <Chip
-                              style={[
-                                styles.difficultyChip,
-                                { backgroundColor: getDifficultyColor(workout.difficulty) },
-                              ]}
-                              textStyle={{ color: 'white', fontSize: 11 }}
-                            >
-                              {workout.difficulty}
-                            </Chip>
-                          </View>
-                          <Text style={styles.workoutDescription}>{workout.description}</Text>
-                          <View style={styles.workoutTags}>
-                            {workout.target_goals?.map((goal: string, idx: number) => (
-                              <Chip key={idx} style={styles.tagChip} textStyle={{ fontSize: 11 }}>
-                                {goal}
-                              </Chip>
-                            ))}
-                          </View>
-                          <Text style={styles.workoutMeta}>
-                            {workout.exercises?.length || 0} exercises{workout.estimated_duration ? ` • ${workout.estimated_duration} min` : ''}
-                          </Text>
-                        </Card.Content>
-                      </Card>
-                    </TouchableOpacity>
-                  ))
-                )}
-              </View>
-            )}
-          </ScrollView>
-
-          <Button
-            mode="outlined"
-            onPress={onClose}
-            style={styles.cancelButton}
-            textColor={COLORS.primary}
-          >
-            Cancel
-          </Button>
-        </View>
+              {loading ? (
+                <ActivityIndicator size="large" style={styles.loader} />
+              ) : repsetgoWorkouts.length === 0 ? (
+                <Card style={styles.card}>
+                  <Card.Content>
+                    <Text style={styles.emptyText}>No workouts found</Text>
+                  </Card.Content>
+                </Card>
+              ) : (
+                repsetgoWorkouts.map((workout) => (
+                  <Card key={workout.id} style={styles.card}>
+                    <Card.Content>
+                      <Text variant="titleMedium" style={styles.workoutName}>
+                        {workout.name}
+                      </Text>
+                      {workout.description && (
+                        <Text variant="bodySmall" style={styles.description}>
+                          {workout.description}
+                        </Text>
+                      )}
+                      <View style={styles.tagContainer}>
+                        {workout.difficulty && (
+                          <Chip style={styles.tag} textStyle={{ fontSize: 11 }}>
+                            {workout.difficulty.toUpperCase()}
+                          </Chip>
+                        )}
+                        {workout.estimated_duration && (
+                          <Chip style={styles.tag} textStyle={{ fontSize: 11 }}>
+                            {workout.estimated_duration} min
+                          </Chip>
+                        )}
+                      </View>
+                      <Button
+                        mode="outlined"
+                        onPress={() => handleSelectRepSetGo(workout)}
+                        style={styles.selectButton}
+                      >
+                        Start Workout
+                      </Button>
+                    </Card.Content>
+                  </Card>
+                ))
+              )}
+            </>
+          )}
+        </ScrollView>
       </View>
     </Modal>
   );
 };
 
-const getDifficultyColor = (difficulty: string) => {
-  switch (difficulty?.toLowerCase()) {
-    case 'beginner':
-      return '#10b981';
-    case 'intermediate':
-      return '#f59e0b';
-    case 'advanced':
-      return '#ef4444';
-    default:
-      return COLORS.primary;
-  }
-};
-
 const styles = StyleSheet.create({
-  modalOverlay: {
+  container: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: 'white',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    maxHeight: '85%',
-  },
-  modalTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: COLORS.primary,
-    textAlign: 'center',
-    marginBottom: 16,
-  },
-  tabContainer: {
-    flexDirection: 'row',
-    marginBottom: 16,
-    borderRadius: 8,
     backgroundColor: COLORS.background,
-    padding: 4,
   },
-  tab: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: 6,
-  },
-  activeTab: {
-    backgroundColor: 'white',
-    elevation: 2,
-  },
-  tabText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: COLORS.textLight,
-  },
-  activeTabText: {
-    color: COLORS.primary,
-    fontWeight: '600',
-  },
-  content: {
-    maxHeight: 400,
-  },
-  description: {
-    fontSize: 14,
-    color: COLORS.textLight,
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  startButton: {
-    marginVertical: 10,
-  },
-  filterContainer: {
-    marginBottom: 16,
-  },
-  segmentedButtons: {
-    borderRadius: 8,
-  },
-  emptyText: {
-    textAlign: 'center',
-    color: COLORS.textLight,
-    fontSize: 14,
-    marginTop: 20,
-    paddingHorizontal: 20,
-  },
-  workoutCard: {
-    marginBottom: 12,
-    elevation: 2,
-  },
-  workoutHeader: {
+  header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    padding: 16,
+    paddingTop: 48,
+    backgroundColor: COLORS.primary,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: 'white',
+  },
+  closeButton: {
+    fontSize: 28,
+    color: 'white',
+    fontWeight: '300',
+  },
+  tabs: {
+    marginHorizontal: 16,
+    marginVertical: 12,
+  },
+  filterButtons: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+  },
+  content: {
+    flex: 1,
+    padding: 16,
+  },
+  card: {
+    marginBottom: 12,
+    elevation: 2,
+  },
+  cardTitle: {
     marginBottom: 8,
+    color: COLORS.primary,
+  },
+  cardDescription: {
+    marginBottom: 16,
+    color: COLORS.textLight,
   },
   workoutName: {
-    fontSize: 16,
-    fontWeight: '600',
+    marginBottom: 4,
     color: COLORS.text,
-    flex: 1,
   },
-  difficultyChip: {
-    marginLeft: 8,
-  },
-  workoutDescription: {
-    fontSize: 13,
+  description: {
+    marginBottom: 8,
     color: COLORS.textLight,
-    marginBottom: 8,
   },
-  workoutTags: {
+  tagContainer: {
     flexDirection: 'row',
+    gap: 8,
+    marginVertical: 8,
     flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 8,
   },
-  tagChip: {
+  tag: {
     height: 24,
   },
-  workoutMeta: {
-    fontSize: 12,
-    color: COLORS.textLight,
+  startButton: {
+    marginTop: 8,
   },
-  cancelButton: {
-    marginTop: 16,
-    borderColor: COLORS.primary,
+  selectButton: {
+    marginTop: 8,
+  },
+  loader: {
+    marginTop: 32,
+  },
+  emptyText: {
+    textAlign: 'center',
+    fontSize: 16,
+    color: COLORS.textLight,
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    textAlign: 'center',
+    fontSize: 14,
+    color: COLORS.textLight,
   },
 });
