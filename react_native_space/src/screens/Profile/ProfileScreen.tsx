@@ -250,7 +250,7 @@ export const ProfileScreen: React.FC = () => {
                       style={styles.chip}
                       selectedColor={COLORS.primary}
                     >
-                      {goal.replace('_', ' ').toUpperCase()}
+                      {(goal || '').replace('_', ' ').toUpperCase()}
                     </Chip>
                   ))}
                 </View>
@@ -296,7 +296,7 @@ export const ProfileScreen: React.FC = () => {
                   <View style={styles.infoRow}>
                     <Text style={styles.infoLabel}>Goals:</Text>
                     <Text style={styles.infoValue}>
-                      {goals.map(g => g.replace('_', ' ')).join(', ')}
+                      {goals.map(g => (g || '').replace('_', ' ')).join(', ')}
                     </Text>
                   </View>
                 ) : null}

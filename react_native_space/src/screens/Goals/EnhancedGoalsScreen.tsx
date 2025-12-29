@@ -537,7 +537,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
               <Card.Content>
                 <View style={styles.streakHeader}>
                   <Text style={styles.streakType}>
-                    {streak.streak_type.replace('_', ' ').toUpperCase()}
+                    {(streak.streak_type || 'workout').replace('_', ' ').toUpperCase()}
                     {streak.exercise_name && `: ${streak.exercise_name}`}
                   </Text>
                   {isActive && (

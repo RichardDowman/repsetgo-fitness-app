@@ -15,6 +15,18 @@ const TIER_COLORS = {
 };
 
 export const BadgeIcon: React.FC<BadgeIconProps> = ({ icon, size = 64 }) => {
+  // Safety check for undefined icon
+  if (!icon || typeof icon !== 'string') {
+    return (
+      <View>
+        <Svg width={size} height={size} viewBox="0 0 64 64">
+          <Circle cx="32" cy="32" r="30" fill={TIER_COLORS.bronze} opacity="0.2" />
+          <Circle cx="32" cy="32" r="20" fill={TIER_COLORS.bronze} />
+        </Svg>
+      </View>
+    );
+  }
+
   const [iconName, tier] = icon.split('-');
   const color = TIER_COLORS[tier as keyof typeof TIER_COLORS] || TIER_COLORS.bronze;
 
