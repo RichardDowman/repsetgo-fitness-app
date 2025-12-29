@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, Param, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetUser } from '../auth/decorators/get-user.decorator';
@@ -29,5 +29,14 @@ export class PersonalRecordsController {
     @Query('exerciseName') exerciseName: string,
   ) {
     return this.personalRecordsService.getExerciseHistory(userId, exerciseName);
+  }
+
+  @Get('exercise/:exerciseName')
+  @ApiOperation({ summary: 'Get exercise progression history (by path param)' })
+  async getExerciseHistoryByName(
+    @GetUser('userId') userId: string,
+    @Param('exerciseName') exerciseName: string,
+  ) {
+    return this.personalRecordsService.getExerciseHistory(userId, decodeURIComponent(exerciseName));
   }
 }

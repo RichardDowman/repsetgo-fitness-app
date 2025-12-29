@@ -111,7 +111,7 @@ export class NutritionController {
     return this.nutritionService.getAiMealSuggestions(
       req.user.userId,
       dto.mealType,
-      dto.dietaryPreferences,
+      dto.dietaryPreferences || [],
     );
   }
 

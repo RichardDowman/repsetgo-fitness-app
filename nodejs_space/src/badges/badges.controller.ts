@@ -11,9 +11,15 @@ import { BadgesService } from './badges.service';
 export class BadgesController {
   constructor(private badgesService: BadgesService) {}
 
-  @Get('all')
+  @Get()
   @ApiOperation({ summary: 'Get all available badges' })
   async getAllBadges() {
+    return this.badgesService.getAllBadges();
+  }
+
+  @Get('all')
+  @ApiOperation({ summary: 'Get all available badges (alias)' })
+  async getAllBadgesAlias() {
     return this.badgesService.getAllBadges();
   }
 

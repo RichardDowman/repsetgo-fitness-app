@@ -39,16 +39,13 @@ export default function SetGoalsScreen({ navigation }: any) {
   const [tdeePresets, setTdeePresets] = useState<any>(null);
 
   useEffect(() => {
-    loadExistingGoals();
-  }, []);
-
-  useEffect(() => {
-    // Auto-populate from TDEE calculator if data is provided
+    // Check if TDEE data is provided first
     if (tdeeData) {
-      console.log('TDEE data received:', tdeeData);
+      console.log('TDEE data received - skipping goal load:', tdeeData);
+      setLoading(false);
       
       // Store all TDEE presets
-      setTdeePresets({
+      const presets = {
         cutting: {
           calories: tdeeData.cutting,
           protein: tdeeData.protein,
@@ -67,9 +64,10 @@ export default function SetGoalsScreen({ navigation }: any) {
           carbs: Math.round((tdeeData.bulking * 0.45) / 4),
           fats: Math.round((tdeeData.bulking * 0.25) / 9),
         },
-      });
+      };
+      setTdeePresets(presets);
       
-      // Auto-populate with maintenance values
+      // IMMEDIATELY populate with maintenance values
       setDailyCalories(tdeeData.maintenance.toString());
       setDailyProtein(tdeeData.protein.toString());
       setDailyCarbs(tdeeData.carbs.toString());
@@ -82,6 +80,9 @@ export default function SetGoalsScreen({ navigation }: any) {
       } else {
         setShowToast(true);
       }
+    } else {
+      // Only load existing goals if no TDEE data provided
+      loadExistingGoals();
     }
   }, [tdeeData]);
 
