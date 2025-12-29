@@ -62,34 +62,57 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
   // Load template or RepSetGo workout
   useEffect(() => {
+    console.log('[NewWorkoutScreen] useEffect triggered');
+    console.log('[NewWorkoutScreen] template:', JSON.stringify(template, null, 2));
+    console.log('[NewWorkoutScreen] repsetgoWorkout:', JSON.stringify(repsetgoWorkout, null, 2));
+    
     if (template) {
-      console.log('Loading template:', template);
+      console.log('[NewWorkoutScreen] Loading template:', template.name);
+      console.log('[NewWorkoutScreen] Template exercises:', template.exercises);
       setWorkoutName(template.name || '');
       setDuration(template.duration_min?.toString() || '');
       
+      if (!template.exercises || template.exercises.length === 0) {
+        console.error('[NewWorkoutScreen] Template has no exercises!');
+        setExercises([]);
+        return;
+      }
+      
       // FIXED: Handle both formats - template from backend might have 'sets' as a number or array
-      const templateExercises = (template.exercises || []).map((ex: any) => {
+      const templateExercises = (template.exercises || []).map((ex: any, idx: number) => {
+        console.log(`[NewWorkoutScreen] Processing template exercise ${idx}:`, ex);
         const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
         return {
           name: ex.exerciseName || ex.name,
           sets: Array(numSets).fill(null).map(() => ({ weight: '', reps: '', notes: '' })),
         };
       });
-      console.log('Loaded template exercises:', templateExercises);
+      console.log('[NewWorkoutScreen] Loaded template exercises:', templateExercises);
       setExercises(templateExercises);
     } else if (repsetgoWorkout) {
-      console.log('Loading RepSetGo workout:', repsetgoWorkout);
+      console.log('[NewWorkoutScreen] Loading RepSetGo workout:', repsetgoWorkout.name);
+      console.log('[NewWorkoutScreen] RepSetGo exercises:', repsetgoWorkout.exercises);
       setWorkoutName(repsetgoWorkout.name || '');
       setDuration(repsetgoWorkout.duration_min?.toString() || '');
-      const workoutExercises = (repsetgoWorkout.exercises || []).map((ex: any) => {
+      
+      if (!repsetgoWorkout.exercises || repsetgoWorkout.exercises.length === 0) {
+        console.error('[NewWorkoutScreen] RepSetGo workout has no exercises!');
+        setExercises([]);
+        return;
+      }
+      
+      const workoutExercises = (repsetgoWorkout.exercises || []).map((ex: any, idx: number) => {
+        console.log(`[NewWorkoutScreen] Processing RepSetGo exercise ${idx}:`, ex);
         const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
         return {
           name: ex.exerciseName || ex.name,
           sets: Array(numSets).fill(null).map(() => ({ weight: '', reps: '', notes: '' })),
         };
       });
-      console.log('Loaded RepSetGo exercises:', workoutExercises);
+      console.log('[NewWorkoutScreen] Loaded RepSetGo exercises:', workoutExercises);
       setExercises(workoutExercises);
+    } else {
+      console.log('[NewWorkoutScreen] No template or RepSetGo workout provided - blank workout');
     }
   }, [template, repsetgoWorkout]);
 

@@ -77,7 +77,7 @@ export default function AddMealScreen({ navigation, route }: any) {
 
     try {
       setSearching(true);
-      const results = await apiService.searchFoods(searchQuery, 20);
+      const results = await apiService.searchFoods(searchQuery);
       setSearchResults(results);
     } catch (error) {
       Alert.alert('Error', 'Failed to search foods');

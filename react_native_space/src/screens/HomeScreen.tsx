@@ -117,40 +117,45 @@ export const HomeScreen: React.FC = () => {
   const handleWorkoutStart = (workoutSelection: any) => {
     setSourceModalVisible(false);
     
-    console.log('HomeScreen handleWorkoutStart received:', workoutSelection);
+    console.log('[HomeScreen] handleWorkoutStart received:', JSON.stringify(workoutSelection, null, 2));
     
     // Handle null/undefined (blank workout)
     if (!workoutSelection) {
-      console.log('Navigating to blank workout');
+      console.log('[HomeScreen] Navigating to blank workout');
       navigation.navigate('NewWorkout', {});
       return;
     }
     
     // Handle structured format from WorkoutSourceModal
     if (workoutSelection.type && workoutSelection.data) {
-      console.log(`Navigating with structured format: type=${workoutSelection.type}`);
+      console.log(`[HomeScreen] Structured format detected: type=${workoutSelection.type}`);
+      console.log('[HomeScreen] Data keys:', Object.keys(workoutSelection.data));
+      
       if (workoutSelection.type === 'repsetgo') {
+        console.log('[HomeScreen] Navigating with RepSetGo workout');
+        console.log('[HomeScreen] Navigation params:', JSON.stringify({ repsetgoWorkout: workoutSelection.data }, null, 2));
         navigation.navigate('NewWorkout', { repsetgoWorkout: workoutSelection.data });
       } else if (workoutSelection.type === 'template') {
+        console.log('[HomeScreen] Navigating with template');
+        console.log('[HomeScreen] Navigation params:', JSON.stringify({ template: workoutSelection.data }, null, 2));
         navigation.navigate('NewWorkout', { template: workoutSelection.data });
       } else {
+        console.log('[HomeScreen] Unknown type, navigating to blank workout');
         navigation.navigate('NewWorkout', {});
       }
       return;
     }
     
     // Handle direct workout object (backwards compatibility)
+    console.log('[HomeScreen] Checking for direct workout object');
     if (workoutSelection.exercises && workoutSelection.difficulty) {
-      console.log('Navigating with RepSetGo workout (direct)');
-      // RepSetGo workout
+      console.log('[HomeScreen] RepSetGo workout detected (direct)');
       navigation.navigate('NewWorkout', { repsetgoWorkout: workoutSelection });
     } else if (workoutSelection.exercises) {
-      console.log('Navigating with template (direct)');
-      // Template workout
+      console.log('[HomeScreen] Template detected (direct)');
       navigation.navigate('NewWorkout', { template: workoutSelection });
     } else {
-      console.log('Navigating to blank workout (fallback)');
-      // Blank workout
+      console.log('[HomeScreen] No valid workout data, navigating to blank workout (fallback)');
       navigation.navigate('NewWorkout', {});
     }
   };
@@ -483,14 +488,15 @@ const styles = StyleSheet.create({
   actionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: -6,
   },
   actionCard: {
     width: CARD_WIDTH,
     height: 130,
     borderRadius: 16,
     elevation: 4,
+    margin: 6,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,

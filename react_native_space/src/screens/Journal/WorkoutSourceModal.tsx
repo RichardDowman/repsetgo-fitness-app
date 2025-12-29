@@ -135,13 +135,19 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
   };
 
   const handleSelectTemplate = (template: any) => {
+    console.log('[WorkoutSourceModal] Template selected:', JSON.stringify(template, null, 2));
     onClose();
-    onSelectWorkout({ type: 'template', data: template });
+    const payload = { type: 'template', data: template };
+    console.log('[WorkoutSourceModal] Calling onSelectWorkout with:', JSON.stringify(payload, null, 2));
+    onSelectWorkout(payload);
   };
 
   const handleSelectRepSetGo = (workout: any) => {
+    console.log('[WorkoutSourceModal] RepSetGo selected:', JSON.stringify(workout, null, 2));
     onClose();
-    onSelectWorkout({ type: 'repsetgo', data: workout });
+    const payload = { type: 'repsetgo', data: workout };
+    console.log('[WorkoutSourceModal] Calling onSelectWorkout with:', JSON.stringify(payload, null, 2));
+    onSelectWorkout(payload);
   };
 
   return (
