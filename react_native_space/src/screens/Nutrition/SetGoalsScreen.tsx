@@ -34,6 +34,9 @@ export default function SetGoalsScreen({ navigation }: any) {
   const [dailyCarbs, setDailyCarbs] = useState('');
   const [dailyFats, setDailyFats] = useState('');
   const [showToast, setShowToast] = useState(false);
+  
+  // Store TDEE presets for easy switching
+  const [tdeePresets, setTdeePresets] = useState<any>(null);
 
   useEffect(() => {
     loadExistingGoals();
@@ -43,14 +46,39 @@ export default function SetGoalsScreen({ navigation }: any) {
     // Auto-populate from TDEE calculator if data is provided
     if (tdeeData) {
       console.log('TDEE data received:', tdeeData);
+      
+      // Store all TDEE presets
+      setTdeePresets({
+        cutting: {
+          calories: tdeeData.cutting,
+          protein: tdeeData.protein,
+          carbs: Math.round((tdeeData.cutting * 0.4) / 4),
+          fats: Math.round((tdeeData.cutting * 0.25) / 9),
+        },
+        maintain: {
+          calories: tdeeData.maintenance,
+          protein: tdeeData.protein,
+          carbs: tdeeData.carbs,
+          fats: tdeeData.fats,
+        },
+        bulking: {
+          calories: tdeeData.bulking,
+          protein: Math.round(tdeeData.protein * 1.1),
+          carbs: Math.round((tdeeData.bulking * 0.45) / 4),
+          fats: Math.round((tdeeData.bulking * 0.25) / 9),
+        },
+      });
+      
+      // Auto-populate with maintenance values
       setDailyCalories(tdeeData.maintenance.toString());
       setDailyProtein(tdeeData.protein.toString());
       setDailyCarbs(tdeeData.carbs.toString());
       setDailyFats(tdeeData.fats.toString());
+      setGoalType('maintain');
       
       // Show toast notification
       if (Platform.OS === 'android') {
-        ToastAndroid.show('TDEE values imported! Adjust for your goal (Cutting/Bulking).', ToastAndroid.LONG);
+        ToastAndroid.show('TDEE values imported! Switch between Cutting/Maintain/Bulking.', ToastAndroid.LONG);
       } else {
         setShowToast(true);
       }
@@ -78,23 +106,32 @@ export default function SetGoalsScreen({ navigation }: any) {
   const handlePreset = (type: string) => {
     setGoalType(type);
     
-    // Calculate from TDEE if user has set it
-    // For now, just provide example values
-    if (type === 'cutting') {
-      setDailyCalories('1800');
-      setDailyProtein('150');
-      setDailyCarbs('150');
-      setDailyFats('60');
-    } else if (type === 'bulking') {
-      setDailyCalories('2800');
-      setDailyProtein('180');
-      setDailyCarbs('350');
-      setDailyFats('80');
+    // Use TDEE presets if available, otherwise use default values
+    if (tdeePresets && tdeePresets[type]) {
+      const preset = tdeePresets[type];
+      setDailyCalories(preset.calories.toString());
+      setDailyProtein(preset.protein.toString());
+      setDailyCarbs(preset.carbs.toString());
+      setDailyFats(preset.fats.toString());
+      console.log(`Applied TDEE preset for ${type}:`, preset);
     } else {
-      setDailyCalories('2200');
-      setDailyProtein('165');
-      setDailyCarbs('240');
-      setDailyFats('70');
+      // Fallback to default example values
+      if (type === 'cutting') {
+        setDailyCalories('1800');
+        setDailyProtein('150');
+        setDailyCarbs('150');
+        setDailyFats('60');
+      } else if (type === 'bulking') {
+        setDailyCalories('2800');
+        setDailyProtein('180');
+        setDailyCarbs('350');
+        setDailyFats('80');
+      } else {
+        setDailyCalories('2200');
+        setDailyProtein('165');
+        setDailyCarbs('240');
+        setDailyFats('70');
+      }
     }
   };
 

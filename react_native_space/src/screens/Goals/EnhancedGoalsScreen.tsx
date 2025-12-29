@@ -312,47 +312,75 @@ export const EnhancedGoalsScreen: React.FC = () => {
     </View>
   );
 
-  const renderBadges = () => (
-    <View style={styles.tabContent}>
-      <Text style={styles.sectionTitle}>
-        Earned Badges ({myBadges.length})
-      </Text>
-      
-      {myBadges.length > 0 && (
+  const renderBadges = () => {
+    // Create a map of earned badge IDs for quick lookup
+    const earnedBadgeIds = new Set(myBadges.map(mb => mb.badge_id));
+    
+    return (
+      <View style={styles.tabContent}>
+        <Text style={styles.sectionTitle}>
+          Achievements ({myBadges.length}/{badges.length} Unlocked)
+        </Text>
+        
         <View style={styles.badgesGrid}>
-          {myBadges.map((userBadge) => (
-            <Card key={userBadge.id} style={styles.badgeCard}>
-              <Card.Content>
-                <BadgeIcon icon={userBadge.badge.icon} size={48} />
-                <Text style={styles.badgeName}>{userBadge.badge.name}</Text>
-                <Text style={styles.badgeDescription}>{userBadge.badge.description}</Text>
-                <Chip style={[styles.tierChip, { backgroundColor: getTierColor(userBadge.badge.tier) }]}>
-                  {userBadge.badge.tier}
-                </Chip>
-              </Card.Content>
-            </Card>
-          ))}
+          {badges.map((badge) => {
+            const isEarned = earnedBadgeIds.has(badge.id);
+            const userBadge = myBadges.find(mb => mb.badge_id === badge.id);
+            
+            return (
+              <Card 
+                key={badge.id} 
+                style={[
+                  styles.badgeCard, 
+                  !isEarned && styles.lockedBadge
+                ]}
+              >
+                <Card.Content style={styles.badgeCardContent}>
+                  <View style={!isEarned && styles.lockedIconContainer}>
+                    <BadgeIcon icon={badge.icon} size={56} />
+                    {!isEarned && (
+                      <View style={styles.lockOverlay}>
+                        <Icon source="lock" size={24} color="rgba(0,0,0,0.6)" />
+                      </View>
+                    )}
+                  </View>
+                  <Text 
+                    style={[
+                      styles.badgeName,
+                      !isEarned && styles.lockedText
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {badge.name}
+                  </Text>
+                  <Text 
+                    style={[
+                      styles.badgeDescription,
+                      !isEarned && styles.lockedText
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {badge.description}
+                  </Text>
+                  {isEarned && (
+                    <Chip 
+                      style={[
+                        styles.tierChip, 
+                        { backgroundColor: getTierColor(badge.tier) }
+                      ]}
+                      textStyle={{ color: '#fff', fontSize: 10 }}
+                    >
+                      {badge.tier.toUpperCase()}
+                    </Chip>
+                  )}
+                </Card.Content>
+              </Card>
+            );
+          })}
         </View>
-      )}
-
-      <Text style={[styles.sectionTitle, { marginTop: 24 }]}>
-        Available Badges
-      </Text>
-      <View style={styles.badgesGrid}>
-        {badges
-          .filter(b => !myBadges.some(mb => mb.badge_id === b.id))
-          .map((badge) => (
-            <Card key={badge.id} style={[styles.badgeCard, styles.lockedBadge]}>
-              <Card.Content>
-                <BadgeIcon icon={badge.icon} size={48} />
-                <Text style={styles.badgeName}>{badge.name}</Text>
-                <Text style={styles.badgeDescription}>{badge.description}</Text>
-              </Card.Content>
-            </Card>
-          ))}
       </View>
-    </View>
-  );
+    );
+  };
 
   const renderStreaks = () => (
     <View style={styles.tabContent}>
@@ -683,20 +711,43 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
+    justifyContent: 'space-between',
   },
   badgeCard: {
     width: '47%',
     elevation: 2,
+    marginBottom: 8,
+  },
+  badgeCardContent: {
+    alignItems: 'center',
+    paddingVertical: 16,
   },
   lockedBadge: {
-    opacity: 0.6,
+    opacity: 0.5,
+    backgroundColor: '#f5f5f5',
+  },
+  lockedIconContainer: {
+    position: 'relative',
+    opacity: 0.4,
+  },
+  lockOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lockedText: {
+    color: '#999',
   },
   badgeName: {
     fontSize: 14,
     fontWeight: '600',
-    color: COLORS.text,
-    marginTop: 8,
     textAlign: 'center',
+    marginTop: 8,
+    color: COLORS.text,
   },
   badgeDescription: {
     fontSize: 12,

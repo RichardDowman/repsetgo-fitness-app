@@ -5,8 +5,33 @@ import { PrismaService } from '../prisma/prisma.service';
 export class VideosService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll() {
+  async findAll(filters?: { tag?: string; skillLevel?: string; search?: string }) {
+    const where: any = {};
+
+    // Filter by tag (muscle group, equipment, etc.)
+    if (filters?.tag) {
+      where.tags = {
+        has: filters.tag.toLowerCase(),
+      };
+    }
+
+    // Filter by skill level
+    if (filters?.skillLevel) {
+      where.skill_levels = {
+        has: filters.skillLevel.toLowerCase(),
+      };
+    }
+
+    // Search in title and description
+    if (filters?.search) {
+      where.OR = [
+        { title: { contains: filters.search, mode: 'insensitive' } },
+        { description: { contains: filters.search, mode: 'insensitive' } },
+      ];
+    }
+
     const videos = await this.prisma.videos.findMany({
+      where,
       orderBy: { created_at: 'desc' },
     });
 
@@ -17,6 +42,8 @@ export class VideosService {
         description: video.description,
         video_url: video.video_url,
         thumbnail_url: video.thumbnail_url,
+        tags: video.tags,
+        skill_levels: video.skill_levels,
         created_at: video.created_at.toISOString(),
       })),
     };
