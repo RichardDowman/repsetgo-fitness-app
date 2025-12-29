@@ -349,12 +349,11 @@ class ApiService {
     await this.api.delete(`/nutrition/meals/${id}`);
   }
 
-  async getAiMealSuggestions(data: {
-    goalType: string;
-    dailyCalories: number;
-    preferences?: string[];
-  }): Promise<any> {
-    const response = await this.api.post('/nutrition/ai/meal-suggestions', data);
+  async getAiMealSuggestions(mealType: string, dietaryPreferences?: string[]): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/meal-suggestions', {
+      mealType,
+      dietaryPreferences: dietaryPreferences || [],
+    });
     return response.data;
   }
 

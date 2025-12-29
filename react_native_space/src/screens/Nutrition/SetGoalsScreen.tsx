@@ -19,6 +19,7 @@ import {
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute } from '@react-navigation/native';
+import Toast from 'react-native-toast-message';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 
@@ -217,12 +218,19 @@ export default function SetGoalsScreen({ navigation }: any) {
       const response = await apiService.setNutritionGoals(payload);
       console.log('API response:', response);
       
-      Alert.alert('Success', 'Nutrition goals saved successfully!', [
-        {
-          text: 'OK',
-          onPress: () => navigation.goBack(),
-        },
-      ]);
+      // Show success toast
+      Toast.show({
+        type: 'success',
+        text1: 'Goals Saved!',
+        text2: `${calories} cal · ${protein}g protein · ${carbs}g carbs · ${fats}g fats`,
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+      
+      // Navigate back immediately
+      setTimeout(() => {
+        navigation.goBack();
+      }, 500);
     } catch (error: any) {
       console.error('Error saving goals:', error);
       console.error('Error response:', error.response?.data);

@@ -81,6 +81,13 @@ export class NutritionController {
     return this.nutritionService.getDailySummary(req.user.userId, date);
   }
 
+  @Get('summary/daily')
+  @ApiOperation({ summary: 'Get daily nutrition summary (alias)' })
+  @ApiResponse({ status: 200, description: 'Returns daily nutrition summary with goals' })
+  async getDailySummaryAlias(@Request() req: any, @Query('date') date?: string) {
+    return this.nutritionService.getDailySummary(req.user.userId, date);
+  }
+
   @Get('foods/search')
   @ApiOperation({ summary: 'Search foods in database and OpenFoodFacts' })
   @ApiResponse({ status: 200, description: 'Returns list of foods matching search' })

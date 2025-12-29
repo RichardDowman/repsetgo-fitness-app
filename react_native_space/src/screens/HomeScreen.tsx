@@ -117,14 +117,18 @@ export const HomeScreen: React.FC = () => {
   const handleWorkoutStart = (workoutSelection: any) => {
     setSourceModalVisible(false);
     
+    console.log('HomeScreen handleWorkoutStart received:', workoutSelection);
+    
     // Handle null/undefined (blank workout)
     if (!workoutSelection) {
+      console.log('Navigating to blank workout');
       navigation.navigate('NewWorkout', {});
       return;
     }
     
     // Handle structured format from WorkoutSourceModal
     if (workoutSelection.type && workoutSelection.data) {
+      console.log(`Navigating with structured format: type=${workoutSelection.type}`);
       if (workoutSelection.type === 'repsetgo') {
         navigation.navigate('NewWorkout', { repsetgoWorkout: workoutSelection.data });
       } else if (workoutSelection.type === 'template') {
@@ -137,12 +141,15 @@ export const HomeScreen: React.FC = () => {
     
     // Handle direct workout object (backwards compatibility)
     if (workoutSelection.exercises && workoutSelection.difficulty) {
+      console.log('Navigating with RepSetGo workout (direct)');
       // RepSetGo workout
       navigation.navigate('NewWorkout', { repsetgoWorkout: workoutSelection });
     } else if (workoutSelection.exercises) {
+      console.log('Navigating with template (direct)');
       // Template workout
       navigation.navigate('NewWorkout', { template: workoutSelection });
     } else {
+      console.log('Navigating to blank workout (fallback)');
       // Blank workout
       navigation.navigate('NewWorkout', {});
     }
