@@ -155,6 +155,23 @@ const AIMealSuggestionsScreen: React.FC = () => {
       setRemaining(data.remaining);
     } catch (error: any) {
       const isTimeout = error.code === 'ECONNABORTED' || error.message?.includes('timeout');
+      const isGoalsNotSet = error.response?.status === 404 || error.response?.status === 400;
+      
+      if (isGoalsNotSet) {
+        Alert.alert(
+          'Nutrition Goals Required',
+          'Please set your nutrition goals first to get personalized meal suggestions.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { 
+              text: 'Set Goals', 
+              onPress: () => navigation.navigate('SetGoals')
+            }
+          ]
+        );
+        return;
+      }
+      
       const errorMessage = isTimeout 
         ? 'AI suggestions are taking longer than usual. Please try again.'
         : error.response?.data?.message || 'Failed to generate suggestions';
