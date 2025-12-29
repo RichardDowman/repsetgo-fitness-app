@@ -6,6 +6,7 @@ import {
   Platform,
   ScrollView,
   Alert,
+  Image,
 } from 'react-native';
 import { TextInput, Button, Text } from 'react-native-paper';
 import { useAuth } from '../../context/AuthContext';
@@ -52,9 +53,17 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
+          <View style={styles.logoContainer}>
+            <Image
+              source={require('../../../assets/logo-full.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+
           <View style={styles.header}>
             <Text style={styles.title}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Login to RepSetGo</Text>
+            <Text style={styles.subtitle}>Login to continue</Text>
           </View>
 
           <View style={styles.form}>
@@ -131,6 +140,15 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 500,
     alignSelf: 'center',
+  },
+  logoContainer: {
+    alignItems: 'center',
+    marginBottom: 40,
+    marginTop: 20,
+  },
+  logo: {
+    width: 300,
+    height: 80,
   },
   header: {
     marginBottom: 32,

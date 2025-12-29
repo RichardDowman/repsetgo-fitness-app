@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   Animated,
+  Image,
 } from 'react-native';
 import { Text, Card, ActivityIndicator, Chip, Icon } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -241,6 +242,14 @@ export const HomeScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        <View style={styles.logoHeader}>
+          <Image
+            source={require('../../assets/logo-full.png')}
+            style={styles.headerLogo}
+            resizeMode="contain"
+          />
+        </View>
+
         <View style={styles.header}>
           <Text style={styles.greeting}>
             {isNewUser ? 'Welcome to RepSetGo,' : 'Welcome back,'}
@@ -415,6 +424,15 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
+  },
+  logoHeader: {
+    alignItems: 'center',
+    paddingVertical: 16,
+    marginBottom: 8,
+  },
+  headerLogo: {
+    width: 250,
+    height: 60,
   },
   header: {
     alignItems: 'center',
