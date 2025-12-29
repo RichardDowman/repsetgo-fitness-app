@@ -176,37 +176,37 @@ export const HomeScreen: React.FC = () => {
     {
       title: 'Log Workout',
       icon: 'dumbbell',
-      color: COLORS.accent,
+      color: COLORS.accent, // RepSetGo Red
       onPress: () => setSourceModalVisible(true),
     },
     {
       title: 'Calculators',
       icon: 'calculator',
-      color: COLORS.primary,
+      color: COLORS.primary, // RepSetGo Blue
       onPress: () => navigation.navigate('Calculators'),
     },
     {
       title: 'Progress',
       icon: 'chart-line-variant',
-      color: '#10b981',
+      color: '#10b981', // Green (growth)
       onPress: () => navigation.navigate('Progress'),
     },
     {
       title: 'Programs',
       icon: 'calendar',
-      color: '#8b5cf6',
+      color: COLORS.darkNavy, // RepSetGo Dark Navy
       onPress: () => navigation.navigate('Programs'),
     },
     {
       title: 'Achievements',
       icon: 'trophy',
-      color: '#f59e0b',
+      color: '#FFD700', // Gold (trophy)
       onPress: () => navigation.navigate('Achievements'),
     },
     {
       title: 'PT Videos',
       icon: 'play-circle',
-      color: '#06b6d4',
+      color: '#E31837', // Lighter red variant
       onPress: () => navigation.navigate('Videos'),
     },
   ];
