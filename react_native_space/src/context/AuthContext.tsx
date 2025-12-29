@@ -52,7 +52,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = async (email: string, password: string) => {
     try {
-      const response: AuthResponse = await apiService.login(email, password);
+      const response: AuthResponse = await apiService.login({ email, password });
       await StorageService.saveToken(response.token);
       await StorageService.saveUser(response.user);
       setUser(response.user);
@@ -64,7 +64,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const register = async (email: string, password: string, name: string) => {
     try {
-      const response: AuthResponse = await apiService.register(email, password, name);
+      const response: AuthResponse = await apiService.register({ email, password, name });
       await StorageService.saveToken(response.token);
       await StorageService.saveUser(response.user);
       setUser(response.user);
