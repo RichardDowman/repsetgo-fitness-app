@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from 'axios';
-import { getToken } from './storage';
+import { StorageService } from './storage';
 import { API_BASE_URL } from '../constants/api';
 
 interface ProgressEntry {
@@ -23,7 +23,7 @@ class ApiService {
 
     this.api.interceptors.request.use(
       async (config) => {
-        const token = await getToken();
+        const token = await StorageService.getToken();
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
