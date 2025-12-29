@@ -73,50 +73,239 @@ export class GoalsService {
     });
   }
 
-  // Auto-update goal progress based on workout completion
+  // Auto-update goal progress based on workout completion, PRs, body measurements, etc.
   async updateGoalProgress(userId: string) {
     const activeGoals = await this.findAll(userId, 'active');
 
     for (const goal of activeGoals) {
       let newValue = goal.current_value;
 
-      if (goal.type === 'workout_frequency') {
-        // Count workouts in the current period
-        const startDate = goal.start_date;
-        const endDate = goal.end_date || new Date();
+      try {
+        switch (goal.type) {
+          case 'workout_frequency':
+            // Count workouts in the current period (weekly by default)
+            const weekAgo = new Date();
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            
+            const workoutCount = await this.prisma.workouts.count({
+              where: {
+                user_id: userId,
+                date: {
+                  gte: weekAgo,
+                },
+              },
+            });
+            
+            newValue = workoutCount;
+            break;
 
-        const workoutCount = await this.prisma.workouts.count({
-          where: {
-            user_id: userId,
-            date: {
-              gte: startDate,
-              lte: endDate,
+          case 'strength_pr':
+          case 'custom':
+            // Auto-detect exercise from goal title and find max weight
+            const exerciseName = this.extractExerciseName(goal.title);
+            if (exerciseName) {
+              // Check Personal Records first
+              const pr = await this.prisma.personal_records.findFirst({
+                where: {
+                  user_id: userId,
+                  exercise_name: {
+                    contains: exerciseName,
+                    mode: 'insensitive',
+                  },
+                },
+                orderBy: { value: 'desc' },
+              });
+
+              if (pr) {
+                newValue = pr.value;
+              } else {
+                // Fall back to checking workout exercises
+                const workouts = await this.prisma.workouts.findMany({
+                  where: {
+                    user_id: userId,
+                  },
+                  include: {
+                    exercises: {
+                      where: {
+                        exercise_name: {
+                          contains: exerciseName,
+                          mode: 'insensitive',
+                        },
+                      },
+                    },
+                  },
+                  orderBy: { date: 'desc' },
+                  take: 50,
+                });
+
+                // Find maximum weight across all sets
+                let maxWeight = 0;
+                for (const workout of workouts) {
+                  for (const exercise of workout.exercises) {
+                    const sets = exercise.sets as any[];
+                    if (Array.isArray(sets)) {
+                      for (const set of sets) {
+                        if (set.weight && parseFloat(set.weight) > maxWeight) {
+                          maxWeight = parseFloat(set.weight);
+                        }
+                      }
+                    }
+                  }
+                }
+                
+                if (maxWeight > 0) {
+                  newValue = maxWeight;
+                }
+              }
+            }
+            break;
+
+          case 'weight_target':
+            // Get latest body weight measurement
+            const latestWeight = await this.prisma.body_measurements.findFirst({
+              where: {
+                user_id: userId,
+                weight: { not: null },
+              },
+              orderBy: { date: 'desc' },
+            });
+
+            if (latestWeight && latestWeight.weight) {
+              // For weight loss goals, calculate difference from start
+              const startWeight = (goal.metadata as any)?.start_weight || latestWeight.weight;
+              
+              if (goal.title.toLowerCase().includes('lose')) {
+                // Weight lost = start weight - current weight
+                newValue = Math.max(0, startWeight - latestWeight.weight);
+              } else if (goal.title.toLowerCase().includes('gain')) {
+                // Weight gained = current weight - start weight
+                newValue = Math.max(0, latestWeight.weight - startWeight);
+              } else {
+                // Just use current weight
+                newValue = latestWeight.weight;
+              }
+            }
+            break;
+
+          case 'streak':
+            // Get current workout streak from user profile
+            const user = await this.prisma.users.findUnique({
+              where: { id: userId },
+              select: { current_streak: true },
+            });
+
+            if (user) {
+              newValue = user.current_streak;
+            }
+            break;
+
+          case 'distance_target':
+            // Sum distance from cardio workouts in the period
+            const startDate = goal.start_date;
+            const endDate = goal.end_date || new Date();
+
+            const cardioWorkouts = await this.prisma.workouts.findMany({
+              where: {
+                user_id: userId,
+                date: {
+                  gte: startDate,
+                  lte: endDate,
+                },
+              },
+              include: {
+                exercises: true,
+              },
+            });
+
+            let totalDistance = 0;
+            for (const workout of cardioWorkouts) {
+              for (const exercise of workout.exercises) {
+                // Check if exercise has distance data
+                const sets = exercise.sets as any[];
+                for (const set of sets) {
+                  if (set.distance) {
+                    totalDistance += set.distance;
+                  }
+                }
+              }
+            }
+
+            newValue = totalDistance;
+            break;
+
+          default:
+            this.logger.warn(`Unknown goal type: ${goal.type}`);
+        }
+
+        // Check if goal is completed
+        const isCompleted = newValue >= goal.target_value;
+        const newStatus = isCompleted ? 'completed' : 'active';
+
+        // Only update if value has changed
+        if (newValue !== goal.current_value || newStatus !== goal.status) {
+          await this.update(goal.id, userId, {
+            current_value: newValue,
+            status: newStatus,
+          });
+
+          this.logger.log(
+            `Updated goal "${goal.title}" for user ${userId}: ${goal.current_value} → ${newValue} (target: ${goal.target_value})`,
+          );
+        }
+
+        // Award badge if goal has associated badge and is completed
+        if (isCompleted && goal.badge_id && newStatus !== goal.status) {
+          await this.prisma.user_badges.create({
+            data: {
+              user_id: userId,
+              badge_id: goal.badge_id,
+              goal_id: goal.id,
             },
-          },
-        });
+          });
 
-        newValue = workoutCount;
-      }
-
-      // Check if goal is completed
-      const isCompleted = newValue >= goal.target_value;
-      const newStatus = isCompleted ? 'completed' : 'active';
-
-      await this.update(goal.id, userId, {
-        current_value: newValue,
-        status: newStatus,
-      });
-
-      // Award badge if goal has associated badge and is completed
-      if (isCompleted && goal.badge_id && newStatus !== goal.status) {
-        await this.prisma.user_badges.create({
-          data: {
-            user_id: userId,
-            badge_id: goal.badge_id,
-            goal_id: goal.id,
-          },
-        });
+          this.logger.log(`Awarded badge for completed goal: ${goal.title}`);
+        }
+      } catch (error) {
+        this.logger.error(
+          `Failed to update progress for goal ${goal.id}: ${error.message}`,
+        );
       }
     }
+  }
+
+  // Helper method to extract exercise name from goal title
+  private extractExerciseName(title: string): string | null {
+    const lowerTitle = title.toLowerCase();
+    
+    // Common exercises
+    const exercises = [
+      'bench press',
+      'squat',
+      'deadlift',
+      'overhead press',
+      'barbell row',
+      'pull up',
+      'chin up',
+      'dumbbell press',
+      'leg press',
+      'bicep curl',
+      'tricep extension',
+    ];
+
+    for (const exercise of exercises) {
+      if (lowerTitle.includes(exercise)) {
+        return exercise;
+      }
+    }
+
+    // Try to extract from pattern like "Lift 100kg on bench"
+    const match = lowerTitle.match(
+      /(?:lift|press|squat|deadlift|row|curl|on)\s+(\w+(?:\s+\w+)?)/,
+    );
+    if (match) {
+      return match[1];
+    }
+
+    return null;
   }
 }

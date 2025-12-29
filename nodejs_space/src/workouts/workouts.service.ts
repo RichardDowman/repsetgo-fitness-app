@@ -5,6 +5,7 @@ import { UpdateWorkoutDto } from './dto/update-workout.dto';
 import { PersonalRecordsService } from '../personal-records/personal-records.service';
 import { AchievementsService } from '../achievements/achievements.service';
 import { BadgesService } from '../badges/badges.service';
+import { GoalsService } from '../goals/goals.service';
 
 @Injectable()
 export class WorkoutsService {
@@ -16,6 +17,8 @@ export class WorkoutsService {
     private achievementsService: AchievementsService,
     @Inject(forwardRef(() => BadgesService))
     private badgesService: BadgesService,
+    @Inject(forwardRef(() => GoalsService))
+    private goalsService: GoalsService,
   ) {}
 
   async create(userId: string, createWorkoutDto: CreateWorkoutDto) {
@@ -72,6 +75,9 @@ export class WorkoutsService {
 
     // Check and award badges (automated badge system)
     const newBadges = await this.badgesService.checkAndAwardBadges(userId);
+
+    // Update goal progress (SMART tracking)
+    await this.goalsService.updateGoalProgress(userId);
 
     const formattedWorkout = this.formatWorkout(workout);
     

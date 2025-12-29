@@ -1,14 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBodyMeasurementDto } from './dto/create-body-measurement.dto';
 import { UpdateBodyMeasurementDto } from './dto/update-body-measurement.dto';
+import { GoalsService } from '../goals/goals.service';
 
 @Injectable()
 export class BodyMeasurementsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @Inject(forwardRef(() => GoalsService))
+    private goalsService: GoalsService,
+  ) {}
 
   async create(userId: string, dto: CreateBodyMeasurementDto) {
-    return this.prisma.body_measurements.create({
+    const measurement = await this.prisma.body_measurements.create({
       data: {
         user_id: userId,
         date: new Date(dto.date),
@@ -29,6 +34,11 @@ export class BodyMeasurementsService {
         notes: dto.notes,
       },
     });
+
+    // Update weight-related goals
+    await this.goalsService.updateGoalProgress(userId);
+
+    return measurement;
   }
 
   async findAll(userId: string) {

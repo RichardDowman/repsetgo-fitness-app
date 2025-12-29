@@ -5,6 +5,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { PersonalRecordsModule } from '../personal-records/personal-records.module';
 import { AchievementsModule } from '../achievements/achievements.module';
 import { BadgesModule } from '../badges/badges.module';
+import { GoalsModule } from '../goals/goals.module';
 
 @Module({
   imports: [
@@ -12,8 +13,10 @@ import { BadgesModule } from '../badges/badges.module';
     forwardRef(() => PersonalRecordsModule),
     forwardRef(() => AchievementsModule),
     forwardRef(() => BadgesModule),
+    forwardRef(() => GoalsModule),
   ],
   controllers: [WorkoutsController],
   providers: [WorkoutsService],
+  exports: [WorkoutsService],
 })
 export class WorkoutsModule {}

@@ -144,16 +144,28 @@ const AIMealSuggestionsScreen: React.FC = () => {
         selectedPreferences // Always pass array, even if empty
       );
       
-      // Complete progress to 100%
-      setLoadingProgress(1);
-      setLoadingMessage('Complete! Loading your meals...');
+      // Animate completion: whizz from current progress to 100%
+      const currentProgress = loadingProgress;
+      const steps = 5;
+      const increment = (1 - currentProgress) / steps;
       
-      // Small delay to show completion
-      await new Promise(resolve => setTimeout(resolve, 500));
+      for (let i = 1; i <= steps; i++) {
+        setLoadingProgress(currentProgress + (increment * i));
+        setLoadingMessage(i === steps ? 'Complete! Loading your meals...' : 'Finalizing suggestions...');
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      
+      // Brief pause to show 100%
+      await new Promise(resolve => setTimeout(resolve, 300));
       
       setSuggestions(data.suggestions);
       setRemaining(data.remaining);
     } catch (error: any) {
+      console.error('[AIMealSuggestions] Error:', error);
+      
+      // Stop loading animation immediately
+      setLoading(false);
+      
       const isTimeout = error.code === 'ECONNABORTED' || error.message?.includes('timeout');
       const isGoalsNotSet = error.response?.status === 404 || error.response?.status === 400;
       
@@ -162,7 +174,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
           'Nutrition Goals Required',
           'Please set your nutrition goals first to get personalized meal suggestions.',
           [
-            { text: 'Cancel', style: 'cancel' },
+            { text: 'Cancel', style: 'cancel', onPress: () => navigation.goBack() },
             { 
               text: 'Set Goals', 
               onPress: () => navigation.navigate('SetGoals')
@@ -180,7 +192,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
         isTimeout ? 'Request Timeout' : 'Error',
         errorMessage,
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: 'Cancel', style: 'cancel', onPress: () => navigation.goBack() },
           { text: 'Retry', onPress: loadSuggestions }
         ]
       );
