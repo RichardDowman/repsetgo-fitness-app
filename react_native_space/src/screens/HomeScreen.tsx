@@ -277,10 +277,7 @@ export const HomeScreen: React.FC = () => {
 
         <Card style={styles.lastWorkoutCard}>
           <Card.Content style={styles.lastWorkoutContent}>
-            <View style={styles.lastWorkoutHeader}>
-              <Icon source="clock-outline" size={20} color={COLORS.primary} />
-              <Text style={styles.lastWorkoutLabel}>Last Workout</Text>
-            </View>
+            <Text style={styles.lastWorkoutLabel}>Last Workout</Text>
             <Text style={styles.lastWorkoutValue}>{getLastWorkoutDate()}</Text>
           </Card.Content>
         </Card>
@@ -478,17 +475,14 @@ const styles = StyleSheet.create({
   },
   lastWorkoutContent: {
     paddingVertical: 12,
-  },
-  lastWorkoutHeader: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
   },
   lastWorkoutLabel: {
     fontSize: 14,
     color: COLORS.textLight,
     fontWeight: '500',
+    textAlign: 'center',
+    marginBottom: 8,
   },
   lastWorkoutValue: {
     fontSize: 18,

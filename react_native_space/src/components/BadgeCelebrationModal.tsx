@@ -77,7 +77,7 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
       // Mark all as seen
       try {
         for (const badge of newBadges) {
-          await apiService.markBadgeAsSeen(badge.user_badge_id);
+          await apiService.markBadgeSeen(badge.user_badge_id);
         }
       } catch (error) {
         console.error('Failed to mark badges as seen:', error);
@@ -114,8 +114,7 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
               
               <View style={styles.badgeContainer}>
                 <BadgeIcon
-                  iconType={currentBadge.badge.icon_type}
-                  tier={currentBadge.badge.tier}
+                  icon={`${currentBadge.badge.icon_type}-${currentBadge.badge.tier}`}
                   size={120}
                 />
               </View>
