@@ -144,8 +144,8 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
           mode="outlined"
           onPress={() => adjustTime(-15)}
           disabled={isRunning}
-          textColor={COLORS.white}
           style={styles.adjustButton}
+          labelStyle={styles.adjustButtonLabel}
           compact
         >
           -15s
@@ -154,8 +154,8 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
           mode="outlined"
           onPress={() => adjustTime(15)}
           disabled={isRunning}
-          textColor={COLORS.white}
           style={styles.adjustButton}
+          labelStyle={styles.adjustButtonLabel}
           compact
         >
           +15s
@@ -232,6 +232,9 @@ const styles = StyleSheet.create({
   adjustButton: {
     flex: 1,
     borderColor: COLORS.white,
+  },
+  adjustButtonLabel: {
+    color: COLORS.white,
   },
   resetButton: {
     flex: 1,

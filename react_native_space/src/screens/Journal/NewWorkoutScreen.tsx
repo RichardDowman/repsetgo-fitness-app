@@ -37,6 +37,9 @@ interface Set {
 interface Exercise {
   name: string;
   sets: Set[];
+  exerciseType?: 'standard' | 'dropset' | 'superset';
+  dropsetCount?: number;
+  supersetPairWith?: string;
 }
 
 type Props = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'> & {

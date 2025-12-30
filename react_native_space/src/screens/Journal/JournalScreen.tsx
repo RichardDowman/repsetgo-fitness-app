@@ -69,13 +69,13 @@ export const JournalScreen: React.FC = () => {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    
-    const day = String(date.getDate());
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = String(date.getFullYear()).slice(-2);
     
     return {
-      dayName: days[date.getDay()],
-      dateNumber: day,
+      dayName: `${day}/${month}`,  // dd/mm format
+      dateNumber: year,             // yy format
     };
   };
 
