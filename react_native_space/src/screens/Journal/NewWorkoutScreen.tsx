@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Text, TextInput, Button, IconButton, Card, Chip } from 'react-native-paper';
+import { Text, TextInput, Button, IconButton, Card, Chip, Icon } from 'react-native-paper';
 import Toast from 'react-native-toast-message';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -538,27 +538,26 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                 </View>
               ))}
 
-              {/* Add Set and Rest Timer Row - Only show if not dropset */}
-              {exercise.exerciseType !== 'dropset' && (
-                <View style={styles.addSetRow}>
-                  <TouchableOpacity
-                    style={styles.addSetButton}
-                    onPress={() => addSet(exerciseIndex)}
-                  >
-                    <Text style={styles.addSetButtonText}>+ Set</Text>
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity
-                    style={styles.restTimerButton}
-                    onPress={() => {
-                      setRestTimerDuration(90);
-                      setRestTimerVisible(true);
-                    }}
-                  >
-                    <Text style={styles.restTimerButtonText}>⏱️ Rest</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+              {/* Add Set and Rest Timer Row */}
+              <View style={styles.addSetRow}>
+                <TouchableOpacity
+                  style={styles.addSetButton}
+                  onPress={() => addSet(exerciseIndex)}
+                >
+                  <Text style={styles.addSetButtonText}>+ Set</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  style={styles.restTimerButton}
+                  onPress={() => {
+                    setRestTimerDuration(90);
+                    setRestTimerVisible(true);
+                  }}
+                >
+                  <Icon source="timer-outline" size={16} color={COLORS.primary} />
+                  <Text style={styles.restTimerButtonText}>Rest</Text>
+                </TouchableOpacity>
+              </View>
             </Card>
           ))}
 
@@ -772,6 +771,7 @@ const styles = StyleSheet.create({
   },
   restTimerButton: {
     flex: 1,
+    flexDirection: 'row',
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -779,6 +779,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: COLORS.primary,
+    gap: 6,
   },
   restTimerButtonText: {
     fontSize: 14,
