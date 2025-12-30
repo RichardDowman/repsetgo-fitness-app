@@ -16,16 +16,14 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
 }) => {
   const [seconds, setSeconds] = useState(defaultSeconds);
   const [isRunning, setIsRunning] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const slideAnim = useRef(new Animated.Value(-100)).current;
+  const slideAnim = useRef(new Animated.Value(-140)).current;
 
   // Slide animation when visible changes
   useEffect(() => {
     if (visible) {
       setSeconds(defaultSeconds);
-      setIsRunning(true); // Auto-start timer
-      setIsExpanded(false);
+      setIsRunning(false); // Don't auto-start - let user control
       Animated.spring(slideAnim, {
         toValue: 0,
         useNativeDriver: false,
@@ -34,7 +32,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
       }).start();
     } else {
       Animated.timing(slideAnim, {
-        toValue: -100,
+        toValue: -140,
         duration: 200,
         useNativeDriver: false,
       }).start();
@@ -101,16 +99,11 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
         styles.container,
         {
           transform: [{ translateY: slideAnim }],
-          height: isExpanded ? 140 : 70,
         },
       ]}
     >
-      {/* Main Timer Bar */}
-      <TouchableOpacity
-        style={styles.mainBar}
-        onPress={() => setIsExpanded(!isExpanded)}
-        activeOpacity={0.9}
-      >
+      {/* Main Timer Display */}
+      <View style={styles.mainBar}>
         <View style={styles.mainContent}>
           <View style={styles.leftSection}>
             <Text style={styles.label}>Rest Timer</Text>
@@ -123,10 +116,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
                 icon="play"
                 size={28}
                 iconColor={COLORS.white}
-                onPress={(e) => {
-                  e.stopPropagation();
-                  setIsRunning(true);
-                }}
+                onPress={() => setIsRunning(true)}
                 style={styles.playButton}
               />
             ) : (
@@ -134,10 +124,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
                 icon="pause"
                 size={28}
                 iconColor={COLORS.white}
-                onPress={(e) => {
-                  e.stopPropagation();
-                  setIsRunning(false);
-                }}
+                onPress={() => setIsRunning(false)}
                 style={styles.pauseButton}
               />
             )}
@@ -145,49 +132,45 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               icon="close"
               size={24}
               iconColor={COLORS.white}
-              onPress={(e) => {
-                e.stopPropagation();
-                handleClose();
-              }}
+              onPress={handleClose}
             />
           </View>
         </View>
-      </TouchableOpacity>
+      </View>
 
-      {/* Expanded Controls */}
-      {isExpanded && (
-        <View style={styles.expandedContent}>
-          <View style={styles.adjustRow}>
-            <Button
-              mode="outlined"
-              onPress={() => adjustTime(-15)}
-              disabled={isRunning}
-              textColor={COLORS.white}
-              style={styles.adjustButton}
-            >
-              -15s
-            </Button>
-            <Button
-              mode="outlined"
-              onPress={() => adjustTime(15)}
-              disabled={isRunning}
-              textColor={COLORS.white}
-              style={styles.adjustButton}
-            >
-              +15s
-            </Button>
-            <Button
-              mode="contained"
-              onPress={handleReset}
-              buttonColor={COLORS.white}
-              textColor={COLORS.primary}
-              style={styles.resetButton}
-            >
-              Reset
-            </Button>
-          </View>
-        </View>
-      )}
+      {/* Always Show Controls */}
+      <View style={styles.controlsRow}>
+        <Button
+          mode="outlined"
+          onPress={() => adjustTime(-15)}
+          disabled={isRunning}
+          textColor={COLORS.white}
+          style={styles.adjustButton}
+          compact
+        >
+          -15s
+        </Button>
+        <Button
+          mode="outlined"
+          onPress={() => adjustTime(15)}
+          disabled={isRunning}
+          textColor={COLORS.white}
+          style={styles.adjustButton}
+          compact
+        >
+          +15s
+        </Button>
+        <Button
+          mode="contained"
+          onPress={handleReset}
+          buttonColor={COLORS.white}
+          textColor={COLORS.primary}
+          style={styles.resetButton}
+          compact
+        >
+          Reset
+        </Button>
+      </View>
     </Animated.View>
   );
 };
@@ -205,7 +188,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
-    overflow: 'hidden',
+    paddingBottom: 12,
   },
   mainBar: {
     height: 70,
@@ -241,14 +224,9 @@ const styles = StyleSheet.create({
   pauseButton: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
-  expandedContent: {
-    height: 70,
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    justifyContent: 'center',
-  },
-  adjustRow: {
+  controlsRow: {
     flexDirection: 'row',
+    paddingHorizontal: 16,
     gap: 8,
   },
   adjustButton: {

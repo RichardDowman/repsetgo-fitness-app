@@ -25,7 +25,7 @@ import { RestTimerBar } from '../../components/RestTimerBar';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
 
-type SetType = 'standard' | 'warmup' | 'dropset' | 'superset' | 'restpause' | 'cluster' | 'amrap';
+type SetType = 'standard' | 'superset' | 'dropset';
 
 interface Set {
   weight: string;
@@ -346,7 +346,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         <ScrollView 
           style={[
             styles.scrollView,
-            restTimerVisible && { paddingTop: 70 } // Push content down when timer is visible
+            restTimerVisible && { paddingTop: 130 } // Push content down when timer is visible (70 + 60 for controls)
           ]} 
           keyboardShouldPersistTaps="handled"
         >
@@ -468,8 +468,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                 {/* Set Type Selector */}
                 <View style={styles.setTypeContainer}>
                   <View style={styles.setTypeRow}>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.setTypeScroll}>
-                      {['standard', 'warmup', 'dropset', 'superset', 'restpause', 'cluster', 'amrap'].map((type) => (
+                    <View style={styles.setTypeChipsContainer}>
+                      {(['standard', 'superset', 'dropset'] as SetType[]).map((type) => (
                         <Chip
                           key={type}
                           mode={set.setType === type || (!set.setType && type === 'standard') ? 'flat' : 'outlined'}
@@ -480,29 +480,42 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                           compact
                         >
                           {type === 'standard' ? 'Standard' :
-                           type === 'warmup' ? 'Warm-up' :
                            type === 'dropset' ? 'Drop Set' :
-                           type === 'superset' ? 'Superset' :
-                           type === 'restpause' ? 'Rest-Pause' :
-                           type === 'cluster' ? 'Cluster' :
-                           'AMRAP'}
+                           'Superset'}
                         </Chip>
                       ))}
-                    </ScrollView>
-                    <Button
-                      mode="outlined"
-                      icon="timer"
-                      onPress={() => {
-                        setRestTimerDuration(90); // Default 90 seconds
-                        setRestTimerVisible(true);
-                      }}
-                      compact
-                      style={styles.timerButton}
-                      labelStyle={styles.timerButtonLabel}
-                    >
-                      Rest
-                    </Button>
+                    </View>
+                    {/* Only show rest timer for standard sets */}
+                    {(set.setType === 'standard' || !set.setType) && (
+                      <Button
+                        mode="outlined"
+                        icon="timer"
+                        onPress={() => {
+                          setRestTimerDuration(90); // Default 90 seconds
+                          setRestTimerVisible(true);
+                        }}
+                        compact
+                        style={styles.timerButton}
+                        labelStyle={styles.timerButtonLabel}
+                      >
+                        Rest
+                      </Button>
+                    )}
                   </View>
+                  
+                  {/* Dropset Info */}
+                  {set.setType === 'dropset' && (
+                    <Text style={styles.setTypeHint}>
+                      💪 Drop sets: Decrease weight and continue without rest
+                    </Text>
+                  )}
+                  
+                  {/* Superset Info */}
+                  {set.setType === 'superset' && (
+                    <Text style={styles.setTypeHint}>
+                      🔄 Superset: Pair with another exercise, no rest between
+                    </Text>
+                  )}
                 </View>
               </View>
               ))}
@@ -680,18 +693,26 @@ const styles = StyleSheet.create({
   setTypeRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
   },
-  setTypeScroll: {
+  setTypeChipsContainer: {
+    flexDirection: 'row',
+    gap: 6,
     flex: 1,
   },
   setTypeChip: {
-    marginRight: 6,
     height: 28,
   },
   setTypeChipText: {
     fontSize: 11,
     lineHeight: 14,
+  },
+  setTypeHint: {
+    fontSize: 11,
+    color: COLORS.textLight,
+    marginTop: 6,
+    fontStyle: 'italic',
   },
   timerButton: {
     height: 32,
