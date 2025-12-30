@@ -7,6 +7,7 @@ import {
   Alert,
   Dimensions,
   TouchableOpacity,
+  Modal,
 } from 'react-native';
 import {
   Text,
@@ -15,6 +16,7 @@ import {
   TextInput,
   FAB,
   ActivityIndicator,
+  Portal,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineChart } from 'react-native-chart-kit';
@@ -269,10 +271,27 @@ export const ProgressScreen: React.FC = () => {
           </Card>
         )}
 
-        {showAddForm && (
-          <Card style={styles.card}>
-            <Card.Content>
-              <Text style={styles.formTitle}>Add Weight Entry</Text>
+
+      </ScrollView>
+
+      <FAB
+        icon="plus"
+        style={styles.fab}
+        color={COLORS.white}
+        onPress={() => setShowAddForm(!showAddForm)}
+      />
+
+      {/* Add Weight Entry Modal */}
+      <Portal>
+        <Modal
+          visible={showAddForm}
+          onDismiss={() => setShowAddForm(false)}
+          transparent
+          animationType="fade"
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Add Weight Entry</Text>
 
               <TextInput
                 label="Weight (kg)"
@@ -280,7 +299,7 @@ export const ProgressScreen: React.FC = () => {
                 onChangeText={setNewWeight}
                 keyboardType="numeric"
                 mode="outlined"
-                style={styles.input}
+                style={styles.modalInput}
                 outlineColor={COLORS.border}
                 activeOutlineColor={COLORS.primary}
               />
@@ -288,7 +307,7 @@ export const ProgressScreen: React.FC = () => {
               <Button
                 mode="outlined"
                 onPress={() => setShowDatePicker(true)}
-                style={styles.dateButton}
+                style={styles.modalDateButton}
               >
                 Date: {newDate.toLocaleDateString()}
               </Button>
@@ -304,36 +323,30 @@ export const ProgressScreen: React.FC = () => {
                 />
               )}
 
-              <View style={styles.formActions}>
+              <View style={styles.modalActions}>
                 <Button
                   mode="outlined"
                   onPress={() => setShowAddForm(false)}
-                  style={styles.formButton}
+                  style={styles.modalActionButton}
                 >
                   Cancel
                 </Button>
                 <Button
-                  mode="contained" textColor="white"
+                  mode="contained"
                   onPress={handleAddProgress}
                   loading={submitting}
                   disabled={submitting}
-                  style={styles.formButton}
-                  buttonColor={COLORS.success} textColor="white"
+                  style={styles.modalActionButton}
+                  buttonColor={COLORS.success}
+                  textColor="white"
                 >
                   Add Entry
                 </Button>
               </View>
-            </Card.Content>
-          </Card>
-        )}
-      </ScrollView>
-
-      <FAB
-        icon="plus"
-        style={styles.fab}
-        color={COLORS.white}
-        onPress={() => setShowAddForm(!showAddForm)}
-      />
+            </View>
+          </View>
+        </Modal>
+      </Portal>
     </SafeAreaView>
   );
 };
@@ -457,5 +470,46 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: COLORS.primary,
     marginBottom: 12,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 24,
+    width: '100%',
+    maxWidth: 400,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  modalInput: {
+    marginBottom: 16,
+    backgroundColor: COLORS.white,
+  },
+  modalDateButton: {
+    marginBottom: 20,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  modalActionButton: {
+    flex: 1,
   },
 });
