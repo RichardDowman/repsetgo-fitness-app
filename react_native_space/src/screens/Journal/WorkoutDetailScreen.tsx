@@ -129,10 +129,25 @@ export const WorkoutDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
                 {/* Sets Rows */}
                 {sets.map((set, setIndex) => (
-                  <View key={setIndex} style={styles.tableRow}>
-                    <Text style={[styles.tableCell, { width: 40 }]}>{setIndex + 1}</Text>
-                    <Text style={[styles.tableCell, { flex: 1 }]}>{set.weight} kg</Text>
-                    <Text style={[styles.tableCell, { flex: 1 }]}>{set.reps}</Text>
+                  <View key={setIndex} style={styles.tableRowContainer}>
+                    <View style={styles.tableRow}>
+                      <Text style={[styles.tableCell, { width: 40 }]}>{setIndex + 1}</Text>
+                      <Text style={[styles.tableCell, { flex: 1 }]}>{set.weight} kg</Text>
+                      <Text style={[styles.tableCell, { flex: 1 }]}>{set.reps}</Text>
+                    </View>
+                    {set.setType && set.setType !== 'standard' && (
+                      <View style={styles.setTypeBadgeContainer}>
+                        <Text style={styles.setTypeBadge}>
+                          {set.setType === 'warmup' ? '🔥 Warm-up' :
+                           set.setType === 'dropset' ? '⬇️ Drop Set' :
+                           set.setType === 'superset' ? '💪 Superset' :
+                           set.setType === 'restpause' ? '⏸️ Rest-Pause' :
+                           set.setType === 'cluster' ? '🔗 Cluster' :
+                           set.setType === 'amrap' ? '∞ AMRAP' :
+                           set.setType}
+                        </Text>
+                      </View>
+                    )}
                   </View>
                 ))}
               </Card.Content>
@@ -242,15 +257,27 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.primary,
   },
+  tableRowContainer: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
   tableRow: {
     flexDirection: 'row',
     paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
   },
   tableCell: {
     fontSize: 14,
     color: COLORS.text,
+  },
+  setTypeBadgeContainer: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    backgroundColor: COLORS.background,
+  },
+  setTypeBadge: {
+    fontSize: 11,
+    color: COLORS.primary,
+    fontWeight: '500',
   },
   deleteButton: {
     marginTop: 24,

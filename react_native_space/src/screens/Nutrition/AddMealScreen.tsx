@@ -273,6 +273,14 @@ export default function AddMealScreen({ navigation, route }: any) {
       console.log('[AddMealScreen] Final mealData:', JSON.stringify(mealData, null, 2));
       await apiService.logMeal(mealData);
       
+      // Auto-update goal progress after meal
+      try {
+        await apiService.updateGoalProgress();
+        console.log('✅ Goals auto-updated after meal');
+      } catch (error) {
+        console.log('⚠️ Failed to auto-update goals (non-critical)');
+      }
+      
       // Show success modal with options
       Alert.alert(
         '✅ Meal Logged!',

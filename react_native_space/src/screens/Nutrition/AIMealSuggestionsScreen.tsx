@@ -302,6 +302,14 @@ const AIMealSuggestionsScreen: React.FC = () => {
         foods,
       });
 
+      // Auto-update goal progress after meal
+      try {
+        await apiService.updateGoalProgress();
+        console.log('✅ Goals auto-updated after AI meal');
+      } catch (error) {
+        console.log('⚠️ Failed to auto-update goals (non-critical)');
+      }
+
       setLoading(false);
       console.log('[AIMealSuggestions] Meal added successfully');
       

@@ -24,10 +24,13 @@ import { GoalCelebrationModal } from '../../components/GoalCelebrationModal';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
 
+type SetType = 'standard' | 'warmup' | 'dropset' | 'superset' | 'restpause' | 'cluster' | 'amrap';
+
 interface Set {
   weight: string;
   reps: string;
   notes: string;
+  setType?: SetType;
 }
 
 interface Exercise {
@@ -138,7 +141,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       ...exercises,
       {
         name: '',
-        sets: [{ weight: '', reps: '', notes: '' }],
+        sets: [{ weight: '', reps: '', notes: '', setType: 'standard' }],
       },
     ]);
   };
@@ -156,7 +159,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
   const addSet = (exerciseIndex: number) => {
     const updated = [...exercises];
-    updated[exerciseIndex].sets.push({ weight: '', reps: '', notes: '' });
+    updated[exerciseIndex].sets.push({ weight: '', reps: '', notes: '', setType: 'standard' });
     setExercises(updated);
   };
 
@@ -223,6 +226,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
           sets: exercise.sets.map((set) => ({
             weight: set.weight ? parseFloat(set.weight) : 0,
             reps: set.reps ? parseInt(set.reps) : 0,
+            setType: set.setType || 'standard',
+            notes: set.notes || '',
           })),
         })),
       };
@@ -231,6 +236,14 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       
       const result = await apiService.createWorkout(workoutData);
       console.log('Workout saved successfully:', result);
+      
+      // Auto-update goal progress after workout
+      try {
+        await apiService.updateGoalProgress();
+        console.log('✅ Goals auto-updated after workout');
+      } catch (error) {
+        console.log('⚠️ Failed to auto-update goals (non-critical)');
+      }
       
       // Check if any goals were completed
       if (result.completedGoals && result.completedGoals.length > 0) {
@@ -382,14 +395,15 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
               {/* Sets */}
               {exercise.sets.map((set, setIndex) => (
-                <View key={setIndex} style={styles.setRow}>
-                  <View style={styles.setNumber}>
-                    <Text style={styles.setNumberText}>{setIndex + 1}</Text>
-                  </View>
+                <View key={setIndex} style={styles.setRowContainer}>
+                  <View style={styles.setRow}>
+                    <View style={styles.setNumber}>
+                      <Text style={styles.setNumberText}>{setIndex + 1}</Text>
+                    </View>
 
-                  <View style={styles.setInputs}>
-                    <View style={styles.setInputGroup}>
-                      <Text style={styles.setLabel}>Weight</Text>
+                    <View style={styles.setInputs}>
+                      <View style={styles.setInputGroup}>
+                        <Text style={styles.setLabel}>Weight</Text>
                       <RNTextInput
                         value={set.weight}
                         onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
@@ -434,6 +448,32 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                     />
                   )}
                 </View>
+
+                {/* Set Type Selector */}
+                <View style={styles.setTypeContainer}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    {['standard', 'warmup', 'dropset', 'superset', 'restpause', 'cluster', 'amrap'].map((type) => (
+                      <Chip
+                        key={type}
+                        mode={set.setType === type || (!set.setType && type === 'standard') ? 'flat' : 'outlined'}
+                        selected={set.setType === type || (!set.setType && type === 'standard')}
+                        onPress={() => updateSet(exerciseIndex, setIndex, 'setType', type)}
+                        style={styles.setTypeChip}
+                        textStyle={styles.setTypeChipText}
+                        compact
+                      >
+                        {type === 'standard' ? 'Standard' :
+                         type === 'warmup' ? 'Warm-up' :
+                         type === 'dropset' ? 'Drop Set' :
+                         type === 'superset' ? 'Superset' :
+                         type === 'restpause' ? 'Rest-Pause' :
+                         type === 'cluster' ? 'Cluster' :
+                         'AMRAP'}
+                      </Chip>
+                    ))}
+                  </ScrollView>
+                </View>
+              </View>
               ))}
 
               {/* Add Set Button */}
@@ -596,6 +636,23 @@ const styles = StyleSheet.create({
   removeSetButton: {
     margin: 0,
     marginLeft: 4,
+  },
+  setRowContainer: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  setTypeContainer: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: COLORS.background,
+  },
+  setTypeChip: {
+    marginRight: 6,
+    height: 28,
+  },
+  setTypeChipText: {
+    fontSize: 11,
+    lineHeight: 14,
   },
   addSetButton: {
     paddingVertical: 12,
