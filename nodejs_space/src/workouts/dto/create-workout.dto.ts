@@ -2,6 +2,23 @@ import { IsString, IsNotEmpty, IsNumber, IsOptional, IsArray, ValidateNested, Is
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+class SupersetPairDto {
+  @ApiProperty({ example: 'Incline Dumbbell Press' })
+  @IsString()
+  @IsNotEmpty()
+  exerciseName: string;
+
+  @ApiProperty({ example: 30 })
+  @IsNumber()
+  @Min(0)
+  weight: number;
+
+  @ApiProperty({ example: 12 })
+  @IsNumber()
+  @Min(0)
+  reps: number;
+}
+
 class SetDto {
   @ApiProperty({ example: 10 })
   @IsNumber()
@@ -12,6 +29,32 @@ class SetDto {
   @IsNumber()
   @Min(0)
   weight: number;
+
+  @ApiPropertyOptional({ example: 'standard', enum: ['standard', 'dropset', 'superset'] })
+  @IsString()
+  @IsOptional()
+  setType?: string;
+
+  @ApiPropertyOptional({ example: 'Felt strong on this set' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ example: 'dropset-123456789' })
+  @IsString()
+  @IsOptional()
+  dropsetGroupId?: string;
+
+  @ApiPropertyOptional({ example: 'superset-123456789' })
+  @IsString()
+  @IsOptional()
+  supersetGroupId?: string;
+
+  @ApiPropertyOptional({ type: SupersetPairDto })
+  @ValidateNested()
+  @Type(() => SupersetPairDto)
+  @IsOptional()
+  supersetPair?: SupersetPairDto;
 }
 
 class ExerciseDto {

@@ -497,12 +497,35 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         notes: '',
         exercises: exercises.map((exercise) => ({
           exerciseName: exercise.name,
-          sets: exercise.sets.map((set) => ({
-            weight: set.weight ? parseFloat(set.weight) : 0,
-            reps: set.reps ? parseInt(set.reps) : 0,
-            setType: set.setType || 'standard',
-            notes: set.notes || '',
-          })),
+          sets: exercise.sets.map((set) => {
+            const baseSet: any = {
+              weight: set.weight ? parseFloat(set.weight) : 0,
+              reps: set.reps ? parseInt(set.reps) : 0,
+              setType: set.setType || 'standard',
+              notes: set.notes || '',
+            };
+
+            // Add dropset fields if applicable
+            if (set.setType === 'dropset' && set.dropsetGroupId) {
+              baseSet.dropsetGroupId = set.dropsetGroupId;
+            }
+
+            // Add superset fields if applicable
+            if (set.setType === 'superset') {
+              if (set.supersetGroupId) {
+                baseSet.supersetGroupId = set.supersetGroupId;
+              }
+              if (set.supersetPair) {
+                baseSet.supersetPair = {
+                  exerciseName: set.supersetPair.exerciseName,
+                  weight: set.supersetPair.weight ? parseFloat(set.supersetPair.weight) : 0,
+                  reps: set.supersetPair.reps ? parseInt(set.supersetPair.reps) : 0,
+                };
+              }
+            }
+
+            return baseSet;
+          }),
         })),
       };
 
