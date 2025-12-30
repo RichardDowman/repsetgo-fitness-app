@@ -583,6 +583,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 120,
     justifyContent: 'space-between',
+    overflow: 'hidden',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
   },
   aiCardIcon: {
     margin: 0,

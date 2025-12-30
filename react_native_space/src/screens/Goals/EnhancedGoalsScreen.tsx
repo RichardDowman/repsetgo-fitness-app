@@ -119,27 +119,6 @@ const GOAL_TEMPLATES = [
     unit: 'days',
     description: 'Workout for 30 consecutive days',
   },
-  {
-    title: 'Bench Press 100kg',
-    type: 'custom',
-    target_value: 100,
-    unit: 'kg',
-    description: 'Bench press 100 kilograms',
-  },
-  {
-    title: 'Squat 100kg',
-    type: 'custom',
-    target_value: 100,
-    unit: 'kg',
-    description: 'Squat 100 kilograms',
-  },
-  {
-    title: 'Deadlift 150kg',
-    type: 'custom',
-    target_value: 150,
-    unit: 'kg',
-    description: 'Deadlift 150 kilograms',
-  },
 ];
 
 // Smart goal type detection based on title
@@ -373,20 +352,34 @@ export const EnhancedGoalsScreen: React.FC = () => {
 
   const handleCreateFromSuggestion = async (suggestion: any) => {
     try {
+      console.log('[EnhancedGoals] Creating goal from suggestion:', suggestion);
       await apiService.createGoal({
         type: suggestion.type,
         title: suggestion.title,
         description: suggestion.reason,
         target_value: suggestion.target_value,
         unit: suggestion.unit,
-        current_value: suggestion.current_value || 0,
+        // Note: current_value is not part of CreateGoalDto, it's handled separately via progress updates
       });
       setShowSuggestions(false);
       loadData();
-      Alert.alert('Success', `Goal "${suggestion.title}" created!`);
-    } catch (error) {
+      
+      if (Platform.OS === 'web') {
+        window.alert(`Goal "${suggestion.title}" created!`);
+      } else {
+        Alert.alert('Success', `Goal "${suggestion.title}" created!`);
+      }
+    } catch (error: any) {
       console.error('Failed to create goal from suggestion:', error);
-      Alert.alert('Error', 'Failed to create goal');
+      console.error('Error details:', error?.response?.data);
+      
+      const errorMsg = error?.response?.data?.message || error?.message || 'Failed to create goal';
+      
+      if (Platform.OS === 'web') {
+        window.alert('Error: ' + errorMsg);
+      } else {
+        Alert.alert('Error', errorMsg);
+      }
     }
   };
 
@@ -1348,16 +1341,19 @@ const styles = StyleSheet.create({
   templatesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    justifyContent: 'space-between',
+    marginHorizontal: -6,
   },
   templateItem: {
-    width: '48%',
+    width: '47%',
     padding: 16,
     backgroundColor: 'white',
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#E0E0E0',
     alignItems: 'center',
+    marginHorizontal: 6,
+    marginBottom: 12,
   },
   templateTitle: {
     fontSize: 14,

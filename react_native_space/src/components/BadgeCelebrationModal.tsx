@@ -77,7 +77,10 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
       // Mark all as seen
       try {
         for (const badge of newBadges) {
-          await apiService.markBadgeSeen(badge.user_badge_id);
+          // Use badge.id (the user_badge ID from the API response)
+          const badgeId = badge.id || badge.user_badge_id;
+          console.log('[BadgeCelebration] Marking badge as seen:', badgeId, badge);
+          await apiService.markBadgeSeen(badgeId);
         }
       } catch (error) {
         console.error('Failed to mark badges as seen:', error);
