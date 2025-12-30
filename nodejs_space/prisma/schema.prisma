@@ -261,15 +261,16 @@ model workout_programs {
 
 // Phase 2C - Program Assignments (User enrollments)
 model program_assignments {
-  id          String           @id @default(uuid())
-  user_id     String
-  program_id  String
-  started_at  DateTime         @default(now())
-  current_week Int             @default(1)
-  current_day Int              @default(1)
-  completed   Boolean          @default(false)
-  user        users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  program     workout_programs @relation(fields: [program_id], references: [id], onDelete: Cascade)
+  id              String           @id @default(uuid())
+  user_id         String
+  program_id      String
+  started_at      DateTime         @default(now())
+  current_week    Int              @default(1)
+  current_day     Int              @default(1)
+  completed       Boolean          @default(false)
+  assessment_data Json?            // User's maxes: {squat_max, bench_max, deadlift_max, ohp_max}
+  user            users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  program         workout_programs @relation(fields: [program_id], references: [id], onDelete: Cascade)
 
   @@index([user_id])
   @@index([program_id])

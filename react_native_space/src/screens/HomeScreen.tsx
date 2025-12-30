@@ -337,23 +337,31 @@ export const HomeScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
             <View style={styles.badgesRow}>
-              {recentBadges.map((userBadge, index) => (
-                <View key={index} style={styles.badgeItem}>
-                  <View style={styles.badgeIconContainer}>
-                    <BadgeIcon
-                      iconType={userBadge.badge.icon}
-                      tier={userBadge.badge.tier}
-                      size={48}
-                    />
+              {recentBadges.map((userBadge, index) => {
+                // Parse icon string like "barbell-bronze" into iconType and tier
+                const iconString = userBadge.badge.icon || '';
+                const iconParts = iconString.split('-');
+                const iconType = iconParts[0] || 'trophy';
+                const iconTier = userBadge.badge.tier || 'bronze';
+                
+                return (
+                  <View key={index} style={styles.badgeItem}>
+                    <View style={styles.badgeIconContainer}>
+                      <BadgeIcon
+                        iconType={iconType}
+                        tier={iconTier}
+                        size={48}
+                      />
+                    </View>
+                    <Text style={styles.badgeName} numberOfLines={2}>
+                      {userBadge.badge.name}
+                    </Text>
+                    <Chip style={styles.badgeTierChip} textStyle={styles.badgeTierText}>
+                      {iconTier.charAt(0).toUpperCase() + iconTier.slice(1)}
+                    </Chip>
                   </View>
-                  <Text style={styles.badgeName} numberOfLines={2}>
-                    {userBadge.badge.name}
-                  </Text>
-                  <Chip style={styles.badgeTierChip} textStyle={styles.badgeTierText}>
-                    {userBadge.badge.tier}
-                  </Chip>
-                </View>
-              ))}
+                );
+              })}
             </View>
           </View>
         )}
