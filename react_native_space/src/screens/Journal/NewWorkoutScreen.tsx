@@ -513,145 +513,273 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                 </>
               )}
 
-              {/* Sets */}
-              {exercise.sets.map((set, setIndex) => (
-                <View key={setIndex} style={styles.setRowContainer}>
-                  <View style={styles.setRow}>
-                    <View style={styles.setNumber}>
-                      <Text style={styles.setNumberText}>{setIndex + 1}</Text>
-                    </View>
-
-                    <View style={styles.setInputs}>
-                      <View style={styles.setInputGroup}>
-                        <Text style={styles.setLabel}>Weight</Text>
-                        <RNTextInput
-                          value={set.weight}
-                          onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
-                          style={styles.setInput}
-                          keyboardType="decimal-pad"
-                          placeholder="0"
-                          placeholderTextColor={COLORS.textLight}
-                        />
+              {/* Sets - Handle Superset, Dropset, or Standard */}
+              {pairedExercise ? (
+                // SUPERSET: Interleave sets (Ex1 Set1, Ex2 Set1, Ex1 Set2, Ex2 Set2, etc.)
+                <>
+                  {exercise.sets.map((set, setIndex) => (
+                    <View key={`superset-${setIndex}`}>
+                      {/* Exercise 1 Set */}
+                      <View style={styles.setRowContainer}>
+                        <View style={styles.setRow}>
+                          <View style={styles.setNumber}>
+                            <Text style={styles.setNumberText}>{setIndex + 1}</Text>
+                          </View>
+                          <View style={styles.setInputs}>
+                            <View style={styles.setInputGroup}>
+                              <Text style={styles.setLabel}>Weight</Text>
+                              <RNTextInput
+                                value={set.weight}
+                                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+                                style={styles.setInput}
+                                keyboardType="decimal-pad"
+                                placeholder="0"
+                                placeholderTextColor={COLORS.textLight}
+                              />
+                            </View>
+                            <View style={styles.setInputGroup}>
+                              <Text style={styles.setLabel}>Reps</Text>
+                              <RNTextInput
+                                value={set.reps}
+                                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+                                style={styles.setInput}
+                                keyboardType="number-pad"
+                                placeholder="0"
+                                placeholderTextColor={COLORS.textLight}
+                              />
+                            </View>
+                          </View>
+                          <View style={styles.setIcons}>
+                            <IconButton
+                              icon="flash"
+                              size={18}
+                              iconColor={COLORS.primary}
+                              onPress={() => {
+                                setCurrentExerciseIndex(exerciseIndex);
+                                setModifierModalVisible(true);
+                              }}
+                              style={styles.setIconButton}
+                            />
+                            <IconButton
+                              icon="note-text"
+                              size={18}
+                              iconColor={COLORS.primary}
+                              onPress={() => {
+                                setCurrentExerciseIndex(exerciseIndex);
+                                setNotesModalVisible(true);
+                              }}
+                              style={styles.setIconButton}
+                            />
+                            {exercise.sets.length > 1 && (
+                              <IconButton
+                                icon="close"
+                                size={18}
+                                iconColor={COLORS.textLight}
+                                onPress={() => removeSet(exerciseIndex, setIndex)}
+                                style={styles.setIconButton}
+                              />
+                            )}
+                          </View>
+                        </View>
                       </View>
 
-                      <View style={styles.setInputGroup}>
-                        <Text style={styles.setLabel}>Reps</Text>
-                        <RNTextInput
-                          value={set.reps}
-                          onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
-                          style={styles.setInput}
-                          keyboardType="number-pad"
-                          placeholder="0"
-                          placeholderTextColor={COLORS.textLight}
-                        />
-                      </View>
-                    </View>
-
-                    {/* Set Icons - Modifiers, Notes, and Delete */}
-                    <View style={styles.setIcons}>
-                      <IconButton
-                        icon="flash"
-                        size={18}
-                        iconColor={COLORS.primary}
-                        onPress={() => {
-                          setCurrentExerciseIndex(exerciseIndex);
-                          setModifierModalVisible(true);
-                        }}
-                        style={styles.setIconButton}
-                      />
-                      <IconButton
-                        icon="note-text"
-                        size={18}
-                        iconColor={COLORS.primary}
-                        onPress={() => {
-                          setCurrentExerciseIndex(exerciseIndex);
-                          setNotesModalVisible(true);
-                        }}
-                        style={styles.setIconButton}
-                      />
-                      {exercise.sets.length > 1 && (
-                        <IconButton
-                          icon="close"
-                          size={18}
-                          iconColor={COLORS.textLight}
-                          onPress={() => removeSet(exerciseIndex, setIndex)}
-                          style={styles.setIconButton}
-                        />
+                      {/* Exercise 2 Set (Paired) */}
+                      {pairedExercise.sets[setIndex] && (
+                        <View style={styles.setRowContainer}>
+                          <View style={styles.setRow}>
+                            <View style={styles.setNumber}>
+                              <Text style={styles.setNumberText}>{setIndex + 1}</Text>
+                            </View>
+                            <View style={styles.setInputs}>
+                              <View style={styles.setInputGroup}>
+                                <Text style={styles.setLabel}>Weight</Text>
+                                <RNTextInput
+                                  value={pairedExercise.sets[setIndex].weight}
+                                  onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'weight', text)}
+                                  style={styles.setInput}
+                                  keyboardType="decimal-pad"
+                                  placeholder="0"
+                                  placeholderTextColor={COLORS.textLight}
+                                />
+                              </View>
+                              <View style={styles.setInputGroup}>
+                                <Text style={styles.setLabel}>Reps</Text>
+                                <RNTextInput
+                                  value={pairedExercise.sets[setIndex].reps}
+                                  onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'reps', text)}
+                                  style={styles.setInput}
+                                  keyboardType="number-pad"
+                                  placeholder="0"
+                                  placeholderTextColor={COLORS.textLight}
+                                />
+                              </View>
+                            </View>
+                            <View style={styles.setIcons}>
+                              <IconButton
+                                icon="flash"
+                                size={18}
+                                iconColor={COLORS.primary}
+                                onPress={() => {
+                                  setCurrentExerciseIndex(pairedExerciseIndex);
+                                  setModifierModalVisible(true);
+                                }}
+                                style={styles.setIconButton}
+                              />
+                              <IconButton
+                                icon="note-text"
+                                size={18}
+                                iconColor={COLORS.primary}
+                                onPress={() => {
+                                  setCurrentExerciseIndex(pairedExerciseIndex);
+                                  setNotesModalVisible(true);
+                                }}
+                                style={styles.setIconButton}
+                              />
+                              {pairedExercise.sets.length > 1 && (
+                                <IconButton
+                                  icon="close"
+                                  size={18}
+                                  iconColor={COLORS.textLight}
+                                  onPress={() => removeSet(pairedExerciseIndex, setIndex)}
+                                  style={styles.setIconButton}
+                                />
+                              )}
+                            </View>
+                          </View>
+                        </View>
                       )}
                     </View>
+                  ))}
+                </>
+              ) : exercise.exerciseType === 'dropset' && exercise.dropsetCount ? (
+                // DROPSET: Visual grouping of dropset sets
+                <View style={styles.dropsetContainer}>
+                  <View style={styles.dropsetHeader}>
+                    <Text style={styles.dropsetLabel}>DROP SET x{exercise.dropsetCount}</Text>
                   </View>
+                  {exercise.sets.slice(0, exercise.dropsetCount).map((set, setIndex) => (
+                    <View key={setIndex} style={styles.dropsetRow}>
+                      <View style={styles.setRow}>
+                        <View style={styles.setNumber}>
+                          <Text style={styles.setNumberText}>{setIndex + 1}</Text>
+                        </View>
+                        <View style={styles.setInputs}>
+                          <View style={styles.setInputGroup}>
+                            <Text style={styles.setLabel}>Weight</Text>
+                            <RNTextInput
+                              value={set.weight}
+                              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+                              style={styles.setInput}
+                              keyboardType="decimal-pad"
+                              placeholder="0"
+                              placeholderTextColor={COLORS.textLight}
+                            />
+                          </View>
+                          <View style={styles.setInputGroup}>
+                            <Text style={styles.setLabel}>Reps</Text>
+                            <RNTextInput
+                              value={set.reps}
+                              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+                              style={styles.setInput}
+                              keyboardType="number-pad"
+                              placeholder="0"
+                              placeholderTextColor={COLORS.textLight}
+                            />
+                          </View>
+                        </View>
+                        <View style={styles.setIcons}>
+                          <IconButton
+                            icon="flash"
+                            size={18}
+                            iconColor={COLORS.primary}
+                            onPress={() => {
+                              setCurrentExerciseIndex(exerciseIndex);
+                              setModifierModalVisible(true);
+                            }}
+                            style={styles.setIconButton}
+                          />
+                          <IconButton
+                            icon="note-text"
+                            size={18}
+                            iconColor={COLORS.primary}
+                            onPress={() => {
+                              setCurrentExerciseIndex(exerciseIndex);
+                              setNotesModalVisible(true);
+                            }}
+                            style={styles.setIconButton}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  ))}
                 </View>
-              ))}
-
-              {/* Paired Exercise Sets (for superset) */}
-              {pairedExercise && pairedExercise.sets.map((set, setIndex) => (
-                <View key={`paired-${setIndex}`} style={styles.setRowContainer}>
-                  <View style={styles.setRow}>
-                    <View style={styles.setNumber}>
-                      <Text style={styles.setNumberText}>{setIndex + 1}</Text>
-                    </View>
-
-                    <View style={styles.setInputs}>
-                      <View style={styles.setInputGroup}>
-                        <Text style={styles.setLabel}>Weight</Text>
-                        <RNTextInput
-                          value={set.weight}
-                          onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'weight', text)}
-                          style={styles.setInput}
-                          keyboardType="decimal-pad"
-                          placeholder="0"
-                          placeholderTextColor={COLORS.textLight}
-                        />
+              ) : (
+                // STANDARD: Regular sets
+                exercise.sets.map((set, setIndex) => (
+                  <View key={setIndex} style={styles.setRowContainer}>
+                    <View style={styles.setRow}>
+                      <View style={styles.setNumber}>
+                        <Text style={styles.setNumberText}>{setIndex + 1}</Text>
                       </View>
-
-                      <View style={styles.setInputGroup}>
-                        <Text style={styles.setLabel}>Reps</Text>
-                        <RNTextInput
-                          value={set.reps}
-                          onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'reps', text)}
-                          style={styles.setInput}
-                          keyboardType="number-pad"
-                          placeholder="0"
-                          placeholderTextColor={COLORS.textLight}
-                        />
+                      <View style={styles.setInputs}>
+                        <View style={styles.setInputGroup}>
+                          <Text style={styles.setLabel}>Weight</Text>
+                          <RNTextInput
+                            value={set.weight}
+                            onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+                            style={styles.setInput}
+                            keyboardType="decimal-pad"
+                            placeholder="0"
+                            placeholderTextColor={COLORS.textLight}
+                          />
+                        </View>
+                        <View style={styles.setInputGroup}>
+                          <Text style={styles.setLabel}>Reps</Text>
+                          <RNTextInput
+                            value={set.reps}
+                            onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+                            style={styles.setInput}
+                            keyboardType="number-pad"
+                            placeholder="0"
+                            placeholderTextColor={COLORS.textLight}
+                          />
+                        </View>
                       </View>
-                    </View>
-
-                    {/* Set Icons - Modifiers, Notes, and Delete */}
-                    <View style={styles.setIcons}>
-                      <IconButton
-                        icon="flash"
-                        size={18}
-                        iconColor={COLORS.primary}
-                        onPress={() => {
-                          setCurrentExerciseIndex(pairedExerciseIndex);
-                          setModifierModalVisible(true);
-                        }}
-                        style={styles.setIconButton}
-                      />
-                      <IconButton
-                        icon="note-text"
-                        size={18}
-                        iconColor={COLORS.primary}
-                        onPress={() => {
-                          setCurrentExerciseIndex(pairedExerciseIndex);
-                          setNotesModalVisible(true);
-                        }}
-                        style={styles.setIconButton}
-                      />
-                      {pairedExercise.sets.length > 1 && (
+                      <View style={styles.setIcons}>
                         <IconButton
-                          icon="close"
+                          icon="flash"
                           size={18}
-                          iconColor={COLORS.textLight}
-                          onPress={() => removeSet(pairedExerciseIndex, setIndex)}
+                          iconColor={COLORS.primary}
+                          onPress={() => {
+                            setCurrentExerciseIndex(exerciseIndex);
+                            setModifierModalVisible(true);
+                          }}
                           style={styles.setIconButton}
                         />
-                      )}
+                        <IconButton
+                          icon="note-text"
+                          size={18}
+                          iconColor={COLORS.primary}
+                          onPress={() => {
+                            setCurrentExerciseIndex(exerciseIndex);
+                            setNotesModalVisible(true);
+                          }}
+                          style={styles.setIconButton}
+                        />
+                        {exercise.sets.length > 1 && (
+                          <IconButton
+                            icon="close"
+                            size={18}
+                            iconColor={COLORS.textLight}
+                            onPress={() => removeSet(exerciseIndex, setIndex)}
+                            style={styles.setIconButton}
+                          />
+                        )}
+                      </View>
                     </View>
                   </View>
-                </View>
-              ))}
+                ))
+              )}
 
               {/* Add Set and Rest Timer Row */}
               <View style={styles.addSetRow}>
@@ -917,6 +1045,31 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     marginHorizontal: 12,
     letterSpacing: 1,
+  },
+  dropsetContainer: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    borderWidth: 2,
+    borderColor: COLORS.accent,
+    borderRadius: 12,
+    backgroundColor: `${COLORS.accent}10`,
+    overflow: 'hidden',
+  },
+  dropsetHeader: {
+    backgroundColor: COLORS.accent,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
+  dropsetLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.white,
+    letterSpacing: 1,
+  },
+  dropsetRow: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
   },
   addExerciseButton: {
     flexDirection: 'row',
