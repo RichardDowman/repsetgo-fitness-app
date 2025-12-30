@@ -143,7 +143,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
         <Button
           mode="outlined"
           onPress={() => adjustTime(-15)}
-          disabled={isRunning}
+          disabled={seconds <= 15}
           style={styles.adjustButton}
           labelStyle={styles.adjustButtonLabel}
           compact
@@ -153,7 +153,6 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
         <Button
           mode="outlined"
           onPress={() => adjustTime(15)}
-          disabled={isRunning}
           style={styles.adjustButton}
           labelStyle={styles.adjustButtonLabel}
           compact

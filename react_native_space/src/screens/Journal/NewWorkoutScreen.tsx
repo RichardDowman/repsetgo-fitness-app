@@ -48,6 +48,54 @@ type Props = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'> & {
   route: { params?: { template?: any; repsetgoWorkout?: any } };
 };
 
+// Helper function to abbreviate exercise names
+const abbreviateExerciseName = (name: string): string => {
+  // Common abbreviations
+  const abbreviations: { [key: string]: string } = {
+    'barbell': 'BB',
+    'dumbbell': 'DB',
+    'cable': 'Cable',
+    'machine': 'Mach',
+    'bodyweight': 'BW',
+    'bench press': 'Bench',
+    'incline': 'Incl',
+    'decline': 'Decl',
+    'overhead': 'OH',
+    'lateral': 'Lat',
+    'bicep': 'Bi',
+    'tricep': 'Tri',
+    'squat': 'Squat',
+    'deadlift': 'DL',
+    'press': 'Press',
+    'curl': 'Curl',
+    'extension': 'Ext',
+    'raise': 'Raise',
+    'pulldown': 'PD',
+    'pullup': 'Pullup',
+    'row': 'Row',
+  };
+
+  let abbreviated = name.toLowerCase();
+  
+  // Apply common abbreviations
+  for (const [full, abbr] of Object.entries(abbreviations)) {
+    abbreviated = abbreviated.replace(new RegExp(full, 'gi'), abbr);
+  }
+  
+  // Capitalize first letter of each word
+  abbreviated = abbreviated
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+  
+  // If still too long, truncate
+  if (abbreviated.length > 15) {
+    abbreviated = abbreviated.substring(0, 12) + '...';
+  }
+  
+  return abbreviated;
+};
+
 export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const navigation = useNavigation<NewWorkoutScreenNavigationProp>();
   const { template, repsetgoWorkout } = route?.params || {};
@@ -537,16 +585,15 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   {/* Exercise Names Row */}
                   <View style={styles.supersetNamesRow}>
                     <Text style={styles.supersetExerciseName} numberOfLines={1}>
-                      {exercise.name.length > 18 ? exercise.name.substring(0, 15) + '...' : exercise.name}
+                      {abbreviateExerciseName(exercise.name)}
                     </Text>
                     <Text style={styles.supersetExerciseName} numberOfLines={1}>
-                      {pairedExercise.name.length > 18 ? pairedExercise.name.substring(0, 15) + '...' : pairedExercise.name}
+                      {abbreviateExerciseName(pairedExercise.name)}
                     </Text>
                   </View>
                   
                   {/* Column Headers */}
                   <View style={styles.supersetHeadersRow}>
-                    <View style={styles.supersetSetNumber} />
                     <View style={styles.supersetHalfColumn}>
                       <Text style={styles.supersetColumnLabel}>W</Text>
                       <Text style={styles.supersetColumnLabel}>R</Text>
@@ -560,9 +607,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   {/* Sets Rows - Horizontal Split */}
                   {exercise.sets.map((set, setIndex) => (
                     <View key={setIndex} style={styles.supersetSetRow}>
-                      <View style={styles.supersetSetNumber}>
-                        <Text style={[styles.setNumberText, { color: COLORS.white }]}>{setIndex + 1}</Text>
-                      </View>
+                      <Text style={styles.supersetSetNumberText}>{setIndex + 1}</Text>
                       
                       {/* Exercise 1 Inputs */}
                       <View style={styles.supersetHalfColumn}>
@@ -608,7 +653,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                       {exercise.sets.length > 1 && (
                         <IconButton
                           icon="close"
-                          size={16}
+                          size={14}
                           iconColor={COLORS.textLight}
                           onPress={() => {
                             removeSet(exerciseIndex, setIndex);
@@ -653,12 +698,13 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         size={16}
                         iconColor={COLORS.white}
                         onPress={() => {
-                          // Remove dropset modifier, keep exercise and sets
+                          // Remove dropset modifier, keep exercise and ALL sets
                           const updatedExercises = [...exercises];
                           updatedExercises[exerciseIndex] = {
                             ...updatedExercises[exerciseIndex],
                             exerciseType: 'standard',
                             dropsetCount: undefined,
+                            // Keep all sets, don't slice
                           };
                           setExercises(updatedExercises);
                         }}
@@ -1119,7 +1165,7 @@ const styles = StyleSheet.create({
   supersetHeadersRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: 6,
     paddingHorizontal: 12,
     backgroundColor: COLORS.background,
     borderBottomWidth: 1,
@@ -1149,10 +1195,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 8,
   },
+  supersetSetNumberText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.text,
+    width: 20,
+    marginRight: 4,
+  },
   supersetHalfColumn: {
     flex: 1,
     flexDirection: 'row',
-    gap: 6,
+    gap: 4,
   },
   supersetInput: {
     flex: 1,
@@ -1160,7 +1213,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
     fontSize: 14,
     color: COLORS.text,
     backgroundColor: COLORS.white,
@@ -1168,7 +1221,7 @@ const styles = StyleSheet.create({
   },
   supersetDeleteButton: {
     margin: 0,
-    padding: 0,
+    marginLeft: 4,
   },
   dropsetContainer: {
     marginHorizontal: 16,
