@@ -281,23 +281,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         }
       });
       
-      // Remove all dropsets
+      // Remove all dropsets in the group completely (no replacement)
       updated[exerciseIndex].sets = updated[exerciseIndex].sets.filter(
         (s) => s.dropsetGroupId !== groupId
       );
       
-      // Add back one standard set at the first dropset position
-      if (dropsetIndices.length > 0) {
-        const newStandardSet: Set = {
-          weight: '',
-          reps: '',
-          notes: '',
-          setType: 'standard',
-        };
-        updated[exerciseIndex].sets.splice(dropsetIndices[0], 0, newStandardSet);
-      }
-      
-      console.log(`[REMOVE MODIFIER] Removed dropset group, replaced with standard set`);
+      console.log(`[REMOVE MODIFIER] Removed ${dropsetIndices.length} dropset rows completely`);
     } else if (set.setType === 'superset' && set.supersetGroupId) {
       // Remove all supersets in the group and replace with one standard set
       const groupId = set.supersetGroupId;
@@ -309,31 +298,24 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         }
       });
       
-      // Remove all supersets
+      // Remove all supersets in the group completely (no replacement)
       updated[exerciseIndex].sets = updated[exerciseIndex].sets.filter(
         (s) => s.supersetGroupId !== groupId
       );
       
-      // Add back one standard set at the first superset position
-      if (supersetIndices.length > 0) {
-        const newStandardSet: Set = {
-          weight: '',
-          reps: '',
-          notes: '',
-          setType: 'standard',
-        };
-        updated[exerciseIndex].sets.splice(supersetIndices[0], 0, newStandardSet);
-      }
-      
-      console.log(`[REMOVE MODIFIER] Removed superset group, replaced with standard set`);
+      console.log(`[REMOVE MODIFIER] Removed ${supersetIndices.length} superset rows completely`);
     }
     
     setExercises(updated);
   };
 
   const handleApplyModifier = (modifierType: 'dropset' | 'superset', config: any) => {
-    if (currentExerciseIndex === null || currentSetIndex === null) return;
+    if (currentExerciseIndex === null || currentSetIndex === null) {
+      console.error('[MODIFIER] Cannot apply - currentExerciseIndex or currentSetIndex is null');
+      return;
+    }
 
+    console.log(`[MODIFIER] ============ STARTING MODIFIER APPLICATION ============`);
     console.log(`[MODIFIER] Applying ${modifierType} to exercise ${currentExerciseIndex}, set ${currentSetIndex}`);
     console.log(`[MODIFIER] Total sets before:`, exercises[currentExerciseIndex].sets.length);
     console.log(`[MODIFIER] Current sets:`, exercises[currentExerciseIndex].sets.map((s, i) => `${i}:${s.setType}`).join(', '));
@@ -346,16 +328,21 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     if (modifierType === 'dropset') {
       console.log(`[MODIFIER] BEFORE MODIFICATION:`);
       console.log(`  - Modifying set at index: ${currentSetIndex}`);
-      console.log(`  - Sets before (0 to ${currentSetIndex}):`, exercise.sets.slice(0, currentSetIndex).map(s => s.setType));
-      console.log(`  - Current set being replaced:`, exercise.sets[currentSetIndex]?.setType);
+      console.log(`  - Set at currentSetIndex (${currentSetIndex}):`, exercise.sets[currentSetIndex]);
+      console.log(`  - Sets array length:`, exercise.sets.length);
+      console.log(`  - Sets before (0 to ${currentSetIndex - 1}):`, exercise.sets.slice(0, currentSetIndex).map(s => s.setType));
+      console.log(`  - Current set being replaced (${currentSetIndex}):`, exercise.sets[currentSetIndex]?.setType);
       console.log(`  - Sets after (${currentSetIndex + 1} onwards):`, exercise.sets.slice(currentSetIndex + 1).map(s => s.setType));
       
       // EXPLICITLY remove the current set and replace with dropsets
       const newSets = [...exercise.sets];
+      console.log(`[MODIFIER] newSets array before splice:`, newSets.map((s, i) => `${i}:${s.setType}`).join(', '));
       
       // Remove 1 set at currentSetIndex
-      newSets.splice(currentSetIndex, 1);
+      const removed = newSets.splice(currentSetIndex, 1);
+      console.log(`[MODIFIER] Removed set at index ${currentSetIndex}:`, removed[0]?.setType);
       console.log(`[MODIFIER] After removing set ${currentSetIndex}:`, newSets.map((s, i) => `${i}:${s.setType}`).join(', '));
+      console.log(`[MODIFIER] newSets length after removal:`, newSets.length);
       
       // Create dropset sets with group ID
       const dropsetSets: Set[] = Array.from({ length: count }, (_, i) => ({
@@ -365,12 +352,15 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         setType: 'dropset',
         dropsetGroupId,
       }));
+      console.log(`[MODIFIER] Created ${dropsetSets.length} dropset sets`);
       
       // Insert dropsets at currentSetIndex position
       newSets.splice(currentSetIndex, 0, ...dropsetSets);
       console.log(`[MODIFIER] After inserting ${count} dropsets at position ${currentSetIndex}:`, newSets.map((s, i) => `${i}:${s.setType}`).join(', '));
+      console.log(`[MODIFIER] newSets length after insertion:`, newSets.length);
       
       exercise.sets = newSets;
+      console.log(`[MODIFIER] exercise.sets after assignment:`, exercise.sets.map((s, i) => `${i}:${s.setType}`).join(', '));
       
     } else if (modifierType === 'superset') {
       console.log(`[MODIFIER] Converting set ${currentSetIndex} to superset with ${config.pairWith}`);
@@ -391,8 +381,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
     console.log(`[MODIFIER] FINAL RESULT: ${exercise.sets.length} total sets`);
     console.log(`[MODIFIER] Final sets:`, exercise.sets.map((s, i) => `${i}:${s.setType}`).join(', '));
+    console.log(`[MODIFIER] updated array (exercise ${currentExerciseIndex}):`, updated[currentExerciseIndex].sets.map((s, i) => `${i}:${s.setType}`).join(', '));
+    console.log(`[MODIFIER] About to call setExercises with updated array`);
 
     setExercises(updated);
+    console.log(`[MODIFIER] ============ MODIFIER APPLICATION COMPLETE ============`);
+    
     setModifierModalVisible(false);
     setCurrentExerciseIndex(null);
     setCurrentSetIndex(null);
@@ -770,20 +764,6 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                                 />
                               </View>
                             </View>
-                            {groupSets.length > 2 && (
-                              <IconButton
-                                icon="close"
-                                size={18}
-                                iconColor={COLORS.accent}
-                                onPress={() => {
-                                  // Remove this specific dropset from the group
-                                  const updated = [...exercises];
-                                  updated[exerciseIndex].sets.splice(index, 1);
-                                  setExercises(updated);
-                                }}
-                                style={styles.setIconButton}
-                              />
-                            )}
                           </View>
                         </View>
                       ))}
@@ -948,22 +928,6 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                                 </View>
                               </View>
                             </View>
-                            
-                            {/* X button for individual superset (only if more than 1 in group) */}
-                            {groupSets.length > 1 && (
-                              <IconButton
-                                icon="close"
-                                size={18}
-                                iconColor={COLORS.primary}
-                                onPress={() => {
-                                  // Remove this specific superset from the group
-                                  const updated = [...exercises];
-                                  updated[exerciseIndex].sets.splice(index, 1);
-                                  setExercises(updated);
-                                }}
-                                style={styles.setIconButton}
-                              />
-                            )}
                           </View>
                         );
                       })}
@@ -1164,8 +1128,9 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         }}
         onSave={handleSaveExerciseNotes}
         initialNotes={
-          currentExerciseIndex !== null && exercises[currentExerciseIndex]?.sets[0]?.notes
-            ? exercises[currentExerciseIndex].sets[0].notes
+          currentExerciseIndex !== null && currentSetIndex !== null && 
+          exercises[currentExerciseIndex]?.sets[currentSetIndex]?.notes
+            ? exercises[currentExerciseIndex].sets[currentSetIndex].notes
             : ''
         }
         exerciseName={
