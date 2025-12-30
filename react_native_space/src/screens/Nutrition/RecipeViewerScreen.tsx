@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   Platform,
+  Alert,
 } from 'react-native';
 import {
   Text,
@@ -11,9 +12,13 @@ import {
   Chip,
   Surface,
   Divider,
+  FAB,
+  Portal,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
+import { apiService } from '../../services/api';
+import { COLORS } from '../../constants/colors';
 
 interface Recipe {
   name: string;
@@ -36,7 +41,10 @@ interface Recipe {
 
 const RecipeViewerScreen: React.FC = () => {
   const route = useRoute();
+  const navigation = useNavigation();
   const { recipe } = route.params as { recipe: Recipe };
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -48,6 +56,47 @@ const RecipeViewerScreen: React.FC = () => {
         return '#F44336';
       default:
         return '#999';
+    }
+  };
+
+  const handleSaveFavorite = async () => {
+    try {
+      setSaving(true);
+      await apiService.saveFavoriteRecipe(recipe);
+      setSaved(true);
+      
+      if (Platform.OS === 'web') {
+        window.alert('Recipe saved to favorites!');
+      } else {
+        Alert.alert('Success', 'Recipe saved to favorites!');
+      }
+    } catch (error) {
+      console.error('Error saving recipe:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to save recipe');
+      } else {
+        Alert.alert('Error', 'Failed to save recipe');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleExportPDF = async () => {
+    try {
+      const pdfUrl = await apiService.exportRecipeToPDF(recipe);
+      if (Platform.OS === 'web') {
+        window.open(pdfUrl, '_blank');
+      } else {
+        Alert.alert('Success', 'Recipe PDF generated!');
+      }
+    } catch (error) {
+      console.error('Error exporting PDF:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to export PDF');
+      } else {
+        Alert.alert('Error', 'Failed to export PDF');
+      }
     }
   };
 
@@ -156,6 +205,30 @@ const RecipeViewerScreen: React.FC = () => {
 
         <View style={styles.footer} />
       </ScrollView>
+
+      {/* Floating Action Buttons */}
+      <Portal>
+        <FAB.Group
+          open={false}
+          visible
+          icon={saved ? 'heart' : 'heart-outline'}
+          actions={[
+            {
+              icon: 'file-pdf-box',
+              label: 'Export PDF',
+              onPress: handleExportPDF,
+            },
+            {
+              icon: saved ? 'heart' : 'heart-outline',
+              label: saved ? 'Saved' : 'Save Recipe',
+              onPress: handleSaveFavorite,
+              disabled: saving || saved,
+            },
+          ]}
+          onStateChange={() => {}}
+          onPress={() => {}}
+        />
+      </Portal>
     </SafeAreaView>
   );
 };

@@ -418,6 +418,36 @@ class ApiService {
     const response = await this.api.post('/progress', data);
     return response.data;
   }
+
+  // Recipe Favorites
+  async saveFavoriteRecipe(recipe: any): Promise<any> {
+    const response = await this.api.post('/nutrition/recipes/favorites', recipe);
+    return response.data;
+  }
+
+  async getFavoriteRecipes(): Promise<any[]> {
+    const response = await this.api.get('/nutrition/recipes/favorites');
+    return response.data;
+  }
+
+  async deleteFavoriteRecipe(recipeId: string): Promise<void> {
+    await this.api.delete(`/nutrition/recipes/favorites/${recipeId}`);
+  }
+
+  async exportRecipeToPDF(recipe: any): Promise<string> {
+    const response = await this.api.post('/nutrition/recipes/export-pdf', { recipe });
+    return response.data.pdfUrl;
+  }
+
+  async exportAllRecipesToPDF(): Promise<string> {
+    const response = await this.api.post('/nutrition/recipes/export-all-pdf');
+    return response.data.pdfUrl;
+  }
+
+  // Goals auto-update
+  async updateGoalProgress(): Promise<void> {
+    await this.api.post('/goals/update-progress');
+  }
 }
 
 export const apiService = new ApiService();

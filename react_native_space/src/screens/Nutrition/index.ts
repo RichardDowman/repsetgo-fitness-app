@@ -7,3 +7,5 @@ export { default as RecipeViewerScreen } from './RecipeViewerScreen';
 export { default as MealPlannerScreen } from './MealPlannerScreen';
 export { default as NutritionInsightsScreen } from './NutritionInsightsScreen';
 export { default as GroceryListScreen } from './GroceryListScreen';
+export { default as AIRecipeGeneratorScreen } from './AIRecipeGeneratorScreen';
+export { default as FavoriteRecipesScreen } from './FavoriteRecipesScreen';

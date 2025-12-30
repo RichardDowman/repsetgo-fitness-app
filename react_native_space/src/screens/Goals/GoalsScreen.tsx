@@ -11,7 +11,8 @@ import {
   Button,
   TextInput,
   ProgressBar,
-, Icon } from 'react-native-paper';
+  Icon
+} from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';

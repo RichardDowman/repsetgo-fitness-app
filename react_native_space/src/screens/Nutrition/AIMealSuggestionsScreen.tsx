@@ -58,12 +58,6 @@ const AIMealSuggestionsScreen: React.FC = () => {
 
   // Adaptive loading messages synced with progress milestones
   const loadingMilestones = [
-    { progress: 0.15, message: 'Analysing your nutritional goals...' },
-    { progress: 0.30, message: 'Consulting AI nutrition expert...' },
-    { progress: 0.50, message: 'Mapping dietary preferences...' },
-    { progress: 0.65, message: 'Generating personalised meals...' },
-    { progress: 0.80, message: 'Calculating optimal macros...' },
-    { progress: 0.90, message: 'Finalising suggestions...' },
   ];
 
   useEffect(() => {
