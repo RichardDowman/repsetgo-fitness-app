@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Text, TextInput, Button, IconButton, Card } from 'react-native-paper';
+import { Text, TextInput, Button, IconButton, Card, Chip } from 'react-native-paper';
 import Toast from 'react-native-toast-message';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -21,6 +21,7 @@ import { PlusIcon } from '../../components/TabIcons';
 import { ExercisePicker } from '../../components/ExercisePicker';
 import { filterExercisesByWorkoutName, ExerciseData } from '../../data/exercises';
 import { GoalCelebrationModal } from '../../components/GoalCelebrationModal';
+import { RestTimerBar } from '../../components/RestTimerBar';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
 
@@ -54,6 +55,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [suggestedExercises, setSuggestedExercises] = useState<ExerciseData[]>([]);
   const [showGoalCelebration, setShowGoalCelebration] = useState(false);
   const [completedGoal, setCompletedGoal] = useState<any>(null);
+  const [restTimerVisible, setRestTimerVisible] = useState(false);
+  const [restTimerDuration, setRestTimerDuration] = useState(90);
 
   // Update suggested exercises when workout name changes
   useEffect(() => {
@@ -329,11 +332,24 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
+      {/* Rest Timer Bar - Docked at top */}
+      <RestTimerBar
+        visible={restTimerVisible}
+        defaultSeconds={restTimerDuration}
+        onDismiss={() => setRestTimerVisible(false)}
+      />
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
-        <ScrollView style={styles.scrollView} keyboardShouldPersistTaps="handled">
+        <ScrollView 
+          style={[
+            styles.scrollView,
+            restTimerVisible && { paddingTop: 70 } // Push content down when timer is visible
+          ]} 
+          keyboardShouldPersistTaps="handled"
+        >
           {/* Workout Info */}
           <View style={styles.section}>
             <TextInput
@@ -451,27 +467,42 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
                 {/* Set Type Selector */}
                 <View style={styles.setTypeContainer}>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                    {['standard', 'warmup', 'dropset', 'superset', 'restpause', 'cluster', 'amrap'].map((type) => (
-                      <Chip
-                        key={type}
-                        mode={set.setType === type || (!set.setType && type === 'standard') ? 'flat' : 'outlined'}
-                        selected={set.setType === type || (!set.setType && type === 'standard')}
-                        onPress={() => updateSet(exerciseIndex, setIndex, 'setType', type)}
-                        style={styles.setTypeChip}
-                        textStyle={styles.setTypeChipText}
-                        compact
-                      >
-                        {type === 'standard' ? 'Standard' :
-                         type === 'warmup' ? 'Warm-up' :
-                         type === 'dropset' ? 'Drop Set' :
-                         type === 'superset' ? 'Superset' :
-                         type === 'restpause' ? 'Rest-Pause' :
-                         type === 'cluster' ? 'Cluster' :
-                         'AMRAP'}
-                      </Chip>
-                    ))}
-                  </ScrollView>
+                  <View style={styles.setTypeRow}>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.setTypeScroll}>
+                      {['standard', 'warmup', 'dropset', 'superset', 'restpause', 'cluster', 'amrap'].map((type) => (
+                        <Chip
+                          key={type}
+                          mode={set.setType === type || (!set.setType && type === 'standard') ? 'flat' : 'outlined'}
+                          selected={set.setType === type || (!set.setType && type === 'standard')}
+                          onPress={() => updateSet(exerciseIndex, setIndex, 'setType', type)}
+                          style={styles.setTypeChip}
+                          textStyle={styles.setTypeChipText}
+                          compact
+                        >
+                          {type === 'standard' ? 'Standard' :
+                           type === 'warmup' ? 'Warm-up' :
+                           type === 'dropset' ? 'Drop Set' :
+                           type === 'superset' ? 'Superset' :
+                           type === 'restpause' ? 'Rest-Pause' :
+                           type === 'cluster' ? 'Cluster' :
+                           'AMRAP'}
+                        </Chip>
+                      ))}
+                    </ScrollView>
+                    <Button
+                      mode="outlined"
+                      icon="timer"
+                      onPress={() => {
+                        setRestTimerDuration(90); // Default 90 seconds
+                        setRestTimerVisible(true);
+                      }}
+                      compact
+                      style={styles.timerButton}
+                      labelStyle={styles.timerButtonLabel}
+                    >
+                      Rest
+                    </Button>
+                  </View>
                 </View>
               </View>
               ))}
@@ -646,6 +677,14 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     backgroundColor: COLORS.background,
   },
+  setTypeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  setTypeScroll: {
+    flex: 1,
+  },
   setTypeChip: {
     marginRight: 6,
     height: 28,
@@ -653,6 +692,16 @@ const styles = StyleSheet.create({
   setTypeChipText: {
     fontSize: 11,
     lineHeight: 14,
+  },
+  timerButton: {
+    height: 32,
+    justifyContent: 'center',
+    borderColor: COLORS.primary,
+  },
+  timerButtonLabel: {
+    fontSize: 11,
+    marginVertical: 0,
+    marginHorizontal: 4,
   },
   addSetButton: {
     paddingVertical: 12,
