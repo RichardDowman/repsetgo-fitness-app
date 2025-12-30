@@ -485,34 +485,6 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                 />
               </View>
 
-              {/* If superset, show paired exercise name */}
-              {pairedExercise && (
-                <>
-                  <View style={styles.supersetDivider}>
-                    <View style={styles.supersetLine} />
-                    <Text style={styles.supersetLabel}>SUPERSET</Text>
-                    <View style={styles.supersetLine} />
-                  </View>
-                  <View style={styles.exerciseHeader}>
-                    <View style={styles.exerciseNameContainer}>
-                      <ExercisePicker
-                        value={pairedExercise.name}
-                        onChange={(name) => updateExerciseName(pairedExerciseIndex, name)}
-                        suggestedExercises={suggestedExercises}
-                        placeholder="Select exercise"
-                      />
-                    </View>
-                    
-                    <IconButton
-                      icon="close"
-                      size={20}
-                      iconColor={COLORS.textLight}
-                      onPress={() => removeExercise(pairedExerciseIndex)}
-                    />
-                  </View>
-                </>
-              )}
-
               {/* Sets - Handle Superset, Dropset, or Standard */}
               {pairedExercise ? (
                 // SUPERSET: Horizontal split with grouped container
@@ -520,6 +492,17 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   <View style={styles.supersetHeader}>
                     <Text style={styles.supersetHeaderLabel}>SUPERSET</Text>
                     <View style={styles.headerIcons}>
+                      <IconButton
+                        icon="plus"
+                        size={16}
+                        iconColor={COLORS.white}
+                        onPress={() => {
+                          // Add set to both exercises in superset
+                          addSet(exerciseIndex);
+                          addSet(pairedExerciseIndex);
+                        }}
+                        style={styles.headerIconButton}
+                      />
                       <IconButton
                         icon="flash"
                         size={16}
@@ -534,7 +517,18 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         icon="close"
                         size={16}
                         iconColor={COLORS.white}
-                        onPress={() => removeExercise(exerciseIndex)}
+                        onPress={() => {
+                          // Remove superset modifier, keep first exercise and its sets
+                          const updatedExercises = [...exercises];
+                          updatedExercises[exerciseIndex] = {
+                            ...updatedExercises[exerciseIndex],
+                            exerciseType: 'standard',
+                            supersetPairWith: undefined,
+                          };
+                          // Remove the paired exercise completely
+                          updatedExercises.splice(pairedExerciseIndex, 1);
+                          setExercises(updatedExercises);
+                        }}
                         style={styles.headerIconButton}
                       />
                     </View>
@@ -543,18 +537,31 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   {/* Exercise Names Row */}
                   <View style={styles.supersetNamesRow}>
                     <Text style={styles.supersetExerciseName} numberOfLines={1}>
-                      {exercise.name}
+                      {exercise.name.length > 18 ? exercise.name.substring(0, 15) + '...' : exercise.name}
                     </Text>
                     <Text style={styles.supersetExerciseName} numberOfLines={1}>
-                      {pairedExercise.name}
+                      {pairedExercise.name.length > 18 ? pairedExercise.name.substring(0, 15) + '...' : pairedExercise.name}
                     </Text>
+                  </View>
+                  
+                  {/* Column Headers */}
+                  <View style={styles.supersetHeadersRow}>
+                    <View style={styles.supersetSetNumber} />
+                    <View style={styles.supersetHalfColumn}>
+                      <Text style={styles.supersetColumnLabel}>W</Text>
+                      <Text style={styles.supersetColumnLabel}>R</Text>
+                    </View>
+                    <View style={styles.supersetHalfColumn}>
+                      <Text style={styles.supersetColumnLabel}>W</Text>
+                      <Text style={styles.supersetColumnLabel}>R</Text>
+                    </View>
                   </View>
                   
                   {/* Sets Rows - Horizontal Split */}
                   {exercise.sets.map((set, setIndex) => (
                     <View key={setIndex} style={styles.supersetSetRow}>
                       <View style={styles.supersetSetNumber}>
-                        <Text style={styles.setNumberText}>{setIndex + 1}</Text>
+                        <Text style={[styles.setNumberText, { color: COLORS.white }]}>{setIndex + 1}</Text>
                       </View>
                       
                       {/* Exercise 1 Inputs */}
@@ -579,26 +586,22 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                       
                       {/* Exercise 2 Inputs */}
                       <View style={styles.supersetHalfColumn}>
-                        {pairedExercise.sets[setIndex] && (
-                          <>
-                            <RNTextInput
-                              value={pairedExercise.sets[setIndex].weight}
-                              onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'weight', text)}
-                              style={styles.supersetInput}
-                              keyboardType="decimal-pad"
-                              placeholder="0"
-                              placeholderTextColor={COLORS.textLight}
-                            />
-                            <RNTextInput
-                              value={pairedExercise.sets[setIndex].reps}
-                              onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'reps', text)}
-                              style={styles.supersetInput}
-                              keyboardType="number-pad"
-                              placeholder="0"
-                              placeholderTextColor={COLORS.textLight}
-                            />
-                          </>
-                        )}
+                        <RNTextInput
+                          value={pairedExercise.sets[setIndex]?.weight || ''}
+                          onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'weight', text)}
+                          style={styles.supersetInput}
+                          keyboardType="decimal-pad"
+                          placeholder="0"
+                          placeholderTextColor={COLORS.textLight}
+                        />
+                        <RNTextInput
+                          value={pairedExercise.sets[setIndex]?.reps || ''}
+                          onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'reps', text)}
+                          style={styles.supersetInput}
+                          keyboardType="number-pad"
+                          placeholder="0"
+                          placeholderTextColor={COLORS.textLight}
+                        />
                       </View>
                       
                       {/* Delete Set Button */}
@@ -649,7 +652,16 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         icon="close"
                         size={16}
                         iconColor={COLORS.white}
-                        onPress={() => removeExercise(exerciseIndex)}
+                        onPress={() => {
+                          // Remove dropset modifier, keep exercise and sets
+                          const updatedExercises = [...exercises];
+                          updatedExercises[exerciseIndex] = {
+                            ...updatedExercises[exerciseIndex],
+                            exerciseType: 'standard',
+                            dropsetCount: undefined,
+                          };
+                          setExercises(updatedExercises);
+                        }}
                         style={styles.headerIconButton}
                       />
                     </View>
@@ -758,14 +770,11 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
               {/* Add Set and Rest Timer Row */}
               {pairedExercise ? (
-                // Superset: Add button adds to both exercises
+                // Superset: Add button adds standard sets after superset
                 <View style={styles.addSetRow}>
                   <TouchableOpacity
                     style={styles.addSetButton}
-                    onPress={() => {
-                      addSet(exerciseIndex);
-                      addSet(pairedExerciseIndex);
-                    }}
+                    onPress={() => addSet(exerciseIndex)}
                   >
                     <Text style={styles.addSetButtonText}>+ Set</Text>
                   </TouchableOpacity>
@@ -782,10 +791,17 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   </TouchableOpacity>
                 </View>
               ) : exercise.exerciseType === 'dropset' ? (
-                // Dropset: Only show Rest button (set count is fixed by dropsetCount)
+                // Dropset: Show both +Set (adds standard sets after) and Rest
                 <View style={styles.addSetRow}>
                   <TouchableOpacity
-                    style={[styles.restTimerButton, { flex: 1 }]}
+                    style={styles.addSetButton}
+                    onPress={() => addSet(exerciseIndex)}
+                  >
+                    <Text style={styles.addSetButtonText}>+ Set</Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    style={styles.restTimerButton}
                     onPress={() => {
                       setRestTimerDuration(90);
                       setRestTimerVisible(true);
@@ -1098,6 +1114,22 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: COLORS.text,
+    textAlign: 'center',
+  },
+  supersetHeadersRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    backgroundColor: COLORS.background,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  supersetColumnLabel: {
+    flex: 1,
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textLight,
     textAlign: 'center',
   },
   supersetSetRow: {
