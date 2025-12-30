@@ -3,7 +3,9 @@ import { View } from 'react-native';
 import Svg, { Path, Circle, Rect, G, Polygon } from 'react-native-svg';
 
 interface BadgeIconProps {
-  icon: string;
+  icon?: string;
+  iconType?: string;
+  tier?: string;
   size?: number;
 }
 
@@ -14,9 +16,20 @@ const TIER_COLORS = {
   platinum: '#E5E4E2',
 };
 
-export const BadgeIcon: React.FC<BadgeIconProps> = ({ icon, size = 64 }) => {
-  // Safety check for undefined icon
-  if (!icon || typeof icon !== 'string') {
+export const BadgeIcon: React.FC<BadgeIconProps> = ({ icon, iconType, tier, size = 64 }) => {
+  // Determine iconName and tier from props
+  let iconName: string;
+  let tierValue: string;
+
+  if (iconType && tier) {
+    // New format: separate iconType and tier props
+    iconName = iconType;
+    tierValue = tier;
+  } else if (icon && typeof icon === 'string') {
+    // Old format: combined "iconName-tier" string
+    [iconName, tierValue] = icon.split('-');
+  } else {
+    // Fallback for missing/invalid props
     return (
       <View>
         <Svg width={size} height={size} viewBox="0 0 64 64">
@@ -27,8 +40,7 @@ export const BadgeIcon: React.FC<BadgeIconProps> = ({ icon, size = 64 }) => {
     );
   }
 
-  const [iconName, tier] = icon.split('-');
-  const color = TIER_COLORS[tier as keyof typeof TIER_COLORS] || TIER_COLORS.bronze;
+  const color = TIER_COLORS[tierValue as keyof typeof TIER_COLORS] || TIER_COLORS.bronze;
 
   const renderIcon = () => {
     switch (iconName) {

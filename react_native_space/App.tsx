@@ -110,6 +110,7 @@ const AppTabsNavigator = () => {
         component={HomeScreen}
         options={{
           title: 'RepSetGo',
+          headerShown: false,
           tabBarIcon: ({ color }) => <HomeIcon color={color} size={24} />,
         }}
       />
