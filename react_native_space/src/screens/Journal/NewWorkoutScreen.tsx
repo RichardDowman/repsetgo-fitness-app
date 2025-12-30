@@ -263,19 +263,50 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     const updated = [...exercises];
     const set = updated[exerciseIndex].sets[setIndex];
     
+    // Safety check
+    if (!set) {
+      console.error(`[REMOVE MODIFIER] Set at index ${setIndex} not found`);
+      return;
+    }
+    
     if (set.setType === 'dropset' && set.dropsetGroupId) {
-      // Remove all sets in the dropset group
+      // Remove all sets in the dropset group and replace with one standard set
       const groupId = set.dropsetGroupId;
+      const dropsetIndices: number[] = [];
+      
+      updated[exerciseIndex].sets.forEach((s, idx) => {
+        if (s.dropsetGroupId === groupId) {
+          dropsetIndices.push(idx);
+        }
+      });
+      
+      // Remove all dropsets
       updated[exerciseIndex].sets = updated[exerciseIndex].sets.filter(
         (s) => s.dropsetGroupId !== groupId
       );
+      
+      // Add back one standard set at the first dropset position
+      if (dropsetIndices.length > 0) {
+        const newStandardSet: Set = {
+          weight: '',
+          reps: '',
+          notes: '',
+          setType: 'standard',
+        };
+        updated[exerciseIndex].sets.splice(dropsetIndices[0], 0, newStandardSet);
+      }
+      
+      console.log(`[REMOVE MODIFIER] Removed dropset group, replaced with standard set`);
     } else if (set.setType === 'superset') {
       // Convert superset back to standard
       updated[exerciseIndex].sets[setIndex] = {
-        ...set,
+        weight: set.weight,
+        reps: set.reps,
+        notes: set.notes,
         setType: 'standard',
         supersetPair: undefined,
       };
+      console.log(`[REMOVE MODIFIER] Converted superset to standard`);
     }
     
     setExercises(updated);
@@ -347,14 +378,30 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   };
 
   const handleSaveExerciseNotes = (notes: string) => {
-    if (currentExerciseIndex === null) return;
+    if (currentExerciseIndex === null || currentSetIndex === null) return;
 
     const updated = [...exercises];
-    // Store notes at exercise level or in first set
-    if (updated[currentExerciseIndex].sets.length > 0) {
-      updated[currentExerciseIndex].sets[0].notes = notes;
+    const set = updated[currentExerciseIndex].sets[currentSetIndex];
+    
+    // Check if this is a dropset or superset - apply notes to the whole group/pair
+    if (set.setType === 'dropset' && set.dropsetGroupId) {
+      // Apply notes to all sets in the dropset group
+      const groupId = set.dropsetGroupId;
+      updated[currentExerciseIndex].sets.forEach((s) => {
+        if (s.dropsetGroupId === groupId) {
+          s.notes = notes;
+        }
+      });
+      console.log(`[NOTES] Saved notes to all sets in dropset group`);
+    } else {
+      // Apply notes to the specific set (including supersets)
+      updated[currentExerciseIndex].sets[currentSetIndex].notes = notes;
+      console.log(`[NOTES] Saved notes to set ${currentSetIndex}`);
     }
+    
     setExercises(updated);
+    setNotesModalVisible(false);
+    setCurrentSetIndex(null);
   };
 
   const handleSave = async () => {
@@ -635,6 +682,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                             iconColor={COLORS.white}
                             onPress={() => {
                               setCurrentExerciseIndex(exerciseIndex);
+                              setCurrentSetIndex(i);
                               setNotesModalVisible(true);
                             }}
                             style={styles.headerIconButton}
@@ -694,11 +742,45 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         <Text style={styles.supersetHeaderLabel}>SUPERSET</Text>
                         <View style={styles.headerIcons}>
                           <IconButton
+                            icon="plus"
+                            size={16}
+                            iconColor={COLORS.white}
+                            onPress={() => {
+                              // Add another superset after this one
+                              const updated = [...exercises];
+                              const newSuperset: Set = {
+                                weight: '',
+                                reps: '',
+                                notes: '',
+                                setType: 'superset',
+                                supersetPair: {
+                                  exerciseName: set.supersetPair!.exerciseName,
+                                  weight: '',
+                                  reps: '',
+                                },
+                              };
+                              updated[exerciseIndex].sets.splice(i + 1, 0, newSuperset);
+                              setExercises(updated);
+                            }}
+                            style={styles.headerIconButton}
+                          />
+                          <IconButton
+                            icon="minus"
+                            size={16}
+                            iconColor={COLORS.white}
+                            onPress={() => {
+                              // Remove this superset (convert to standard)
+                              removeSetModifier(exerciseIndex, i);
+                            }}
+                            style={styles.headerIconButton}
+                          />
+                          <IconButton
                             icon="note-text"
                             size={16}
                             iconColor={COLORS.white}
                             onPress={() => {
                               setCurrentExerciseIndex(exerciseIndex);
+                              setCurrentSetIndex(i);
                               setNotesModalVisible(true);
                             }}
                             style={styles.headerIconButton}
@@ -839,6 +921,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                             iconColor={COLORS.primary}
                             onPress={() => {
                               setCurrentExerciseIndex(exerciseIndex);
+                              setCurrentSetIndex(i);
                               setNotesModalVisible(true);
                             }}
                             style={styles.setIconButton}
