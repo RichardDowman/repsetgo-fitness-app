@@ -117,7 +117,8 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
               
               <View style={styles.badgeContainer}>
                 <BadgeIcon
-                  icon={`${currentBadge.badge.icon_type}-${currentBadge.badge.tier}`}
+                  iconType={currentBadge.badge.icon}
+                  tier={currentBadge.badge.tier}
                   size={120}
                 />
               </View>

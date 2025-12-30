@@ -341,7 +341,7 @@ export const HomeScreen: React.FC = () => {
                 <View key={index} style={styles.badgeItem}>
                   <View style={styles.badgeIconContainer}>
                     <BadgeIcon
-                      iconType={userBadge.badge.icon_type}
+                      iconType={userBadge.badge.icon}
                       tier={userBadge.badge.tier}
                       size={48}
                     />
