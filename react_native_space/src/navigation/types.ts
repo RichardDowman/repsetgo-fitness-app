@@ -30,7 +30,7 @@ export type RootStackParamList = {
   Achievements: undefined;
   Programs: undefined;
   ProgramDetail: { programId: string };
-  Goals: undefined;
+  Goals: { initialTab?: 'goals' | 'badges' | 'streaks' } | undefined;
   // Phase 3 - Nutrition
   SetGoals: undefined;
   AddMeal: { scannedFood?: any };

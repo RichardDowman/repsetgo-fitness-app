@@ -24,10 +24,11 @@ import {
   Icon
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useRoute, RouteProp } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 import { BadgeIcon } from '../../components/badges/BadgeIcon';
+import { RootStackParamList } from '../../navigation/types';
 
 const GOAL_TEMPLATES = [
   // Strength Goals
@@ -155,6 +156,9 @@ const detectGoalType = (title: string): { type: string; unit?: string } => {
 };
 
 export const EnhancedGoalsScreen: React.FC = () => {
+  const route = useRoute<RouteProp<RootStackParamList, 'Goals'>>();
+  const initialTab = route.params?.initialTab || 'goals';
+  
   const [goals, setGoals] = useState<any[]>([]);
   const [badges, setBadges] = useState<any[]>([]);
   const [myBadges, setMyBadges] = useState<any[]>([]);
@@ -162,7 +166,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [templatesMenuVisible, setTemplatesMenuVisible] = useState(false);
-  const [activeTab, setActiveTab] = useState<'goals' | 'badges' | 'streaks'>('goals');
+  const [activeTab, setActiveTab] = useState<'goals' | 'badges' | 'streaks'>(initialTab);
   const [templates, setTemplates] = useState<any[]>([]);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [approachingGoals, setApproachingGoals] = useState<any[]>([]);

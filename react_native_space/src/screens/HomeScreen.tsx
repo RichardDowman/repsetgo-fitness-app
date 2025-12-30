@@ -332,7 +332,7 @@ export const HomeScreen: React.FC = () => {
           <View style={styles.recentBadgesSection}>
             <View style={styles.badgesHeader}>
               <Text style={styles.badgesTitle}>Recent Badges</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Goals')}>
+              <TouchableOpacity onPress={() => navigation.navigate('Goals', { initialTab: 'badges' })}>
                 <Text style={styles.viewAllText}>View All</Text>
               </TouchableOpacity>
             </View>

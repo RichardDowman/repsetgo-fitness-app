@@ -459,32 +459,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   />
                 </View>
                 
-                <View style={styles.exerciseIcons}>
-                  <IconButton
-                    icon="flash"
-                    size={20}
-                    iconColor={COLORS.primary}
-                    onPress={() => {
-                      setCurrentExerciseIndex(exerciseIndex);
-                      setModifierModalVisible(true);
-                    }}
-                  />
-                  <IconButton
-                    icon="note-text"
-                    size={20}
-                    iconColor={COLORS.primary}
-                    onPress={() => {
-                      setCurrentExerciseIndex(exerciseIndex);
-                      setNotesModalVisible(true);
-                    }}
-                  />
-                  <IconButton
-                    icon="close"
-                    size={20}
-                    iconColor={COLORS.textLight}
-                    onPress={() => removeExercise(exerciseIndex)}
-                  />
-                </View>
+                <IconButton
+                  icon="close"
+                  size={20}
+                  iconColor={COLORS.textLight}
+                  onPress={() => removeExercise(exerciseIndex)}
+                />
               </View>
 
               {/* Sets */}
@@ -520,6 +500,30 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         />
                       </View>
                     </View>
+
+                    {/* Set Icons - Modifiers and Notes */}
+                    <View style={styles.setIcons}>
+                      <IconButton
+                        icon="flash"
+                        size={20}
+                        iconColor={COLORS.primary}
+                        onPress={() => {
+                          setCurrentExerciseIndex(exerciseIndex);
+                          setModifierModalVisible(true);
+                        }}
+                        style={styles.setIconButton}
+                      />
+                      <IconButton
+                        icon="note-text"
+                        size={20}
+                        iconColor={COLORS.primary}
+                        onPress={() => {
+                          setCurrentExerciseIndex(exerciseIndex);
+                          setNotesModalVisible(true);
+                        }}
+                        style={styles.setIconButton}
+                      />
+                    </View>
                   </View>
 
                   {exercise.sets.length > 1 && (
@@ -544,19 +548,15 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                     <Text style={styles.addSetButtonText}>+ Set</Text>
                   </TouchableOpacity>
                   
-                  <Button
-                    mode="outlined"
-                    icon="timer"
+                  <TouchableOpacity
+                    style={styles.restTimerButton}
                     onPress={() => {
                       setRestTimerDuration(90);
                       setRestTimerVisible(true);
                     }}
-                    compact
-                    style={styles.restTimerButtonInline}
-                    labelStyle={styles.restTimerButtonLabel}
                   >
-                    Rest
-                  </Button>
+                    <Text style={styles.restTimerButtonText}>⏱️ Rest</Text>
+                  </TouchableOpacity>
                 </View>
               )}
             </Card>
@@ -684,10 +684,6 @@ const styles = StyleSheet.create({
   exerciseNameContainer: {
     flex: 1,
   },
-  exerciseIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   setRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -714,6 +710,15 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 8,
+  },
+  setIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+  setIconButton: {
+    margin: 0,
+    marginHorizontal: 2,
   },
   setInputGroup: {
     flex: 1,
@@ -752,7 +757,7 @@ const styles = StyleSheet.create({
   },
   addSetButton: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.white,
@@ -765,11 +770,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.primary,
   },
-  restTimerButtonInline: {
+  restTimerButton: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.white,
+    borderRadius: 8,
+    borderWidth: 1,
     borderColor: COLORS.primary,
   },
-  restTimerButtonLabel: {
-    fontSize: 12,
+  restTimerButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.primary,
   },
   addExerciseButton: {
     flexDirection: 'row',
