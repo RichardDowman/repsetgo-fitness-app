@@ -87,29 +87,25 @@ export const ExerciseModifierModal: React.FC<ExerciseModifierModalProps> = ({
               value={modifierType}
             >
               <View style={styles.radioItem}>
-                <View style={styles.radioRow}>
-                  <RadioButton.Item
-                    label="Drop Set"
-                    value="dropset"
-                    labelStyle={styles.radioLabel}
-                    style={styles.radioButtonItem}
-                  />
-                </View>
-                <Text style={styles.radioDescription}>
+                <RadioButton.Item
+                  label="Drop Set"
+                  value="dropset"
+                  labelStyle={styles.radioLabel}
+                  style={styles.radioButtonItem}
+                />
+                <Text style={styles.radioDescriptionCompact}>
                   Multiple sets with decreasing weight, no rest
                 </Text>
               </View>
 
               <View style={styles.radioItem}>
-                <View style={styles.radioRow}>
-                  <RadioButton.Item
-                    label="Superset"
-                    value="superset"
-                    labelStyle={styles.radioLabel}
-                    style={styles.radioButtonItem}
-                  />
-                </View>
-                <Text style={styles.radioDescription}>
+                <RadioButton.Item
+                  label="Superset"
+                  value="superset"
+                  labelStyle={styles.radioLabel}
+                  style={styles.radioButtonItem}
+                />
+                <Text style={styles.radioDescriptionCompact}>
                   Pair with another exercise, alternate sets
                 </Text>
               </View>
@@ -142,49 +138,9 @@ export const ExerciseModifierModal: React.FC<ExerciseModifierModalProps> = ({
             {modifierType === 'superset' && (
               <View style={styles.configSection}>
                 <Text style={styles.configLabel}>Pair With Exercise</Text>
-                <RNTextInput
-                  value={searchQuery}
-                  onChangeText={(text) => {
-                    setSearchQuery(text);
-                    setShowSuggestions(true);
-                  }}
-                  onFocus={() => setShowSuggestions(true)}
-                  placeholder="Search or type exercise name..."
-                  placeholderTextColor={COLORS.textLight}
-                  style={styles.searchInput}
-                />
-                {showSuggestions && (
-                  <View style={styles.suggestionsContainer}>
-                    <FlatList
-                      data={filteredExercises}
-                      keyExtractor={(item, index) => `${item.name}-${index}`}
-                      renderItem={({ item }) => (
-                        <TouchableOpacity
-                          style={styles.suggestionItem}
-                          onPress={() => handleExerciseSelect(item.name)}
-                        >
-                          <Text style={styles.suggestionName}>{item.name}</Text>
-                          <Text style={styles.suggestionCategory}>{item.category}</Text>
-                        </TouchableOpacity>
-                      )}
-                      style={styles.suggestionsList}
-                      nestedScrollEnabled
-                      ListEmptyComponent={
-                        searchQuery.trim() ? (
-                          <TouchableOpacity
-                            style={styles.suggestionItem}
-                            onPress={() => handleExerciseSelect(searchQuery.trim())}
-                          >
-                            <Text style={styles.customExerciseText}>
-                              Use "{searchQuery}" as custom exercise
-                            </Text>
-                          </TouchableOpacity>
-                        ) : null
-                      }
-                    />
-                  </View>
-                )}
-                {supersetExercise && !showSuggestions && (
+                
+                {/* Show selected exercise OR search input, not both */}
+                {supersetExercise && !showSuggestions ? (
                   <View style={styles.selectedExercise}>
                     <Text style={styles.selectedExerciseText}>{supersetExercise}</Text>
                     <IconButton
@@ -194,10 +150,57 @@ export const ExerciseModifierModal: React.FC<ExerciseModifierModalProps> = ({
                       onPress={() => {
                         setSupersetExercise('');
                         setSearchQuery('');
+                        setShowSuggestions(true);
                       }}
                     />
                   </View>
+                ) : (
+                  <>
+                    <RNTextInput
+                      value={searchQuery}
+                      onChangeText={(text) => {
+                        setSearchQuery(text);
+                        setShowSuggestions(true);
+                      }}
+                      onFocus={() => setShowSuggestions(true)}
+                      placeholder="Search or type exercise name..."
+                      placeholderTextColor={COLORS.textLight}
+                      style={styles.searchInput}
+                    />
+                    {showSuggestions && (
+                      <View style={styles.suggestionsContainer}>
+                        <FlatList
+                          data={filteredExercises}
+                          keyExtractor={(item, index) => `${item.name}-${index}`}
+                          renderItem={({ item }) => (
+                            <TouchableOpacity
+                              style={styles.suggestionItem}
+                              onPress={() => handleExerciseSelect(item.name)}
+                            >
+                              <Text style={styles.suggestionName}>{item.name}</Text>
+                              <Text style={styles.suggestionCategory}>{item.category}</Text>
+                            </TouchableOpacity>
+                          )}
+                          style={styles.suggestionsList}
+                          nestedScrollEnabled
+                          ListEmptyComponent={
+                            searchQuery.trim() ? (
+                              <TouchableOpacity
+                                style={styles.suggestionItem}
+                                onPress={() => handleExerciseSelect(searchQuery.trim())}
+                              >
+                                <Text style={styles.customExerciseText}>
+                                  Use "{searchQuery}" as custom exercise
+                                </Text>
+                              </TouchableOpacity>
+                            ) : null
+                          }
+                        />
+                      </View>
+                    )}
+                  </>
                 )}
+                
                 <Text style={styles.hint}>
                   The selected exercise will be grouped with this one
                 </Text>
@@ -267,23 +270,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   radioItem: {
-    marginBottom: 16,
-  },
-  radioRow: {
-    marginBottom: 4,
+    marginBottom: 12,
   },
   radioButtonItem: {
     paddingLeft: 0,
+    paddingVertical: 8,
   },
   radioLabel: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
   },
-  radioDescription: {
-    fontSize: 13,
+  radioDescriptionCompact: {
+    fontSize: 12,
     color: COLORS.textLight,
     marginLeft: 56,
-    lineHeight: 18,
+    marginTop: -8,
+    marginBottom: 4,
+    lineHeight: 16,
   },
   configSection: {
     marginTop: 24,

@@ -447,8 +447,26 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
           </View>
 
           {/* Exercises */}
-          {exercises.map((exercise, exerciseIndex) => (
+          {exercises.map((exercise, exerciseIndex) => {
+            // Skip if this exercise was already rendered as part of a superset pair
+            if (exercise.exerciseType === 'superset' && exerciseIndex > 0) {
+              const prevExercise = exercises[exerciseIndex - 1];
+              if (prevExercise.exerciseType === 'superset' && 
+                  prevExercise.supersetPairWith === exercise.name) {
+                return null;
+              }
+            }
+
+            // Check if this is a superset with a paired exercise
+            const isSupersetPrimary = exercise.exerciseType === 'superset' && exercise.supersetPairWith;
+            const pairedExerciseIndex = isSupersetPrimary 
+              ? exercises.findIndex((e, i) => i > exerciseIndex && e.name === exercise.supersetPairWith)
+              : -1;
+            const pairedExercise = pairedExerciseIndex >= 0 ? exercises[pairedExerciseIndex] : null;
+
+            return (
             <Card key={exerciseIndex} style={styles.exerciseCard}>
+              {/* Exercise Header(s) */}
               <View style={styles.exerciseHeader}>
                 <View style={styles.exerciseNameContainer}>
                   <ExercisePicker
@@ -466,6 +484,34 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   onPress={() => removeExercise(exerciseIndex)}
                 />
               </View>
+
+              {/* If superset, show paired exercise name */}
+              {pairedExercise && (
+                <>
+                  <View style={styles.supersetDivider}>
+                    <View style={styles.supersetLine} />
+                    <Text style={styles.supersetLabel}>SUPERSET</Text>
+                    <View style={styles.supersetLine} />
+                  </View>
+                  <View style={styles.exerciseHeader}>
+                    <View style={styles.exerciseNameContainer}>
+                      <ExercisePicker
+                        value={pairedExercise.name}
+                        onChange={(name) => updateExerciseName(pairedExerciseIndex, name)}
+                        suggestedExercises={suggestedExercises}
+                        placeholder="Select exercise"
+                      />
+                    </View>
+                    
+                    <IconButton
+                      icon="close"
+                      size={20}
+                      iconColor={COLORS.textLight}
+                      onPress={() => removeExercise(pairedExerciseIndex)}
+                    />
+                  </View>
+                </>
+              )}
 
               {/* Sets */}
               {exercise.sets.map((set, setIndex) => (
@@ -501,11 +547,11 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                       </View>
                     </View>
 
-                    {/* Set Icons - Modifiers and Notes */}
+                    {/* Set Icons - Modifiers, Notes, and Delete */}
                     <View style={styles.setIcons}>
                       <IconButton
                         icon="flash"
-                        size={20}
+                        size={18}
                         iconColor={COLORS.primary}
                         onPress={() => {
                           setCurrentExerciseIndex(exerciseIndex);
@@ -515,7 +561,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                       />
                       <IconButton
                         icon="note-text"
-                        size={20}
+                        size={18}
                         iconColor={COLORS.primary}
                         onPress={() => {
                           setCurrentExerciseIndex(exerciseIndex);
@@ -523,18 +569,87 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         }}
                         style={styles.setIconButton}
                       />
+                      {exercise.sets.length > 1 && (
+                        <IconButton
+                          icon="close"
+                          size={18}
+                          iconColor={COLORS.textLight}
+                          onPress={() => removeSet(exerciseIndex, setIndex)}
+                          style={styles.setIconButton}
+                        />
+                      )}
                     </View>
                   </View>
+                </View>
+              ))}
 
-                  {exercise.sets.length > 1 && (
-                    <IconButton
-                      icon="close"
-                      size={16}
-                      iconColor={COLORS.textLight}
-                      onPress={() => removeSet(exerciseIndex, setIndex)}
-                      style={styles.removeSetButton}
-                    />
-                  )}
+              {/* Paired Exercise Sets (for superset) */}
+              {pairedExercise && pairedExercise.sets.map((set, setIndex) => (
+                <View key={`paired-${setIndex}`} style={styles.setRowContainer}>
+                  <View style={styles.setRow}>
+                    <View style={styles.setNumber}>
+                      <Text style={styles.setNumberText}>{setIndex + 1}</Text>
+                    </View>
+
+                    <View style={styles.setInputs}>
+                      <View style={styles.setInputGroup}>
+                        <Text style={styles.setLabel}>Weight</Text>
+                        <RNTextInput
+                          value={set.weight}
+                          onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'weight', text)}
+                          style={styles.setInput}
+                          keyboardType="decimal-pad"
+                          placeholder="0"
+                          placeholderTextColor={COLORS.textLight}
+                        />
+                      </View>
+
+                      <View style={styles.setInputGroup}>
+                        <Text style={styles.setLabel}>Reps</Text>
+                        <RNTextInput
+                          value={set.reps}
+                          onChangeText={(text) => updateSet(pairedExerciseIndex, setIndex, 'reps', text)}
+                          style={styles.setInput}
+                          keyboardType="number-pad"
+                          placeholder="0"
+                          placeholderTextColor={COLORS.textLight}
+                        />
+                      </View>
+                    </View>
+
+                    {/* Set Icons - Modifiers, Notes, and Delete */}
+                    <View style={styles.setIcons}>
+                      <IconButton
+                        icon="flash"
+                        size={18}
+                        iconColor={COLORS.primary}
+                        onPress={() => {
+                          setCurrentExerciseIndex(pairedExerciseIndex);
+                          setModifierModalVisible(true);
+                        }}
+                        style={styles.setIconButton}
+                      />
+                      <IconButton
+                        icon="note-text"
+                        size={18}
+                        iconColor={COLORS.primary}
+                        onPress={() => {
+                          setCurrentExerciseIndex(pairedExerciseIndex);
+                          setNotesModalVisible(true);
+                        }}
+                        style={styles.setIconButton}
+                      />
+                      {pairedExercise.sets.length > 1 && (
+                        <IconButton
+                          icon="close"
+                          size={18}
+                          iconColor={COLORS.textLight}
+                          onPress={() => removeSet(pairedExerciseIndex, setIndex)}
+                          style={styles.setIconButton}
+                        />
+                      )}
+                    </View>
+                  </View>
                 </View>
               ))}
 
@@ -559,7 +674,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                 </TouchableOpacity>
               </View>
             </Card>
-          ))}
+            );
+          })}
 
           {/* Add Exercise Button */}
           <TouchableOpacity style={styles.addExerciseButton} onPress={addExercise}>
@@ -713,11 +829,12 @@ const styles = StyleSheet.create({
   setIcons: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: 8,
+    marginLeft: 4,
   },
   setIconButton: {
     margin: 0,
-    marginHorizontal: 2,
+    padding: 0,
+    marginHorizontal: 0,
   },
   setInputGroup: {
     flex: 1,
@@ -737,10 +854,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.text,
     backgroundColor: COLORS.white,
-  },
-  removeSetButton: {
-    margin: 0,
-    marginLeft: 4,
   },
   setRowContainer: {
     borderBottomWidth: 1,
@@ -785,6 +898,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: COLORS.primary,
+  },
+  supersetDivider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  supersetLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: COLORS.primary,
+    opacity: 0.3,
+  },
+  supersetLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.primary,
+    marginHorizontal: 12,
+    letterSpacing: 1,
   },
   addExerciseButton: {
     flexDirection: 'row',
