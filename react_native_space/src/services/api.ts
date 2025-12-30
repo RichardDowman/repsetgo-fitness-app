@@ -226,6 +226,26 @@ class ApiService {
     await this.api.delete(`/goals/${id}`);
   }
 
+  async logGoalProgress(id: string, progress: number, notes?: string): Promise<any> {
+    const response = await this.api.post(`/goals/${id}/log-progress`, { progress, notes });
+    return response.data;
+  }
+
+  async getGoalTemplates(): Promise<any[]> {
+    const response = await this.api.get('/goals/templates/list');
+    return response.data;
+  }
+
+  async getSmartGoalSuggestions(): Promise<any[]> {
+    const response = await this.api.get('/goals/suggestions/smart');
+    return response.data;
+  }
+
+  async getGoalsApproachingDeadline(): Promise<any[]> {
+    const response = await this.api.get('/goals/notifications/approaching');
+    return response.data;
+  }
+
   // Badges
   async getAllBadges(): Promise<any[]> {
     const response = await this.api.get('/badges');

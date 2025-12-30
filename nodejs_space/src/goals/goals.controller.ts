@@ -66,4 +66,32 @@ export class GoalsController {
     await this.goalsService.updateGoalProgress(userId);
     return { message: 'Goal progress updated' };
   }
+
+  @Post(':id/log-progress')
+  @ApiOperation({ summary: 'Manually log progress for a goal' })
+  async logProgress(
+    @Param('id') id: string,
+    @GetUser('userId') userId: string,
+    @Body() body: { progress: number; notes?: string },
+  ) {
+    return this.goalsService.logManualProgress(id, userId, body.progress, body.notes);
+  }
+
+  @Get('suggestions/smart')
+  @ApiOperation({ summary: 'Get smart goal suggestions based on workout history' })
+  async getSuggestions(@GetUser('userId') userId: string) {
+    return this.goalsService.getSmartSuggestions(userId);
+  }
+
+  @Get('templates/list')
+  @ApiOperation({ summary: 'Get goal templates' })
+  async getTemplates() {
+    return this.goalsService.getGoalTemplates();
+  }
+
+  @Get('notifications/approaching')
+  @ApiOperation({ summary: 'Get goals approaching deadline' })
+  async getApproachingDeadlines(@GetUser('userId') userId: string) {
+    return this.goalsService.getGoalsApproachingDeadline(userId);
+  }
 }

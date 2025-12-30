@@ -184,6 +184,14 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [templatesMenuVisible, setTemplatesMenuVisible] = useState(false);
   const [activeTab, setActiveTab] = useState<'goals' | 'badges' | 'streaks'>('goals');
+  const [templates, setTemplates] = useState<any[]>([]);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [approachingGoals, setApproachingGoals] = useState<any[]>([]);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedGoalForProgress, setSelectedGoalForProgress] = useState<any>(null);
+  const [progressModalVisible, setProgressModalVisible] = useState(false);
+  const [progressValue, setProgressValue] = useState('');
   
   const [formData, setFormData] = useState({
     type: 'workout_frequency',
@@ -228,16 +236,30 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [goalsData, badgesData, myBadgesData, streaksData] = await Promise.all([
+      const [
+        goalsData,
+        badgesData,
+        myBadgesData,
+        streaksData,
+        templatesData,
+        suggestionsData,
+        approachingData,
+      ] = await Promise.all([
         apiService.getGoals('active'),
         apiService.getAllBadges(),
         apiService.getMyBadges(),
         apiService.getStreaks(),
+        apiService.getGoalTemplates(),
+        apiService.getSmartGoalSuggestions(),
+        apiService.getGoalsApproachingDeadline(),
       ]);
       setGoals(goalsData);
       setBadges(badgesData);
       setMyBadges(myBadgesData);
       setStreaks(streaksData);
+      setTemplates(templatesData);
+      setSuggestions(suggestionsData);
+      setApproachingGoals(approachingData);
     } catch (error) {
       console.error('Failed to load data:', error);
     } finally {
@@ -311,6 +333,63 @@ export const EnhancedGoalsScreen: React.FC = () => {
     }
   };
 
+  const handleLogProgress = async () => {
+    if (!selectedGoalForProgress || !progressValue) {
+      Alert.alert('Error', 'Please enter a progress value');
+      return;
+    }
+
+    try {
+      const progress = parseFloat(progressValue);
+      await apiService.logGoalProgress(selectedGoalForProgress.id, progress);
+      setProgressModalVisible(false);
+      setProgressValue('');
+      setSelectedGoalForProgress(null);
+      loadData();
+      Alert.alert('Success', `Progress logged: +${progress} ${selectedGoalForProgress.unit}`);
+    } catch (error) {
+      console.error('Failed to log progress:', error);
+      Alert.alert('Error', 'Failed to log progress');
+    }
+  };
+
+  const handleCreateFromTemplate = async (template: any) => {
+    try {
+      await apiService.createGoal({
+        type: template.type,
+        title: template.title,
+        description: template.description,
+        target_value: template.target_value,
+        unit: template.unit,
+      });
+      setShowTemplates(false);
+      loadData();
+      Alert.alert('Success', `Goal "${template.title}" created!`);
+    } catch (error) {
+      console.error('Failed to create goal from template:', error);
+      Alert.alert('Error', 'Failed to create goal');
+    }
+  };
+
+  const handleCreateFromSuggestion = async (suggestion: any) => {
+    try {
+      await apiService.createGoal({
+        type: suggestion.type,
+        title: suggestion.title,
+        description: suggestion.reason,
+        target_value: suggestion.target_value,
+        unit: suggestion.unit,
+        current_value: suggestion.current_value || 0,
+      });
+      setShowSuggestions(false);
+      loadData();
+      Alert.alert('Success', `Goal "${suggestion.title}" created!`);
+    } catch (error) {
+      console.error('Failed to create goal from suggestion:', error);
+      Alert.alert('Error', 'Failed to create goal');
+    }
+  };
+
   const handleSelectTemplate = async (template: typeof GOAL_TEMPLATES[0]) => {
     console.log('[EnhancedGoals] Template selected:', template);
     setTemplatesMenuVisible(false);
@@ -381,6 +460,111 @@ export const EnhancedGoalsScreen: React.FC = () => {
 
   const renderGoals = () => (
     <View style={styles.tabContent}>
+      {/* Approaching Deadlines Banner */}
+      {approachingGoals.length > 0 && (
+        <Card style={[styles.notificationCard, styles.urgentCard]}>
+          <Card.Content>
+            <View style={styles.notificationHeader}>
+              <Icon source="clock-alert" size={24} color="#FF9800" />
+              <Text style={styles.notificationTitle}>
+                {approachingGoals.length} Goal{approachingGoals.length > 1 ? 's' : ''} Approaching Deadline
+              </Text>
+            </View>
+            {approachingGoals.slice(0, 2).map((goal) => (
+              <View key={goal.id} style={styles.notificationItem}>
+                <Text style={styles.notificationGoalTitle}>{goal.title}</Text>
+                <Text style={styles.notificationDetails}>
+                  {goal.daysLeft} days left • {goal.progressPercent}% complete
+                </Text>
+              </View>
+            ))}
+            {approachingGoals.length > 2 && (
+              <Text style={styles.notificationMore}>
+                +{approachingGoals.length - 2} more
+              </Text>
+            )}
+          </Card.Content>
+        </Card>
+      )}
+
+      {/* Smart Suggestions Banner */}
+      {suggestions.length > 0 && (
+        <Card style={[styles.notificationCard, styles.suggestionCard]}>
+          <Card.Content>
+            <View style={styles.notificationHeader}>
+              <Icon source="lightbulb" size={24} color={COLORS.primary} />
+              <Text style={styles.notificationTitle}>Smart Suggestions</Text>
+              <Button
+                mode="text"
+                onPress={() => setShowSuggestions(!showSuggestions)}
+                compact
+              >
+                {showSuggestions ? 'Hide' : 'View'}
+              </Button>
+            </View>
+            {showSuggestions && (
+              <View style={styles.suggestionsContainer}>
+                {suggestions.slice(0, 3).map((suggestion, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    style={styles.suggestionItem}
+                    onPress={() => handleCreateFromSuggestion(suggestion)}
+                  >
+                    <View style={styles.suggestionContent}>
+                      <Text style={styles.suggestionTitle}>{suggestion.title}</Text>
+                      <Text style={styles.suggestionReason}>{suggestion.reason}</Text>
+                    </View>
+                    <Icon source="plus-circle" size={24} color={COLORS.primary} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </Card.Content>
+        </Card>
+      )}
+
+      {/* Goal Templates Button */}
+      {templates.length > 0 && !showTemplates && (
+        <Button
+          mode="outlined"
+          icon="file-document"
+          onPress={() => setShowTemplates(true)}
+          style={styles.templatesButton}
+        >
+          Browse Goal Templates ({templates.length})
+        </Button>
+      )}
+
+      {/* Templates Grid */}
+      {showTemplates && (
+        <Card style={styles.templatesCard}>
+          <Card.Content>
+            <View style={styles.templatesHeader}>
+              <Text style={styles.templatesTitle}>Goal Templates</Text>
+              <IconButton
+                icon="close"
+                size={20}
+                onPress={() => setShowTemplates(false)}
+              />
+            </View>
+            <View style={styles.templatesGrid}>
+              {templates.map((template) => (
+                <TouchableOpacity
+                  key={template.id}
+                  style={styles.templateItem}
+                  onPress={() => handleCreateFromTemplate(template)}
+                >
+                  <Icon source="trophy" size={32} color={COLORS.primary} />
+                  <Text style={styles.templateTitle}>{template.title}</Text>
+                  <Text style={styles.templateDescription}>{template.description}</Text>
+                  <Chip style={styles.templateChip}>{template.category}</Chip>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </Card.Content>
+        </Card>
+      )}
+
       {goals.length === 0 ? (
         <Card style={styles.emptyCard}>
           <Card.Content>
@@ -439,6 +623,20 @@ export const EnhancedGoalsScreen: React.FC = () => {
                     </Text>
                   </View>
                 )}
+
+                {/* Log Progress Button */}
+                <Button
+                  mode="outlined"
+                  icon="plus"
+                  onPress={() => {
+                    setSelectedGoalForProgress(goal);
+                    setProgressModalVisible(true);
+                  }}
+                  style={styles.logProgressButton}
+                  compact
+                >
+                  Log Progress
+                </Button>
               </Card.Content>
             </Card>
           );
@@ -739,6 +937,59 @@ export const EnhancedGoalsScreen: React.FC = () => {
             </View>
           </ScrollView>
         </Modal>
+
+        {/* Progress Log Modal */}
+        <Modal
+          visible={progressModalVisible}
+          onDismiss={() => {
+            setProgressModalVisible(false);
+            setProgressValue('');
+            setSelectedGoalForProgress(null);
+          }}
+          contentContainerStyle={styles.modalContent}
+        >
+          <Text style={styles.modalTitle}>Log Progress</Text>
+          {selectedGoalForProgress && (
+            <>
+              <Text style={styles.modalSubtitle}>{selectedGoalForProgress.title}</Text>
+              <Text style={styles.progressModalInfo}>
+                Current: {selectedGoalForProgress.current_value} {selectedGoalForProgress.unit}
+                {' → '}
+                Target: {selectedGoalForProgress.target_value} {selectedGoalForProgress.unit}
+              </Text>
+              <TextInput
+                label={`Progress to add (${selectedGoalForProgress.unit})`}
+                value={progressValue}
+                onChangeText={setProgressValue}
+                keyboardType="decimal-pad"
+                mode="outlined"
+                style={styles.input}
+                placeholder="e.g., 5"
+              />
+              <View style={styles.modalButtons}>
+                <Button
+                  mode="outlined"
+                  onPress={() => {
+                    setProgressModalVisible(false);
+                    setProgressValue('');
+                    setSelectedGoalForProgress(null);
+                  }}
+                  style={styles.modalButton}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  mode="contained"
+                  onPress={handleLogProgress}
+                  style={styles.modalButton}
+                  buttonColor={COLORS.primary}
+                >
+                  Log Progress
+                </Button>
+              </View>
+            </>
+          )}
+        </Modal>
       </Portal>
     </SafeAreaView>
   );
@@ -1004,5 +1255,135 @@ const styles = StyleSheet.create({
   },
   modalButton: {
     flex: 1,
+  },
+  notificationCard: {
+    marginBottom: 16,
+    elevation: 3,
+  },
+  urgentCard: {
+    backgroundColor: '#FFF3E0',
+  },
+  suggestionCard: {
+    backgroundColor: '#E3F2FD',
+  },
+  notificationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  notificationTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.text,
+    flex: 1,
+  },
+  notificationItem: {
+    paddingVertical: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: '#FF9800',
+    paddingLeft: 12,
+    marginVertical: 4,
+  },
+  notificationGoalTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  notificationDetails: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    marginTop: 4,
+  },
+  notificationMore: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    fontStyle: 'italic',
+    marginTop: 8,
+  },
+  suggestionsContainer: {
+    marginTop: 12,
+  },
+  suggestionItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: 'white',
+    borderRadius: 8,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  suggestionContent: {
+    flex: 1,
+    marginRight: 8,
+  },
+  suggestionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  suggestionReason: {
+    fontSize: 12,
+    color: COLORS.textLight,
+  },
+  templatesButton: {
+    marginBottom: 16,
+  },
+  templatesCard: {
+    marginBottom: 16,
+  },
+  templatesHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  templatesTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
+  templatesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  templateItem: {
+    width: '48%',
+    padding: 16,
+    backgroundColor: 'white',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    alignItems: 'center',
+  },
+  templateTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  templateDescription: {
+    fontSize: 11,
+    color: COLORS.textLight,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  templateChip: {
+    marginTop: 8,
+  },
+  logProgressButton: {
+    marginTop: 12,
+  },
+  progressModalInfo: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    marginBottom: 16,
+    padding: 12,
+    backgroundColor: '#F5F5F5',
+    borderRadius: 8,
   },
 });
