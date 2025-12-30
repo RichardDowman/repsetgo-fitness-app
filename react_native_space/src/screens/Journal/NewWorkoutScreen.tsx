@@ -42,6 +42,7 @@ interface Exercise {
   exerciseType?: 'standard' | 'dropset' | 'superset';
   dropsetCount?: number;
   supersetPairWith?: string;
+  supersetSetCount?: number;
 }
 
 type Props = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'> & {
@@ -262,6 +263,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       // Mark as superset and store pair
       exercise.exerciseType = 'superset';
       exercise.supersetPairWith = config.pairWith;
+      exercise.supersetSetCount = exercise.sets.length; // Initialize with current set count
       
       // Add a new exercise for the superset pair
       const pairExercise: Exercise = {
@@ -269,6 +271,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         sets: [{ weight: '', reps: '', notes: '', setType: 'superset' }],
         exerciseType: 'superset',
         supersetPairWith: exercise.name,
+        supersetSetCount: 1, // Start with 1 set
       };
       updated.splice(currentExerciseIndex + 1, 0, pairExercise);
     }
@@ -545,9 +548,13 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         size={16}
                         iconColor={COLORS.white}
                         onPress={() => {
-                          // Add set to both exercises in superset
+                          // Add set to both exercises in superset AND increment supersetSetCount
                           addSet(exerciseIndex);
                           addSet(pairedExerciseIndex);
+                          const updatedExercises = [...exercises];
+                          updatedExercises[exerciseIndex].supersetSetCount = (updatedExercises[exerciseIndex].supersetSetCount || exercise.sets.length) + 1;
+                          updatedExercises[pairedExerciseIndex].supersetSetCount = (updatedExercises[pairedExerciseIndex].supersetSetCount || pairedExercise.sets.length) + 1;
+                          setExercises(updatedExercises);
                         }}
                         style={styles.headerIconButton}
                       />
@@ -604,8 +611,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                     </View>
                   </View>
                   
-                  {/* Sets Rows - Horizontal Split */}
-                  {exercise.sets.map((set, setIndex) => (
+                  {/* Sets Rows - Horizontal Split - Only show superset sets */}
+                  {exercise.sets.slice(0, exercise.supersetSetCount || exercise.sets.length).map((set, setIndex) => (
                     <View key={setIndex} style={styles.supersetSetRow}>
                       <Text style={styles.supersetSetNumberText}>{setIndex + 1}</Text>
                       
@@ -650,7 +657,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                       </View>
                       
                       {/* Delete Set Button */}
-                      {exercise.sets.length > 1 && (
+                      {(exercise.supersetSetCount || exercise.sets.length) > 1 && (
                         <IconButton
                           icon="close"
                           size={14}
@@ -660,6 +667,15 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                             if (pairedExercise.sets[setIndex]) {
                               removeSet(pairedExerciseIndex, setIndex);
                             }
+                            // Decrement supersetSetCount
+                            const updatedExercises = [...exercises];
+                            if (updatedExercises[exerciseIndex].supersetSetCount) {
+                              updatedExercises[exerciseIndex].supersetSetCount--;
+                            }
+                            if (updatedExercises[pairedExerciseIndex].supersetSetCount) {
+                              updatedExercises[pairedExerciseIndex].supersetSetCount--;
+                            }
+                            setExercises(updatedExercises);
                           }}
                           style={styles.supersetDeleteButton}
                         />
@@ -698,13 +714,14 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         size={16}
                         iconColor={COLORS.white}
                         onPress={() => {
-                          // Remove dropset modifier, keep exercise and ALL sets
+                          // Remove dropset modifier, keep ONLY the dropset sets
                           const updatedExercises = [...exercises];
+                          const dropsetCount = updatedExercises[exerciseIndex].dropsetCount || 0;
                           updatedExercises[exerciseIndex] = {
                             ...updatedExercises[exerciseIndex],
                             exerciseType: 'standard',
                             dropsetCount: undefined,
-                            // Keep all sets, don't slice
+                            sets: updatedExercises[exerciseIndex].sets.slice(0, dropsetCount),
                           };
                           setExercises(updatedExercises);
                         }}
@@ -746,7 +763,151 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                     </View>
                   ))}
                 </View>
-              ) : (
+              ) : null}
+              
+              {/* Render standard sets after superset container (first exercise only) */}
+              {pairedExercise && exercise.supersetSetCount && exercise.sets.length > exercise.supersetSetCount ? (
+                exercise.sets.slice(exercise.supersetSetCount).map((set, setIndex) => {
+                  const actualSetIndex = exercise.supersetSetCount! + setIndex;
+                  return (
+                    <View key={actualSetIndex} style={styles.setRowContainer}>
+                      <View style={styles.setRow}>
+                        <View style={styles.setNumber}>
+                          <Text style={styles.setNumberText}>{actualSetIndex + 1}</Text>
+                        </View>
+                        <View style={styles.setInputs}>
+                          <View style={styles.setInputGroup}>
+                            <Text style={styles.setLabel}>Weight</Text>
+                            <RNTextInput
+                              value={set.weight}
+                              onChangeText={(text) => updateSet(exerciseIndex, actualSetIndex, 'weight', text)}
+                              style={styles.setInput}
+                              keyboardType="decimal-pad"
+                              placeholder="0"
+                              placeholderTextColor={COLORS.textLight}
+                            />
+                          </View>
+                          <View style={styles.setInputGroup}>
+                            <Text style={styles.setLabel}>Reps</Text>
+                            <RNTextInput
+                              value={set.reps}
+                              onChangeText={(text) => updateSet(exerciseIndex, actualSetIndex, 'reps', text)}
+                              style={styles.setInput}
+                              keyboardType="number-pad"
+                              placeholder="0"
+                              placeholderTextColor={COLORS.textLight}
+                            />
+                          </View>
+                        </View>
+                        <View style={styles.setIcons}>
+                          <IconButton
+                            icon="flash"
+                            size={18}
+                            iconColor={COLORS.primary}
+                            onPress={() => {
+                              setCurrentExerciseIndex(exerciseIndex);
+                              setModifierModalVisible(true);
+                            }}
+                            style={styles.setIconButton}
+                          />
+                          <IconButton
+                            icon="note-text"
+                            size={18}
+                            iconColor={COLORS.primary}
+                            onPress={() => {
+                              setCurrentExerciseIndex(exerciseIndex);
+                              setNotesModalVisible(true);
+                            }}
+                            style={styles.setIconButton}
+                          />
+                          {exercise.sets.length > 1 && (
+                            <IconButton
+                              icon="close"
+                              size={18}
+                              iconColor={COLORS.error}
+                              onPress={() => removeSet(exerciseIndex, actualSetIndex)}
+                              style={styles.setIconButton}
+                            />
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })
+              ) : null}
+              
+              {/* Render standard sets after dropset container */}
+              {exercise.exerciseType === 'dropset' && exercise.dropsetCount && exercise.sets.length > exercise.dropsetCount ? (
+                exercise.sets.slice(exercise.dropsetCount).map((set, setIndex) => {
+                  const actualSetIndex = exercise.dropsetCount! + setIndex;
+                  return (
+                    <View key={actualSetIndex} style={styles.setRowContainer}>
+                      <View style={styles.setRow}>
+                        <View style={styles.setNumber}>
+                          <Text style={styles.setNumberText}>{actualSetIndex + 1}</Text>
+                        </View>
+                        <View style={styles.setInputs}>
+                          <View style={styles.setInputGroup}>
+                            <Text style={styles.setLabel}>Weight</Text>
+                            <RNTextInput
+                              value={set.weight}
+                              onChangeText={(text) => updateSet(exerciseIndex, actualSetIndex, 'weight', text)}
+                              style={styles.setInput}
+                              keyboardType="decimal-pad"
+                              placeholder="0"
+                              placeholderTextColor={COLORS.textLight}
+                            />
+                          </View>
+                          <View style={styles.setInputGroup}>
+                            <Text style={styles.setLabel}>Reps</Text>
+                            <RNTextInput
+                              value={set.reps}
+                              onChangeText={(text) => updateSet(exerciseIndex, actualSetIndex, 'reps', text)}
+                              style={styles.setInput}
+                              keyboardType="number-pad"
+                              placeholder="0"
+                              placeholderTextColor={COLORS.textLight}
+                            />
+                          </View>
+                        </View>
+                        <View style={styles.setIcons}>
+                          <IconButton
+                            icon="flash"
+                            size={18}
+                            iconColor={COLORS.primary}
+                            onPress={() => {
+                              setCurrentExerciseIndex(exerciseIndex);
+                              setModifierModalVisible(true);
+                            }}
+                            style={styles.setIconButton}
+                          />
+                          <IconButton
+                            icon="note-text"
+                            size={18}
+                            iconColor={COLORS.primary}
+                            onPress={() => {
+                              setCurrentExerciseIndex(exerciseIndex);
+                              setNotesModalVisible(true);
+                            }}
+                            style={styles.setIconButton}
+                          />
+                          {exercise.sets.length > 1 && (
+                            <IconButton
+                              icon="close"
+                              size={18}
+                              iconColor={COLORS.error}
+                              onPress={() => removeSet(exerciseIndex, actualSetIndex)}
+                              style={styles.setIconButton}
+                            />
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })
+              ) : null}
+              
+              {!pairedExercise && exercise.exerciseType !== 'dropset' ? (
                 // STANDARD: Regular sets
                 exercise.sets.map((set, setIndex) => (
                   <View key={setIndex} style={styles.setRowContainer}>
@@ -812,7 +973,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                     </View>
                   </View>
                 ))
-              )}
+              ) : null}
 
               {/* Add Set and Rest Timer Row */}
               {pairedExercise ? (
