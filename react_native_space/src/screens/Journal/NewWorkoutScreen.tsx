@@ -285,6 +285,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     if (currentExerciseIndex === null || currentSetIndex === null) return;
 
     console.log(`[MODIFIER] Applying ${modifierType} to exercise ${currentExerciseIndex}, set ${currentSetIndex}`);
+    console.log(`[MODIFIER] Total sets before:`, exercises[currentExerciseIndex].sets.length);
     console.log(`[MODIFIER] Current sets:`, exercises[currentExerciseIndex].sets.map((s, i) => `${i}:${s.setType}`).join(', '));
 
     const updated = [...exercises];
@@ -293,12 +294,18 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     const dropsetGroupId = `dropset-${Date.now()}`;
 
     if (modifierType === 'dropset') {
-      // Convert current set and create additional dropset sets
-      // Remove sets starting from currentSetIndex
-      const setsBeforeCurrent = exercise.sets.slice(0, currentSetIndex);
-      const setsAfterCurrent = exercise.sets.slice(currentSetIndex + 1);
+      console.log(`[MODIFIER] BEFORE MODIFICATION:`);
+      console.log(`  - Modifying set at index: ${currentSetIndex}`);
+      console.log(`  - Sets before (0 to ${currentSetIndex}):`, exercise.sets.slice(0, currentSetIndex).map(s => s.setType));
+      console.log(`  - Current set being replaced:`, exercise.sets[currentSetIndex]?.setType);
+      console.log(`  - Sets after (${currentSetIndex + 1} onwards):`, exercise.sets.slice(currentSetIndex + 1).map(s => s.setType));
       
-      console.log(`[MODIFIER] Before: ${setsBeforeCurrent.length} sets, After: ${setsAfterCurrent.length} sets`);
+      // EXPLICITLY remove the current set and replace with dropsets
+      const newSets = [...exercise.sets];
+      
+      // Remove 1 set at currentSetIndex
+      newSets.splice(currentSetIndex, 1);
+      console.log(`[MODIFIER] After removing set ${currentSetIndex}:`, newSets.map((s, i) => `${i}:${s.setType}`).join(', '));
       
       // Create dropset sets with group ID
       const dropsetSets: Set[] = Array.from({ length: count }, (_, i) => ({
@@ -309,13 +316,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         dropsetGroupId,
       }));
       
-      console.log(`[MODIFIER] Creating ${count} dropset sets`);
+      // Insert dropsets at currentSetIndex position
+      newSets.splice(currentSetIndex, 0, ...dropsetSets);
+      console.log(`[MODIFIER] After inserting ${count} dropsets at position ${currentSetIndex}:`, newSets.map((s, i) => `${i}:${s.setType}`).join(', '));
       
-      // Rebuild sets array
-      exercise.sets = [...setsBeforeCurrent, ...dropsetSets, ...setsAfterCurrent];
+      exercise.sets = newSets;
       
-      console.log(`[MODIFIER] After rebuild: ${exercise.sets.length} total sets`);
-      console.log(`[MODIFIER] New sets:`, exercise.sets.map((s, i) => `${i}:${s.setType}`).join(', '));
     } else if (modifierType === 'superset') {
       console.log(`[MODIFIER] Converting set ${currentSetIndex} to superset with ${config.pairWith}`);
       // Convert current set to superset with paired exercise
@@ -330,6 +336,9 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       };
       console.log(`[MODIFIER] After conversion:`, exercise.sets.map((s, i) => `${i}:${s.setType}`).join(', '));
     }
+
+    console.log(`[MODIFIER] FINAL RESULT: ${exercise.sets.length} total sets`);
+    console.log(`[MODIFIER] Final sets:`, exercise.sets.map((s, i) => `${i}:${s.setType}`).join(', '));
 
     setExercises(updated);
     setModifierModalVisible(false);
@@ -581,7 +590,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   rendered.push(
                     <View key={`dropset-${i}`} style={styles.dropsetContainer}>
                       <View style={styles.dropsetHeader}>
-                        <Text style={styles.dropsetLabel}>DROP SET x{groupSets.length}</Text>
+                        <Text style={styles.dropsetLabel}>DROPSET</Text>
                         <View style={styles.headerIcons}>
                           <IconButton
                             icon="plus"
@@ -682,7 +691,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   rendered.push(
                     <View key={`superset-${i}`} style={styles.supersetContainer}>
                       <View style={styles.supersetHeader}>
-                        <Text style={styles.supersetHeaderLabel}>SUPERSET - Set {i + 1}</Text>
+                        <Text style={styles.supersetHeaderLabel}>SUPERSET</Text>
                         <View style={styles.headerIcons}>
                           <IconButton
                             icon="note-text"
@@ -704,66 +713,74 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                         </View>
                       </View>
                       
-                      {/* Two Column Layout for 4 Inputs */}
-                      <View style={styles.supersetContentRow}>
-                        {/* Left Column - Exercise 1 */}
-                        <View style={styles.supersetExerciseColumn}>
-                          <Text style={styles.supersetExerciseTitle} numberOfLines={1}>
-                            {abbreviateExerciseName(exercise.name)}
-                          </Text>
-                          <View style={styles.supersetInputRow}>
-                            <View style={styles.supersetInputWrapper}>
-                              <Text style={styles.supersetInputLabel}>Weight</Text>
-                              <RNTextInput
-                                value={set.weight}
-                                onChangeText={(text) => updateSet(exerciseIndex, i, 'weight', text)}
-                                style={styles.supersetInputBox}
-                                keyboardType="decimal-pad"
-                                placeholder="0"
-                                placeholderTextColor={COLORS.textLight}
-                              />
-                            </View>
-                            <View style={styles.supersetInputWrapper}>
-                              <Text style={styles.supersetInputLabel}>Reps</Text>
-                              <RNTextInput
-                                value={set.reps}
-                                onChangeText={(text) => updateSet(exerciseIndex, i, 'reps', text)}
-                                style={styles.supersetInputBox}
-                                keyboardType="number-pad"
-                                placeholder="0"
-                                placeholderTextColor={COLORS.textLight}
-                              />
-                            </View>
-                          </View>
+                      {/* Superset Content with Set Number */}
+                      <View style={styles.supersetMainRow}>
+                        {/* Set Number */}
+                        <View style={styles.supersetSetNumber}>
+                          <Text style={styles.supersetSetNumberText}>{i + 1}</Text>
                         </View>
                         
-                        {/* Right Column - Exercise 2 */}
-                        <View style={styles.supersetExerciseColumn}>
-                          <Text style={styles.supersetExerciseTitle} numberOfLines={1}>
-                            {abbreviateExerciseName(pair.exerciseName)}
-                          </Text>
-                          <View style={styles.supersetInputRow}>
-                            <View style={styles.supersetInputWrapper}>
-                              <Text style={styles.supersetInputLabel}>Weight</Text>
-                              <RNTextInput
-                                value={pair.weight}
-                                onChangeText={(text) => updateSupersetPair(exerciseIndex, i, 'weight', text)}
-                                style={styles.supersetInputBox}
-                                keyboardType="decimal-pad"
-                                placeholder="0"
-                                placeholderTextColor={COLORS.textLight}
-                              />
+                        {/* Two Exercise Columns */}
+                        <View style={styles.supersetContentRow}>
+                          {/* Left Column - Exercise 1 */}
+                          <View style={styles.supersetExerciseColumn}>
+                            <Text style={styles.supersetExerciseTitle} numberOfLines={1}>
+                              {abbreviateExerciseName(exercise.name)}
+                            </Text>
+                            <View style={styles.supersetInputRow}>
+                              <View style={styles.supersetInputWrapper}>
+                                <Text style={styles.supersetInputLabel}>Weight</Text>
+                                <RNTextInput
+                                  value={set.weight}
+                                  onChangeText={(text) => updateSet(exerciseIndex, i, 'weight', text)}
+                                  style={styles.supersetInputBox}
+                                  keyboardType="decimal-pad"
+                                  placeholder="0"
+                                  placeholderTextColor={COLORS.textLight}
+                                />
+                              </View>
+                              <View style={styles.supersetInputWrapper}>
+                                <Text style={styles.supersetInputLabel}>Reps</Text>
+                                <RNTextInput
+                                  value={set.reps}
+                                  onChangeText={(text) => updateSet(exerciseIndex, i, 'reps', text)}
+                                  style={styles.supersetInputBox}
+                                  keyboardType="number-pad"
+                                  placeholder="0"
+                                  placeholderTextColor={COLORS.textLight}
+                                />
+                              </View>
                             </View>
-                            <View style={styles.supersetInputWrapper}>
-                              <Text style={styles.supersetInputLabel}>Reps</Text>
-                              <RNTextInput
-                                value={pair.reps}
-                                onChangeText={(text) => updateSupersetPair(exerciseIndex, i, 'reps', text)}
-                                style={styles.supersetInputBox}
-                                keyboardType="number-pad"
-                                placeholder="0"
-                                placeholderTextColor={COLORS.textLight}
-                              />
+                          </View>
+                          
+                          {/* Right Column - Exercise 2 */}
+                          <View style={styles.supersetExerciseColumn}>
+                            <Text style={styles.supersetExerciseTitle} numberOfLines={1}>
+                              {abbreviateExerciseName(pair.exerciseName)}
+                            </Text>
+                            <View style={styles.supersetInputRow}>
+                              <View style={styles.supersetInputWrapper}>
+                                <Text style={styles.supersetInputLabel}>Weight</Text>
+                                <RNTextInput
+                                  value={pair.weight}
+                                  onChangeText={(text) => updateSupersetPair(exerciseIndex, i, 'weight', text)}
+                                  style={styles.supersetInputBox}
+                                  keyboardType="decimal-pad"
+                                  placeholder="0"
+                                  placeholderTextColor={COLORS.textLight}
+                                />
+                              </View>
+                              <View style={styles.supersetInputWrapper}>
+                                <Text style={styles.supersetInputLabel}>Reps</Text>
+                                <RNTextInput
+                                  value={pair.reps}
+                                  onChangeText={(text) => updateSupersetPair(exerciseIndex, i, 'reps', text)}
+                                  style={styles.supersetInputBox}
+                                  keyboardType="number-pad"
+                                  placeholder="0"
+                                  placeholderTextColor={COLORS.textLight}
+                                />
+                              </View>
                             </View>
                           </View>
                         </View>
@@ -1208,13 +1225,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 8,
   },
-  supersetSetNumberText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.text,
-    width: 20,
-    marginRight: 4,
-  },
   supersetHalfColumn: {
     flex: 1,
     flexDirection: 'row',
@@ -1236,10 +1246,30 @@ const styles = StyleSheet.create({
     margin: 0,
     marginLeft: 4,
   },
-  supersetContentRow: {
+  supersetMainRow: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     padding: 12,
     backgroundColor: COLORS.white,
+  },
+  supersetSetNumber: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+    marginTop: 20,
+  },
+  supersetSetNumberText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.white,
+  },
+  supersetContentRow: {
+    flex: 1,
+    flexDirection: 'row',
   },
   supersetExerciseColumn: {
     flex: 1,
