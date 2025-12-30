@@ -950,18 +950,20 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   i = j; // Skip to next group
                 } else {
                   // Render standard set
+                  // IMPORTANT: Capture the current value of i in a const to avoid closure issues
+                  const currentIndex = i;
                   rendered.push(
-                    <View key={`standard-${i}`} style={styles.setRowContainer}>
+                    <View key={`standard-${currentIndex}`} style={styles.setRowContainer}>
                       <View style={styles.setRow}>
                         <View style={styles.setNumber}>
-                          <Text style={styles.setNumberText}>{i + 1}</Text>
+                          <Text style={styles.setNumberText}>{currentIndex + 1}</Text>
                         </View>
                         <View style={styles.setInputs}>
                           <View style={styles.setInputGroup}>
                             <Text style={styles.setLabel}>Weight</Text>
                             <RNTextInput
                               value={set.weight}
-                              onChangeText={(text) => updateSet(exerciseIndex, i, 'weight', text)}
+                              onChangeText={(text) => updateSet(exerciseIndex, currentIndex, 'weight', text)}
                               style={styles.setInput}
                               keyboardType="decimal-pad"
                               placeholder="0"
@@ -972,7 +974,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                             <Text style={styles.setLabel}>Reps</Text>
                             <RNTextInput
                               value={set.reps}
-                              onChangeText={(text) => updateSet(exerciseIndex, i, 'reps', text)}
+                              onChangeText={(text) => updateSet(exerciseIndex, currentIndex, 'reps', text)}
                               style={styles.setInput}
                               keyboardType="number-pad"
                               placeholder="0"
@@ -986,16 +988,17 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                             size={18}
                             iconColor={COLORS.primary}
                             onPress={() => {
-                              console.log(`[NOTES CLICK] Clicked notes for exerciseIndex=${exerciseIndex}, setIndex=${i}`);
+                              console.log(`[NOTES CLICK] Clicked notes for exerciseIndex=${exerciseIndex}, setIndex=${currentIndex}`);
                               console.log(`[NOTES CLICK] Total sets in exercise:`, exercise.sets.length);
-                              console.log(`[NOTES CLICK] Set exists at index ${i}:`, !!exercise.sets[i]);
+                              console.log(`[NOTES CLICK] Set exists at index ${currentIndex}:`, !!exercise.sets[currentIndex]);
+                              console.log(`[NOTES CLICK] Set type:`, exercise.sets[currentIndex]?.setType);
                               
-                              if (i >= 0 && i < exercise.sets.length) {
+                              if (currentIndex >= 0 && currentIndex < exercise.sets.length) {
                                 setCurrentExerciseIndex(exerciseIndex);
-                                setCurrentSetIndex(i);
+                                setCurrentSetIndex(currentIndex);
                                 setNotesModalVisible(true);
                               } else {
-                                console.error(`[NOTES CLICK] Invalid index ${i} for array length ${exercise.sets.length}`);
+                                console.error(`[NOTES CLICK] Invalid index ${currentIndex} for array length ${exercise.sets.length}`);
                                 alert(`Error: Invalid set index. Please refresh the page.`);
                               }
                             }}
@@ -1006,7 +1009,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                               icon="close"
                               size={18}
                               iconColor={COLORS.textLight}
-                              onPress={() => removeSet(exerciseIndex, i)}
+                              onPress={() => removeSet(exerciseIndex, currentIndex)}
                               style={styles.setIconButton}
                             />
                           )}
@@ -1056,15 +1059,14 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   </TouchableOpacity>
                   
                   <TouchableOpacity
-                    style={styles.addSpecialSetButton}
+                    style={styles.addModButton}
                     onPress={() => {
                       setCurrentExerciseIndex(exerciseIndex);
                       setCurrentSetIndex(null); // Not modifying existing set
                       setModifierModalVisible(true);
                     }}
                   >
-                    <Icon source="flash" size={16} color={COLORS.accent} />
-                    <Text style={styles.addSpecialSetButtonText}>Special</Text>
+                    <Text style={styles.addModButtonText}>+ Mod</Text>
                   </TouchableOpacity>
                   
                   <TouchableOpacity
@@ -1289,22 +1291,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.primary,
   },
-  addSpecialSetButton: {
+  addModButton: {
     flex: 1,
-    flexDirection: 'row',
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.white,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: COLORS.accent,
-    gap: 6,
+    borderColor: COLORS.primary,
   },
-  addSpecialSetButtonText: {
+  addModButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: COLORS.accent,
+    color: COLORS.primary,
   },
   restTimerButton: {
     flex: 1,
