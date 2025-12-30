@@ -1104,4 +1104,147 @@ Return ONLY the JSON object, no additional text.`;
       createdAt: meal.created_at,
     };
   }
+
+  // Recipe Favorites Methods
+  async saveFavoriteRecipe(userId: string, recipe: any) {
+    console.log(`[NutritionService] Saving favorite recipe for user ${userId}: ${recipe.name}`);
+    
+    // Store in user tags (existing field) - use a special format
+    const user = await this.prisma.users.findUnique({ where: { id: userId } });
+    if (!user) throw new Error('User not found');
+    
+    // Store recipes in tags with a special prefix
+    const favoriteTag = `recipe:${JSON.stringify({
+      id: `recipe_${Date.now()}`,
+      ...recipe,
+      savedAt: new Date().toISOString(),
+    })}`;
+    
+    const updatedTags = [...(user.tags || []), favoriteTag];
+    
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: { tags: updatedTags },
+    });
+    
+    return { id: `recipe_${Date.now()}`, ...recipe, savedAt: new Date().toISOString() };
+  }
+
+  async getFavoriteRecipes(userId: string) {
+    console.log(`Getting favorite recipes for user ${userId}`);
+    
+    const user = await this.prisma.users.findUnique({ where: { id: userId } });
+    if (!user) return [];
+    
+    // Extract recipes from tags
+    const recipes = (user.tags || [])
+      .filter((tag: string) => tag.startsWith('recipe:'))
+      .map((tag: string) => {
+        try {
+          return JSON.parse(tag.substring(7)); // Remove 'recipe:' prefix
+        } catch {
+          return null;
+        }
+      })
+      .filter((r: any) => r !== null);
+    
+    return recipes;
+  }
+
+  async deleteFavoriteRecipe(userId: string, recipeId: string) {
+    console.log(`Deleting favorite recipe ${recipeId} for user ${userId}`);
+    
+    const user = await this.prisma.users.findUnique({ where: { id: userId } });
+    if (!user) throw new Error('User not found');
+    
+    // Remove recipe from tags
+    const updatedTags = (user.tags || []).filter((tag: string) => {
+      if (!tag.startsWith('recipe:')) return true;
+      try {
+        const recipe = JSON.parse(tag.substring(7));
+        return recipe.id !== recipeId;
+      } catch {
+        return true;
+      }
+    });
+    
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: { tags: updatedTags },
+    });
+    
+    return { success: true };
+  }
+
+  async exportRecipeToPDF(recipe: any) {
+    console.log(`Exporting recipe to PDF: ${recipe.name}`);
+    
+    // Simple text-based PDF generation (basic implementation)
+    // In production, use a proper PDF library like pdfkit or puppeteer
+    const pdfContent = `
+RECIPE: ${recipe.name}
+
+Description: ${recipe.description}
+
+Servings: ${recipe.servings || 'N/A'}
+Prep Time: ${recipe.prepTime || 'N/A'} min
+Cook Time: ${recipe.cookTime || 'N/A'} min
+
+NUTRITION (per serving):
+- Calories: ${recipe.calories || recipe.nutrition?.calories || 'N/A'}
+- Protein: ${recipe.protein || recipe.nutrition?.protein || 'N/A'}g
+- Carbs: ${recipe.carbs || recipe.nutrition?.carbs || 'N/A'}g
+- Fats: ${recipe.fats || recipe.nutrition?.fats || 'N/A'}g
+
+INGREDIENTS:
+${(recipe.ingredients || []).map((ing: any, idx: number) => `${idx + 1}. ${typeof ing === 'string' ? ing : `${ing.amount} ${ing.item}`}`).join('\\n')}
+
+INSTRUCTIONS:
+${(recipe.instructions || []).map((step: string, idx: number) => `${idx + 1}. ${step}`).join('\\n')}
+
+${recipe.tips && recipe.tips.length > 0 ? `\\nTIPS:\\n${recipe.tips.map((tip: string, idx: number) => `- ${tip}`).join('\\n')}` : ''}
+    `;
+    
+    // For now, return a data URL (in production, save to file storage)
+    const pdfUrl = `data:text/plain;base64,${Buffer.from(pdfContent).toString('base64')}`;
+    
+    return { pdfUrl };
+  }
+
+  async exportAllRecipesToPDF(userId: string) {
+    console.log(`Exporting all recipes to PDF for user ${userId}`);
+    
+    const recipes = await this.getFavoriteRecipes(userId);
+    
+    const pdfContent = `
+MY FAVORITE RECIPES
+Total Recipes: ${recipes.length}
+
+${recipes.map((recipe: any, idx: number) => `
+========================================
+RECIPE ${idx + 1}: ${recipe.name}
+========================================
+
+Description: ${recipe.description}
+
+Nutrition (per serving):
+- Calories: ${recipe.calories || 'N/A'}
+- Protein: ${recipe.protein || 'N/A'}g
+- Carbs: ${recipe.carbs || 'N/A'}g
+- Fats: ${recipe.fats || 'N/A'}g
+
+Ingredients:
+${(recipe.ingredients || []).map((ing: any, i: number) => `  ${i + 1}. ${typeof ing === 'string' ? ing : `${ing.amount} ${ing.item}`}`).join('\\n')}
+
+Instructions:
+${(recipe.instructions || []).map((step: string, i: number) => `  ${i + 1}. ${step}`).join('\\n')}
+
+`).join('\\n')}
+    `;
+    
+    const pdfUrl = `data:text/plain;base64,${Buffer.from(pdfContent).toString('base64')}`;
+    
+    return { pdfUrl };
+  }
+
 }

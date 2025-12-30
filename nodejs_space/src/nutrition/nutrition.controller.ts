@@ -198,4 +198,41 @@ export class NutritionController {
     };
     return this.nutritionService.createMeal(req.user.userId, createMealDto);
   }
+
+  // Recipe Favorites
+  @Post('recipes/favorites')
+  @ApiOperation({ summary: 'Save recipe to favorites' })
+  @ApiResponse({ status: 201, description: 'Recipe saved to favorites' })
+  async saveFavoriteRecipe(@Request() req: any, @Body() recipe: any) {
+    return this.nutritionService.saveFavoriteRecipe(req.user.userId, recipe);
+  }
+
+  @Get('recipes/favorites')
+  @ApiOperation({ summary: 'Get all favorite recipes' })
+  @ApiResponse({ status: 200, description: 'Returns all saved favorite recipes' })
+  async getFavoriteRecipes(@Request() req: any) {
+    return this.nutritionService.getFavoriteRecipes(req.user.userId);
+  }
+
+  @Delete('recipes/favorites/:id')
+  @ApiOperation({ summary: 'Delete favorite recipe' })
+  @ApiResponse({ status: 200, description: 'Recipe deleted from favorites' })
+  async deleteFavoriteRecipe(@Request() req: any, @Param('id') recipeId: string) {
+    return this.nutritionService.deleteFavoriteRecipe(req.user.userId, recipeId);
+  }
+
+  @Post('recipes/export-pdf')
+  @ApiOperation({ summary: 'Export recipe to PDF' })
+  @ApiResponse({ status: 200, description: 'Returns PDF URL' })
+  async exportRecipeToPDF(@Body() body: { recipe: any }) {
+    return this.nutritionService.exportRecipeToPDF(body.recipe);
+  }
+
+  @Post('recipes/export-all-pdf')
+  @ApiOperation({ summary: 'Export all favorite recipes to PDF' })
+  @ApiResponse({ status: 200, description: 'Returns PDF URL for all recipes' })
+  async exportAllRecipesToPDF(@Request() req: any) {
+    return this.nutritionService.exportAllRecipesToPDF(req.user.userId);
+  }
+
 }

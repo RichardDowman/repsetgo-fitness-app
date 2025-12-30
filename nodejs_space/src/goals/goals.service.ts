@@ -188,6 +188,58 @@ export class GoalsService {
             }
             break;
 
+          case 'nutrition_target':
+            // Track nutrition goals (e.g., daily protein, calories)
+            const today = new Date();
+            const startOfToday = new Date(today);
+            startOfToday.setHours(0, 0, 0, 0);
+            const endOfToday = new Date(today);
+            endOfToday.setHours(23, 59, 59, 999);
+
+            const todayMeals = await this.prisma.meals.findMany({
+              where: {
+                user_id: userId,
+                date: {
+                  gte: startOfToday,
+                  lte: endOfToday,
+                },
+              },
+              include: {
+                meal_foods: true,
+              },
+            });
+
+            let totalNutrition = {
+              calories: 0,
+              protein: 0,
+              carbs: 0,
+              fats: 0,
+            };
+
+            todayMeals.forEach((meal: any) => {
+              meal.meal_foods.forEach((food: any) => {
+                totalNutrition.calories += food.calories * food.servings;
+                totalNutrition.protein += food.protein * food.servings;
+                totalNutrition.carbs += food.carbs * food.servings;
+                totalNutrition.fats += food.fats * food.servings;
+              });
+            });
+
+            // Determine which nutrition metric to track based on goal title
+            if (goal.title.toLowerCase().includes('protein')) {
+              newValue = totalNutrition.protein;
+            } else if (goal.title.toLowerCase().includes('calorie')) {
+              newValue = totalNutrition.calories;
+            } else if (goal.title.toLowerCase().includes('carb')) {
+              newValue = totalNutrition.carbs;
+            } else if (goal.title.toLowerCase().includes('fat')) {
+              newValue = totalNutrition.fats;
+            } else {
+              // Default to calories
+              newValue = totalNutrition.calories;
+            }
+            break;
+
           case 'streak':
             // Get current workout streak from user profile
             const user = await this.prisma.users.findUnique({

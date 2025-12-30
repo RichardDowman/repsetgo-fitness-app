@@ -94,4 +94,5 @@ export class GoalsController {
   async getApproachingDeadlines(@GetUser('userId') userId: string) {
     return this.goalsService.getGoalsApproachingDeadline(userId);
   }
+
 }
