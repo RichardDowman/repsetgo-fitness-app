@@ -283,10 +283,10 @@ const styles = StyleSheet.create({
   radioDescriptionCompact: {
     fontSize: 12,
     color: COLORS.textLight,
-    marginLeft: 0,
+    marginLeft: 8,
     marginTop: 4,
     marginBottom: 4,
-    paddingLeft: 56,
+    paddingLeft: 0,
     lineHeight: 16,
   },
   configSection: {
