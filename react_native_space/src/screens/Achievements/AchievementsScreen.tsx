@@ -118,37 +118,40 @@ export const AchievementsScreen: React.FC = () => {
 
             return (
               <View key={achievement.id} style={styles.timelineItem}>
-                {/* Date Box */}
-                <View style={styles.dateBox}>
-                  {dateInfo ? (
-                    <>
-                      <Text style={styles.dateText}>{dateInfo.short}</Text>
-                      <Text style={styles.yearText}>{dateInfo.year}</Text>
-                    </>
-                  ) : (
-                    <Text style={styles.lockedDateText}>Locked</Text>
-                  )}
-                </View>
-
-                {/* Circle and Line */}
-                <View style={styles.timelineLineContainer}>
-                  <View style={[styles.circle, unlocked ? styles.circleUnlocked : styles.circleLocked]}>
-                    <Ionicons name={icon as any} size={16} color={unlocked ? COLORS.white : COLORS.textLight} />
+                {/* Date Box - Left Side */}
+                <View style={styles.dateBoxContainer}>
+                  <View style={[styles.dateBox, unlocked && styles.dateBoxUnlocked]}>
+                    {dateInfo ? (
+                      <>
+                        <Text style={[styles.dateMonth, unlocked && styles.dateTextUnlocked]}>{dateInfo.short}</Text>
+                        <Text style={[styles.dateYear, unlocked && styles.dateTextUnlocked]}>{dateInfo.year}</Text>
+                      </>
+                    ) : (
+                      <Text style={styles.lockedDateText}>Locked</Text>
+                    )}
                   </View>
-                  {!isLast && <View style={[styles.line, unlocked ? styles.lineUnlocked : styles.lineLocked]} />}
+                  <View style={styles.horizontalLineLeft} />
                 </View>
 
-                {/* Achievement Box */}
-                <View style={styles.achievementBox}>
-                  <Text style={[styles.achievementName, !unlocked && styles.lockedAchievementName]}>
-                    {achievement.name}
-                  </Text>
-                  <Text style={[styles.achievementDescription, !unlocked && styles.lockedAchievementDescription]}>
-                    {achievement.description}
-                  </Text>
-                  <Text style={[styles.points, !unlocked && styles.lockedPoints]}>
-                    +{achievement.points} points
-                  </Text>
+                {/* Center Line with Circle */}
+                <View style={styles.centerLineContainer}>
+                  <View style={[styles.circle, unlocked ? styles.circleUnlocked : styles.circleLocked]}>
+                    <Ionicons name={icon as any} size={18} color={unlocked ? COLORS.white : COLORS.textLight} />
+                  </View>
+                  {!isLast && <View style={styles.verticalLine} />}
+                </View>
+
+                {/* Achievement Box - Right Side */}
+                <View style={styles.achievementBoxContainer}>
+                  <View style={styles.horizontalLineRight} />
+                  <View style={[styles.achievementBox, unlocked && styles.achievementBoxUnlocked, !unlocked && styles.achievementBoxLocked]}>
+                    <Text style={[styles.achievementName, !unlocked && styles.lockedAchievementName]}>
+                      {achievement.name}
+                    </Text>
+                    <Text style={[styles.achievementDescription, !unlocked && styles.lockedAchievementDescription]}>
+                      {achievement.description}
+                    </Text>
+                  </View>
                 </View>
               </View>
             );
@@ -211,98 +214,128 @@ const styles = StyleSheet.create({
   },
   // Timeline styles
   timelineContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingHorizontal: 8,
+    paddingTop: 16,
   },
   timelineItem: {
     flexDirection: 'row',
-    marginBottom: 16,
+    alignItems: 'center',
+    minHeight: 100,
+    marginBottom: 24,
+  },
+  // Left side: Date box
+  dateBoxContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   dateBox: {
-    width: 60,
-    alignItems: 'flex-end',
-    paddingRight: 12,
-    paddingTop: 4,
+    backgroundColor: '#E8EAF6',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    minWidth: 80,
+    alignItems: 'center',
   },
-  dateText: {
-    fontSize: 12,
+  dateBoxUnlocked: {
+    backgroundColor: COLORS.primary,
+  },
+  dateMonth: {
+    fontSize: 13,
     fontWeight: '600',
     color: COLORS.primary,
   },
-  yearText: {
-    fontSize: 10,
-    color: COLORS.textLight,
+  dateYear: {
+    fontSize: 11,
+    color: COLORS.primary,
     marginTop: 2,
+  },
+  dateTextUnlocked: {
+    color: COLORS.white,
   },
   lockedDateText: {
     fontSize: 11,
     color: COLORS.textLight,
     fontStyle: 'italic',
   },
-  timelineLineContainer: {
-    width: 40,
+  horizontalLineLeft: {
+    width: 16,
+    height: 2,
+    backgroundColor: COLORS.primary,
+  },
+  // Center: Vertical line with circles
+  centerLineContainer: {
+    width: 50,
     alignItems: 'center',
+    position: 'relative',
   },
   circle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 1,
+    backgroundColor: COLORS.white,
+    zIndex: 2,
   },
   circleUnlocked: {
     backgroundColor: COLORS.primary,
+    borderWidth: 3,
+    borderColor: COLORS.white,
   },
   circleLocked: {
-    backgroundColor: COLORS.background,
-    borderWidth: 2,
-    borderColor: COLORS.textLight,
+    backgroundColor: COLORS.white,
+    borderWidth: 3,
+    borderColor: '#E0E0E0',
   },
-  line: {
+  verticalLine: {
     position: 'absolute',
-    top: 36,
-    width: 2,
-    height: 50,
-  },
-  lineUnlocked: {
+    top: 40,
+    width: 3,
+    height: 84,
     backgroundColor: COLORS.primary,
+    zIndex: 1,
   },
-  lineLocked: {
-    backgroundColor: COLORS.textLight,
+  // Right side: Achievement box
+  achievementBoxContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  horizontalLineRight: {
+    width: 16,
+    height: 2,
+    backgroundColor: COLORS.primary,
   },
   achievementBox: {
     flex: 1,
     backgroundColor: COLORS.white,
     borderRadius: 8,
     padding: 12,
-    marginLeft: 8,
-    borderLeftWidth: 3,
-    borderLeftColor: COLORS.primary,
+    marginLeft: 0,
+  },
+  achievementBoxUnlocked: {
+    backgroundColor: COLORS.primary,
+  },
+  achievementBoxLocked: {
+    backgroundColor: '#F5F5F5',
   },
   achievementName: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
-    color: COLORS.text,
+    color: COLORS.white,
     marginBottom: 4,
   },
   lockedAchievementName: {
     color: COLORS.textLight,
   },
   achievementDescription: {
-    fontSize: 13,
-    color: COLORS.text,
-    marginBottom: 6,
+    fontSize: 12,
+    color: COLORS.white,
+    opacity: 0.9,
   },
   lockedAchievementDescription: {
-    color: COLORS.textLight,
-  },
-  points: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.primary,
-  },
-  lockedPoints: {
     color: COLORS.textLight,
   },
 });
