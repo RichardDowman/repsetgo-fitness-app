@@ -143,7 +143,7 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
             value={value}
             onChangeText={(text) => setMaxes((prev) => ({ ...prev, [`${lift}_max`]: text }))}
             placeholder="Enter max"
-            placeholderTextColor="#999"
+            placeholderTextColor={COLORS.textLight}
             keyboardType="numeric"
           />
           <Text style={styles.unitText}>kg</Text>
@@ -221,7 +221,7 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
                   value={calculatorData.weight}
                   onChangeText={(text) => setCalculatorData((prev) => ({ ...prev, weight: text }))}
                   placeholder="e.g., 80"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.textLight}
                   keyboardType="numeric"
                 />
               </View>
@@ -233,7 +233,7 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
                   value={calculatorData.reps}
                   onChangeText={(text) => setCalculatorData((prev) => ({ ...prev, reps: text }))}
                   placeholder="e.g., 5"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.textLight}
                   keyboardType="numeric"
                 />
               </View>
@@ -274,16 +274,16 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: COLORS.background,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#111',
+    backgroundColor: COLORS.primary,
     borderBottomWidth: 1,
-    borderBottomColor: '#333',
+    borderBottomColor: COLORS.primary,
   },
   backButton: {
     padding: 8,
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#fff',
+    color: COLORS.white,
   },
   scrollView: {
     flex: 1,
@@ -301,72 +301,84 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   introCard: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: COLORS.white,
     padding: 20,
     borderRadius: 12,
     marginBottom: 24,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
   },
   introTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#fff',
+    color: COLORS.text,
     marginTop: 12,
     marginBottom: 8,
+    textAlign: 'center',
   },
   introText: {
     fontSize: 15,
-    color: '#ccc',
+    color: COLORS.text,
     textAlign: 'center',
     marginBottom: 12,
     lineHeight: 22,
   },
   introSubtext: {
     fontSize: 13,
-    color: '#999',
+    color: COLORS.textLight,
     textAlign: 'center',
     fontStyle: 'italic',
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#fff',
+    color: COLORS.text,
     marginBottom: 16,
+    textAlign: 'center',
   },
   liftCard: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: COLORS.white,
     padding: 16,
     borderRadius: 12,
     marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
   },
   liftHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 12,
   },
   liftLabel: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#fff',
+    color: COLORS.text,
     marginLeft: 12,
+    textAlign: 'center',
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 12,
   },
   maxInput: {
     flex: 1,
-    backgroundColor: '#2a2a2a',
+    backgroundColor: COLORS.background,
     borderRadius: 8,
     padding: 12,
-    color: '#fff',
+    color: COLORS.text,
     fontSize: 16,
     marginRight: 8,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    textAlign: 'center',
   },
   unitText: {
     fontSize: 16,
-    color: '#999',
+    color: COLORS.textLight,
     fontWeight: '500',
   },
   calculatorButton: {
@@ -399,28 +411,30 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.85)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
   },
   calculatorModal: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: COLORS.white,
     borderRadius: 16,
     padding: 24,
     width: '100%',
     maxWidth: 400,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
   },
   calculatorTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#fff',
+    color: COLORS.text,
     marginBottom: 12,
     textAlign: 'center',
   },
   calculatorInstructions: {
     fontSize: 14,
-    color: '#999',
+    color: COLORS.textLight,
     marginBottom: 20,
     textAlign: 'center',
     lineHeight: 20,
@@ -435,16 +449,20 @@ const styles = StyleSheet.create({
   },
   calculatorInputLabel: {
     fontSize: 14,
-    color: '#ccc',
+    color: COLORS.text,
     marginBottom: 8,
     fontWeight: '600',
+    textAlign: 'center',
   },
   calculatorInput: {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: COLORS.background,
     borderRadius: 8,
     padding: 12,
-    color: '#fff',
+    color: COLORS.text,
     fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    textAlign: 'center',
   },
   calculatorResult: {
     backgroundColor: COLORS.primary + '20',
@@ -455,13 +473,15 @@ const styles = StyleSheet.create({
   },
   calculatorResultLabel: {
     fontSize: 14,
-    color: '#ccc',
+    color: COLORS.text,
     marginBottom: 4,
+    textAlign: 'center',
   },
   calculatorResultValue: {
     fontSize: 32,
     fontWeight: 'bold',
     color: COLORS.primary,
+    textAlign: 'center',
   },
   calculatorButtons: {
     flexDirection: 'row',

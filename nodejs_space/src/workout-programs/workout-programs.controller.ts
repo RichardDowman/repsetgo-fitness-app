@@ -72,6 +72,10 @@ export class WorkoutProgramsController {
       ohp_max: number;
     },
   ) {
+    console.log('🔍 startWithAssessment - userId:', userId, 'programId:', programId, 'assessmentData:', assessmentData);
+    if (!userId) {
+      throw new Error('User ID is required but was undefined. Check JWT token.');
+    }
     return this.workoutProgramsService.startProgramWithAssessment(userId, programId, assessmentData);
   }
 
