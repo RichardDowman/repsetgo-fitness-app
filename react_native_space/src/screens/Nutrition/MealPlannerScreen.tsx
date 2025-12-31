@@ -21,12 +21,12 @@ const MealPlannerScreen: React.FC = () => {
   const mealPlanLoadingMessages = [
     'Planning your weekly meals...',
     'Balancing nutrition across 7 days...',
-    'Optimizing for variety...',
+    'Optimising for variety...',
     'Calculating daily macros...',
     'Creating breakfast options...',
     'Designing lunch meals...',
     'Preparing dinner selections...',
-    'Finalizing your meal plan...',
+    'Finalising your meal plan...',
   ];
 
   useEffect(() => {

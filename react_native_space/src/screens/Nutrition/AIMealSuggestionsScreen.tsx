@@ -6,6 +6,7 @@ import {
   Alert,
   Platform,
   Animated,
+  TouchableOpacity,
 } from 'react-native';
 import {
   Text,
@@ -16,6 +17,7 @@ import {
   IconButton,
   Surface,
   ProgressBar,
+  Menu,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
@@ -37,9 +39,8 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const route = useRoute();
   const initialMealType = (route.params as any)?.mealType;
 
-  const [showMealTypeSelection, setShowMealTypeSelection] = useState(!initialMealType); // Show meal type if not provided
-  const [selectedMealType, setSelectedMealType] = useState<string>(initialMealType || 'lunch');
-  const [showPreferences, setShowPreferences] = useState(!!initialMealType); // Show preferences if meal type provided
+  const [selectedMealType, setSelectedMealType] = useState<string>('lunch');
+  const [showResults, setShowResults] = useState(false); // Show results after generation
   const [loading, setLoading] = useState(false); // Start with false
   const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);
   const [remaining, setRemaining] = useState<any>(null);
@@ -48,6 +49,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const [loadingMessage, setLoadingMessage] = useState('Analysing your nutritional goals...');
   const progressAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(1)).current;
+  const [menuVisible, setMenuVisible] = useState(false);
 
   const dietaryOptions = [
     'Vegetarian',
@@ -129,8 +131,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const loadSuggestions = async () => {
     try {
       setLoading(true);
-      setShowPreferences(false); // Hide preferences screen
-      setShowMealTypeSelection(false); // Hide meal type selection
+      setShowResults(false); // Hide results while loading
       setLoadingProgress(0);
       setLoadingMessage(loadingMessages[0]);
       
@@ -139,28 +140,31 @@ const AIMealSuggestionsScreen: React.FC = () => {
         selectedPreferences // Always pass array, even if empty
       );
       
-      // Animate completion: whizz from current progress to 100%
+      // Smoothly complete progress bar when API returns
+      setLoadingMessage('Complete! Loading your meals...');
+      
+      // Animate from current progress to 100% smoothly
+      const steps = 8;
       const currentProgress = loadingProgress;
-      const steps = 5;
       const increment = (1 - currentProgress) / steps;
       
       for (let i = 1; i <= steps; i++) {
         setLoadingProgress(currentProgress + (increment * i));
-        setLoadingMessage(i === steps ? 'Complete! Loading your meals...' : 'Finalizing suggestions...');
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(resolve => setTimeout(resolve, 120));
       }
       
       // Brief pause to show 100%
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await new Promise(resolve => setTimeout(resolve, 200));
       
       setSuggestions(data.suggestions);
       setRemaining(data.remaining);
+      setShowResults(true); // Show results after loading
     } catch (error: any) {
       console.error('[AIMealSuggestions] Error:', error);
       
       // Stop loading animation immediately
       setLoading(false);
-      setShowPreferences(true); // Go back to preferences on error
+      setShowResults(false); // Stay on input screen on error
       
       const isTimeout = error.code === 'ECONNABORTED' || error.message?.includes('timeout');
       const isGoalsNotSet = error.response?.status === 404 || error.response?.status === 400;
@@ -229,8 +233,8 @@ const AIMealSuggestionsScreen: React.FC = () => {
     const icons: Record<string, string> = {
       breakfast: 'coffee',
       lunch: 'food',
-      dinner: 'restaurant',
-      snack: 'nutrition',
+      dinner: 'silverware-fork-knife',
+      snack: 'cookie',
     };
     return icons[type] || 'food';
   };
@@ -318,7 +322,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
       }));
 
       await apiService.addMealFromSuggestion({
-        mealType,
+        mealType: selectedMealType,
         mealName: meal.name,
         notes: `AI suggested meal - ${meal.description}`,
         foods,
