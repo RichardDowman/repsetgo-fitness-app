@@ -524,18 +524,6 @@ export const EnhancedGoalsScreen: React.FC = () => {
         </Card>
       )}
 
-      {/* Goal Templates Button */}
-      {templates.length > 0 && !showTemplates && (
-        <Button
-          mode="outlined"
-          icon="file-document"
-          onPress={() => setShowTemplates(true)}
-          style={styles.templatesButton}
-        >
-          Browse Goal Templates ({templates.length})
-        </Button>
-      )}
-
       {/* Templates Grid */}
       {showTemplates && (
         <Card style={styles.templatesCard}>
