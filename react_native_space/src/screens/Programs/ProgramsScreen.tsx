@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
-import { Text, Card, ActivityIndicator, Chip } from 'react-native-paper';
+import { Text, Card, ActivityIndicator, Chip, Button } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
+import { Ionicons } from '@expo/vector-icons';
 
 type ProgramsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -16,6 +17,8 @@ export const ProgramsScreen: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [programs, setPrograms] = useState<any[]>([]);
   const [userPrograms, setUserPrograms] = useState<any[]>([]);
+  const [todaysWorkout, setTodaysWorkout] = useState<any>(null);
+  const [todayWorkoutLoading, setTodayWorkoutLoading] = useState(true);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -31,11 +34,23 @@ export const ProgramsScreen: React.FC = () => {
       ]);
       setPrograms(allPrograms || []);
       setUserPrograms(enrolled || []);
+
+      // If user is enrolled in a program, fetch today's workout
+      if (enrolled && enrolled.length > 0) {
+        try {
+          const todayData = await apiService.getTodaysWorkout();
+          setTodaysWorkout(todayData);
+        } catch (err) {
+          console.log('No workout for today or error fetching:', err);
+          setTodaysWorkout(null);
+        }
+      }
     } catch (error) {
       console.error('Error loading programs:', error);
     } finally {
       setLoading(false);
       setRefreshing(false);
+      setTodayWorkoutLoading(false);
     }
   };
 
@@ -46,6 +61,36 @@ export const ProgramsScreen: React.FC = () => {
 
   const isEnrolled = (programId: string) => {
     return userPrograms.some((up) => up.program_id === programId);
+  };
+
+  const handleStartWorkout = () => {
+    if (!todaysWorkout) return;
+
+    // Navigate to NewWorkout screen with pre-filled exercises
+    const workoutData = {
+      name: todaysWorkout.name,
+      exercises: todaysWorkout.exercises.map((ex: any) => ({
+        id: ex.id,
+        name: ex.name,
+        sets: ex.sets.map((set: any) => ({
+          setNumber: set.set_number,
+          weight: set.target_weight || 0,
+          reps: set.target_reps || 0,
+          setType: set.set_type || 'standard',
+          completed: false,
+        })),
+        notes: ex.notes || '',
+      })),
+    };
+
+    navigation.navigate('NewWorkout', { prefillData: workoutData });
+  };
+
+  const estimateWorkoutTime = (exercises: any[]) => {
+    if (!exercises) return 0;
+    // Rough estimate: 3 min per set + 1 min per exercise
+    const totalSets = exercises.reduce((sum, ex) => sum + (ex.sets?.length || 0), 0);
+    return Math.round(totalSets * 3 + exercises.length * 1);
   };
 
   if (loading) {
@@ -62,9 +107,93 @@ export const ProgramsScreen: React.FC = () => {
         style={styles.scrollView}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Text style={styles.title}>Workout Programs</Text>
-        <Text style={styles.subtitle}>Structured multi-week training programs</Text>
+        <Text style={styles.title}>Programs</Text>
 
+        {/* TODAY'S WORKOUT CARD */}
+        {todaysWorkout && userPrograms.length > 0 && (
+          <View style={styles.todaySection}>
+            <Card style={styles.todayCard}>
+              <Card.Content>
+                {/* Program Header */}
+                <View style={styles.programBadge}>
+                  <Ionicons name="fitness" size={16} color={COLORS.primary} />
+                  <Text style={styles.programBadgeText}>
+                    {userPrograms[0]?.program?.name || 'Your Program'}
+                  </Text>
+                </View>
+                <Text style={styles.weekInfo}>
+                  Week {todaysWorkout.week_number} • Day {todaysWorkout.day_number}
+                </Text>
+
+                {/* Workout Title */}
+                <Text style={styles.todayTitle}>TODAY'S WORKOUT</Text>
+                <Text style={styles.workoutName}>{todaysWorkout.name}</Text>
+
+                {/* Exercise Preview */}
+                <View style={styles.exerciseList}>
+                  {todaysWorkout.exercises?.slice(0, 5).map((ex: any, idx: number) => (
+                    <View key={idx} style={styles.exerciseItem}>
+                      <Ionicons name="barbell" size={14} color={COLORS.textLight} />
+                      <Text style={styles.exerciseText}>
+                        {ex.name}: {ex.sets?.length || 0} sets @ {ex.sets?.[0]?.target_weight || 0} lbs
+                      </Text>
+                    </View>
+                  ))}
+                  {todaysWorkout.exercises?.length > 5 && (
+                    <Text style={styles.moreExercises}>
+                      + {todaysWorkout.exercises.length - 5} more exercises
+                    </Text>
+                  )}
+                </View>
+
+                {/* Estimated Time */}
+                <View style={styles.timeEstimate}>
+                  <Ionicons name="time-outline" size={18} color={COLORS.textLight} />
+                  <Text style={styles.timeText}>
+                    Est. {estimateWorkoutTime(todaysWorkout.exercises)} min
+                  </Text>
+                </View>
+
+                {/* START WORKOUT Button */}
+                <Button
+                  mode="contained"
+                  onPress={handleStartWorkout}
+                  style={styles.startButton}
+                  labelStyle={styles.startButtonText}
+                  icon={() => <Ionicons name="play" size={20} color={COLORS.white} />}
+                >
+                  START WORKOUT
+                </Button>
+              </Card.Content>
+            </Card>
+
+            {/* Week Progress */}
+            {userPrograms[0] && (
+              <View style={styles.progressSection}>
+                <Text style={styles.progressText}>
+                  Progress: Week {userPrograms[0].current_week || 1} of{' '}
+                  {userPrograms[0].program?.duration_weeks || 6}
+                </Text>
+                <View style={styles.progressBar}>
+                  <View
+                    style={[
+                      styles.progressFill,
+                      {
+                        width: `${
+                          ((userPrograms[0].current_week || 1) /
+                            (userPrograms[0].program?.duration_weeks || 6)) *
+                          100
+                        }%`,
+                      },
+                    ]}
+                  />
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* All Programs Section */}
         {userPrograms.length > 0 && (
           <View>
             <Text style={styles.sectionTitle}>My Programs</Text>
@@ -169,12 +298,102 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     marginTop: 16,
     marginHorizontal: 16,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: COLORS.textLight,
-    marginHorizontal: 16,
     marginBottom: 16,
+  },
+  todaySection: {
+    marginHorizontal: 16,
+    marginBottom: 24,
+  },
+  todayCard: {
+    backgroundColor: COLORS.white,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+  },
+  programBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  programBadgeText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginLeft: 4,
+    textTransform: 'uppercase',
+  },
+  weekInfo: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    marginBottom: 12,
+  },
+  todayTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textLight,
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  workoutName: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    marginBottom: 16,
+  },
+  exerciseList: {
+    marginBottom: 16,
+  },
+  exerciseItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  exerciseText: {
+    fontSize: 14,
+    color: COLORS.text,
+    marginLeft: 8,
+  },
+  moreExercises: {
+    fontSize: 13,
+    color: COLORS.textLight,
+    fontStyle: 'italic',
+    marginTop: 4,
+    marginLeft: 22,
+  },
+  timeEstimate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  timeText: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    marginLeft: 6,
+  },
+  startButton: {
+    backgroundColor: COLORS.primary,
+    paddingVertical: 8,
+  },
+  startButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  progressSection: {
+    marginTop: 16,
+  },
+  progressText: {
+    fontSize: 14,
+    color: COLORS.text,
+    marginBottom: 8,
+  },
+  progressBar: {
+    height: 8,
+    backgroundColor: '#e0e0e0',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: COLORS.primary,
   },
   sectionTitle: {
     fontSize: 20,

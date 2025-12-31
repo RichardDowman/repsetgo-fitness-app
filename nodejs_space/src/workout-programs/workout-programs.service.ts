@@ -10,9 +10,20 @@ export class WorkoutProgramsService {
     if (difficulty) where.difficulty = difficulty;
     if (goal) where.goal = goal;
 
-    return this.prisma.workout_programs.findMany({
+    const programs = await this.prisma.workout_programs.findMany({
       where,
-      orderBy: { created_at: 'desc' },
+    });
+
+    // Sort by difficulty: beginner -> intermediate -> advanced
+    const difficultyOrder: { [key: string]: number } = { 
+      beginner: 1, 
+      intermediate: 2, 
+      advanced: 3 
+    };
+    return programs.sort((a, b) => {
+      const orderA = difficultyOrder[a.difficulty] || 999;
+      const orderB = difficultyOrder[b.difficulty] || 999;
+      return orderA - orderB;
     });
   }
 
