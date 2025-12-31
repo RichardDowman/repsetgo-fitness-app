@@ -306,8 +306,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 24,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: COLORS.primary,
   },
   introTitle: {
     fontSize: 22,

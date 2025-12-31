@@ -308,6 +308,11 @@ class ApiService {
     return response.data;
   }
 
+  async getWorkoutProgram(programId: string): Promise<any> {
+    const response = await this.api.get(`/workout-programs/${programId}`);
+    return response.data;
+  }
+
   async enrollInProgram(programId: string): Promise<any> {
     const response = await this.api.post(`/workout-programs/${programId}/enroll`);
     return response.data;
