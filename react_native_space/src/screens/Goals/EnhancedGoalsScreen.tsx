@@ -361,14 +361,24 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const handleCreateFromSuggestion = async (suggestion: any) => {
     try {
       console.log('[EnhancedGoals] Creating goal from suggestion:', suggestion);
-      await apiService.createGoal({
+      
+      // Build goal data with starting value from suggestion
+      const goalData: any = {
         type: suggestion.type,
         title: suggestion.title,
         description: suggestion.reason,
         target_value: suggestion.target_value,
         unit: suggestion.unit,
-        // Note: current_value is not part of CreateGoalDto, it's handled separately via progress updates
-      });
+        metadata: {},
+      };
+      
+      // Store starting value in metadata if suggestion has current_value
+      if (suggestion.current_value !== undefined && suggestion.current_value > 0) {
+        goalData.metadata.starting_value = suggestion.current_value;
+        console.log('[EnhancedGoals] Setting starting_value in metadata:', suggestion.current_value);
+      }
+      
+      await apiService.createGoal(goalData);
       setShowSuggestions(false);
       loadData();
       

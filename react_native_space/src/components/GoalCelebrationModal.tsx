@@ -147,7 +147,7 @@ export const GoalCelebrationModal: React.FC<GoalCelebrationModalProps> = ({
             <Icon source="trophy" size={80} color="#FFD700" />
           </Animated.View>
 
-          <Text style={styles.title}>🎉 GOAL COMPLETE! 🎉</Text>
+          <Text style={styles.title}>GOAL COMPLETE!</Text>
           <Text style={styles.goalTitle}>{goal.title}</Text>
           <Text style={styles.achievement}>
             {goal.current_value} {goal.unit} / {goal.target_value} {goal.unit}
@@ -161,7 +161,7 @@ export const GoalCelebrationModal: React.FC<GoalCelebrationModalProps> = ({
           )}
 
           <Text style={styles.message}>
-            Incredible work! You've reached your goal! 🔥
+            Incredible work! You've reached your goal!
           </Text>
 
           <Button

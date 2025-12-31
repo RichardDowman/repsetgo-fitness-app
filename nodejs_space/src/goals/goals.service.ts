@@ -105,6 +105,9 @@ export class GoalsService {
             // Auto-detect exercise from goal title and find max weight
             const exerciseName = this.extractExerciseName(goal.title);
             if (exerciseName) {
+              // Get starting value from metadata if it exists
+              const startingValue = (goal.metadata as any)?.starting_value || 0;
+              
               // Check Personal Records first
               const pr = await this.prisma.personal_records.findFirst({
                 where: {
@@ -120,10 +123,13 @@ export class GoalsService {
               if (pr) {
                 newValue = pr.value;
               } else {
-                // Fall back to checking workout exercises
+                // Fall back to checking workout exercises AFTER goal start date
                 const workouts = await this.prisma.workouts.findMany({
                   where: {
                     user_id: userId,
+                    date: {
+                      gte: goal.start_date, // Only check workouts AFTER goal was created
+                    },
                   },
                   include: {
                     exercises: {
@@ -140,7 +146,7 @@ export class GoalsService {
                 });
 
                 // Find maximum weight across all sets
-                let maxWeight = 0;
+                let maxWeight = startingValue; // Start from the baseline
                 for (const workout of workouts) {
                   for (const exercise of workout.exercises) {
                     const sets = exercise.sets as any[];
@@ -154,9 +160,7 @@ export class GoalsService {
                   }
                 }
                 
-                if (maxWeight > 0) {
-                  newValue = maxWeight;
-                }
+                newValue = maxWeight;
               }
             }
             break;
