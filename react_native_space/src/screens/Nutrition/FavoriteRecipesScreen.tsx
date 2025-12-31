@@ -234,12 +234,13 @@ const FavoriteRecipesScreen: React.FC = () => {
               </Text>
               <Button
                 mode="contained"
-                onPress={() => navigation.navigate('AIRecipeGenerator' as never)}
+                onPress={() => navigation.navigate('AIMealSuggestions' as never)}
                 style={styles.emptyButton}
                 buttonColor={COLORS.primary}
                 textColor="white"
+                icon="auto-fix"
               >
-                Generate Recipe
+                Generate Recipes
               </Button>
             </Card.Content>
           </Card>
@@ -334,12 +335,14 @@ const FavoriteRecipesScreen: React.FC = () => {
         )}
       </ScrollView>
 
-      <FAB
-        icon="plus"
-        style={styles.fab}
-        color={COLORS.white}
-        onPress={() => navigation.navigate('AIRecipeGenerator' as never)}
-      />
+      {recipes.length > 0 && (
+        <FAB
+          icon="plus"
+          style={styles.fab}
+          color={COLORS.white}
+          onPress={() => navigation.navigate('AIMealSuggestions' as never)}
+        />
+      )}
     </SafeAreaView>
   );
 };

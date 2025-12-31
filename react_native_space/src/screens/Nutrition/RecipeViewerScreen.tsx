@@ -226,7 +226,8 @@ const RecipeViewerScreen: React.FC = () => {
             },
           ]}
           onStateChange={() => {}}
-          onPress={() => {}}
+          onPress={handleSaveFavorite}
+          fabStyle={{ backgroundColor: saved ? '#E91E63' : COLORS.primary }}
         />
       </Portal>
     </SafeAreaView>

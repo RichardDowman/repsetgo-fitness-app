@@ -372,54 +372,60 @@ export const AIMealSuggestionsScreen = () => {
         {/* INPUT FORM - HIDE WHEN SHOWING RESULTS */}
         {!showResults && (
           <>
-            {/* MEAL TYPE DROPDOWN */}
-            <View style={styles.mealTypeSection}>
-              <Text style={styles.sectionTitle}>Meal Type</Text>
-              <Menu
-                visible={menuVisible}
-                onDismiss={() => setMenuVisible(false)}
-                anchor={
-                  <TouchableOpacity 
-                    style={styles.dropdownButton}
-                    onPress={() => setMenuVisible(true)}
+            {/* MEAL TYPE SELECTION WITH EMOJI CARDS */}
+            <Surface style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.stepBadge}>
+                  <Text style={styles.stepNumber}>1</Text>
+                </View>
+                <Text style={styles.sectionTitleMain}>Select Meal Type</Text>
+              </View>
+
+              <View style={styles.mealTypeGrid}>
+                {[
+                  { value: 'breakfast', label: 'Breakfast', emoji: '🥞', color: '#FFB74D' },
+                  { value: 'lunch', label: 'Lunch', emoji: '🥗', color: '#66BB6A' },
+                  { value: 'dinner', label: 'Dinner', emoji: '🍽️', color: '#EF5350' },
+                  { value: 'snack', label: 'Snack', emoji: '🍎', color: '#42A5F5' },
+                ].map((meal) => (
+                  <TouchableOpacity
+                    key={meal.value}
+                    style={[
+                      styles.mealTypeCard,
+                      selectedMealType === meal.value && styles.mealTypeCardSelected,
+                      { borderColor: meal.color },
+                    ]}
+                    onPress={() => setSelectedMealType(meal.value)}
                   >
-                    <View style={styles.dropdownContent}>
-                      <IconButton 
-                        icon={getMealTypeIcon(selectedMealType)} 
-                        size={24}
-                        iconColor="#2196F3"
-                        style={{ margin: 0 }}
+                    <Text style={styles.mealTypeEmoji}>{meal.emoji}</Text>
+                    <Text style={styles.mealTypeLabel}>{meal.label}</Text>
+                    {selectedMealType === meal.value && (
+                      <IconButton
+                        icon="check-circle"
+                        size={20}
+                        iconColor={meal.color}
+                        style={styles.checkIcon}
                       />
-                      <Text style={styles.dropdownText}>
-                        {getMealTypeLabel(selectedMealType)}
-                      </Text>
-                    </View>
-                    <IconButton 
-                      icon="chevron-down" 
-                      size={24}
-                      iconColor="#666"
-                      style={{ margin: 0 }}
-                    />
+                    )}
                   </TouchableOpacity>
-                }
-              >
-                {['breakfast', 'lunch', 'dinner', 'snack'].map((type) => (
-                  <Menu.Item
-                    key={type}
-                    onPress={() => {
-                      setSelectedMealType(type);
-                      setMenuVisible(false);
-                    }}
-                    title={getMealTypeLabel(type)}
-                    leadingIcon={getMealTypeIcon(type)}
-                  />
                 ))}
-              </Menu>
-            </View>
+              </View>
+            </Surface>
 
             {/* DIETARY PREFERENCES */}
-            <View style={styles.preferencesSection}>
-              <Text style={styles.sectionTitle}>Dietary Preferences (Optional)</Text>
+            <Surface style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.stepBadge}>
+                  <Text style={styles.stepNumber}>2</Text>
+                </View>
+                <Text style={styles.sectionTitleMain}>
+                  Choose Dietary Preferences{' '}
+                  <Text style={styles.optionalText}>(Optional)</Text>
+                </Text>
+              </View>
+              <Text style={styles.sectionSubtitle}>
+                Select any dietary restrictions or preferences for your meal
+              </Text>
               <View style={styles.chipsContainer}>
                 {dietaryOptions.map((option) => (
                   <Chip
@@ -434,7 +440,7 @@ export const AIMealSuggestionsScreen = () => {
                   </Chip>
                 ))}
               </View>
-            </View>
+            </Surface>
 
             {/* GENERATE BUTTON */}
             <Button
@@ -967,6 +973,90 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#999',
     fontStyle: 'italic',
+  },
+
+  // NEW EMOJI-BASED DESIGN STYLES
+  section: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 16,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  stepBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#2C3E50',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  stepNumber: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  sectionTitleMain: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1A1A2E',
+    flex: 1,
+  },
+  optionalText: {
+    fontSize: 14,
+    fontWeight: 'normal',
+    color: '#666',
+  },
+  sectionSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 16,
+    lineHeight: 20,
+  },
+  mealTypeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  mealTypeCard: {
+    width: '47%',
+    aspectRatio: 1,
+    borderRadius: 12,
+    borderWidth: 3,
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+    position: 'relative',
+  },
+  mealTypeCardSelected: {
+    backgroundColor: '#F0F8FF',
+  },
+  mealTypeEmoji: {
+    fontSize: 48,
+    marginBottom: 8,
+  },
+  mealTypeLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1A1A2E',
+    textAlign: 'center',
+  },
+  checkIcon: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    margin: 0,
   },
 });
 
