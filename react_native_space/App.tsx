@@ -131,19 +131,19 @@ const AppTabsNavigator = () => {
         }}
       />
       <AppTabs.Screen
-        name="Progress"
-        component={ProgressScreen}
-        options={{
-          title: 'Progress',
-          tabBarIcon: ({ color }) => <ProgressIcon color={color} size={24} />,
-        }}
-      />
-      <AppTabs.Screen
         name="Programs"
         component={ProgramsScreen}
         options={{
           title: 'Programs',
           tabBarIcon: ({ color }) => <ProgramsIcon color={color} size={24} />,
+        }}
+      />
+      <AppTabs.Screen
+        name="Progress"
+        component={ProgressScreen}
+        options={{
+          title: 'Progress',
+          tabBarIcon: ({ color }) => <ProgressIcon color={color} size={24} />,
         }}
       />
       <AppTabs.Screen

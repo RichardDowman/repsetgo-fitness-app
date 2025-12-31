@@ -303,6 +303,11 @@ class ApiService {
     return response.data;
   }
 
+  async getUserPrograms(): Promise<any[]> {
+    const response = await this.api.get('/workout-programs/user');
+    return response.data;
+  }
+
   async enrollInProgram(programId: string): Promise<any> {
     const response = await this.api.post(`/workout-programs/${programId}/enroll`);
     return response.data;
