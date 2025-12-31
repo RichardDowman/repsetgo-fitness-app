@@ -1,43 +1,52 @@
-export type AuthStackParamList = {
+export type RootStackParamList = {
+  // Auth
   Login: undefined;
-  Register: undefined;
-};
+  Signup: undefined;
+  Onboarding: undefined;
 
-export type AppTabsParamList = {
+  // Main App
   Home: undefined;
   Journal: undefined;
-  Nutrition: undefined;
   Progress: undefined;
   Videos: undefined;
   Profile: undefined;
-};
 
-export type RootStackParamList = {
-  Auth: undefined;
-  Onboarding: undefined;
-  App: undefined;
-  Calculators: undefined;
-  OneRepMax: undefined;
-  TDEE: undefined;
-  Protein: undefined;
+  // Journal
   NewWorkout: { template?: any; repsetgoWorkout?: any };
   WorkoutDetail: { workoutId: string };
-  VideoPlayer: { videoId: string };
-  // Phase 2B - Progress & Analytics
-  BodyMeasurements: undefined;
-  ExerciseProgression: undefined;
-  // Phase 2C - Engagement & Goals
-  Achievements: undefined;
+  EditWorkout: { workoutId: string };
+
+  // Templates
+  Templates: undefined;
+  TemplateDetail: { templateId: string };
+
+  // Programs
   Programs: undefined;
-  ProgramDetail: { programId: string };
-  Goals: { initialTab?: 'goals' | 'badges' | 'streaks' } | undefined;
-  // Phase 3 - Nutrition
-  SetGoals: undefined;
-  AddMeal: { scannedFood?: any };
-  BarcodeScanner: undefined;
-  AIMealSuggestions: { mealType: string };
-  RecipeViewer: { recipe: any };
-  MealPlanner: undefined;
-  NutritionInsights: undefined;
-  GroceryList: { groceryList: any };
+  ProgramDetail: { programId: string; programName?: string; assessmentData?: any };
+  Assessment: { programId: string; programName: string };
+
+  // Progress
+  BodyMeasurements: undefined;
+  Goals: undefined;
+  Achievements: undefined;
+
+  // Profile
+  Settings: undefined;
+  EditProfile: undefined;
+
+  // Videos
+  VideoDetail: { videoId: string };
+
+  // Calculators
+  Calculators: undefined;
+  OneRepMaxCalculator: undefined;
+  PlateCalculator: undefined;
+  TDEECalculator: undefined;
+
+  // Nutrition
+  Nutrition: undefined;
+  NutritionGoals: undefined;
+  AIMealSuggestions: undefined;
+  AIRecipeGenerator: undefined;
+  SevenDayMealPlan: undefined;
 };

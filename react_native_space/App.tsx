@@ -56,6 +56,7 @@ import { ExerciseProgressionScreen } from './src/screens/Progress/ExerciseProgre
 import { AchievementsScreen } from './src/screens/Achievements/AchievementsScreen';
 import { ProgramsScreen } from './src/screens/Programs/ProgramsScreen';
 import { ProgramDetailScreen } from './src/screens/Programs/ProgramDetailScreen';
+import AssessmentScreen from './src/screens/Programs/AssessmentScreen';
 import { GoalsScreen } from './src/screens/Goals/GoalsScreen';
 // Phase 3 - Nutrition
 import { NutritionDashboardScreen, SetGoalsScreen as NutritionGoalsScreen, AddMealScreen, BarcodeScannerScreen, AIMealSuggestionsScreen, RecipeViewerScreen, MealPlannerScreen, NutritionInsightsScreen, GroceryListScreen, AIRecipeGeneratorScreen, FavoriteRecipesScreen } from './src/screens/Nutrition';
@@ -333,6 +334,13 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
               headerStyle: { backgroundColor: COLORS.primary },
               headerTintColor: COLORS.white,
               headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="Assessment"
+            component={AssessmentScreen}
+            options={{
+              headerShown: false,
             }}
           />
           <RootStack.Screen

@@ -8,7 +8,7 @@ async function seedEnhancedRepSetGoWorkouts() {
   const workouts = [
     // ==================== STRENGTH FOCUS ====================
     {
-      name: '💪 Power Builder',
+      name: 'Power Builder',
       description: 'Build raw strength with compound lifts and dropsets',
       difficulty: 'intermediate',
       duration_min: 60,
@@ -44,7 +44,7 @@ async function seedEnhancedRepSetGoWorkouts() {
       ],
     },
     {
-      name: '⚡ Progressive Overload',
+      name: 'Progressive Overload',
       description: 'Systematic strength progression with strategic dropsets',
       difficulty: 'intermediate',
       duration_min: 55,
@@ -79,7 +79,7 @@ async function seedEnhancedRepSetGoWorkouts() {
       ],
     },
     {
-      name: '🔥 Max Strength Protocol',
+      name: 'Max Strength Protocol',
       description: 'Low reps, heavy weight, long rest for pure strength',
       difficulty: 'advanced',
       duration_min: 75,
@@ -117,7 +117,7 @@ async function seedEnhancedRepSetGoWorkouts() {
 
     // ==================== HYPERTROPHY FOCUS ====================
     {
-      name: '💦 Pump Chaser',
+      name: 'Pump Chaser',
       description: 'High volume dropsets for maximum muscle growth',
       difficulty: 'intermediate',
       duration_min: 65,
@@ -155,7 +155,7 @@ async function seedEnhancedRepSetGoWorkouts() {
       ],
     },
     {
-      name: '🎯 Upper/Lower Split',
+      name: 'Upper/Lower Split',
       description: 'Balanced upper body with strategic supersets',
       difficulty: 'intermediate',
       duration_min: 60,
@@ -189,7 +189,7 @@ async function seedEnhancedRepSetGoWorkouts() {
       ],
     },
     {
-      name: '🔄 Push/Pull/Legs - Push',
+      name: 'Push/Pull/Legs - Push',
       description: 'Push day with time-efficient supersets',
       difficulty: 'intermediate',
       duration_min: 55,
@@ -226,7 +226,7 @@ async function seedEnhancedRepSetGoWorkouts() {
 
     // ==================== FUNCTIONAL/ATHLETIC ====================
     {
-      name: '⚡ Athletic Performance',
+      name: 'Athletic Performance',
       description: 'Power and endurance with explosive supersets',
       difficulty: 'advanced',
       duration_min: 50,
@@ -259,7 +259,7 @@ async function seedEnhancedRepSetGoWorkouts() {
       ],
     },
     {
-      name: '🏃 Metabolic Conditioning',
+      name: 'Metabolic Conditioning',
       description: 'High intensity, short rest for conditioning',
       difficulty: 'advanced',
       duration_min: 45,
@@ -288,7 +288,7 @@ async function seedEnhancedRepSetGoWorkouts() {
 
     // ==================== BEGINNER FRIENDLY ====================
     {
-      name: '🌟 Full Body Basics',
+      name: 'Full Body Basics',
       description: 'Perfect for beginners - standard sets only',
       difficulty: 'beginner',
       duration_min: 45,
@@ -329,7 +329,7 @@ async function seedEnhancedRepSetGoWorkouts() {
       ],
     },
     {
-      name: '📚 Introduction to Dropsets',
+      name: 'Introduction to Dropsets',
       description: 'Learn the dropset technique safely',
       difficulty: 'beginner',
       duration_min: 40,
@@ -362,7 +362,7 @@ async function seedEnhancedRepSetGoWorkouts() {
       ],
     },
     {
-      name: '🔗 Beginner Supersets',
+      name: 'Beginner Supersets',
       description: 'Introduction to time-efficient supersets',
       difficulty: 'beginner',
       duration_min: 40,

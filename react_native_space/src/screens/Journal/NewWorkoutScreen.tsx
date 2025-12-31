@@ -189,10 +189,38 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       
       const workoutExercises = (actualRepSetGo.exercises || []).map((ex: any, idx: number) => {
         console.log(`[NewWorkoutScreen] Processing RepSetGo exercise ${idx}:`, ex);
-        const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
+        
+        // CRITICAL FIX: Preserve set modifiers (dropset, superset) from RepSetGo workouts
+        let setsArray;
+        if (Array.isArray(ex.sets)) {
+          // Sets are pre-defined with modifiers - use them!
+          setsArray = ex.sets.map((s: any) => ({
+            weight: s.weight?.toString() || '',
+            reps: s.reps?.toString() || '',
+            notes: s.notes || '',
+            setType: s.setType || 'standard',
+            dropsetGroupId: s.dropsetGroupId,
+            supersetGroupId: s.supersetGroupId,
+            supersetPair: s.supersetPair ? {
+              exerciseName: s.supersetPair.exerciseName || '',
+              weight: s.supersetPair.weight?.toString() || '',
+              reps: s.supersetPair.reps?.toString() || '',
+            } : undefined,
+          }));
+        } else {
+          // Fallback: just a number of sets
+          const numSets = typeof ex.sets === 'number' ? ex.sets : 3;
+          setsArray = Array(numSets).fill(null).map(() => ({ 
+            weight: '', 
+            reps: '', 
+            notes: '', 
+            setType: 'standard' as SetType 
+          }));
+        }
+        
         return {
           name: ex.exerciseName || ex.name,
-          sets: Array(numSets).fill(null).map(() => ({ weight: '', reps: '', notes: '', setType: 'standard' })),
+          sets: setsArray,
         };
       });
       console.log('[NewWorkoutScreen] Loaded RepSetGo exercises:', workoutExercises);
