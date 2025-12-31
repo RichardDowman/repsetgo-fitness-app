@@ -408,7 +408,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
           <View style={styles.header}>
             <Text style={styles.title}>AI Meal Suggestions</Text>
             <Text style={styles.subtitle}>
-              Select your meal type for personalized suggestions
+              Select your meal type for personalised suggestions
             </Text>
           </View>
 
@@ -458,7 +458,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
               {getMealTypeLabel(selectedMealType)} Suggestions
             </Text>
             <Text style={styles.subtitle}>
-              Select your dietary preferences for personalized meal suggestions
+              Select your dietary preferences for personalised meal suggestions
             </Text>
           </View>
 
@@ -487,7 +487,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
             onPress={loadSuggestions}
             style={styles.generateButton}
             labelStyle={styles.generateButtonLabel}
-            icon="sparkles"
+            icon="auto-fix"
           >
             Generate {getMealTypeLabel(selectedMealType)} Suggestions
           </Button>

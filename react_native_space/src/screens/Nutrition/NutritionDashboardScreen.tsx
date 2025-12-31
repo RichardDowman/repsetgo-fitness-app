@@ -74,6 +74,45 @@ export default function NutritionDashboardScreen({ navigation }: any) {
     setRefreshing(false);
   };
 
+  const handleViewMealRecipe = async (meal: any) => {
+    console.log('[NutritionDashboard] View meal recipe:', meal);
+    
+    try {
+      setLoading(true);
+      
+      // Generate recipe from meal data
+      const targetNutrition = {
+        calories: Math.round(meal.totalNutrition.calories),
+        protein: Math.round(meal.totalNutrition.protein),
+        carbs: Math.round(meal.totalNutrition.carbs),
+        fats: Math.round(meal.totalNutrition.fats),
+      };
+      
+      // Extract food names as ingredients
+      const ingredients = meal.foods.map((food: any) => food.foodName);
+      
+      const recipe = await apiService.generateAiRecipe(
+        targetNutrition,
+        [], // No dietary preferences for logged meals
+        ingredients
+      );
+      
+      setLoading(false);
+      
+      // Navigate to recipe viewer
+      navigation.navigate('RecipeViewer' as never, { recipe } as never);
+    } catch (error: any) {
+      setLoading(false);
+      console.error('[NutritionDashboard] Error generating recipe:', error);
+      
+      if (Platform.OS === 'web') {
+        window.alert(error.response?.data?.message || 'Failed to generate recipe. Please try again.');
+      } else {
+        Alert.alert('Error', error.response?.data?.message || 'Failed to generate recipe. Please try again.');
+      }
+    }
+  };
+
   const handleDeleteMeal = async (mealId: string) => {
     console.log('[NutritionDashboard] Delete meal called with ID:', mealId);
     
@@ -347,7 +386,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         <View style={styles.aiGrid}>
           <TouchableOpacity
             style={[styles.aiCard, { backgroundColor: '#E3F2FD' }]}
-            onPress={() => navigation.navigate('AIMealSuggestions', { mealType: 'lunch' })}
+            onPress={() => navigation.navigate('AIMealSuggestions')}
           >
             <IconButton icon="lightbulb-on" size={28} iconColor="#1976D2" style={styles.aiCardIcon} />
             <Text variant="titleSmall" style={{ color: '#1976D2', fontWeight: 'bold', textAlign: 'center' }}>
@@ -398,7 +437,11 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           </Surface>
         ) : (
           todayMeals.map((meal) => (
-            <Card key={meal.id} style={styles.mealCard}>
+            <Card 
+              key={meal.id} 
+              style={styles.mealCard}
+              onPress={() => handleViewMealRecipe(meal)}
+            >
               <Card.Content>
                 <View style={styles.mealHeader}>
                   <View style={styles.mealTitleRow}>

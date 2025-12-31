@@ -481,6 +481,22 @@ class ApiService {
     return response.data.pdfUrl;
   }
 
+  async generateWeeklyMealPlan(dietaryPreferences?: string[], mealsPerDay: number = 3): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/meal-plan', {
+      dietaryPreferences: dietaryPreferences || [],
+      mealsPerDay,
+    });
+    return response.data;
+  }
+
+  async generateGroceryList(mealPlan: any, servings: number = 1): Promise<any> {
+    const response = await this.api.post('/nutrition/ai/grocery-list', {
+      mealPlan,
+      servings,
+    });
+    return response.data;
+  }
+
   // Goals auto-update
   async updateGoalProgress(): Promise<void> {
     await this.api.post('/goals/update-progress');
