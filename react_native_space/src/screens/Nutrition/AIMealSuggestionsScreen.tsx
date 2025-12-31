@@ -37,7 +37,8 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const route = useRoute();
   const { mealType } = route.params as { mealType: string };
 
-  const [loading, setLoading] = useState(true);
+  const [showPreferences, setShowPreferences] = useState(true); // Show preferences first
+  const [loading, setLoading] = useState(false); // Start with false
   const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);
   const [remaining, setRemaining] = useState<any>(null);
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
@@ -60,9 +61,10 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const loadingMilestones = [
   ];
 
-  useEffect(() => {
-    loadSuggestions();
-  }, []);
+  // Don't auto-load - let user select preferences first
+  // useEffect(() => {
+  //   loadSuggestions();
+  // }, []);
 
   useEffect(() => {
     if (loading) {
@@ -130,6 +132,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const loadSuggestions = async () => {
     try {
       setLoading(true);
+      setShowPreferences(false); // Hide preferences screen
       setLoadingProgress(0);
       setLoadingMessage('Analysing your nutritional goals...');
       
@@ -159,22 +162,29 @@ const AIMealSuggestionsScreen: React.FC = () => {
       
       // Stop loading animation immediately
       setLoading(false);
+      setShowPreferences(true); // Go back to preferences on error
       
       const isTimeout = error.code === 'ECONNABORTED' || error.message?.includes('timeout');
       const isGoalsNotSet = error.response?.status === 404 || error.response?.status === 400;
       
       if (isGoalsNotSet) {
-        Alert.alert(
-          'Nutrition Goals Required',
-          'Please set your nutrition goals first to get personalized meal suggestions.',
-          [
-            { text: 'Cancel', style: 'cancel', onPress: () => navigation.goBack() },
-            { 
-              text: 'Set Goals', 
-              onPress: () => navigation.navigate('SetGoals')
-            }
-          ]
-        );
+        const message = 'Please set your nutrition goals first to get personalized meal suggestions.';
+        if (Platform.OS === 'web') {
+          window.alert(message);
+          navigation.goBack();
+        } else {
+          Alert.alert(
+            'Nutrition Goals Required',
+            message,
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => navigation.goBack() },
+              { 
+                text: 'Set Goals', 
+                onPress: () => navigation.navigate('SetGoals')
+              }
+            ]
+          );
+        }
         return;
       }
       
@@ -182,14 +192,18 @@ const AIMealSuggestionsScreen: React.FC = () => {
         ? 'AI suggestions are taking longer than usual. Please try again.'
         : error.response?.data?.message || 'Failed to generate suggestions';
       
-      Alert.alert(
-        isTimeout ? 'Request Timeout' : 'Error',
-        errorMessage,
-        [
-          { text: 'Cancel', style: 'cancel', onPress: () => navigation.goBack() },
-          { text: 'Retry', onPress: loadSuggestions }
-        ]
-      );
+      if (Platform.OS === 'web') {
+        window.alert(errorMessage);
+      } else {
+        Alert.alert(
+          isTimeout ? 'Request Timeout' : 'Error',
+          errorMessage,
+          [
+            { text: 'Cancel', style: 'cancel', onPress: () => navigation.goBack() },
+            { text: 'Retry', onPress: loadSuggestions }
+          ]
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -378,6 +392,54 @@ const AIMealSuggestionsScreen: React.FC = () => {
     );
   }
 
+  // Show preferences selection screen first
+  if (showPreferences) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView style={styles.scrollView}>
+          <View style={styles.header}>
+            <Text style={styles.title}>
+              {getMealTypeEmoji(mealType)} Suggestions
+            </Text>
+            <Text style={styles.subtitle}>
+              Select your dietary preferences for personalized meal suggestions
+            </Text>
+          </View>
+
+          <View style={styles.preferencesSection}>
+            <Text style={styles.preferencesTitle}>Dietary Preferences (Optional):</Text>
+            <Text style={styles.preferencesSubtitle}>
+              Select any dietary restrictions or preferences
+            </Text>
+            <View style={styles.chipsContainer}>
+              {dietaryOptions.map((option) => (
+                <Chip
+                  key={option}
+                  selected={selectedPreferences.includes(option)}
+                  onPress={() => togglePreference(option)}
+                  style={styles.chip}
+                  mode={selectedPreferences.includes(option) ? 'flat' : 'outlined'}
+                >
+                  {option}
+                </Chip>
+              ))}
+            </View>
+          </View>
+
+          <Button
+            mode="contained"
+            onPress={loadSuggestions}
+            style={styles.generateButton}
+            labelStyle={styles.generateButtonLabel}
+            icon="sparkles"
+          >
+            Generate {getMealTypeEmoji(mealType)} Suggestions
+          </Button>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.scrollView}>
@@ -429,15 +491,14 @@ const AIMealSuggestionsScreen: React.FC = () => {
               </Chip>
             ))}
           </View>
-          {selectedPreferences.length > 0 && (
-            <Button
-              mode="contained"
-              onPress={loadSuggestions}
-              style={styles.refreshButton}
-            >
-              Refresh Suggestions
-            </Button>
-          )}
+          <Button
+            mode="outlined"
+            onPress={() => setShowPreferences(true)}
+            style={styles.refreshButton}
+            icon="refresh"
+          >
+            Change Preferences & Regenerate
+          </Button>
         </View>
 
         {suggestions.map((meal, index) => (
@@ -814,6 +875,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#999',
     fontStyle: 'italic',
+  },
+  preferencesSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 16,
+    marginTop: 4,
+  },
+  generateButton: {
+    margin: 20,
+    marginTop: 32,
+    paddingVertical: 8,
+  },
+  generateButtonLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
 
