@@ -414,6 +414,30 @@ class ApiService {
     return response.data;
   }
 
+  async generateRecipeFromSuggestion(suggestion: {
+    mealName: string;
+    description?: string;
+    ingredients: string[];
+    calories: number;
+    protein: number;
+    carbs: number;
+    fats: number;
+    prepTime?: number;
+  }): Promise<any> {
+    // Map the suggestion to the AI recipe generation endpoint
+    const response = await this.api.post('/nutrition/ai/recipe', {
+      targetNutrition: {
+        calories: suggestion.calories,
+        protein: suggestion.protein,
+        carbs: suggestion.carbs,
+        fats: suggestion.fats,
+      },
+      ingredients: suggestion.ingredients,
+      dietaryPreferences: [],
+    });
+    return response.data;
+  }
+
   async addMealFromSuggestion(data: {
     mealType: string;
     mealName: string;

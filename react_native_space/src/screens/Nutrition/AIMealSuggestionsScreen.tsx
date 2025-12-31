@@ -365,85 +365,100 @@ export const AIMealSuggestionsScreen = () => {
           </Text>
         </View>
 
-        {/* MEAL TYPE DROPDOWN */}
-        <View style={styles.mealTypeSection}>
-          <Text style={styles.sectionTitle}>Meal Type</Text>
-          <Menu
-            visible={menuVisible}
-            onDismiss={() => setMenuVisible(false)}
-            anchor={
-              <TouchableOpacity 
-                style={styles.dropdownButton}
-                onPress={() => setMenuVisible(true)}
+        {/* INPUT FORM - HIDE WHEN SHOWING RESULTS */}
+        {!showResults && (
+          <>
+            {/* MEAL TYPE DROPDOWN */}
+            <View style={styles.mealTypeSection}>
+              <Text style={styles.sectionTitle}>Meal Type</Text>
+              <Menu
+                visible={menuVisible}
+                onDismiss={() => setMenuVisible(false)}
+                anchor={
+                  <TouchableOpacity 
+                    style={styles.dropdownButton}
+                    onPress={() => setMenuVisible(true)}
+                  >
+                    <View style={styles.dropdownContent}>
+                      <IconButton 
+                        icon={getMealTypeIcon(selectedMealType)} 
+                        size={24}
+                        iconColor="#2196F3"
+                        style={{ margin: 0 }}
+                      />
+                      <Text style={styles.dropdownText}>
+                        {getMealTypeLabel(selectedMealType)}
+                      </Text>
+                    </View>
+                    <IconButton 
+                      icon="chevron-down" 
+                      size={24}
+                      iconColor="#666"
+                      style={{ margin: 0 }}
+                    />
+                  </TouchableOpacity>
+                }
               >
-                <View style={styles.dropdownContent}>
-                  <IconButton 
-                    icon={getMealTypeIcon(selectedMealType)} 
-                    size={24}
-                    iconColor="#2196F3"
-                    style={{ margin: 0 }}
+                {['breakfast', 'lunch', 'dinner', 'snack'].map((type) => (
+                  <Menu.Item
+                    key={type}
+                    onPress={() => {
+                      setSelectedMealType(type);
+                      setMenuVisible(false);
+                    }}
+                    title={getMealTypeLabel(type)}
+                    leadingIcon={getMealTypeIcon(type)}
                   />
-                  <Text style={styles.dropdownText}>
-                    {getMealTypeLabel(selectedMealType)}
-                  </Text>
-                </View>
-                <IconButton 
-                  icon="chevron-down" 
-                  size={24}
-                  iconColor="#666"
-                  style={{ margin: 0 }}
-                />
-              </TouchableOpacity>
-            }
-          >
-            {['breakfast', 'lunch', 'dinner', 'snack'].map((type) => (
-              <Menu.Item
-                key={type}
-                onPress={() => {
-                  setSelectedMealType(type);
-                  setMenuVisible(false);
-                  setShowResults(false);
-                }}
-                title={getMealTypeLabel(type)}
-                leadingIcon={getMealTypeIcon(type)}
-              />
-            ))}
-          </Menu>
-        </View>
+                ))}
+              </Menu>
+            </View>
 
-        {/* DIETARY PREFERENCES */}
-        <View style={styles.preferencesSection}>
-          <Text style={styles.sectionTitle}>Dietary Preferences (Optional)</Text>
-          <View style={styles.chipsContainer}>
-            {dietaryOptions.map((option) => (
-              <Chip
-                key={option}
-                selected={selectedPreferences.includes(option)}
-                onPress={() => togglePreference(option)}
-                style={styles.chip}
-                mode={selectedPreferences.includes(option) ? 'flat' : 'outlined'}
-                textStyle={styles.chipText}
-              >
-                {option}
-              </Chip>
-            ))}
-          </View>
-        </View>
+            {/* DIETARY PREFERENCES */}
+            <View style={styles.preferencesSection}>
+              <Text style={styles.sectionTitle}>Dietary Preferences (Optional)</Text>
+              <View style={styles.chipsContainer}>
+                {dietaryOptions.map((option) => (
+                  <Chip
+                    key={option}
+                    selected={selectedPreferences.includes(option)}
+                    onPress={() => togglePreference(option)}
+                    style={styles.chip}
+                    mode={selectedPreferences.includes(option) ? 'flat' : 'outlined'}
+                    textStyle={styles.chipText}
+                  >
+                    {option}
+                  </Chip>
+                ))}
+              </View>
+            </View>
 
-        {/* GENERATE BUTTON */}
-        <Button
-          mode="contained"
-          onPress={loadSuggestions}
-          style={styles.generateButton}
-          labelStyle={styles.generateButtonLabel}
-          icon="auto-fix"
-        >
-          Generate {getMealTypeLabel(selectedMealType)} Suggestions
-        </Button>
+            {/* GENERATE BUTTON */}
+            <Button
+              mode="contained"
+              onPress={loadSuggestions}
+              style={styles.generateButton}
+              labelStyle={styles.generateButtonLabel}
+              icon="auto-fix"
+            >
+              Generate {getMealTypeLabel(selectedMealType)} Suggestions
+            </Button>
+          </>
+        )}
 
         {/* RESULTS SECTION */}
         {showResults && (
           <View style={styles.resultsContainer}>
+            {/* NEW SEARCH BUTTON */}
+            <Button
+              mode="outlined"
+              onPress={() => setShowResults(false)}
+              style={styles.newSearchButton}
+              icon="magnify"
+              labelStyle={styles.newSearchButtonLabel}
+            >
+              New Search
+            </Button>
+
             {/* REMAINING MACROS */}
             {remaining && (
               <Surface style={styles.remainingCard}>
@@ -748,7 +763,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
-    justifyContent: 'center', // Center chips on mobile
+    justifyContent: 'flex-start', // Left-align chips
   },
   chip: {
     marginRight: 0,
@@ -789,6 +804,19 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 500,
     paddingHorizontal: 24,
+  },
+
+  // NEW SEARCH BUTTON
+  newSearchButton: {
+    marginBottom: 20,
+    borderRadius: 8,
+    borderColor: '#2196F3',
+    borderWidth: 1.5,
+  },
+  newSearchButtonLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#2196F3',
   },
 
   // REMAINING MACROS
@@ -928,9 +956,11 @@ const styles = StyleSheet.create({
   actionButtons: {
     flexDirection: 'row',
     gap: 8,
+    width: '100%',
   },
   actionButton: {
     flex: 1,
+    minWidth: 0, // Allow shrinking below content size
   },
 
   // FOOTER

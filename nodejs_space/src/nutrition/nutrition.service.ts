@@ -637,7 +637,16 @@ Return ONLY the JSON array, no additional text.`;
         },
       );
 
-      const aiResponse = response.data.choices[0].message.content;
+      let aiResponse = response.data.choices[0].message.content;
+      
+      // Strip markdown code fences if present
+      aiResponse = aiResponse.trim();
+      if (aiResponse.startsWith('```json')) {
+        aiResponse = aiResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (aiResponse.startsWith('```')) {
+        aiResponse = aiResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
       const swaps = JSON.parse(aiResponse.trim());
 
       return {
@@ -727,7 +736,16 @@ Return ONLY the JSON object, no additional text.`;
         },
       );
 
-      const aiResponse = response.data.choices[0].message.content;
+      let aiResponse = response.data.choices[0].message.content;
+      
+      // Strip markdown code fences if present
+      aiResponse = aiResponse.trim();
+      if (aiResponse.startsWith('```json')) {
+        aiResponse = aiResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (aiResponse.startsWith('```')) {
+        aiResponse = aiResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
       const recipe = JSON.parse(aiResponse.trim());
 
       return recipe;
@@ -805,7 +823,16 @@ Return ONLY the JSON object, no additional text.`;
         },
       );
 
-      const aiResponse = response.data.choices[0].message.content;
+      let aiResponse = response.data.choices[0].message.content;
+      
+      // Strip markdown code fences if present (GPT-4o sometimes adds them)
+      aiResponse = aiResponse.trim();
+      if (aiResponse.startsWith('```json')) {
+        aiResponse = aiResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (aiResponse.startsWith('```')) {
+        aiResponse = aiResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
       const mealPlan = JSON.parse(aiResponse.trim());
 
       return {
@@ -944,7 +971,16 @@ Be specific, actionable, and encouraging. Return ONLY the JSON object.`;
         },
       );
 
-      const aiResponse = response.data.choices[0].message.content;
+      let aiResponse = response.data.choices[0].message.content;
+      
+      // Strip markdown code fences if present
+      aiResponse = aiResponse.trim();
+      if (aiResponse.startsWith('```json')) {
+        aiResponse = aiResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (aiResponse.startsWith('```')) {
+        aiResponse = aiResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
       const insights = JSON.parse(aiResponse.trim());
 
       return {
@@ -1040,7 +1076,16 @@ Return ONLY the JSON object, no additional text.`;
         },
       );
 
-      const aiResponse = response.data.choices[0].message.content;
+      let aiResponse = response.data.choices[0].message.content;
+      
+      // Strip markdown code fences if present
+      aiResponse = aiResponse.trim();
+      if (aiResponse.startsWith('```json')) {
+        aiResponse = aiResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (aiResponse.startsWith('```')) {
+        aiResponse = aiResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
       const groceryList = JSON.parse(aiResponse.trim());
 
       return {
