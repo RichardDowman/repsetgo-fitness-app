@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
-import { Text, Card, ActivityIndicator, Chip } from 'react-native-paper';
+import { Text, Card, ActivityIndicator } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 
@@ -51,9 +52,18 @@ export const AchievementsScreen: React.FC = () => {
     if (!userAchievement) return null;
     const date = new Date(userAchievement.unlocked_at);
     const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = String(date.getFullYear()).slice(-2);
-    return `${day}/${month}/${year}`;
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const month = monthNames[date.getMonth()];
+    const year = date.getFullYear();
+    return { short: `${day} ${month}`, year };
+  };
+
+  const getIconForAchievement = (name: string) => {
+    if (name.includes('Workout') || name.includes('workout')) return 'barbell';
+    if (name.includes('PR') || name.includes('Record')) return 'trophy';
+    if (name.includes('Streak')) return 'flame';
+    if (name.includes('Join')) return 'person-add';
+    return 'star';
   };
 
   if (loading) {
@@ -70,13 +80,12 @@ export const AchievementsScreen: React.FC = () => {
         style={styles.scrollView}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Text style={styles.title}>Achievements</Text>
-        <Text style={styles.subtitle}>Unlock achievements by completing workouts and hitting PRs</Text>
+        <Text style={styles.title}>Your Journey</Text>
+        <Text style={styles.subtitle}>Major milestones and achievements</Text>
 
         {stats && (
           <Card style={styles.statsCard}>
             <Card.Content>
-              <Text style={styles.statsTitle}>Your Stats</Text>
               <View style={styles.statsGrid}>
                 <View style={styles.statItem}>
                   <Text style={styles.statValue}>{stats.totalWorkouts || 0}</Text>
@@ -99,35 +108,49 @@ export const AchievementsScreen: React.FC = () => {
           </Card>
         )}
 
-        <View style={styles.achievementsContainer}>
-          {allAchievements.map((achievement) => {
+        {/* Vertical Timeline */}
+        <View style={styles.timelineContainer}>
+          {allAchievements.map((achievement, index) => {
             const unlocked = isUnlocked(achievement.id);
-            const unlockedDate = getUnlockedDate(achievement.id);
+            const dateInfo = unlocked ? getUnlockedDate(achievement.id) : null;
+            const icon = getIconForAchievement(achievement.name);
+            const isLast = index === allAchievements.length - 1;
 
             return (
-              <Card key={achievement.id} style={[styles.achievementCard, !unlocked && styles.lockedCard]}>
-                <Card.Content>
-                  <View style={styles.achievementHeader}>
-                    <Text style={[styles.achievementName, !unlocked && styles.lockedText]}>
-                      {achievement.name}
-                    </Text>
-                    {unlocked && (
-                      <Chip style={styles.unlockedChip} textStyle={{ ...styles.chipText, color: COLORS.white }}>
-                        Unlocked
-                      </Chip>
-                    )}
+              <View key={achievement.id} style={styles.timelineItem}>
+                {/* Date Box */}
+                <View style={styles.dateBox}>
+                  {dateInfo ? (
+                    <>
+                      <Text style={styles.dateText}>{dateInfo.short}</Text>
+                      <Text style={styles.yearText}>{dateInfo.year}</Text>
+                    </>
+                  ) : (
+                    <Text style={styles.lockedDateText}>Locked</Text>
+                  )}
+                </View>
+
+                {/* Circle and Line */}
+                <View style={styles.timelineLineContainer}>
+                  <View style={[styles.circle, unlocked ? styles.circleUnlocked : styles.circleLocked]}>
+                    <Ionicons name={icon as any} size={16} color={unlocked ? COLORS.white : COLORS.textLight} />
                   </View>
-                  <Text style={[styles.achievementDescription, !unlocked && styles.lockedText]}>
+                  {!isLast && <View style={[styles.line, unlocked ? styles.lineUnlocked : styles.lineLocked]} />}
+                </View>
+
+                {/* Achievement Box */}
+                <View style={styles.achievementBox}>
+                  <Text style={[styles.achievementName, !unlocked && styles.lockedAchievementName]}>
+                    {achievement.name}
+                  </Text>
+                  <Text style={[styles.achievementDescription, !unlocked && styles.lockedAchievementDescription]}>
                     {achievement.description}
                   </Text>
-                  <View style={styles.achievementFooter}>
-                    <Text style={[styles.points, !unlocked && styles.lockedText]}>
-                      +{achievement.points} points
-                    </Text>
-                    {unlockedDate && <Text style={styles.unlockedDate}>{unlockedDate}</Text>}
-                  </View>
-                </Card.Content>
-              </Card>
+                  <Text style={[styles.points, !unlocked && styles.lockedPoints]}>
+                    +{achievement.points} points
+                  </Text>
+                </View>
+              </View>
             );
           })}
         </View>
@@ -159,21 +182,15 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 14,
     color: COLORS.textLight,
     marginHorizontal: 16,
     marginBottom: 16,
   },
   statsCard: {
     marginHorizontal: 16,
-    marginBottom: 16,
+    marginBottom: 24,
     backgroundColor: COLORS.white,
-  },
-  statsTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: COLORS.text,
-    marginBottom: 16,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -183,67 +200,109 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: 'bold',
     color: COLORS.primary,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: COLORS.textLight,
     marginTop: 4,
   },
-  achievementsContainer: {
+  // Timeline styles
+  timelineContainer: {
     paddingHorizontal: 16,
+    paddingTop: 8,
   },
-  achievementCard: {
-    backgroundColor: COLORS.white,
-    marginBottom: 12,
-  },
-  lockedCard: {
-    opacity: 0.6,
-  },
-  achievementHeader: {
+  timelineItem: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 16,
   },
-  achievementName: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.text,
-    flex: 1,
+  dateBox: {
+    width: 60,
+    alignItems: 'flex-end',
+    paddingRight: 12,
+    paddingTop: 4,
   },
-  lockedText: {
-    color: COLORS.textLight,
-  },
-  achievementDescription: {
-    fontSize: 14,
-    color: COLORS.text,
-    marginBottom: 8,
-  },
-  achievementFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  points: {
-    fontSize: 14,
+  dateText: {
+    fontSize: 12,
     fontWeight: '600',
     color: COLORS.primary,
   },
-  unlockedDate: {
-    fontSize: 12,
+  yearText: {
+    fontSize: 10,
     color: COLORS.textLight,
+    marginTop: 2,
   },
-  unlockedChip: {
-    height: 24,
+  lockedDateText: {
+    fontSize: 11,
+    color: COLORS.textLight,
+    fontStyle: 'italic',
+  },
+  timelineLineContainer: {
+    width: 40,
+    alignItems: 'center',
+  },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+  },
+  circleUnlocked: {
     backgroundColor: COLORS.primary,
   },
-  chipText: {
-    fontSize: 11,
-    marginVertical: 0,
-    color: COLORS.white,
+  circleLocked: {
+    backgroundColor: COLORS.background,
+    borderWidth: 2,
+    borderColor: COLORS.textLight,
+  },
+  line: {
+    position: 'absolute',
+    top: 36,
+    width: 2,
+    height: 50,
+  },
+  lineUnlocked: {
+    backgroundColor: COLORS.primary,
+  },
+  lineLocked: {
+    backgroundColor: COLORS.textLight,
+  },
+  achievementBox: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+    borderRadius: 8,
+    padding: 12,
+    marginLeft: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.primary,
+  },
+  achievementName: {
+    fontSize: 15,
     fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  lockedAchievementName: {
+    color: COLORS.textLight,
+  },
+  achievementDescription: {
+    fontSize: 13,
+    color: COLORS.text,
+    marginBottom: 6,
+  },
+  lockedAchievementDescription: {
+    color: COLORS.textLight,
+  },
+  points: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.primary,
+  },
+  lockedPoints: {
+    color: COLORS.textLight,
   },
 });
