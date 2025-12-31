@@ -18,6 +18,7 @@ import {
   Surface,
   ProgressBar,
   Menu,
+  FAB,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
@@ -30,19 +31,19 @@ interface MealSuggestion {
   protein: number;
   carbs: number;
   fats: number;
-  ingredients: string[];
   prepTime: number;
+  ingredients: string[];
 }
 
-const AIMealSuggestionsScreen: React.FC = () => {
+export const AIMealSuggestionsScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const initialMealType = (route.params as any)?.mealType;
 
   const [selectedMealType, setSelectedMealType] = useState<string>('lunch');
-  const [showResults, setShowResults] = useState(false); // Show results after generation
-  const [loading, setLoading] = useState(false); // Start with false
-  const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);
+  const [showResults, setShowResults] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);  
   const [remaining, setRemaining] = useState<any>(null);
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
   const [loadingProgress, setLoadingProgress] = useState(0);
@@ -50,6 +51,8 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const progressAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const [menuVisible, setMenuVisible] = useState(false);
+  const [showRecipe, setShowRecipe] = useState(false);
+  const [currentRecipe, setCurrentRecipe] = useState<any>(null);
 
   const dietaryOptions = [
     'Vegetarian',
@@ -61,69 +64,45 @@ const AIMealSuggestionsScreen: React.FC = () => {
     'Keto',
   ];
 
-  // Fun, engaging loading messages
   const loadingMessages = [
     'Analysing your nutritional goals...',
-    'Gathering fresh ingredients...',
-    'Consulting our chef...',
-    'Calculating perfect portions...',
-    'Balancing your macros...',
-    'Sourcing seasonal produce...',
-    'Crafting delicious combinations...',
-    'Fine-tuning flavour profiles...',
-    'Almost ready...',
-    'Complete! Loading your meals...',
+    'Calculating remaining macros...',
+    'Searching recipe database...',
+    'Matching dietary preferences...',
+    'Optimising meal combinations...',
+    'Finalising suggestions...',
   ];
-
-  // Don't auto-load - let user select preferences first
-  // useEffect(() => {
-  //   loadSuggestions();
-  // }, []);
 
   useEffect(() => {
     if (loading) {
       let progress = 0;
       let messageIndex = 0;
-      
-      // Update progress bar
-      const progressInterval = setInterval(() => {
-        let increment = 0.025;
-        
-        if (progress < 0.4) {
-          increment = 0.03; // Fast: 0-40%
-        } else if (progress < 0.7) {
-          increment = 0.02; // Moderate: 40-70%
-        } else {
-          increment = 0.012; // Slow: 70-95%
-        }
-        
-        progress += increment;
-        if (progress > 0.95) progress = 0.95; // Cap at 95%
-        
-        setLoadingProgress(progress);
-      }, 400);
 
-      // Rotate through loading messages
-      const messageInterval = setInterval(() => {
-        messageIndex = (messageIndex + 1) % loadingMessages.length;
-        
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start(() => {
+      const progressInterval = setInterval(() => {
+        progress += 0.02;
+        setLoadingProgress(Math.min(progress, 0.95));
+
+        if (progress >= (messageIndex + 1) * 0.15 && messageIndex < loadingMessages.length - 1) {
+          messageIndex++;
           setLoadingMessage(loadingMessages[messageIndex]);
-          Animated.timing(fadeAnim, {
-            toValue: 1,
-            duration: 200,
-            useNativeDriver: true,
-          }).start();
-        });
-      }, 2500); // Change message every 2.5 seconds
+          
+          Animated.sequence([
+            Animated.timing(fadeAnim, {
+              toValue: 0,
+              duration: 150,
+              useNativeDriver: true,
+            }),
+            Animated.timing(fadeAnim, {
+              toValue: 1,
+              duration: 150,
+              useNativeDriver: true,
+            }),
+          ]).start();
+        }
+      }, 200);
 
       return () => {
         clearInterval(progressInterval);
-        clearInterval(messageInterval);
       };
     }
   }, [loading]);
@@ -131,19 +110,17 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const loadSuggestions = async () => {
     try {
       setLoading(true);
-      setShowResults(false); // Hide results while loading
+      setShowResults(false);
       setLoadingProgress(0);
       setLoadingMessage(loadingMessages[0]);
       
       const data = await apiService.getAiMealSuggestions(
         selectedMealType,
-        selectedPreferences // Always pass array, even if empty
+        selectedPreferences
       );
       
-      // Smoothly complete progress bar when API returns
       setLoadingMessage('Complete! Loading your meals...');
       
-      // Animate from current progress to 100% smoothly
       const steps = 8;
       const currentProgress = loadingProgress;
       const increment = (1 - currentProgress) / steps;
@@ -153,70 +130,61 @@ const AIMealSuggestionsScreen: React.FC = () => {
         await new Promise(resolve => setTimeout(resolve, 120));
       }
       
-      // Brief pause to show 100%
       await new Promise(resolve => setTimeout(resolve, 200));
       
       setSuggestions(data.suggestions);
       setRemaining(data.remaining);
-      setShowResults(true); // Show results after loading
+      setShowResults(true);
     } catch (error: any) {
       console.error('[AIMealSuggestions] Error:', error);
       
-      // Stop loading animation immediately
       setLoading(false);
-      setShowResults(false); // Stay on input screen on error
+      setShowResults(false);
       
       const isTimeout = error.code === 'ECONNABORTED' || error.message?.includes('timeout');
       const isGoalsNotSet = error.response?.status === 404 || error.response?.status === 400;
       
       if (isGoalsNotSet) {
-        const message = 'Please set your nutrition goals first to get personalized meal suggestions.';
         if (Platform.OS === 'web') {
-          window.alert(message);
-          navigation.goBack();
+          window.alert(
+            'Goals Not Set\n\nPlease set your daily nutrition goals before getting AI meal suggestions.\n\nNavigate to: Profile → Goals → Set Daily Macros'
+          );
         } else {
           Alert.alert(
-            'Nutrition Goals Required',
-            message,
-            [
-              { text: 'Cancel', style: 'cancel', onPress: () => navigation.goBack() },
-              { 
-                text: 'Set Goals', 
-                onPress: () => navigation.navigate('SetGoals')
-              }
-            ]
+            'Goals Not Set',
+            'Please set your daily nutrition goals before getting AI meal suggestions.\n\nNavigate to: Profile → Goals → Set Daily Macros',
+            [{ text: 'OK', onPress: () => navigation.navigate('Profile' as never) }]
           );
         }
-        return;
-      }
-      
-      const errorMessage = isTimeout 
-        ? 'AI suggestions are taking longer than usual. Please try again.'
-        : error.response?.data?.message || 'Failed to generate suggestions';
-      
-      if (Platform.OS === 'web') {
-        window.alert(errorMessage);
+      } else if (isTimeout) {
+        if (Platform.OS === 'web') {
+          window.alert('Request Timeout\n\nThe meal generation took too long. Please try again.');
+        } else {
+          Alert.alert(
+            'Request Timeout',
+            'The meal generation took too long. Please try again.',
+            [{ text: 'OK' }]
+          );
+        }
       } else {
-        Alert.alert(
-          isTimeout ? 'Request Timeout' : 'Error',
-          errorMessage,
-          [
-            { text: 'Cancel', style: 'cancel', onPress: () => navigation.goBack() },
-            { text: 'Retry', onPress: loadSuggestions }
-          ]
-        );
+        const errorMessage = error.response?.data?.message || error.message || 'Failed to generate meal suggestions';
+        if (Platform.OS === 'web') {
+          window.alert(`Error\n\n${errorMessage}`);
+        } else {
+          Alert.alert('Error', errorMessage, [{ text: 'OK' }]);
+        }
       }
     } finally {
       setLoading(false);
     }
   };
 
-  const togglePreference = (pref: string) => {
-    if (selectedPreferences.includes(pref)) {
-      setSelectedPreferences(selectedPreferences.filter((p) => p !== pref));
-    } else {
-      setSelectedPreferences([...selectedPreferences, pref]);
-    }
+  const togglePreference = (preference: string) => {
+    setSelectedPreferences(prev =>
+      prev.includes(preference)
+        ? prev.filter(p => p !== preference)
+        : [...prev, preference]
+    );
   };
 
   const getMealTypeLabel = (type: string) => {
@@ -242,46 +210,34 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const handleGenerateRecipe = async (meal: MealSuggestion) => {
     console.log('[AIMealSuggestions] Generate recipe for:', meal.name);
     
-    // Web-compatible confirmation
-    const confirmed = Platform.OS === 'web' 
-      ? window.confirm(`Generate a detailed recipe for "${meal.name}"?`)
-      : await new Promise<boolean>((resolve) => {
-          Alert.alert(
-            'Generate Recipe',
-            `Generate a detailed recipe for "${meal.name}"?`,
-            [
-              { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
-              { text: 'Generate', onPress: () => resolve(true) },
-            ]
-          );
-        });
-    
-    if (!confirmed) {
-      console.log('[AIMealSuggestions] Recipe generation cancelled');
-      return;
-    }
-    
     try {
       setLoading(true);
-      const recipe = await apiService.generateAiRecipe(
-        {
-          calories: meal.calories,
-          protein: meal.protein,
-          carbs: meal.carbs,
-          fats: meal.fats,
-        },
-        selectedPreferences,
-        meal.ingredients
-      );
+      const recipe = await apiService.generateRecipeFromSuggestion({
+        mealName: meal.name,
+        description: meal.description,
+        ingredients: meal.ingredients,
+        calories: meal.calories,
+        protein: meal.protein,
+        carbs: meal.carbs,
+        fats: meal.fats,
+        prepTime: meal.prepTime,
+      });
       setLoading(false);
-      navigation.navigate('RecipeViewer' as never, { recipe } as never);
+      
+      setCurrentRecipe(recipe);
+      setShowRecipe(true);
+      
+      console.log('[AIMealSuggestions] Recipe generated successfully');
     } catch (error: any) {
       setLoading(false);
       console.error('[AIMealSuggestions] Recipe generation error:', error);
+      
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to generate recipe';
+      
       if (Platform.OS === 'web') {
-        window.alert('Failed to generate recipe');
+        window.alert(`Error\n\n${errorMessage}`);
       } else {
-        Alert.alert('Error', 'Failed to generate recipe');
+        Alert.alert('Error', errorMessage);
       }
     }
   };
@@ -289,31 +245,10 @@ const AIMealSuggestionsScreen: React.FC = () => {
   const handleAddMeal = async (meal: MealSuggestion) => {
     console.log('[AIMealSuggestions] Add meal:', meal.name);
     
-    // Web-compatible confirmation
-    const confirmed = Platform.OS === 'web' 
-      ? window.confirm(`Add "${meal.name}" to your meals for today?`)
-      : await new Promise<boolean>((resolve) => {
-          Alert.alert(
-            'Add to Meals',
-            `Add "${meal.name}" to your meals for today?`,
-            [
-              { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
-              { text: 'Add', onPress: () => resolve(true) },
-            ]
-          );
-        });
-    
-    if (!confirmed) {
-      console.log('[AIMealSuggestions] Add meal cancelled');
-      return;
-    }
-    
     try {
-      setLoading(true);
-      // Convert ingredients to food items (estimate servings)
       const foods = meal.ingredients.map((ingredient) => ({
         foodName: ingredient,
-        servingSize: 100, // Default 100g
+        servingSize: 100,
         servings: 1,
         calories: Math.round(meal.calories / meal.ingredients.length),
         protein: Math.round(meal.protein / meal.ingredients.length),
@@ -328,30 +263,29 @@ const AIMealSuggestionsScreen: React.FC = () => {
         foods,
       });
 
-      // Auto-update goal progress after meal
       try {
         await apiService.updateGoalProgress();
         console.log('✅ Goals auto-updated after AI meal');
       } catch (error) {
-        console.log('⚠️ Failed to auto-update goals (non-critical)');
+        console.warn('⚠️ Failed to auto-update goals:', error);
       }
 
-      setLoading(false);
-      console.log('[AIMealSuggestions] Meal added successfully');
-      
       if (Platform.OS === 'web') {
-        window.alert('Meal added successfully!');
-        navigation.goBack();
+        window.alert(`Success\n\n"${meal.name}" added to your meal log!`);
       } else {
-        Alert.alert('Success', 'Meal added successfully!', [
-          {
-            text: 'OK',
-            onPress: () => navigation.goBack(),
-          },
-        ]);
+        Alert.alert(
+          'Success',
+          `"${meal.name}" added to your meal log!`,
+          [
+            {
+              text: 'View Log',
+              onPress: () => navigation.navigate('MealLog' as never),
+            },
+            { text: 'OK' },
+          ]
+        );
       }
     } catch (error: any) {
-      setLoading(false);
       console.error('[AIMealSuggestions] Add meal error:', error);
       if (Platform.OS === 'web') {
         window.alert('Failed to add meal');
@@ -361,22 +295,40 @@ const AIMealSuggestionsScreen: React.FC = () => {
     }
   };
 
+  const handleToggleFavorite = async (meal: MealSuggestion) => {
+    console.log('[AIMealSuggestions] Toggle favorite:', meal.name);
+    
+    try {
+      if (!currentRecipe) {
+        await handleGenerateRecipe(meal);
+      }
+      
+      await apiService.toggleRecipeFavorite(currentRecipe.id);
+      
+      if (Platform.OS === 'web') {
+        window.alert('Favorite toggled!');
+      } else {
+        Alert.alert('Success', 'Recipe added to favorites!');
+      }
+    } catch (error) {
+      console.error('[AIMealSuggestions] Favorite error:', error);
+    }
+  };
+
+  // LOADING SCREEN
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.premiumLoadingContainer}>
-          {/* Header */}
           <View style={styles.loadingHeader}>
             <Text style={styles.loadingTitle}>RepSetGo AI</Text>
             <Text style={styles.loadingSubtitle}>Creating Your Perfect Meals</Text>
           </View>
 
-          {/* Animated Icon/Spinner */}
           <View style={styles.iconContainer}>
             <ActivityIndicator size="large" color="#2196F3" />
           </View>
 
-          {/* Progress Bar */}
           <View style={styles.progressContainer}>
             <ProgressBar 
               progress={loadingProgress} 
@@ -388,12 +340,10 @@ const AIMealSuggestionsScreen: React.FC = () => {
             </Text>
           </View>
 
-          {/* Dynamic Loading Message */}
           <Animated.View style={[styles.messageContainer, { opacity: fadeAnim }]}>
             <Text style={styles.loadingMessage}>{loadingMessage}</Text>
           </Animated.View>
 
-          {/* Info Text */}
           <View style={styles.infoContainer}>
             <Text style={styles.infoText}>
               Our AI is analysing thousands of meal combinations to find the perfect match for your goals
@@ -404,140 +354,70 @@ const AIMealSuggestionsScreen: React.FC = () => {
     );
   }
 
-  // STEP 1: Show meal type selection screen first (if not provided via route)
-  if (showMealTypeSelection) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <ScrollView style={styles.scrollView}>
-          <View style={styles.header}>
-            <Text style={styles.title}>AI Meal Suggestions</Text>
-            <Text style={styles.subtitle}>
-              Select your meal type for personalised suggestions
-            </Text>
-          </View>
-
-          <View style={styles.mealTypeSection}>
-            <Text style={styles.mealTypeTitle}>What meal would you like suggestions for?</Text>
-            
-            <View style={styles.mealTypeGrid}>
-              {['breakfast', 'lunch', 'dinner', 'snack'].map((type) => (
-                <Button
-                  key={type}
-                  mode={selectedMealType === type ? 'contained' : 'outlined'}
-                  onPress={() => setSelectedMealType(type)}
-                  style={styles.mealTypeButton}
-                  icon={getMealTypeIcon(type)}
-                  labelStyle={styles.mealTypeButtonLabel}
-                >
-                  {getMealTypeLabel(type)}
-                </Button>
-              ))}
-            </View>
-          </View>
-
-          <Button
-            mode="contained"
-            onPress={() => {
-              setShowMealTypeSelection(false);
-              setShowPreferences(true);
-            }}
-            style={styles.continueButton}
-            labelStyle={styles.continueButtonLabel}
-            icon="arrow-right"
-          >
-            Continue to Preferences
-          </Button>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
-
-  // STEP 2: Show preferences selection screen
-  if (showPreferences) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <ScrollView style={styles.scrollView}>
-          <View style={styles.header}>
-            <Text style={styles.title}>
-              {getMealTypeLabel(selectedMealType)} Suggestions
-            </Text>
-            <Text style={styles.subtitle}>
-              Select your dietary preferences for personalised meal suggestions
-            </Text>
-          </View>
-
-          <View style={styles.preferencesSection}>
-            <Text style={styles.preferencesTitle}>Dietary Preferences (Optional):</Text>
-            <Text style={styles.preferencesSubtitle}>
-              Select any dietary restrictions or preferences
-            </Text>
-            <View style={styles.chipsContainer}>
-              {dietaryOptions.map((option) => (
-                <Chip
-                  key={option}
-                  selected={selectedPreferences.includes(option)}
-                  onPress={() => togglePreference(option)}
-                  style={styles.chip}
-                  mode={selectedPreferences.includes(option) ? 'flat' : 'outlined'}
-                >
-                  {option}
-                </Chip>
-              ))}
-            </View>
-          </View>
-
-          <Button
-            mode="contained"
-            onPress={loadSuggestions}
-            style={styles.generateButton}
-            labelStyle={styles.generateButtonLabel}
-            icon="auto-fix"
-          >
-            Generate {getMealTypeLabel(selectedMealType)} Suggestions
-          </Button>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
-
+  // MAIN SINGLE SCREEN
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.scrollView}>
+      <ScrollView 
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* HEADER */}
         <View style={styles.header}>
-          <Text style={styles.title}>
-            {getMealTypeLabel(selectedMealType)} Suggestions
-          </Text>
+          <Text style={styles.title}>RepSetGo Meal Generator</Text>
           <Text style={styles.subtitle}>
-            Personalised meals based on your remaining macros
+            AI-powered meal suggestions based on your goals
           </Text>
         </View>
 
-        {remaining && (
-          <Surface style={styles.remainingCard}>
-            <Text style={styles.remainingTitle}>Remaining Today:</Text>
-            <View style={styles.macroRow}>
-              <View style={styles.macroItem}>
-                <Text style={styles.macroValue}>{remaining.calories}</Text>
-                <Text style={styles.macroLabel}>Calories</Text>
-              </View>
-              <View style={styles.macroItem}>
-                <Text style={styles.macroValue}>{remaining.protein}g</Text>
-                <Text style={styles.macroLabel}>Protein</Text>
-              </View>
-              <View style={styles.macroItem}>
-                <Text style={styles.macroValue}>{remaining.carbs}g</Text>
-                <Text style={styles.macroLabel}>Carbs</Text>
-              </View>
-              <View style={styles.macroItem}>
-                <Text style={styles.macroValue}>{remaining.fats}g</Text>
-                <Text style={styles.macroLabel}>Fats</Text>
-              </View>
-            </View>
-          </Surface>
-        )}
+        {/* MEAL TYPE DROPDOWN */}
+        <View style={styles.mealTypeSection}>
+          <Text style={styles.sectionTitle}>Meal Type</Text>
+          <Menu
+            visible={menuVisible}
+            onDismiss={() => setMenuVisible(false)}
+            anchor={
+              <TouchableOpacity 
+                style={styles.dropdownButton}
+                onPress={() => setMenuVisible(true)}
+              >
+                <View style={styles.dropdownContent}>
+                  <IconButton 
+                    icon={getMealTypeIcon(selectedMealType)} 
+                    size={24}
+                    iconColor="#2196F3"
+                    style={{ margin: 0 }}
+                  />
+                  <Text style={styles.dropdownText}>
+                    {getMealTypeLabel(selectedMealType)}
+                  </Text>
+                </View>
+                <IconButton 
+                  icon="chevron-down" 
+                  size={24}
+                  iconColor="#666"
+                  style={{ margin: 0 }}
+                />
+              </TouchableOpacity>
+            }
+          >
+            {['breakfast', 'lunch', 'dinner', 'snack'].map((type) => (
+              <Menu.Item
+                key={type}
+                onPress={() => {
+                  setSelectedMealType(type);
+                  setMenuVisible(false);
+                  setShowResults(false);
+                }}
+                title={getMealTypeLabel(type)}
+                leadingIcon={getMealTypeIcon(type)}
+              />
+            ))}
+          </Menu>
+        </View>
 
+        {/* DIETARY PREFERENCES */}
         <View style={styles.preferencesSection}>
-          <Text style={styles.preferencesTitle}>Dietary Preferences:</Text>
+          <Text style={styles.sectionTitle}>Dietary Preferences (Optional)</Text>
           <View style={styles.chipsContainer}>
             {dietaryOptions.map((option) => (
               <Chip
@@ -546,92 +426,169 @@ const AIMealSuggestionsScreen: React.FC = () => {
                 onPress={() => togglePreference(option)}
                 style={styles.chip}
                 mode={selectedPreferences.includes(option) ? 'flat' : 'outlined'}
+                textStyle={styles.chipText}
               >
                 {option}
               </Chip>
             ))}
           </View>
-          <Button
-            mode="outlined"
-            onPress={() => setShowPreferences(true)}
-            style={styles.refreshButton}
-            icon="refresh"
-          >
-            Change Preferences & Regenerate
-          </Button>
         </View>
 
-        {suggestions.map((meal, index) => (
-          <Card key={index} style={styles.mealCard}>
-            <Card.Content>
-              <View style={styles.mealHeader}>
-                <Text style={styles.mealName}>{meal.name}</Text>
-                <View style={styles.prepTimeContainer}>
-                  <Text style={styles.prepTime}>{meal.prepTime} min</Text>
-                </View>
-              </View>
+        {/* GENERATE BUTTON */}
+        <Button
+          mode="contained"
+          onPress={loadSuggestions}
+          style={styles.generateButton}
+          labelStyle={styles.generateButtonLabel}
+          icon="auto-fix"
+        >
+          Generate {getMealTypeLabel(selectedMealType)} Suggestions
+        </Button>
 
-              <Text style={styles.mealDescription}>{meal.description}</Text>
+        {/* RESULTS SECTION */}
+        {showResults && (
+          <View style={styles.resultsContainer}>
+            {/* REMAINING MACROS */}
+            {remaining && (
+              <Surface style={styles.remainingCard}>
+                <Text style={styles.remainingTitle}>Remaining Today:</Text>
+                <View style={styles.macroRow}>
+                  <View style={styles.macroItem}>
+                    <Text style={styles.macroValue}>{remaining.calories}</Text>
+                    <Text style={styles.macroLabel}>Calories</Text>
+                  </View>
+                  <View style={styles.macroItem}>
+                    <Text style={styles.macroValue}>{remaining.protein}g</Text>
+                    <Text style={styles.macroLabel}>Protein</Text>
+                  </View>
+                  <View style={styles.macroItem}>
+                    <Text style={styles.macroValue}>{remaining.carbs}g</Text>
+                    <Text style={styles.macroLabel}>Carbs</Text>
+                  </View>
+                  <View style={styles.macroItem}>
+                    <Text style={styles.macroValue}>{remaining.fats}g</Text>
+                    <Text style={styles.macroLabel}>Fats</Text>
+                  </View>
+                </View>
+              </Surface>
+            )}
 
-              <View style={styles.nutritionGrid}>
-                <View style={styles.nutritionItem}>
-                  <Text style={styles.nutritionValue}>{meal.calories}</Text>
-                  <Text style={styles.nutritionLabel}>cal</Text>
+            {/* SELECTED PREFERENCES (ONLY IF ANY) */}
+            {selectedPreferences.length > 0 && (
+              <View style={styles.selectedPreferencesSection}>
+                <View style={styles.selectedPreferencesHeader}>
+                  <Text style={styles.selectedPreferencesTitle}>Dietary Preferences:</Text>
+                  <Button
+                    mode="outlined"
+                    compact
+                    onPress={() => {
+                      setShowResults(false);
+                    }}
+                    style={styles.changeButton}
+                    labelStyle={styles.changeButtonLabel}
+                  >
+                    Change
+                  </Button>
                 </View>
-                <View style={styles.nutritionItem}>
-                  <Text style={styles.nutritionValue}>{meal.protein}g</Text>
-                  <Text style={styles.nutritionLabel}>protein</Text>
-                </View>
-                <View style={styles.nutritionItem}>
-                  <Text style={styles.nutritionValue}>{meal.carbs}g</Text>
-                  <Text style={styles.nutritionLabel}>carbs</Text>
-                </View>
-                <View style={styles.nutritionItem}>
-                  <Text style={styles.nutritionValue}>{meal.fats}g</Text>
-                  <Text style={styles.nutritionLabel}>fats</Text>
-                </View>
-              </View>
-
-              <View style={styles.ingredientsSection}>
-                <Text style={styles.ingredientsTitle}>Key Ingredients:</Text>
-                <View style={styles.ingredientsList}>
-                  {meal.ingredients.map((ingredient, idx) => (
-                    <Chip key={idx} style={styles.ingredientChip} compact>
-                      {ingredient}
+                <View style={styles.selectedChipsContainer}>
+                  {selectedPreferences.map((pref) => (
+                    <Chip key={pref} style={styles.selectedChip} compact>
+                      {pref}
                     </Chip>
                   ))}
                 </View>
               </View>
+            )}
 
-              <View style={styles.actionButtons}>
-                <Button
-                  mode="outlined"
-                  onPress={() => handleGenerateRecipe(meal)}
-                  style={styles.actionButton}
-                  icon="chef-hat"
-                  compact
-                >
-                  View Recipe
-                </Button>
-                <Button
-                  mode="contained"
-                  onPress={() => handleAddMeal(meal)}
-                  style={styles.actionButton}
-                  icon="plus-circle"
-                  compact
-                >
-                  Add to Meals
-                </Button>
-              </View>
-            </Card.Content>
-          </Card>
-        ))}
+            {/* MEAL SUGGESTIONS */}
+            {suggestions.map((meal, index) => (
+              <Card key={index} style={styles.mealCard}>
+                <Card.Content>
+                  <View style={styles.mealHeader}>
+                    <View style={styles.mealTitleRow}>
+                      <Text style={styles.mealName}>{meal.name}</Text>
+                      <IconButton
+                        icon="heart-outline"
+                        size={24}
+                        iconColor="#E91E63"
+                        onPress={() => handleToggleFavorite(meal)}
+                        style={{ margin: 0 }}
+                      />
+                    </View>
+                    <View style={styles.prepTimeContainer}>
+                      <IconButton 
+                        icon="clock-outline" 
+                        size={16} 
+                        iconColor="#2196F3"
+                        style={{ margin: 0 }}
+                      />
+                      <Text style={styles.prepTime}>{meal.prepTime} min</Text>
+                    </View>
+                  </View>
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            Suggestions powered by RepSetGo AI nutritionist
-          </Text>
-        </View>
+                  <Text style={styles.mealDescription}>{meal.description}</Text>
+
+                  <View style={styles.nutritionGrid}>
+                    <View style={styles.nutritionItem}>
+                      <Text style={styles.nutritionValue}>{meal.calories}</Text>
+                      <Text style={styles.nutritionLabel}>cal</Text>
+                    </View>
+                    <View style={styles.nutritionItem}>
+                      <Text style={styles.nutritionValue}>{meal.protein}g</Text>
+                      <Text style={styles.nutritionLabel}>protein</Text>
+                    </View>
+                    <View style={styles.nutritionItem}>
+                      <Text style={styles.nutritionValue}>{meal.carbs}g</Text>
+                      <Text style={styles.nutritionLabel}>carbs</Text>
+                    </View>
+                    <View style={styles.nutritionItem}>
+                      <Text style={styles.nutritionValue}>{meal.fats}g</Text>
+                      <Text style={styles.nutritionLabel}>fats</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.ingredientsSection}>
+                    <Text style={styles.ingredientsTitle}>Key Ingredients:</Text>
+                    <View style={styles.ingredientsList}>
+                      {meal.ingredients.slice(0, 6).map((ingredient, idx) => (
+                        <Chip key={idx} style={styles.ingredientChip} compact>
+                          {ingredient}
+                        </Chip>
+                      ))}
+                    </View>
+                  </View>
+
+                  <View style={styles.actionButtons}>
+                    <Button
+                      mode="outlined"
+                      onPress={() => handleGenerateRecipe(meal)}
+                      style={styles.actionButton}
+                      icon="chef-hat"
+                      compact
+                    >
+                      View Recipe
+                    </Button>
+                    <Button
+                      mode="contained"
+                      onPress={() => handleAddMeal(meal)}
+                      style={styles.actionButton}
+                      icon="plus-circle"
+                      compact
+                    >
+                      Add to Meals
+                    </Button>
+                  </View>
+                </Card.Content>
+              </Card>
+            ))}
+
+            <View style={styles.footer}>
+              <Text style={styles.footerText}>
+                Powered by RepSetGo AI Nutritionist
+              </Text>
+            </View>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -645,18 +602,17 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
+  scrollContent: {
     alignItems: 'center',
-    padding: 20,
+    paddingBottom: 32,
   },
+  
+  // LOADING STYLES
   premiumLoadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 32,
-    backgroundColor: '#F5F5F5',
   },
   loadingHeader: {
     alignItems: 'center',
@@ -698,95 +654,142 @@ const styles = StyleSheet.create({
   progressBar: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#E0E0E0',
+    marginBottom: 8,
   },
   progressText: {
-    marginTop: 12,
-    fontSize: 16,
+    textAlign: 'center',
+    fontSize: 14,
     fontWeight: '600',
     color: '#2196F3',
-    textAlign: 'center',
   },
   messageContainer: {
-    minHeight: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
     marginBottom: 24,
+    paddingHorizontal: 20,
   },
   loadingMessage: {
     fontSize: 16,
     color: '#333',
-    fontWeight: '500',
     textAlign: 'center',
+    fontWeight: '500',
   },
   infoContainer: {
-    maxWidth: 300,
-    paddingHorizontal: 20,
+    paddingHorizontal: 40,
   },
   infoText: {
-    fontSize: 13,
-    color: '#999',
+    fontSize: 14,
+    color: '#666',
     textAlign: 'center',
     lineHeight: 20,
-    fontStyle: 'italic',
   },
-  loadingText: {
-    marginTop: 16,
-    fontSize: 16,
-    color: '#666',
-  },
-  loadingSubtext: {
-    marginTop: 8,
-    fontSize: 14,
-    color: '#999',
-    fontStyle: 'italic',
-  },
+
+  // HEADER STYLES
   header: {
-    padding: 20,
-    backgroundColor: '#2196F3',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
+    width: '100%',
+    maxWidth: 600,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 24,
+    alignItems: 'center',
   },
   title: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
-    color: '#FFF',
+    color: '#2196F3',
+    textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 14,
-    color: '#E3F2FD',
+    fontSize: 15,
+    color: '#666',
+    textAlign: 'center',
   },
-  remainingCard: {
-    margin: 16,
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: '#FFF',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+
+  // MEAL TYPE DROPDOWN
+  mealTypeSection: {
+    width: '100%',
+    maxWidth: 600,
+    paddingHorizontal: 20,
+    marginBottom: 24,
   },
-  remainingTitle: {
+  sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
     color: '#333',
+    marginBottom: 12,
+  },
+  dropdownButton: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dropdownContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  dropdownText: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: '500',
+    marginLeft: 8,
+  },
+
+  // PREFERENCES SECTION
+  preferencesSection: {
+    width: '100%',
+    maxWidth: 600,
+    paddingHorizontal: 20,
+    marginBottom: 24,
+  },
+  chipsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chip: {
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  chipText: {
+    fontSize: 14,
+  },
+
+  // GENERATE BUTTON
+  generateButton: {
+    width: '90%',
+    maxWidth: 560,
+    marginBottom: 32,
+    borderRadius: 12,
+    paddingVertical: 6,
+  },
+  generateButtonLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+
+  // RESULTS CONTAINER
+  resultsContainer: {
+    width: '100%',
+    maxWidth: 600,
+    paddingHorizontal: 20,
+  },
+
+  // REMAINING MACROS
+  remainingCard: {
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 16,
+    backgroundColor: '#fff',
+  },
+  remainingTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#666',
     marginBottom: 12,
   },
   macroRow: {
@@ -806,67 +809,65 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 4,
   },
-  preferencesSection: {
-    padding: 16,
-    backgroundColor: '#FFF',
+
+  // SELECTED PREFERENCES
+  selectedPreferencesSection: {
+    marginBottom: 16,
+  },
+  selectedPreferencesHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 8,
   },
-  preferencesTitle: {
-    fontSize: 16,
+  selectedPreferencesTitle: {
+    fontSize: 14,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
+    color: '#666',
   },
-  chipsContainer: {
+  changeButton: {
+    borderRadius: 8,
+  },
+  changeButtonLabel: {
+    fontSize: 13,
+  },
+  selectedChipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
-  chip: {
-    marginRight: 8,
-    marginBottom: 8,
+  selectedChip: {
+    backgroundColor: '#E3F2FD',
   },
-  refreshButton: {
-    marginTop: 12,
-  },
+
+  // MEAL CARDS
   mealCard: {
-    margin: 16,
-    marginTop: 8,
+    marginBottom: 16,
     borderRadius: 12,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 3,
-      },
-    }),
   },
   mealHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     marginBottom: 12,
   },
+  mealTitleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 4,
+  },
   mealName: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
     flex: 1,
   },
   prepTimeContainer: {
-    backgroundColor: '#E3F2FD',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   prepTime: {
-    fontSize: 12,
+    fontSize: 14,
     color: '#2196F3',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   mealDescription: {
     fontSize: 14,
@@ -877,27 +878,26 @@ const styles = StyleSheet.create({
   nutritionGrid: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#E0E0E0',
+    paddingVertical: 12,
+    backgroundColor: '#F5F5F5',
+    borderRadius: 8,
     marginBottom: 16,
   },
   nutritionItem: {
     alignItems: 'center',
   },
   nutritionValue: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     color: '#333',
   },
   nutritionLabel: {
-    fontSize: 11,
-    color: '#999',
-    marginTop: 4,
+    fontSize: 12,
+    color: '#666',
+    marginTop: 2,
   },
   ingredientsSection: {
-    marginTop: 8,
+    marginBottom: 16,
   },
   ingredientsTitle: {
     fontSize: 14,
@@ -909,80 +909,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginBottom: 8,
   },
   ingredientChip: {
-    marginRight: 6,
-    marginBottom: 6,
-    backgroundColor: '#F5F5F5',
+    maxWidth: '48%',
   },
   actionButtons: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 16,
-    width: '100%',
-    paddingHorizontal: 0,
   },
   actionButton: {
     flex: 1,
-    maxWidth: '48%',
   },
+
+  // FOOTER
   footer: {
-    padding: 20,
+    paddingVertical: 24,
     alignItems: 'center',
   },
   footerText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#999',
     fontStyle: 'italic',
   },
-  preferencesSubtitle: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 16,
-    marginTop: 4,
-  },
-  generateButton: {
-    margin: 20,
-    marginTop: 32,
-    paddingVertical: 8,
-  },
-  generateButtonLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  mealTypeSection: {
-    padding: 20,
-  },
-  mealTypeTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  mealTypeGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    justifyContent: 'center',
-  },
-  mealTypeButton: {
-    minWidth: 140,
-    marginBottom: 12,
-  },
-  mealTypeButtonLabel: {
-    fontSize: 16,
-  },
-  continueButton: {
-    margin: 20,
-    marginTop: 32,
-    paddingVertical: 8,
-  },
-  continueButtonLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
 });
-
-export default AIMealSuggestionsScreen;
