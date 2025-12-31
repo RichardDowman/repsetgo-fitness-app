@@ -302,11 +302,18 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           <Text variant="headlineMedium" style={styles.headerTitle}>
             Nutrition
           </Text>
-          <IconButton
-            icon="cog"
-            size={24}
-            onPress={() => navigation.navigate('SetGoals')}
-          />
+          <View style={styles.headerActions}>
+            <IconButton
+              icon="book-open-variant"
+              size={24}
+              onPress={() => navigation.navigate('FavoriteRecipes')}
+            />
+            <IconButton
+              icon="cog"
+              size={24}
+              onPress={() => navigation.navigate('SetGoals')}
+            />
+          </View>
         </View>
 
         {/* Calorie Progress Card */}
@@ -547,6 +554,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontWeight: 'bold',
     color: '#1A1A2E',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: -8, // Offset IconButton padding
   },
   card: {
     marginBottom: 16,

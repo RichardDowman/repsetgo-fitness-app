@@ -111,6 +111,48 @@ const FavoriteRecipesScreen: React.FC = () => {
     navigation.navigate('RecipeViewer' as never, { recipe } as never);
   };
 
+  const handleAddToToday = async (recipe: Recipe) => {
+    try {
+      // Convert recipe to foods format for meal logging
+      const foods = recipe.ingredients.map((ingredient) => ({
+        foodName: ingredient,
+        servingSize: 100,
+        servings: recipe.servings,
+        calories: Math.round(recipe.calories / recipe.ingredients.length),
+        protein: Math.round(recipe.protein / recipe.ingredients.length),
+        carbs: Math.round(recipe.carbs / recipe.ingredients.length),
+        fats: Math.round(recipe.fats / recipe.ingredients.length),
+      }));
+
+      await apiService.addMealFromSuggestion({
+        mealType: 'lunch', // Default to lunch, user can change later
+        mealName: recipe.name,
+        notes: `From favorites: ${recipe.description}`,
+        foods,
+      });
+
+      // Update goals after adding meal
+      try {
+        await apiService.updateGoalProgress();
+      } catch (error) {
+        console.warn('Failed to auto-update goals:', error);
+      }
+
+      if (Platform.OS === 'web') {
+        window.alert(`✅ "${recipe.name}" added to today's meals!`);
+      } else {
+        Alert.alert('Success', `"${recipe.name}" added to today's meals!`);
+      }
+    } catch (error) {
+      console.error('Error adding recipe to today:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to add recipe to today');
+      } else {
+        Alert.alert('Error', 'Failed to add recipe to today');
+      }
+    }
+  };
+
   const handleExportPDF = async (recipe: Recipe) => {
     try {
       const pdfUrl = await apiService.exportRecipeToPDF(recipe.id);
@@ -266,16 +308,26 @@ const FavoriteRecipesScreen: React.FC = () => {
                   <Text style={styles.detailText}>🍽️ {recipe.servings} serving{recipe.servings > 1 ? 's' : ''}</Text>
                 </View>
 
-                <Button
-                  mode="contained"
-                  onPress={() => handleViewRecipe(recipe)}
-                  style={styles.viewButton}
-                  buttonColor={COLORS.primary}
-                  textColor="white"
-                  icon="eye"
-                >
-                  View Full Recipe
-                </Button>
+                <View style={styles.buttonRow}>
+                  <Button
+                    mode="outlined"
+                    onPress={() => handleViewRecipe(recipe)}
+                    style={styles.halfButton}
+                    icon="eye"
+                  >
+                    View
+                  </Button>
+                  <Button
+                    mode="contained"
+                    onPress={() => handleAddToToday(recipe)}
+                    style={styles.halfButton}
+                    buttonColor={COLORS.primary}
+                    textColor="white"
+                    icon="plus-circle"
+                  >
+                    Add to Today
+                  </Button>
+                </View>
               </Card.Content>
             </Card>
           ))
@@ -405,8 +457,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.text,
   },
-  viewButton: {
-    marginTop: 8,
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
+  halfButton: {
+    flex: 1,
   },
   fab: {
     position: 'absolute',

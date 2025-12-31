@@ -516,16 +516,7 @@ export const AIMealSuggestionsScreen = () => {
               <Card key={index} style={styles.mealCard}>
                 <Card.Content>
                   <View style={styles.mealHeader}>
-                    <View style={styles.mealTitleRow}>
-                      <Text style={styles.mealName}>{meal.name}</Text>
-                      <IconButton
-                        icon="heart-outline"
-                        size={24}
-                        iconColor="#E91E63"
-                        onPress={() => handleToggleFavorite(meal)}
-                        style={{ margin: 0 }}
-                      />
-                    </View>
+                    <Text style={styles.mealName}>{meal.name}</Text>
                     <View style={styles.prepTimeContainer}>
                       <IconButton 
                         icon="clock-outline" 
@@ -569,26 +560,14 @@ export const AIMealSuggestionsScreen = () => {
                     </View>
                   </View>
 
-                  <View style={styles.actionButtons}>
-                    <Button
-                      mode="outlined"
-                      onPress={() => handleGenerateRecipe(meal)}
-                      style={styles.actionButton}
-                      icon="chef-hat"
-                      compact
-                    >
-                      View Recipe
-                    </Button>
-                    <Button
-                      mode="contained"
-                      onPress={() => handleAddMeal(meal)}
-                      style={styles.actionButton}
-                      icon="plus-circle"
-                      compact
-                    >
-                      Add to Meals
-                    </Button>
-                  </View>
+                  <Button
+                    mode="contained"
+                    onPress={() => handleGenerateRecipe(meal)}
+                    style={styles.singleActionButton}
+                    icon="chef-hat"
+                  >
+                    View Recipe
+                  </Button>
                 </Card.Content>
               </Card>
             ))}
@@ -953,6 +932,13 @@ const styles = StyleSheet.create({
   ingredientChip: {
     maxWidth: '48%',
   },
+  // Single action button (full width)
+  singleActionButton: {
+    marginTop: 12,
+    borderRadius: 8,
+  },
+
+  // Old styles (kept for backwards compatibility if needed)
   actionButtons: {
     flexDirection: 'row',
     gap: 8,
@@ -960,7 +946,7 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
-    minWidth: 0, // Allow shrinking below content size
+    minWidth: 0,
   },
 
   // FOOTER
