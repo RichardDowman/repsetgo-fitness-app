@@ -35,9 +35,11 @@ interface MealSuggestion {
 const AIMealSuggestionsScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { mealType } = route.params as { mealType: string };
+  const initialMealType = (route.params as any)?.mealType;
 
-  const [showPreferences, setShowPreferences] = useState(true); // Show preferences first
+  const [showMealTypeSelection, setShowMealTypeSelection] = useState(!initialMealType); // Show meal type if not provided
+  const [selectedMealType, setSelectedMealType] = useState<string>(initialMealType || 'lunch');
+  const [showPreferences, setShowPreferences] = useState(!!initialMealType); // Show preferences if meal type provided
   const [loading, setLoading] = useState(false); // Start with false
   const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);
   const [remaining, setRemaining] = useState<any>(null);
@@ -57,8 +59,18 @@ const AIMealSuggestionsScreen: React.FC = () => {
     'Keto',
   ];
 
-  // Adaptive loading messages synced with progress milestones
-  const loadingMilestones = [
+  // Fun, engaging loading messages
+  const loadingMessages = [
+    'Analysing your nutritional goals...',
+    'Gathering fresh ingredients...',
+    'Consulting our chef...',
+    'Calculating perfect portions...',
+    'Balancing your macros...',
+    'Sourcing seasonal produce...',
+    'Crafting delicious combinations...',
+    'Fine-tuning flavour profiles...',
+    'Almost ready...',
+    'Complete! Loading your meals...',
   ];
 
   // Don't auto-load - let user select preferences first
@@ -68,63 +80,48 @@ const AIMealSuggestionsScreen: React.FC = () => {
 
   useEffect(() => {
     if (loading) {
-      // Adaptive progress animation with variable speeds
       let progress = 0;
-      let milestoneIndex = 0;
+      let messageIndex = 0;
       
-      const updateProgress = () => {
-        // Variable speed based on current progress
-        let increment = 0.03; // Default 3%
+      // Update progress bar
+      const progressInterval = setInterval(() => {
+        let increment = 0.025;
         
-        if (progress < 0.5) {
-          increment = 0.04; // Fast initial climb: 0-50%
-        } else if (progress < 0.8) {
-          increment = 0.025; // Moderate: 50-80%
+        if (progress < 0.4) {
+          increment = 0.03; // Fast: 0-40%
+        } else if (progress < 0.7) {
+          increment = 0.02; // Moderate: 40-70%
         } else {
-          increment = 0.015; // Slow: 80-95%
+          increment = 0.012; // Slow: 70-95%
         }
         
         progress += increment;
-        if (progress > 0.95) progress = 0.95; // Cap at 95% until API responds
+        if (progress > 0.95) progress = 0.95; // Cap at 95%
         
         setLoadingProgress(progress);
+      }, 400);
+
+      // Rotate through loading messages
+      const messageInterval = setInterval(() => {
+        messageIndex = (messageIndex + 1) % loadingMessages.length;
         
-        // Check if we've hit a milestone and need to change message
-        if (milestoneIndex < loadingMilestones.length && 
-            progress >= loadingMilestones[milestoneIndex].progress) {
-          const milestone = loadingMilestones[milestoneIndex];
-          
-          // Fade out current message
+        Animated.timing(fadeAnim, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }).start(() => {
+          setLoadingMessage(loadingMessages[messageIndex]);
           Animated.timing(fadeAnim, {
-            toValue: 0,
-            duration: 150,
+            toValue: 1,
+            duration: 200,
             useNativeDriver: true,
-          }).start(() => {
-            setLoadingMessage(milestone.message);
-            // Fade in new message
-            Animated.timing(fadeAnim, {
-              toValue: 1,
-              duration: 150,
-              useNativeDriver: true,
-            }).start();
-          });
-          
-          milestoneIndex++;
-        }
-        
-        // Animate progress bar smoothly
-        Animated.timing(progressAnim, {
-          toValue: progress,
-          duration: 300,
-          useNativeDriver: false,
-        }).start();
-      };
-      
-      // Update progress every 400ms
-      const progressInterval = setInterval(updateProgress, 400);
+          }).start();
+        });
+      }, 2500); // Change message every 2.5 seconds
 
       return () => {
         clearInterval(progressInterval);
+        clearInterval(messageInterval);
       };
     }
   }, [loading]);
@@ -133,11 +130,12 @@ const AIMealSuggestionsScreen: React.FC = () => {
     try {
       setLoading(true);
       setShowPreferences(false); // Hide preferences screen
+      setShowMealTypeSelection(false); // Hide meal type selection
       setLoadingProgress(0);
-      setLoadingMessage('Analysing your nutritional goals...');
+      setLoadingMessage(loadingMessages[0]);
       
       const data = await apiService.getAiMealSuggestions(
-        mealType,
+        selectedMealType,
         selectedPreferences // Always pass array, even if empty
       );
       
@@ -217,14 +215,24 @@ const AIMealSuggestionsScreen: React.FC = () => {
     }
   };
 
-  const getMealTypeEmoji = (type: string) => {
-    const emojis: Record<string, string> = {
+  const getMealTypeLabel = (type: string) => {
+    const labels: Record<string, string> = {
       breakfast: 'Breakfast',
       lunch: 'Lunch',
       dinner: 'Dinner',
       snack: 'Snack',
     };
-    return emojis[type] || 'Meal';
+    return labels[type] || 'Meal';
+  };
+
+  const getMealTypeIcon = (type: string) => {
+    const icons: Record<string, string> = {
+      breakfast: 'coffee',
+      lunch: 'food',
+      dinner: 'restaurant',
+      snack: 'nutrition',
+    };
+    return icons[type] || 'food';
   };
 
   const handleGenerateRecipe = async (meal: MealSuggestion) => {
@@ -392,14 +400,62 @@ const AIMealSuggestionsScreen: React.FC = () => {
     );
   }
 
-  // Show preferences selection screen first
+  // STEP 1: Show meal type selection screen first (if not provided via route)
+  if (showMealTypeSelection) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView style={styles.scrollView}>
+          <View style={styles.header}>
+            <Text style={styles.title}>AI Meal Suggestions</Text>
+            <Text style={styles.subtitle}>
+              Select your meal type for personalized suggestions
+            </Text>
+          </View>
+
+          <View style={styles.mealTypeSection}>
+            <Text style={styles.mealTypeTitle}>What meal would you like suggestions for?</Text>
+            
+            <View style={styles.mealTypeGrid}>
+              {['breakfast', 'lunch', 'dinner', 'snack'].map((type) => (
+                <Button
+                  key={type}
+                  mode={selectedMealType === type ? 'contained' : 'outlined'}
+                  onPress={() => setSelectedMealType(type)}
+                  style={styles.mealTypeButton}
+                  icon={getMealTypeIcon(type)}
+                  labelStyle={styles.mealTypeButtonLabel}
+                >
+                  {getMealTypeLabel(type)}
+                </Button>
+              ))}
+            </View>
+          </View>
+
+          <Button
+            mode="contained"
+            onPress={() => {
+              setShowMealTypeSelection(false);
+              setShowPreferences(true);
+            }}
+            style={styles.continueButton}
+            labelStyle={styles.continueButtonLabel}
+            icon="arrow-right"
+          >
+            Continue to Preferences
+          </Button>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // STEP 2: Show preferences selection screen
   if (showPreferences) {
     return (
       <SafeAreaView style={styles.container}>
         <ScrollView style={styles.scrollView}>
           <View style={styles.header}>
             <Text style={styles.title}>
-              {getMealTypeEmoji(mealType)} Suggestions
+              {getMealTypeLabel(selectedMealType)} Suggestions
             </Text>
             <Text style={styles.subtitle}>
               Select your dietary preferences for personalized meal suggestions
@@ -433,7 +489,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
             labelStyle={styles.generateButtonLabel}
             icon="sparkles"
           >
-            Generate {getMealTypeEmoji(mealType)} Suggestions
+            Generate {getMealTypeLabel(selectedMealType)} Suggestions
           </Button>
         </ScrollView>
       </SafeAreaView>
@@ -445,7 +501,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
       <ScrollView style={styles.scrollView}>
         <View style={styles.header}>
           <Text style={styles.title}>
-            {getMealTypeEmoji(mealType)} Suggestions
+            {getMealTypeLabel(selectedMealType)} Suggestions
           </Text>
           <Text style={styles.subtitle}>
             Personalised meals based on your remaining macros
@@ -888,6 +944,38 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   generateButtonLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  mealTypeSection: {
+    padding: 20,
+  },
+  mealTypeTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  mealTypeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    justifyContent: 'center',
+  },
+  mealTypeButton: {
+    minWidth: 140,
+    marginBottom: 12,
+  },
+  mealTypeButtonLabel: {
+    fontSize: 16,
+  },
+  continueButton: {
+    margin: 20,
+    marginTop: 32,
+    paddingVertical: 8,
+  },
+  continueButtonLabel: {
     fontSize: 16,
     fontWeight: 'bold',
   },
