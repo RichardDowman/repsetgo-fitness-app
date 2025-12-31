@@ -482,10 +482,16 @@ class ApiService {
   }
 
   async generateWeeklyMealPlan(dietaryPreferences?: string[], mealsPerDay: number = 3): Promise<any> {
-    const response = await this.api.post('/nutrition/ai/meal-plan', {
-      dietaryPreferences: dietaryPreferences || [],
-      mealsPerDay,
-    });
+    const response = await this.api.post(
+      '/nutrition/ai/meal-plan',
+      {
+        dietaryPreferences: dietaryPreferences || [],
+        mealsPerDay,
+      },
+      {
+        timeout: 130000, // 2+ minutes for complex weekly plan (slightly longer than backend)
+      }
+    );
     return response.data;
   }
 

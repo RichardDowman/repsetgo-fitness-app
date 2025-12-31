@@ -799,7 +799,7 @@ Return ONLY the JSON object, no additional text.`;
             'Content-Type': 'application/json',
             Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
           },
-          timeout: 45000, // Longer timeout for weekly plan
+          timeout: 120000, // 2 minutes for complex weekly plan generation
         },
       );
 
