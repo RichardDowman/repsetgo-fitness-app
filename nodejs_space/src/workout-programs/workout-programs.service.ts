@@ -153,26 +153,44 @@ export class WorkoutProgramsService {
     // Calculate weights based on assessment data
     const assessmentData = assignment.assessment_data as any;
     const exercisesWithWeights = workout.exercises.map((ex: any) => {
+      let targetWeight = 0;
+      
       if (ex.lift && ex.intensity_percent && assessmentData) {
-        const calculatedWeight = this.calculateWeight(
+        targetWeight = this.calculateWeight(
           ex.lift,
           ex.intensity_percent,
           assessmentData,
         );
-        return {
-          ...ex,
-          calculated_weight: calculatedWeight,
-        };
       }
-      return ex;
+
+      // Structure sets properly for frontend
+      const sets = [];
+      const numSets = ex.sets || 3; // Default to 3 sets if not specified
+      const reps = ex.reps || 10; // Default to 10 reps if not specified
+
+      for (let i = 1; i <= numSets; i++) {
+        sets.push({
+          set_number: i,
+          target_weight: targetWeight,
+          target_reps: reps,
+          set_type: ex.set_type || 'standard',
+        });
+      }
+
+      return {
+        id: ex.id || `ex_${Math.random()}`,
+        name: ex.name,
+        sets: sets,
+        notes: ex.notes || '',
+      };
     });
 
     return {
       assignment_id: assignment.id,
       program_name: assignment.program.name,
-      week: currentWeek,
-      day: currentDay,
-      workout_name: workout.name,
+      week_number: currentWeek,
+      day_number: currentDay,
+      name: workout.name,
       exercises: exercisesWithWeights,
     };
   }

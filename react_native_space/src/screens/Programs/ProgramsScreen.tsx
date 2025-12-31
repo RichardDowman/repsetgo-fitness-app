@@ -38,7 +38,9 @@ export const ProgramsScreen: React.FC = () => {
       // If user is enrolled in a program, fetch today's workout
       if (enrolled && enrolled.length > 0) {
         try {
+          console.log('📋 Fetching today\'s workout...');
           const todayData = await apiService.getTodaysWorkout();
+          console.log('📋 Today\'s workout data:', todayData);
           setTodaysWorkout(todayData);
         } catch (err) {
           console.log('No workout for today or error fetching:', err);
@@ -89,6 +91,9 @@ export const ProgramsScreen: React.FC = () => {
   };
 
   const handleExitProgram = () => {
+    console.log('🚪 Exit Program button pressed');
+    console.log('User programs:', userPrograms);
+    
     Alert.alert(
       'Exit Program',
       'Are you sure you want to exit this program? Your progress will be lost.',
@@ -99,12 +104,14 @@ export const ProgramsScreen: React.FC = () => {
           style: 'destructive',
           onPress: async () => {
             try {
+              console.log('💥 Exiting program:', userPrograms[0]?.id);
               if (userPrograms[0]) {
                 await apiService.exitProgram(userPrograms[0].id);
-                loadData(); // Reload data to show all programs again
+                console.log('✅ Program exited successfully');
+                await loadData(); // Reload data to show all programs again
               }
             } catch (error) {
-              console.error('Error exiting program:', error);
+              console.error('❌ Error exiting program:', error);
               Alert.alert('Error', 'Failed to exit program. Please try again.');
             }
           },
@@ -153,7 +160,7 @@ export const ProgramsScreen: React.FC = () => {
                 </Text>
 
                 {/* Workout Title */}
-                <Text style={styles.todayTitle}>TODAY'S WORKOUT</Text>
+                <Text style={styles.todayTitle}>NEXT WORKOUT</Text>
                 <Text style={styles.workoutName}>{todaysWorkout.name}</Text>
 
                 {/* Exercise Preview */}
