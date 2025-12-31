@@ -306,8 +306,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 24,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderWidth: 2,
+    borderColor: COLORS.primary,
   },
   introTitle: {
     fontSize: 22,
@@ -342,8 +342,8 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderWidth: 2,
+    borderColor: COLORS.primary,
   },
   liftHeader: {
     flexDirection: 'row',
@@ -422,8 +422,8 @@ const styles = StyleSheet.create({
     padding: 24,
     width: '100%',
     maxWidth: 400,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderWidth: 2,
+    borderColor: COLORS.primary,
   },
   calculatorTitle: {
     fontSize: 20,

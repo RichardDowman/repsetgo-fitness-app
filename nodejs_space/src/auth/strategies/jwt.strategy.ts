@@ -27,6 +27,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     }
 
     return { 
+      sub: user.id,  // 'sub' is standard JWT claim for user ID
       userId: user.id, 
       email: user.email, 
       name: user.name,
