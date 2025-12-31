@@ -101,6 +101,35 @@ const MealPlannerScreen: React.FC = () => {
     }
   };
 
+  const handleViewRecipe = async (meal: any) => {
+    try {
+      setLoading(true);
+      setLoadingMessage('Generating full recipe...');
+      
+      const recipe = await apiService.generateRecipeFromSuggestion({
+        mealName: meal.name,
+        description: meal.description,
+        ingredients: meal.ingredients,
+        calories: meal.calories,
+        protein: meal.protein,
+        carbs: meal.carbs,
+        fats: meal.fats,
+        prepTime: meal.prepTime || 20,
+      });
+      
+      setLoading(false);
+      navigation.navigate('RecipeViewer' as never, { recipe } as never);
+    } catch (error: any) {
+      setLoading(false);
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to generate recipe';
+      if (Platform.OS === 'web') {
+        window.alert(`Error\n\n${errorMessage}`);
+      } else {
+        Alert.alert('Error', errorMessage);
+      }
+    }
+  };
+
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -240,17 +269,27 @@ const MealPlannerScreen: React.FC = () => {
                 <Text style={styles.nutritionText}>F: {meal.fats}g</Text>
               </View>
               {meal.ingredients && (
-                <View style={styles.ingredientsList}>
+                <View style={styles.ingredientsSection}>
+                  <Text style={styles.ingredientsTitle}>Ingredients:</Text>
                   {meal.ingredients.slice(0, 3).map((ing: string, idx: number) => (
-                    <Chip key={idx} style={styles.ingredientChip} compact>
-                      {ing}
-                    </Chip>
+                    <Text key={idx} style={styles.ingredientText}>• {ing}</Text>
                   ))}
                   {meal.ingredients.length > 3 && (
-                    <Text style={styles.moreText}>+{meal.ingredients.length - 3} more</Text>
+                    <Text style={styles.moreIngredientsText}>
+                      +{meal.ingredients.length - 3} more
+                    </Text>
                   )}
                 </View>
               )}
+              <Button
+                mode="contained"
+                onPress={() => handleViewRecipe(meal)}
+                style={styles.viewRecipeButton}
+                icon="chef-hat"
+                compact
+              >
+                View Recipe
+              </Button>
             </Card.Content>
           </Card>
         ))}
@@ -306,9 +345,32 @@ const styles = StyleSheet.create({
   nutritionRow: { flexDirection: 'row', marginBottom: 12, alignItems: 'center' },
   nutritionText: { fontSize: 13, color: '#666' },
   nutritionDot: { marginHorizontal: 6, color: '#CCC' },
-  ingredientsList: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  ingredientChip: { marginRight: 6, marginBottom: 6, backgroundColor: '#F5F5F5' },
-  moreText: { fontSize: 12, color: '#999', alignSelf: 'center' },
+  ingredientsSection: {
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  ingredientsTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 6,
+  },
+  ingredientText: {
+    fontSize: 12,
+    color: '#555',
+    marginBottom: 3,
+    lineHeight: 18,
+  },
+  moreIngredientsText: {
+    fontSize: 11,
+    color: '#2196F3',
+    fontStyle: 'italic',
+    marginTop: 4,
+  },
+  viewRecipeButton: {
+    marginTop: 12,
+    borderRadius: 8,
+  },
   fab: { position: 'absolute', bottom: 16, right: 16, backgroundColor: '#4CAF50' },
 });
 

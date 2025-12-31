@@ -36,9 +36,9 @@ export class GenerateGroceryListDto {
     minimum: 1,
     maximum: 10,
   })
+  @IsOptional()
   @IsNumber()
   @Min(1)
   @Max(10)
-  @IsOptional()
   servings?: number;
 }

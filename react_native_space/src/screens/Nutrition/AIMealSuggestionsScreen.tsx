@@ -208,6 +208,9 @@ export const AIMealSuggestionsScreen = () => {
     
     try {
       setLoading(true);
+      setLoadingProgress(0);
+      setLoadingMessage('Generating your recipe...');
+      
       const recipe = await apiService.generateRecipeFromSuggestion({
         mealName: meal.name,
         description: meal.description,
@@ -218,12 +221,13 @@ export const AIMealSuggestionsScreen = () => {
         fats: meal.fats,
         prepTime: meal.prepTime,
       });
+      
       setLoading(false);
       
-      setCurrentRecipe(recipe);
-      setShowRecipe(true);
+      // Navigate to RecipeViewer screen with the generated recipe
+      navigation.navigate('RecipeViewer' as never, { recipe } as never);
       
-      console.log('[AIMealSuggestions] Recipe generated successfully');
+      console.log('[AIMealSuggestions] Recipe generated and navigated');
     } catch (error: any) {
       setLoading(false);
       console.error('[AIMealSuggestions] Recipe generation error:', error);
@@ -551,13 +555,14 @@ export const AIMealSuggestionsScreen = () => {
 
                   <View style={styles.ingredientsSection}>
                     <Text style={styles.ingredientsTitle}>Key Ingredients:</Text>
-                    <View style={styles.ingredientsList}>
-                      {meal.ingredients.slice(0, 6).map((ingredient, idx) => (
-                        <Chip key={idx} style={styles.ingredientChip} compact>
-                          {ingredient}
-                        </Chip>
-                      ))}
-                    </View>
+                    {meal.ingredients.slice(0, 5).map((ingredient, idx) => (
+                      <Text key={idx} style={styles.ingredientText}>• {ingredient}</Text>
+                    ))}
+                    {meal.ingredients.length > 5 && (
+                      <Text style={styles.moreIngredientsText}>
+                        +{meal.ingredients.length - 5} more (view recipe for full list)
+                      </Text>
+                    )}
                   </View>
 
                   <Button
@@ -924,13 +929,17 @@ const styles = StyleSheet.create({
     color: '#333',
     marginBottom: 8,
   },
-  ingredientsList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
+  ingredientText: {
+    fontSize: 13,
+    color: '#555',
+    marginBottom: 4,
+    lineHeight: 20,
   },
-  ingredientChip: {
-    maxWidth: '48%',
+  moreIngredientsText: {
+    fontSize: 12,
+    color: '#2196F3',
+    fontStyle: 'italic',
+    marginTop: 4,
   },
   // Single action button (full width)
   singleActionButton: {
