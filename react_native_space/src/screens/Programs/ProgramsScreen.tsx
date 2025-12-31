@@ -180,7 +180,7 @@ export const ProgramsScreen: React.FC = () => {
                     <View key={idx} style={styles.exerciseItem}>
                       <Ionicons name="barbell" size={14} color={COLORS.textLight} />
                       <Text style={styles.exerciseText}>
-                        {ex.name}: {ex.sets?.length || 0} sets @ {ex.sets?.[0]?.target_weight || 0} lbs
+                        {ex.name}: {ex.sets?.length || 0} sets @ {ex.sets?.[0]?.target_weight || 0} kg
                       </Text>
                     </View>
                   ))}

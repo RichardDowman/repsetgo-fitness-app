@@ -18,6 +18,7 @@ model users {
   tags                  String[]              @default([]) // wheelchair, injury_recovery, pregnancy, senior, etc.
   sport                 String?               // football, basketball, running, etc.
   onboarding_completed  Boolean               @default(false) // Whether user completed onboarding
+  weight_unit           String                @default("kg") // kg or lbs
   
   // Phase 2A - Workout Enhancement
   rest_timer_default    Int                   @default(90) // Default rest time in seconds
