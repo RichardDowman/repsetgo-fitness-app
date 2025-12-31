@@ -71,22 +71,19 @@ export const ProgramsScreen: React.FC = () => {
     console.log('🏋️ Starting workout with data:', todaysWorkout);
 
     // Navigate to NewWorkout screen with pre-filled exercises
-    // IMPORTANT: Pass as 'template' not 'prefillData' to match NewWorkoutScreen expectations
+    // IMPORTANT: NewWorkoutScreen expects weight/reps as strings, not numbers
     const workoutData = {
       name: todaysWorkout.name,
       exercises: (todaysWorkout.exercises || []).map((ex: any) => ({
-        id: ex.id,
         name: ex.name,
         sets: Array.isArray(ex.sets) 
           ? ex.sets.map((set: any) => ({
-              setNumber: set.set_number,
-              weight: set.target_weight || 0,
-              reps: set.target_reps || 0,
+              weight: String(set.target_weight || 0),
+              reps: String(set.target_reps || 0),
+              notes: '',
               setType: set.set_type || 'standard',
-              completed: false,
             }))
           : [],
-        notes: ex.notes || '',
       })),
     };
 

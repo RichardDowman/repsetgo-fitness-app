@@ -1164,7 +1164,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             buttonColor={COLORS.accent} textColor="white"
             labelStyle={styles.saveButtonLabel}
           >
-            {saving ? 'Saving...' : 'Save Workout'}
+            {saving ? 'Completing...' : 'Complete Workout'}
           </Button>
         </View>
       </KeyboardAvoidingView>
