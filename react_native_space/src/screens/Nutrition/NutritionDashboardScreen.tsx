@@ -394,12 +394,15 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           <TouchableOpacity
             style={[styles.aiCard, { backgroundColor: '#E3F2FD' }]}
             onPress={() => navigation.navigate('AIMealSuggestions')}
+            activeOpacity={0.7}
           >
-            <IconButton icon="lightbulb-on" size={28} iconColor="#1976D2" style={styles.aiCardIcon} />
-            <Text variant="titleSmall" style={{ color: '#1976D2', fontWeight: 'bold', textAlign: 'center' }}>
+            <View style={[styles.aiCardIconContainer, { backgroundColor: '#1976D2' }]}>
+              <IconButton icon="lightbulb-on" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
+            </View>
+            <Text variant="titleSmall" style={styles.aiCardTitle}>
               RepSetGo Suggestions
             </Text>
-            <Text variant="bodySmall" style={{ color: '#1565C0', marginTop: 4, textAlign: 'center', fontSize: 11 }}>
+            <Text variant="bodySmall" style={styles.aiCardSubtitle}>
               Personalised meals
             </Text>
           </TouchableOpacity>
@@ -407,12 +410,15 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           <TouchableOpacity
             style={[styles.aiCard, { backgroundColor: '#F1F8E9' }]}
             onPress={() => navigation.navigate('MealPlanner')}
+            activeOpacity={0.7}
           >
-            <IconButton icon="calendar-month" size={28} iconColor="#689F38" style={styles.aiCardIcon} />
-            <Text variant="titleSmall" style={{ color: '#689F38', fontWeight: 'bold', textAlign: 'center' }}>
+            <View style={[styles.aiCardIconContainer, { backgroundColor: '#689F38' }]}>
+              <IconButton icon="calendar-month" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
+            </View>
+            <Text variant="titleSmall" style={styles.aiCardTitle}>
               Meal Planner
             </Text>
-            <Text variant="bodySmall" style={{ color: '#7CB342', marginTop: 4, textAlign: 'center', fontSize: 11 }}>
+            <Text variant="bodySmall" style={styles.aiCardSubtitle}>
               7-day plan
             </Text>
           </TouchableOpacity>
@@ -420,12 +426,15 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           <TouchableOpacity
             style={[styles.aiCard, { backgroundColor: '#FFF3E0' }]}
             onPress={() => navigation.navigate('NutritionInsights')}
+            activeOpacity={0.7}
           >
-            <IconButton icon="chart-line" size={28} iconColor="#F57C00" style={styles.aiCardIcon} />
-            <Text variant="titleSmall" style={{ color: '#F57C00', fontWeight: 'bold', textAlign: 'center' }}>
+            <View style={[styles.aiCardIconContainer, { backgroundColor: '#F57C00' }]}>
+              <IconButton icon="chart-line" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
+            </View>
+            <Text variant="titleSmall" style={styles.aiCardTitle}>
               Insights
             </Text>
-            <Text variant="bodySmall" style={{ color: '#FB8C00', marginTop: 4, textAlign: 'center', fontSize: 11 }}>
+            <Text variant="bodySmall" style={styles.aiCardSubtitle}>
               Progress analysis
             </Text>
           </TouchableOpacity>
@@ -625,29 +634,50 @@ const styles = StyleSheet.create({
   aiGrid: {
     flexDirection: 'row',
     paddingHorizontal: 16,
-    gap: 12,
+    gap: 10,
     marginBottom: 24,
     marginTop: 16,
   },
   aiCard: {
     flex: 1,
-    borderRadius: 12,
-    padding: 14,
-    paddingTop: 16,
-    paddingBottom: 16,
+    borderRadius: 16,
+    padding: 16,
     alignItems: 'center',
-    minHeight: 120,
-    justifyContent: 'space-between',
-    overflow: 'hidden',
+    justifyContent: 'flex-start',
+    minHeight: 135,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+  },
+  aiCardIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.15,
     shadowRadius: 2,
   },
-  aiCardIcon: {
-    margin: 0,
+  aiCardTitle: {
+    color: '#1A1A2E',
+    fontWeight: '700',
+    textAlign: 'center',
+    fontSize: 13,
+    lineHeight: 16,
     marginBottom: 4,
+  },
+  aiCardSubtitle: {
+    color: '#666',
+    textAlign: 'center',
+    fontSize: 10,
+    lineHeight: 13,
+    opacity: 0.8,
   },
   sectionTitle: {
     fontWeight: 'bold',

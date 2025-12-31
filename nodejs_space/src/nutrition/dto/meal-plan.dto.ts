@@ -1,5 +1,5 @@
-import { IsArray, IsOptional, IsNumber, Min, Max } from 'class-validator';
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsArray, IsOptional, IsNumber, Min, Max, IsNotEmpty, IsObject } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class GenerateMealPlanDto {
   @ApiPropertyOptional({
@@ -24,10 +24,12 @@ export class GenerateMealPlanDto {
 }
 
 export class GenerateGroceryListDto {
-  @ApiPropertyOptional({
+  @ApiProperty({
     description: 'Meal plan object',
     example: { monday: [], tuesday: [] },
   })
+  @IsNotEmpty()
+  @IsObject()
   mealPlan: any;
 
   @ApiPropertyOptional({

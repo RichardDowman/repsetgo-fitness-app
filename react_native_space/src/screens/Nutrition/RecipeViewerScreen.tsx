@@ -247,32 +247,31 @@ const RecipeViewerScreen: React.FC = () => {
 
       {/* Floating Action Buttons */}
       <Portal>
-        <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-          <FAB.Group
-            open={false}
-            visible
-            icon={saved ? 'heart' : 'heart-outline'}
-            actions={[
-              {
-                icon: 'file-pdf-box',
-                label: 'Export PDF',
-                onPress: handleExportPDF,
-              },
-              {
-                icon: saved ? 'heart' : 'heart-outline',
-                label: saved ? 'Saved' : 'Save Recipe',
-                onPress: handleSaveFavorite,
-                disabled: saving,
-              },
-            ]}
-            onStateChange={() => {}}
-            onPress={handleSaveFavorite}
-            fabStyle={{
-              backgroundColor: '#FFFFFF',
-            }}
-            color={saved ? '#E91E63' : '#666666'}
-          />
-        </Animated.View>
+        <FAB.Group
+          open={false}
+          visible
+          icon={saved ? 'heart' : 'heart-outline'}
+          actions={[
+            {
+              icon: 'file-pdf-box',
+              label: 'Export PDF',
+              onPress: handleExportPDF,
+            },
+            {
+              icon: saved ? 'heart' : 'heart-outline',
+              label: saved ? 'Saved' : 'Save Recipe',
+              onPress: handleSaveFavorite,
+              disabled: saving,
+            },
+          ]}
+          onStateChange={() => {}}
+          onPress={handleSaveFavorite}
+          fabStyle={{
+            backgroundColor: '#FFFFFF',
+            transform: [{ scale: scaleAnim }],
+          }}
+          color={saved ? '#E91E63' : '#666666'}
+        />
       </Portal>
     </SafeAreaView>
   );
