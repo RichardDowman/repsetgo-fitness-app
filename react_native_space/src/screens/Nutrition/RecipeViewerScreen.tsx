@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   Platform,
   Alert,
+  Animated,
 } from 'react-native';
 import {
   Text,
@@ -21,6 +22,7 @@ import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 
 interface Recipe {
+  id?: string;
   name: string;
   description: string;
   servings: number;
@@ -45,6 +47,8 @@ const RecipeViewerScreen: React.FC = () => {
   const { recipe } = route.params as { recipe: Recipe };
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [savedRecipeId, setSavedRecipeId] = useState<string | null>(null);
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -59,23 +63,58 @@ const RecipeViewerScreen: React.FC = () => {
     }
   };
 
+  const animateHeart = () => {
+    // Pulse animation
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 1.3,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
+
   const handleSaveFavorite = async () => {
+    if (saving) return;
+
     try {
       setSaving(true);
-      await apiService.saveFavoriteRecipe(recipe);
-      setSaved(true);
       
-      if (Platform.OS === 'web') {
-        window.alert('Recipe saved to favorites!');
+      if (saved && savedRecipeId) {
+        // Unfavorite
+        await apiService.deleteFavoriteRecipe(savedRecipeId);
+        setSaved(false);
+        setSavedRecipeId(null);
+        
+        if (Platform.OS === 'web') {
+          window.alert('Recipe removed from favorites');
+        } else {
+          Alert.alert('Removed', 'Recipe removed from favorites');
+        }
       } else {
-        Alert.alert('Success', 'Recipe saved to favorites!');
+        // Favorite
+        const result = await apiService.saveFavoriteRecipe(recipe);
+        setSaved(true);
+        setSavedRecipeId(result.id || recipe.name); // Store the ID returned from API
+        animateHeart();
+        
+        if (Platform.OS === 'web') {
+          window.alert('Recipe saved to favorites!');
+        } else {
+          Alert.alert('Success', 'Recipe saved to favorites!');
+        }
       }
     } catch (error) {
-      console.error('Error saving recipe:', error);
+      console.error('Error toggling favorite:', error);
       if (Platform.OS === 'web') {
-        window.alert('Failed to save recipe');
+        window.alert('Failed to update favorites');
       } else {
-        Alert.alert('Error', 'Failed to save recipe');
+        Alert.alert('Error', 'Failed to update favorites');
       }
     } finally {
       setSaving(false);
@@ -208,27 +247,32 @@ const RecipeViewerScreen: React.FC = () => {
 
       {/* Floating Action Buttons */}
       <Portal>
-        <FAB.Group
-          open={false}
-          visible
-          icon={saved ? 'heart' : 'heart-outline'}
-          actions={[
-            {
-              icon: 'file-pdf-box',
-              label: 'Export PDF',
-              onPress: handleExportPDF,
-            },
-            {
-              icon: saved ? 'heart' : 'heart-outline',
-              label: saved ? 'Saved' : 'Save Recipe',
-              onPress: handleSaveFavorite,
-              disabled: saving || saved,
-            },
-          ]}
-          onStateChange={() => {}}
-          onPress={handleSaveFavorite}
-          fabStyle={{ backgroundColor: saved ? '#E91E63' : COLORS.primary }}
-        />
+        <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+          <FAB.Group
+            open={false}
+            visible
+            icon={saved ? 'heart' : 'heart-outline'}
+            actions={[
+              {
+                icon: 'file-pdf-box',
+                label: 'Export PDF',
+                onPress: handleExportPDF,
+              },
+              {
+                icon: saved ? 'heart' : 'heart-outline',
+                label: saved ? 'Saved' : 'Save Recipe',
+                onPress: handleSaveFavorite,
+                disabled: saving,
+              },
+            ]}
+            onStateChange={() => {}}
+            onPress={handleSaveFavorite}
+            fabStyle={{
+              backgroundColor: '#FFFFFF',
+            }}
+            color={saved ? '#E91E63' : '#666666'}
+          />
+        </Animated.View>
       </Portal>
     </SafeAreaView>
   );

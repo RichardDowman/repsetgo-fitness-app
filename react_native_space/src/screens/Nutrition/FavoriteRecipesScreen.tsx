@@ -112,22 +112,47 @@ const FavoriteRecipesScreen: React.FC = () => {
   };
 
   const handleAddToToday = async (recipe: Recipe) => {
+    // Show confirmation popup
+    const confirmed = Platform.OS === 'web'
+      ? window.confirm(
+          `Would you like to log these meal macros to your daily consumption?\n\n` +
+          `${recipe.name}\n` +
+          `Calories: ${recipe.calories} | Protein: ${recipe.protein}g | Carbs: ${recipe.carbs}g | Fats: ${recipe.fats}g`
+        )
+      : await new Promise<boolean>((resolve) => {
+          Alert.alert(
+            'Log Meal',
+            `Would you like to log these meal macros to your daily consumption?\n\n` +
+            `${recipe.name}\n` +
+            `Calories: ${recipe.calories} | Protein: ${recipe.protein}g | Carbs: ${recipe.carbs}g | Fats: ${recipe.fats}g`,
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+              { text: 'Log Meal', onPress: () => resolve(true) },
+            ]
+          );
+        });
+
+    if (!confirmed) return;
+
     try {
       // Convert recipe to foods format for meal logging
-      const foods = recipe.ingredients.map((ingredient) => ({
-        foodName: ingredient,
-        servingSize: 100,
-        servings: recipe.servings,
-        calories: Math.round(recipe.calories / recipe.ingredients.length),
-        protein: Math.round(recipe.protein / recipe.ingredients.length),
-        carbs: Math.round(recipe.carbs / recipe.ingredients.length),
-        fats: Math.round(recipe.fats / recipe.ingredients.length),
-      }));
+      const foods = recipe.ingredients.map((ingredient) => {
+        const ingredientName = typeof ingredient === 'string' ? ingredient : ingredient.item;
+        return {
+          foodName: ingredientName,
+          servingSize: 100,
+          servings: 1,
+          calories: Math.round(recipe.calories / recipe.ingredients.length),
+          protein: Math.round(recipe.protein / recipe.ingredients.length),
+          carbs: Math.round(recipe.carbs / recipe.ingredients.length),
+          fats: Math.round(recipe.fats / recipe.ingredients.length),
+        };
+      });
 
       await apiService.addMealFromSuggestion({
         mealType: 'lunch', // Default to lunch, user can change later
         mealName: recipe.name,
-        notes: `From favorites: ${recipe.description}`,
+        notes: `From favorites: ${recipe.description || ''}`,
         foods,
       });
 
@@ -139,16 +164,16 @@ const FavoriteRecipesScreen: React.FC = () => {
       }
 
       if (Platform.OS === 'web') {
-        window.alert(`✅ "${recipe.name}" added to today's meals!`);
+        window.alert(`✅ "${recipe.name}" logged to today's meals!`);
       } else {
-        Alert.alert('Success', `"${recipe.name}" added to today's meals!`);
+        Alert.alert('Success', `"${recipe.name}" logged to today's meals!`);
       }
     } catch (error) {
       console.error('Error adding recipe to today:', error);
       if (Platform.OS === 'web') {
-        window.alert('Failed to add recipe to today');
+        window.alert('Failed to log meal. Please try again.');
       } else {
-        Alert.alert('Error', 'Failed to add recipe to today');
+        Alert.alert('Error', 'Failed to log meal. Please try again.');
       }
     }
   };
@@ -324,9 +349,9 @@ const FavoriteRecipesScreen: React.FC = () => {
                     style={styles.halfButton}
                     buttonColor={COLORS.primary}
                     textColor="white"
-                    icon="plus-circle"
+                    icon="food-apple"
                   >
-                    Add to Today
+                    Log Meal
                   </Button>
                 </View>
               </Card.Content>
