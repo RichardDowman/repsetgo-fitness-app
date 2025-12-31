@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Query, Patch } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards, Query, Patch, Delete } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetUser } from '../auth/decorators/get-user.decorator';
@@ -58,6 +58,15 @@ export class WorkoutProgramsController {
     @Param('id') assignmentId: string,
   ) {
     return this.workoutProgramsService.completeProgram(assignmentId, userId);
+  }
+
+  @Delete('assignment/:id')
+  @ApiOperation({ summary: 'Exit/delete program assignment' })
+  async exitProgram(
+    @GetUser('sub') userId: string,
+    @Param('id') assignmentId: string,
+  ) {
+    return this.workoutProgramsService.exitProgram(assignmentId, userId);
   }
 
   @Post(':id/start')

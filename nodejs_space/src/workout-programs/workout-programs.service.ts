@@ -252,4 +252,11 @@ export class WorkoutProgramsService {
       data: { completed: true },
     });
   }
+
+  async exitProgram(assignmentId: string, userId: string) {
+    // Delete the program assignment (user exits the program)
+    return this.prisma.program_assignments.delete({
+      where: { id: assignmentId, user_id: userId },
+    });
+  }
 }

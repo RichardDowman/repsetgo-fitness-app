@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, RefreshControl, TouchableOpacity, Alert } from 'react-native';
 import { Text, Card, ActivityIndicator, Chip, Button } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -69,21 +69,48 @@ export const ProgramsScreen: React.FC = () => {
     // Navigate to NewWorkout screen with pre-filled exercises
     const workoutData = {
       name: todaysWorkout.name,
-      exercises: todaysWorkout.exercises.map((ex: any) => ({
+      exercises: (todaysWorkout.exercises || []).map((ex: any) => ({
         id: ex.id,
         name: ex.name,
-        sets: ex.sets.map((set: any) => ({
-          setNumber: set.set_number,
-          weight: set.target_weight || 0,
-          reps: set.target_reps || 0,
-          setType: set.set_type || 'standard',
-          completed: false,
-        })),
+        sets: Array.isArray(ex.sets) 
+          ? ex.sets.map((set: any) => ({
+              setNumber: set.set_number,
+              weight: set.target_weight || 0,
+              reps: set.target_reps || 0,
+              setType: set.set_type || 'standard',
+              completed: false,
+            }))
+          : [],
         notes: ex.notes || '',
       })),
     };
 
     navigation.navigate('NewWorkout', { prefillData: workoutData });
+  };
+
+  const handleExitProgram = () => {
+    Alert.alert(
+      'Exit Program',
+      'Are you sure you want to exit this program? Your progress will be lost.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Exit Program',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              if (userPrograms[0]) {
+                await apiService.exitProgram(userPrograms[0].id);
+                loadData(); // Reload data to show all programs again
+              }
+            } catch (error) {
+              console.error('Error exiting program:', error);
+              Alert.alert('Error', 'Failed to exit program. Please try again.');
+            }
+          },
+        },
+      ]
+    );
   };
 
   const estimateWorkoutTime = (exercises: any[]) => {
@@ -193,47 +220,11 @@ export const ProgramsScreen: React.FC = () => {
           </View>
         )}
 
-        {/* All Programs Section */}
-        {userPrograms.length > 0 && (
-          <View>
-            <Text style={styles.sectionTitle}>My Programs</Text>
-            {userPrograms.map((assignment) => {
-              const program = assignment.program;
-              if (!program) return null;
-              const progressPercent = Math.round(
-                (assignment.completed_weeks / program.duration_weeks) * 100
-              );
-
-              return (
-                <TouchableOpacity
-                  key={assignment.id}
-                  onPress={() => navigation.navigate('ProgramDetail', { programId: program.id })}
-                >
-                  <Card style={styles.programCard}>
-                    <Card.Content>
-                      <View style={styles.programHeader}>
-                        <Text style={styles.programName}>{program.name}</Text>
-                        <Chip style={styles.enrolledChip} textStyle={{ ...styles.chipText, color: COLORS.white }}>
-                          Enrolled
-                        </Chip>
-                      </View>
-                      <Text style={styles.programDescription}>{program.description}</Text>
-                      <View style={styles.programFooter}>
-                        <Text style={styles.programMeta}>
-                          {program.duration_weeks} weeks • {program.difficulty}
-                        </Text>
-                        <Text style={styles.progress}>{progressPercent}% Complete</Text>
-                      </View>
-                    </Card.Content>
-                  </Card>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        )}
-
-        <Text style={styles.sectionTitle}>All Programs</Text>
-        {programs.map((program) => {
+        {/* Show "All Programs" ONLY if user is NOT enrolled */}
+        {userPrograms.length === 0 && (
+          <>
+            <Text style={styles.sectionTitle}>All Programs</Text>
+            {programs.map((program) => {
           const enrolled = isEnrolled(program.id);
 
           return (
@@ -272,6 +263,23 @@ export const ProgramsScreen: React.FC = () => {
             </TouchableOpacity>
           );
         })}
+          </>
+        )}
+
+        {/* Exit Program Button - only show if enrolled */}
+        {userPrograms.length > 0 && (
+          <View style={styles.exitButtonContainer}>
+            <Button
+              mode="outlined"
+              onPress={handleExitProgram}
+              style={styles.exitButton}
+              labelStyle={styles.exitButtonText}
+              textColor="#ef4444"
+            >
+              Exit Program
+            </Button>
+          </View>
+        )}
 
         <View style={{ height: 50 }} />
       </ScrollView>
@@ -456,6 +464,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginVertical: 0,
     color: COLORS.white,
+    fontWeight: '600',
+  },
+  exitButtonContainer: {
+    marginHorizontal: 16,
+    marginTop: 32,
+    marginBottom: 16,
+  },
+  exitButton: {
+    borderColor: '#ef4444',
+    borderWidth: 2,
+  },
+  exitButtonText: {
+    fontSize: 16,
     fontWeight: '600',
   },
 });

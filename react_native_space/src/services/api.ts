@@ -318,6 +318,10 @@ class ApiService {
     return response.data;
   }
 
+  async exitProgram(assignmentId: string): Promise<void> {
+    await this.api.delete(`/workout-programs/assignment/${assignmentId}`);
+  }
+
   async getMyProgramProgress(programId: string): Promise<any> {
     const response = await this.api.get(`/workout-programs/${programId}/progress`);
     return response.data;
