@@ -94,6 +94,12 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
   const currentBadge = newBadges[currentBadgeIndex];
   if (!currentBadge) return null;
 
+  // Parse icon string like "barbell-bronze" into iconType and tier
+  const iconString = currentBadge.badge.icon || '';
+  const iconParts = iconString.split('-');
+  const iconType = iconParts[0] || 'trophy';
+  const iconTier = currentBadge.badge.tier || 'bronze';
+
   return (
     <Modal
       visible={visible}
@@ -117,8 +123,8 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
               
               <View style={styles.badgeContainer}>
                 <BadgeIcon
-                  iconType={currentBadge.badge.icon}
-                  tier={currentBadge.badge.tier}
+                  iconType={iconType}
+                  tier={iconTier}
                   size={120}
                 />
               </View>
