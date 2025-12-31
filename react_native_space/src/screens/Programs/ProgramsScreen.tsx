@@ -156,7 +156,7 @@ export const ProgramsScreen: React.FC = () => {
         style={styles.scrollView}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Text style={styles.title}>Programs</Text>
+        <Text style={styles.title}>Your Training</Text>
 
         {/* TODAY'S WORKOUT CARD */}
         {todaysWorkout && userPrograms.length > 0 && (

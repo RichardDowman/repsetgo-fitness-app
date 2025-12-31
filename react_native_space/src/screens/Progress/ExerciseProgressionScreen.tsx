@@ -59,8 +59,8 @@ export const ExerciseProgressionScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView style={styles.scrollView}>
-        <Text style={styles.title}>Exercise Progression</Text>
-        <Text style={styles.subtitle}>Track your progress over time</Text>
+        <Text style={styles.title}>Track Performance</Text>
+        <Text style={styles.subtitle}>View your exercise history and records</Text>
 
         <View style={styles.pickerContainer}>
           <ExercisePicker

@@ -63,7 +63,7 @@ const RecipeViewerScreen: React.FC = () => {
     }
   };
 
-  const animateHeart = () => {
+  const animateBook = () => {
     // Pulse animation
     Animated.sequence([
       Animated.timing(scaleAnim, {
@@ -92,29 +92,29 @@ const RecipeViewerScreen: React.FC = () => {
         setSavedRecipeId(null);
         
         if (Platform.OS === 'web') {
-          window.alert('Recipe removed from favorites');
+          window.alert('Recipe removed from your cookbook');
         } else {
-          Alert.alert('Removed', 'Recipe removed from favorites');
+          Alert.alert('Removed', 'Recipe removed from your cookbook');
         }
       } else {
         // Favorite
         const result = await apiService.saveFavoriteRecipe(recipe);
         setSaved(true);
         setSavedRecipeId(result.id || recipe.name); // Store the ID returned from API
-        animateHeart();
+        animateBook();
         
         if (Platform.OS === 'web') {
-          window.alert('Recipe saved to favorites!');
+          window.alert('Recipe added to your cookbook');
         } else {
-          Alert.alert('Success', 'Recipe saved to favorites!');
+          Alert.alert('Success', 'Recipe added to your cookbook');
         }
       }
     } catch (error) {
       console.error('Error toggling favorite:', error);
       if (Platform.OS === 'web') {
-        window.alert('Failed to update favorites');
+        window.alert('Failed to update cookbook');
       } else {
-        Alert.alert('Error', 'Failed to update favorites');
+        Alert.alert('Error', 'Failed to update cookbook');
       }
     } finally {
       setSaving(false);
@@ -250,7 +250,7 @@ const RecipeViewerScreen: React.FC = () => {
         <FAB.Group
           open={false}
           visible
-          icon={saved ? 'heart' : 'heart-outline'}
+          icon={saved ? 'book-check' : 'book-plus'}
           actions={[
             {
               icon: 'file-pdf-box',
@@ -258,8 +258,8 @@ const RecipeViewerScreen: React.FC = () => {
               onPress: handleExportPDF,
             },
             {
-              icon: saved ? 'heart' : 'heart-outline',
-              label: saved ? 'Saved' : 'Save Recipe',
+              icon: saved ? 'book-check' : 'book-plus',
+              label: saved ? 'Saved' : 'Add to Cookbook',
               onPress: handleSaveFavorite,
               disabled: saving,
             },
@@ -270,7 +270,7 @@ const RecipeViewerScreen: React.FC = () => {
             backgroundColor: '#FFFFFF',
             transform: [{ scale: scaleAnim }],
           }}
-          color={saved ? '#E91E63' : '#666666'}
+          color={saved ? '#4CAF50' : '#666666'}
         />
       </Portal>
     </SafeAreaView>

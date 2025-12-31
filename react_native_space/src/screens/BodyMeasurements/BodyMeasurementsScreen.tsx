@@ -378,8 +378,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.title}>Body Measurements</Text>
-        <Text style={styles.subtitle}>Track your progress over time</Text>
+        <Text style={styles.subtitle}>Track your body measurements and progress</Text>
 
         <View style={styles.graphToggle}>
           <Button
@@ -464,7 +463,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
       <FAB
         icon="plus"
         style={styles.fab}
-        color="white"
+        color="#FFFFFF"
         onPress={openAddModal}
       />
 
@@ -665,7 +664,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
     bottom: 16,
-    backgroundColor: COLORS.primary,
+    backgroundColor: '#C62828',
   },
   modalContent: {
     backgroundColor: 'white',

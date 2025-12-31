@@ -297,14 +297,11 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {/* Header */}
+        {/* Header Actions */}
         <View style={styles.header}>
-          <Text variant="headlineMedium" style={styles.headerTitle}>
-            Nutrition
-          </Text>
           <View style={styles.headerActions}>
             <IconButton
-              icon="book-open-variant"
+              icon="book-open"
               size={24}
               onPress={() => navigation.navigate('FavoriteRecipes')}
             />
@@ -535,6 +532,8 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         ]}
         onStateChange={({ open }) => setFabOpen(open)}
         style={styles.fab}
+        fabStyle={{ backgroundColor: '#C62828' }}
+        color="#FFFFFF"
       />
     </SafeAreaView>
   );
@@ -556,13 +555,9 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     marginBottom: 16,
-  },
-  headerTitle: {
-    fontWeight: 'bold',
-    color: '#1A1A2E',
   },
   headerActions: {
     flexDirection: 'row',
