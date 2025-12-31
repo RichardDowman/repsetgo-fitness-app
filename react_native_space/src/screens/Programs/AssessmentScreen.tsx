@@ -109,11 +109,11 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
       // Call API to start program with assessment
       const result = await apiService.startProgramWithAssessment(programId, assessmentData);
       
-      // Navigate to program detail
-      navigation.navigate('ProgramDetail', {
-        programId,
-        programName,
-        assessmentData,
+      console.log('✅ Program started successfully:', result);
+      
+      // Navigate back to Programs tab to see NEXT WORKOUT
+      navigation.navigate('MainTabs', {
+        screen: 'Programs',
       });
     } catch (error) {
       console.error('Error starting program:', error);
