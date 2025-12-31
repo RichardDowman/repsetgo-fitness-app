@@ -60,6 +60,7 @@ import { GoalsScreen } from './src/screens/Goals/GoalsScreen';
 // Phase 3 - Nutrition
 import { NutritionDashboardScreen, SetGoalsScreen as NutritionGoalsScreen, AddMealScreen, BarcodeScannerScreen, AIMealSuggestionsScreen, RecipeViewerScreen, MealPlannerScreen, NutritionInsightsScreen, GroceryListScreen, AIRecipeGeneratorScreen, FavoriteRecipesScreen } from './src/screens/Nutrition';
 import { EnhancedGoalsScreen } from './src/screens/Goals/EnhancedGoalsScreen';
+import { AchievementHistoryScreen } from './src/screens/Achievements/AchievementHistoryScreen';
 
 import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
 
@@ -347,6 +348,16 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
             component={EnhancedGoalsScreen}
             options={{
               title: 'Goals',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="AchievementHistory"
+            component={AchievementHistoryScreen}
+            options={{
+              title: 'Your Journey',
               headerStyle: { backgroundColor: COLORS.primary },
               headerTintColor: COLORS.white,
               headerTitleStyle: { fontWeight: 'bold' },

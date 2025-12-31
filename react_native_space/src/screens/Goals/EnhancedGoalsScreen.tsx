@@ -24,11 +24,14 @@ import {
   Icon
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useRoute, RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useRoute, useNavigation, RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 import { BadgeIcon } from '../../components/badges/BadgeIcon';
 import { RootStackParamList } from '../../navigation/types';
+
+type GoalsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Goals'>;
 
 const GOAL_TEMPLATES = [
   // Strength Goals
@@ -156,6 +159,7 @@ const detectGoalType = (title: string): { type: string; unit?: string } => {
 };
 
 export const EnhancedGoalsScreen: React.FC = () => {
+  const navigation = useNavigation<GoalsScreenNavigationProp>();
   const route = useRoute<RouteProp<RootStackParamList, 'Goals'>>();
   const initialTab = route.params?.initialTab || 'goals';
   
@@ -577,12 +581,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
             <Card key={goal.id} style={styles.goalCard}>
               <Card.Content>
                 <View style={styles.goalHeader}>
-                  <View style={styles.goalTitleRow}>
-                    <Text style={styles.goalTitle}>{goal.title}</Text>
-                    <Chip style={styles.goalTypeChip}>
-                      {getGoalTypeLabel(goal.type)}
-                    </Chip>
-                  </View>
+                  <Text style={styles.goalTitleWide}>{goal.title}</Text>
                   <IconButton
                     icon="delete"
                     size={20}
@@ -590,6 +589,10 @@ export const EnhancedGoalsScreen: React.FC = () => {
                     onPress={() => handleDeleteGoal(goal.id)}
                   />
                 </View>
+                
+                <Chip style={styles.goalTypeChipBelow} mode="outlined">
+                  {getGoalTypeLabel(goal.type)}
+                </Chip>
                 
                 {goal.description && (
                   <Text style={styles.goalDescription}>{goal.description}</Text>
@@ -620,20 +623,6 @@ export const EnhancedGoalsScreen: React.FC = () => {
                     </Text>
                   </View>
                 )}
-
-                {/* Log Progress Button */}
-                <Button
-                  mode="outlined"
-                  icon="plus"
-                  onPress={() => {
-                    setSelectedGoalForProgress(goal);
-                    setProgressModalVisible(true);
-                  }}
-                  style={styles.logProgressButton}
-                  compact
-                >
-                  Log Progress
-                </Button>
               </Card.Content>
             </Card>
           );
@@ -772,7 +761,19 @@ export const EnhancedGoalsScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Text style={styles.title}>Goals & Achievements</Text>
+      <View style={styles.headerContainer}>
+        <Text style={styles.title}>Goals & Achievements</Text>
+        <Button
+          mode="text"
+          icon="history"
+          onPress={() => navigation.navigate('AchievementHistory')}
+          compact
+          style={styles.historyButton}
+          labelStyle={styles.historyButtonLabel}
+        >
+          Your Journey
+        </Button>
+      </View>
       
       <SegmentedButtons
         value={activeTab}
@@ -793,16 +794,10 @@ export const EnhancedGoalsScreen: React.FC = () => {
       </ScrollView>
 
       {activeTab === 'goals' && (
-        <>
-          <FAB
-            icon="plus"
-            style={styles.fab}
-            color="white"
-            onPress={() => setModalVisible(true)}
-          />
+        <View style={styles.fabContainer}>
           <FAB
             icon="text-box-multiple"
-            style={styles.templatesFab}
+            style={styles.templatesFabHorizontal}
             color="white"
             onPress={() => {
               console.log('[EnhancedGoals] Templates button pressed');
@@ -811,45 +806,54 @@ export const EnhancedGoalsScreen: React.FC = () => {
             label="Templates"
             size="small"
           />
-          <Portal>
-            <Menu
-              visible={templatesMenuVisible}
-              onDismiss={() => {
-                console.log('[EnhancedGoals] Templates menu dismissed');
-                setTemplatesMenuVisible(false);
-              }}
-              anchor={{ x: 300, y: 700 }}
-              contentStyle={styles.templatesMenu}
-            >
-              <ScrollView style={{ maxHeight: 400 }}>
-                <Text style={styles.templatesMenuTitle}>Quick Add Goal</Text>
-                <Divider />
-                {GOAL_TEMPLATES.map((template, index) => (
-                  <Menu.Item
-                    key={index}
-                    onPress={() => handleSelectTemplate(template)}
-                    title={template.title}
-                    titleStyle={styles.templateItemTitle}
-                    leadingIcon={() => (
-                      <Icon
-                        source={
-                          template.type === 'strength_pr' ? 'weight-lifter' :
-                          template.type === 'workout_frequency' ? 'dumbbell' :
-                          template.type === 'weight_target' ? 'scale' :
-                          template.type === 'streak' ? 'fire' :
-                          template.type === 'distance_time' ? 'speedometer' :
-                          'star'
-                        }
-                        size={20}
-                        color={COLORS.primary}
-                      />
-                    )}
-                  />
-                ))}
-              </ScrollView>
-            </Menu>
-          </Portal>
-        </>
+          <FAB
+            icon="plus"
+            style={styles.fab}
+            color="white"
+            onPress={() => setModalVisible(true)}
+          />
+        </View>
+      )}
+      
+      {activeTab === 'goals' && (
+        <Portal>
+          <Menu
+            visible={templatesMenuVisible}
+            onDismiss={() => {
+              console.log('[EnhancedGoals] Templates menu dismissed');
+              setTemplatesMenuVisible(false);
+            }}
+            anchor={{ x: 300, y: 700 }}
+            contentStyle={styles.templatesMenu}
+          >
+            <ScrollView style={{ maxHeight: 400 }}>
+              <Text style={styles.templatesMenuTitle}>Quick Add Goal</Text>
+              <Divider />
+              {GOAL_TEMPLATES.map((template, index) => (
+                <Menu.Item
+                  key={index}
+                  onPress={() => handleSelectTemplate(template)}
+                  title={template.title}
+                  titleStyle={styles.templateItemTitle}
+                  leadingIcon={() => (
+                    <Icon
+                      source={
+                        template.type === 'strength_pr' ? 'weight-lifter' :
+                        template.type === 'workout_frequency' ? 'dumbbell' :
+                        template.type === 'weight_target' ? 'scale' :
+                        template.type === 'streak' ? 'fire' :
+                        template.type === 'distance_time' ? 'speedometer' :
+                        'star'
+                      }
+                      size={20}
+                      color={COLORS.primary}
+                    />
+                  )}
+                />
+              ))}
+            </ScrollView>
+          </Menu>
+        </Portal>
       )}
 
       <Portal>
@@ -997,12 +1001,23 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  headerContainer: {
+    alignItems: 'center',
+    marginTop: 16,
+  },
   title: {
     fontSize: 28,
     fontWeight: '700',
     color: COLORS.primary,
     textAlign: 'center',
-    marginVertical: 16,
+    marginBottom: 4,
+  },
+  historyButton: {
+    marginBottom: 8,
+  },
+  historyButtonLabel: {
+    fontSize: 13,
+    color: COLORS.primary,
   },
   tabs: {
     marginHorizontal: 16,
@@ -1032,21 +1047,18 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 8,
   },
-  goalTitleRow: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginRight: 8,
-  },
-  goalTitle: {
+  goalTitleWide: {
     fontSize: 18,
     fontWeight: '600',
     color: COLORS.text,
     flex: 1,
+    marginRight: 8,
   },
-  goalTypeChip: {
-    backgroundColor: COLORS.background,
+  goalTypeChipBelow: {
+    alignSelf: 'flex-start',
+    marginBottom: 8,
+    borderColor: COLORS.primary,
+    borderWidth: 1,
   },
   goalDescription: {
     fontSize: 14,
@@ -1187,17 +1199,19 @@ const styles = StyleSheet.create({
     color: COLORS.textLight,
     marginTop: 4,
   },
-  fab: {
+  fabContainer: {
     position: 'absolute',
     right: 16,
     bottom: 16,
-    backgroundColor: COLORS.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
-  templatesFab: {
-    position: 'absolute',
-    right: 16,
-    bottom: 88,
-    backgroundColor: COLORS.accent,
+  fab: {
+    backgroundColor: '#C62828',
+  },
+  templatesFabHorizontal: {
+    backgroundColor: COLORS.primary,
   },
   templatesMenu: {
     maxWidth: 300,
@@ -1374,9 +1388,6 @@ const styles = StyleSheet.create({
   },
   templateChip: {
     marginTop: 8,
-  },
-  logProgressButton: {
-    marginTop: 12,
   },
   progressModalInfo: {
     fontSize: 14,

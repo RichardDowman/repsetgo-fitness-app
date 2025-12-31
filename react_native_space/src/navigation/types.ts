@@ -27,7 +27,8 @@ export type RootStackParamList = {
 
   // Progress
   BodyMeasurements: undefined;
-  Goals: undefined;
+  Goals: { initialTab?: 'goals' | 'badges' | 'streaks' };
+  AchievementHistory: undefined;
   Achievements: undefined;
 
   // Profile
