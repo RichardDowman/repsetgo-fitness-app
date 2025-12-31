@@ -626,6 +626,7 @@ Return ONLY the JSON array, no additional text.`;
         {
           messages: [{ role: 'user', content: prompt }],
           stream: false,
+          model: 'gpt-4o-mini', // Fast model for food swaps
         },
         {
           headers: {
@@ -793,13 +794,14 @@ Return ONLY the JSON object, no additional text.`;
         {
           messages: [{ role: 'user', content: prompt }],
           stream: false,
+          model: 'gpt-4o', // Fast GPT-4o for complex weekly plans (much faster than default)
         },
         {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
           },
-          timeout: 120000, // 2 minutes for complex weekly plan generation
+          timeout: 60000, // 1 minute should be enough with GPT-4o
         },
       );
 
@@ -931,6 +933,7 @@ Be specific, actionable, and encouraging. Return ONLY the JSON object.`;
         {
           messages: [{ role: 'user', content: prompt }],
           stream: false,
+          model: 'gpt-4o-mini', // Fast model for insights
         },
         {
           headers: {
@@ -1026,6 +1029,7 @@ Return ONLY the JSON object, no additional text.`;
         {
           messages: [{ role: 'user', content: prompt }],
           stream: false,
+          model: 'gpt-4o-mini', // Fast model for grocery list
         },
         {
           headers: {

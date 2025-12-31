@@ -489,7 +489,7 @@ class ApiService {
         mealsPerDay,
       },
       {
-        timeout: 130000, // 2+ minutes for complex weekly plan (slightly longer than backend)
+        timeout: 70000, // 70 seconds (longer than backend 60s timeout)
       }
     );
     return response.data;

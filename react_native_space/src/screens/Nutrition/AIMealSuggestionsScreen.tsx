@@ -119,21 +119,17 @@ export const AIMealSuggestionsScreen = () => {
         selectedPreferences
       );
       
+      // Smoothly complete the progress bar to 100%
       setLoadingMessage('Complete! Loading your meals...');
+      setLoadingProgress(1.0); // Set to 100% immediately
       
-      const steps = 8;
-      const currentProgress = loadingProgress;
-      const increment = (1 - currentProgress) / steps;
+      // Brief pause to show completion
+      await new Promise(resolve => setTimeout(resolve, 400));
       
-      for (let i = 1; i <= steps; i++) {
-        setLoadingProgress(currentProgress + (increment * i));
-        await new Promise(resolve => setTimeout(resolve, 120));
-      }
-      
-      await new Promise(resolve => setTimeout(resolve, 200));
-      
+      // Set results and turn off loading
       setSuggestions(data.suggestions);
       setRemaining(data.remaining);
+      setLoading(false); // Turn off loading BEFORE showing results
       setShowResults(true);
     } catch (error: any) {
       console.error('[AIMealSuggestions] Error:', error);
@@ -685,31 +681,33 @@ const styles = StyleSheet.create({
   // HEADER STYLES
   header: {
     width: '100%',
-    maxWidth: 600,
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
+    maxWidth: 500, // Slightly narrower for better mobile experience
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 28,
     alignItems: 'center',
   },
   title: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#2196F3',
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: 10,
+    letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: '#666',
     textAlign: 'center',
+    lineHeight: 20,
   },
 
   // MEAL TYPE DROPDOWN
   mealTypeSection: {
     width: '100%',
-    maxWidth: 600,
-    paddingHorizontal: 20,
-    marginBottom: 24,
+    maxWidth: 500,
+    paddingHorizontal: 24,
+    marginBottom: 20,
   },
   sectionTitle: {
     fontSize: 16,
@@ -742,41 +740,55 @@ const styles = StyleSheet.create({
   // PREFERENCES SECTION
   preferencesSection: {
     width: '100%',
-    maxWidth: 600,
-    paddingHorizontal: 20,
-    marginBottom: 24,
+    maxWidth: 500,
+    paddingHorizontal: 24,
+    marginBottom: 20,
   },
   chipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
+    justifyContent: 'center', // Center chips on mobile
   },
   chip: {
-    marginRight: 8,
-    marginBottom: 8,
+    marginRight: 0,
+    marginBottom: 0,
   },
   chipText: {
-    fontSize: 14,
+    fontSize: 13,
   },
 
   // GENERATE BUTTON
   generateButton: {
     width: '90%',
-    maxWidth: 560,
+    maxWidth: 460,
     marginBottom: 32,
+    marginTop: 12,
     borderRadius: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#2196F3',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
   },
   generateButtonLabel: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
 
   // RESULTS CONTAINER
   resultsContainer: {
     width: '100%',
-    maxWidth: 600,
-    paddingHorizontal: 20,
+    maxWidth: 500,
+    paddingHorizontal: 24,
   },
 
   // REMAINING MACROS
