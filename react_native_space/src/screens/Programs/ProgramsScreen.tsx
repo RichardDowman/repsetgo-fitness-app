@@ -68,7 +68,10 @@ export const ProgramsScreen: React.FC = () => {
   const handleStartWorkout = () => {
     if (!todaysWorkout) return;
 
+    console.log('🏋️ Starting workout with data:', todaysWorkout);
+
     // Navigate to NewWorkout screen with pre-filled exercises
+    // IMPORTANT: Pass as 'template' not 'prefillData' to match NewWorkoutScreen expectations
     const workoutData = {
       name: todaysWorkout.name,
       exercises: (todaysWorkout.exercises || []).map((ex: any) => ({
@@ -87,7 +90,8 @@ export const ProgramsScreen: React.FC = () => {
       })),
     };
 
-    navigation.navigate('NewWorkout', { prefillData: workoutData });
+    console.log('🏋️ Navigating with workout data:', workoutData);
+    navigation.navigate('NewWorkout', { template: workoutData });
   };
 
   const handleExitProgram = async () => {
