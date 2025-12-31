@@ -153,33 +153,59 @@ export class WorkoutProgramsService {
     // Calculate weights based on assessment data
     const assessmentData = assignment.assessment_data as any;
     const exercisesWithWeights = workout.exercises.map((ex: any) => {
-      let targetWeight = 0;
+      // Get exercise name (handle both 'name' and 'exerciseName' fields)
+      const exerciseName = ex.name || ex.exerciseName || 'Unknown Exercise';
       
-      if (ex.lift && ex.intensity_percent && assessmentData) {
-        targetWeight = this.calculateWeight(
-          ex.lift,
-          ex.intensity_percent,
-          assessmentData,
-        );
+      // Parse reps (handle "8-10" string format or number)
+      let targetReps = 10; // Default
+      if (typeof ex.reps === 'string') {
+        const repsParts = ex.reps.split('-');
+        targetReps = parseInt(repsParts[0]) || 10;
+      } else if (typeof ex.reps === 'number') {
+        targetReps = ex.reps;
+      }
+
+      // Calculate target weight based on exercise and assessment
+      let targetWeight = 0;
+      if (assessmentData) {
+        // Map exercise names to lift types
+        const exerciseNameLower = exerciseName.toLowerCase();
+        if (exerciseNameLower.includes('squat')) {
+          targetWeight = Math.round(assessmentData.squat_max * 0.7); // 70% for beginner week
+        } else if (exerciseNameLower.includes('bench') || exerciseNameLower.includes('press') && exerciseNameLower.includes('chest')) {
+          targetWeight = Math.round(assessmentData.bench_max * 0.7);
+        } else if (exerciseNameLower.includes('deadlift')) {
+          targetWeight = Math.round(assessmentData.deadlift_max * 0.7);
+        } else if (exerciseNameLower.includes('overhead') || exerciseNameLower.includes('ohp')) {
+          targetWeight = Math.round(assessmentData.ohp_max * 0.7);
+        } else {
+          // For accessory exercises, use 50-60% of relevant max
+          if (exerciseNameLower.includes('row')) {
+            targetWeight = Math.round(assessmentData.deadlift_max * 0.5);
+          } else if (exerciseNameLower.includes('leg')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.6);
+          } else {
+            targetWeight = 0; // Bodyweight or needs manual input
+          }
+        }
       }
 
       // Structure sets properly for frontend
       const sets = [];
-      const numSets = ex.sets || 3; // Default to 3 sets if not specified
-      const reps = ex.reps || 10; // Default to 10 reps if not specified
+      const numSets = ex.sets || 3;
 
       for (let i = 1; i <= numSets; i++) {
         sets.push({
           set_number: i,
           target_weight: targetWeight,
-          target_reps: reps,
+          target_reps: targetReps,
           set_type: ex.set_type || 'standard',
         });
       }
 
       return {
         id: ex.id || `ex_${Math.random()}`,
-        name: ex.name,
+        name: exerciseName,
         sets: sets,
         notes: ex.notes || '',
       };

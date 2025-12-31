@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, RefreshControl, TouchableOpacity, Alert, Platform } from 'react-native';
 import { Text, Card, ActivityIndicator, Chip, Button } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -90,34 +90,44 @@ export const ProgramsScreen: React.FC = () => {
     navigation.navigate('NewWorkout', { prefillData: workoutData });
   };
 
-  const handleExitProgram = () => {
+  const handleExitProgram = async () => {
     console.log('🚪 Exit Program button pressed');
     console.log('User programs:', userPrograms);
     
-    Alert.alert(
-      'Exit Program',
-      'Are you sure you want to exit this program? Your progress will be lost.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Exit Program',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              console.log('💥 Exiting program:', userPrograms[0]?.id);
-              if (userPrograms[0]) {
-                await apiService.exitProgram(userPrograms[0].id);
-                console.log('✅ Program exited successfully');
-                await loadData(); // Reload data to show all programs again
-              }
-            } catch (error) {
-              console.error('❌ Error exiting program:', error);
-              Alert.alert('Error', 'Failed to exit program. Please try again.');
-            }
-          },
-        },
-      ]
-    );
+    // Use window.confirm for web, Alert.alert for mobile
+    const confirmExit = Platform.OS === 'web' 
+      ? window.confirm('Are you sure you want to exit this program? Your progress will be lost.')
+      : await new Promise((resolve) => {
+          Alert.alert(
+            'Exit Program',
+            'Are you sure you want to exit this program? Your progress will be lost.',
+            [
+              { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+              { text: 'Exit Program', style: 'destructive', onPress: () => resolve(true) },
+            ]
+          );
+        });
+
+    if (!confirmExit) {
+      console.log('❌ User cancelled exit');
+      return;
+    }
+
+    try {
+      console.log('💥 Exiting program:', userPrograms[0]?.id);
+      if (userPrograms[0]) {
+        await apiService.exitProgram(userPrograms[0].id);
+        console.log('✅ Program exited successfully');
+        await loadData(); // Reload data to show all programs again
+      }
+    } catch (error) {
+      console.error('❌ Error exiting program:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to exit program. Please try again.');
+      } else {
+        Alert.alert('Error', 'Failed to exit program. Please try again.');
+      }
+    }
   };
 
   const estimateWorkoutTime = (exercises: any[]) => {
