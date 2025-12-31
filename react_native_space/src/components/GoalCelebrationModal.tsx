@@ -149,9 +149,6 @@ export const GoalCelebrationModal: React.FC<GoalCelebrationModalProps> = ({
 
           <Text style={styles.title}>GOAL COMPLETE!</Text>
           <Text style={styles.goalTitle}>{goal.title}</Text>
-          <Text style={styles.achievement}>
-            {goal.current_value} {goal.unit} / {goal.target_value} {goal.unit}
-          </Text>
 
           {badge && (
             <View style={styles.badgeContainer}>
@@ -209,12 +206,6 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '600',
     color: '#333',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  achievement: {
-    fontSize: 16,
-    color: '#666',
     textAlign: 'center',
     marginBottom: 24,
   },

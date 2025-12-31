@@ -108,60 +108,46 @@ export class GoalsService {
               // Get starting value from metadata if it exists
               const startingValue = (goal.metadata as any)?.starting_value || 0;
               
-              // Check Personal Records first
-              const pr = await this.prisma.personal_records.findFirst({
+              // Check workout exercises AFTER goal start date
+              // NOTE: We ONLY use workouts (not PR table) to ensure goal updates
+              // only when the specific exercise is actually performed
+              const workouts = await this.prisma.workouts.findMany({
                 where: {
                   user_id: userId,
-                  exercise_name: {
-                    contains: exerciseName,
-                    mode: 'insensitive',
+                  date: {
+                    gte: goal.start_date, // Only check workouts AFTER goal was created
                   },
                 },
-                orderBy: { value: 'desc' },
-              });
-
-              if (pr) {
-                newValue = pr.value;
-              } else {
-                // Fall back to checking workout exercises AFTER goal start date
-                const workouts = await this.prisma.workouts.findMany({
-                  where: {
-                    user_id: userId,
-                    date: {
-                      gte: goal.start_date, // Only check workouts AFTER goal was created
-                    },
-                  },
-                  include: {
-                    exercises: {
-                      where: {
-                        exercise_name: {
-                          contains: exerciseName,
-                          mode: 'insensitive',
-                        },
+                include: {
+                  exercises: {
+                    where: {
+                      exercise_name: {
+                        contains: exerciseName,
+                        mode: 'insensitive',
                       },
                     },
                   },
-                  orderBy: { date: 'desc' },
-                  take: 50,
-                });
+                },
+                orderBy: { date: 'desc' },
+                take: 50,
+              });
 
-                // Find maximum weight across all sets
-                let maxWeight = startingValue; // Start from the baseline
-                for (const workout of workouts) {
-                  for (const exercise of workout.exercises) {
-                    const sets = exercise.sets as any[];
-                    if (Array.isArray(sets)) {
-                      for (const set of sets) {
-                        if (set.weight && parseFloat(set.weight) > maxWeight) {
-                          maxWeight = parseFloat(set.weight);
-                        }
+              // Find maximum weight across all sets
+              let maxWeight = startingValue; // Start from the baseline
+              for (const workout of workouts) {
+                for (const exercise of workout.exercises) {
+                  const sets = exercise.sets as any[];
+                  if (Array.isArray(sets)) {
+                    for (const set of sets) {
+                      if (set.weight && parseFloat(set.weight) > maxWeight) {
+                        maxWeight = parseFloat(set.weight);
                       }
                     }
                   }
                 }
-                
-                newValue = maxWeight;
               }
+              
+              newValue = maxWeight;
             }
             break;
 
