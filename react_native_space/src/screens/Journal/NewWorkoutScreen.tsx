@@ -167,6 +167,22 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       // FIXED: Handle both formats - template from backend might have 'sets' as a number or array
       const templateExercises = (actualTemplate.exercises || []).map((ex: any, idx: number) => {
         console.log(`[NewWorkoutScreen] Processing template exercise ${idx}:`, ex);
+        
+        // Check if sets is an array of objects with actual data (from programs)
+        if (Array.isArray(ex.sets) && ex.sets.length > 0 && typeof ex.sets[0] === 'object') {
+          console.log(`[NewWorkoutScreen] Using pre-filled set data for ${ex.name}`);
+          return {
+            name: ex.exerciseName || ex.name,
+            sets: ex.sets.map((s: any) => ({
+              weight: s.weight?.toString() || '',
+              reps: s.reps?.toString() || '',
+              notes: s.notes || '',
+              setType: s.setType || 'standard',
+            })),
+          };
+        }
+        
+        // Otherwise, create blank sets
         const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
         return {
           name: ex.exerciseName || ex.name,
