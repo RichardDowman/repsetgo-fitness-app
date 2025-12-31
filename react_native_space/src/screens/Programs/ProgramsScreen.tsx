@@ -70,10 +70,14 @@ export const ProgramsScreen: React.FC = () => {
 
     console.log('🏋️ Starting workout with data:', todaysWorkout);
 
+    // Calculate estimated duration
+    const estimatedDuration = estimateWorkoutTime(todaysWorkout.exercises || []);
+
     // Navigate to NewWorkout screen with pre-filled exercises
     // IMPORTANT: NewWorkoutScreen expects weight/reps as strings, not numbers
     const workoutData = {
       name: todaysWorkout.name,
+      duration_min: estimatedDuration, // Add estimated duration
       exercises: (todaysWorkout.exercises || []).map((ex: any) => ({
         name: ex.name,
         sets: Array.isArray(ex.sets) 
@@ -87,7 +91,7 @@ export const ProgramsScreen: React.FC = () => {
       })),
     };
 
-    console.log('🏋️ Navigating with workout data:', workoutData);
+    console.log('🏋️ Navigating with workout data (duration:', estimatedDuration, 'min):', workoutData);
     navigation.navigate('NewWorkout', { template: workoutData });
   };
 
