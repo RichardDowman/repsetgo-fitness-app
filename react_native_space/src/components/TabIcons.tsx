@@ -60,3 +60,9 @@ export const NutritionIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
     <Icon source="food-apple" size={size} color={color} />
   </View>
 );
+
+export const ProgramsIcon: React.FC<IconProps> = ({ color, size = 24 }) => (
+  <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+    <Icon source="calendar-month" size={size} color={color} />
+  </View>
+);

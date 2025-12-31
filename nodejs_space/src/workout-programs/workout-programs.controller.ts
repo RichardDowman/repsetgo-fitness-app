@@ -59,4 +59,34 @@ export class WorkoutProgramsController {
   ) {
     return this.workoutProgramsService.completeProgram(assignmentId, userId);
   }
+
+  @Post(':id/start')
+  @ApiOperation({ summary: 'Start program with strength assessment' })
+  async startWithAssessment(
+    @GetUser('sub') userId: string,
+    @Param('id') programId: string,
+    @Body() assessmentData: {
+      squat_max: number;
+      bench_max: number;
+      deadlift_max: number;
+      ohp_max: number;
+    },
+  ) {
+    return this.workoutProgramsService.startProgramWithAssessment(userId, programId, assessmentData);
+  }
+
+  @Get('my-program/today')
+  @ApiOperation({ summary: 'Get today\'s workout with pre-filled weights' })
+  async getTodaysWorkout(@GetUser('sub') userId: string) {
+    return this.workoutProgramsService.getTodaysWorkout(userId);
+  }
+
+  @Get('my-program/week/:weekNumber')
+  @ApiOperation({ summary: 'Get all workouts for a specific week' })
+  async getWeekWorkouts(
+    @GetUser('sub') userId: string,
+    @Param('weekNumber') weekNumber: string,
+  ) {
+    return this.workoutProgramsService.getWorkoutForWeek(userId, parseInt(weekNumber));
+  }
 }

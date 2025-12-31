@@ -110,7 +110,18 @@ export const ProgramsScreen: React.FC = () => {
           return (
             <TouchableOpacity
               key={program.id}
-              onPress={() => navigation.navigate('ProgramDetail', { programId: program.id })}
+              onPress={() => {
+                if (enrolled) {
+                  // Already enrolled - go to program detail
+                  navigation.navigate('ProgramDetail', { programId: program.id });
+                } else {
+                  // Not enrolled - go to assessment first
+                  navigation.navigate('Assessment', { 
+                    programId: program.id, 
+                    programName: program.name 
+                  });
+                }
+              }}
             >
               <Card style={styles.programCard}>
                 <Card.Content>

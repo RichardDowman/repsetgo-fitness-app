@@ -32,7 +32,7 @@ const theme = {
     onSurfaceVariant: COLORS.text, // Input text color
   },
 };
-import { HomeIcon, JournalIcon, ProgressIcon, VideosIcon, ProfileIcon, NutritionIcon } from './src/components/TabIcons';
+import { HomeIcon, JournalIcon, ProgressIcon, ProfileIcon, NutritionIcon, ProgramsIcon } from './src/components/TabIcons';
 
 // Import screens
 import { LoginScreen } from './src/screens/Auth/LoginScreen';
@@ -43,7 +43,6 @@ import { JournalScreen } from './src/screens/Journal/JournalScreen';
 import { NewWorkoutScreen } from './src/screens/Journal/NewWorkoutScreen';
 import { WorkoutDetailScreen } from './src/screens/Journal/WorkoutDetailScreen';
 import { ProgressScreen } from './src/screens/Progress/ProgressScreen';
-import { VideosScreen } from './src/screens/Videos/VideosScreen';
 import { ProfileScreen } from './src/screens/Profile/ProfileScreen';
 import { CalculatorsScreen } from './src/screens/Calculators/CalculatorsScreen';
 import { OneRepMaxScreen } from './src/screens/Calculators/OneRepMaxScreen';
@@ -140,11 +139,11 @@ const AppTabsNavigator = () => {
         }}
       />
       <AppTabs.Screen
-        name="Videos"
-        component={VideosScreen}
+        name="Programs"
+        component={ProgramsScreen}
         options={{
-          title: 'PT Videos',
-          tabBarIcon: ({ color }) => <VideosIcon color={color} size={24} />,
+          title: 'Programs',
+          tabBarIcon: ({ color }) => <ProgramsIcon color={color} size={24} />,
         }}
       />
       <AppTabs.Screen

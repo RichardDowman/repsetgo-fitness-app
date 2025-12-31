@@ -313,6 +313,29 @@ class ApiService {
     return response.data;
   }
 
+  async startProgramWithAssessment(
+    programId: string, 
+    assessmentData: {
+      squat_max: number;
+      bench_max: number;
+      deadlift_max: number;
+      ohp_max: number;
+    }
+  ): Promise<any> {
+    const response = await this.api.post(`/workout-programs/${programId}/start`, assessmentData);
+    return response.data;
+  }
+
+  async getTodaysWorkout(): Promise<any> {
+    const response = await this.api.get('/workout-programs/my-program/today');
+    return response.data;
+  }
+
+  async getWeekWorkouts(weekNumber: number): Promise<any> {
+    const response = await this.api.get(`/workout-programs/my-program/week/${weekNumber}`);
+    return response.data;
+  }
+
   // Nutrition
   async setNutritionGoals(data: {
     dailyCalories: number;

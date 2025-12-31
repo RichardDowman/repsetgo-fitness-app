@@ -16,6 +16,7 @@ import { RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../../navigation/types';
 import { COLORS } from '../../constants/colors';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { apiService } from '../../services/api';
 
 type AssessmentScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Assessment'>;
 type AssessmentScreenRouteProp = RouteProp<RootStackParamList, 'Assessment'>;
@@ -95,19 +96,31 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
       return;
     }
     
-    const assessmentData = {
-      squat_max: parseFloat(maxes.squat_max),
-      bench_max: parseFloat(maxes.bench_max),
-      deadlift_max: parseFloat(maxes.deadlift_max),
-      ohp_max: parseFloat(maxes.ohp_max),
-    };
+    setLoading(true);
     
-    // Navigate to program detail with assessment data
-    navigation.navigate('ProgramDetail', {
-      programId,
-      programName,
-      assessmentData,
-    });
+    try {
+      const assessmentData = {
+        squat_max: parseFloat(maxes.squat_max),
+        bench_max: parseFloat(maxes.bench_max),
+        deadlift_max: parseFloat(maxes.deadlift_max),
+        ohp_max: parseFloat(maxes.ohp_max),
+      };
+      
+      // Call API to start program with assessment
+      const result = await apiService.startProgramWithAssessment(programId, assessmentData);
+      
+      // Navigate to program detail
+      navigation.navigate('ProgramDetail', {
+        programId,
+        programName,
+        assessmentData,
+      });
+    } catch (error) {
+      console.error('Error starting program:', error);
+      Alert.alert('Error', 'Failed to start program. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const renderLiftInput = (
