@@ -331,7 +331,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       const speedLabel = distanceUnit === 'km' ? 'Speed (km/h)' : 'Speed (mph)';
       
       return (
-        <>
+        <View style={styles.cardioInputsContainer}>
           {/* Row 1: Duration and Distance */}
           <View style={styles.cardioInputRow}>
             <View style={styles.cardioInputHalf}>
@@ -383,7 +383,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
               />
             </View>
           </View>
-        </>
+        </View>
       );
     }
 
@@ -1432,6 +1432,11 @@ const styles = StyleSheet.create({
   },
   setInputGroup: {
     flex: 1,
+  },
+  cardioInputsContainer: {
+    flex: 1,
+    flexDirection: 'column',
+    width: '100%',
   },
   cardioInputRow: {
     flexDirection: 'row',

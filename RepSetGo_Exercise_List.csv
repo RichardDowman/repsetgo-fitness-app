@@ -1,121 +1,93 @@
-Category,Exercise Name,Status,Notes
-Chest,Barbell Bench Press,Current,
-Chest,Dumbbell Bench Press,Current,
-Chest,Incline Barbell Press,Current,
-Chest,Incline Dumbbell Press,Current,
-Chest,Decline Barbell Press,Current,
-Chest,Decline Dumbbell Press,Current,
-Chest,Dumbbell Flyes,Current,
-Chest,Cable Flyes,Current,
-Chest,Pec Deck Machine,Current,
-Chest,Push Ups,Current,
-Chest,Dips (Chest Focus),Current,
-Chest,Chest Press Machine,Current,
-Chest,Incline Cable Flyes,NEW,Great for upper chest isolation
-Chest,Decline Cable Flyes,NEW,Lower chest focus
-Chest,Smith Machine Bench Press,NEW,Popular machine variation
-Back,Deadlift,Current,
-Back,Barbell Row,Current,
-Back,Dumbbell Row,Current,
-Back,T-Bar Row,Current,
-Back,Seated Cable Row,Current,
-Back,Lat Pulldown,Current,
-Back,Pull Ups,Current,
-Back,Chin Ups,Current,
-Back,Face Pulls,Current,
-Back,Hyperextensions,Current,
-Back,Reverse Flyes,Current,
-Back,Sumo Deadlift,NEW,Power/Olympic variation
-Back,Pendlay Row,NEW,Explosive rowing variation
-Back,Meadows Row,NEW,Single arm row variation
-Back,Wide Grip Pulldown,NEW,Lat width focus
-Back,Close Grip Pulldown,NEW,Lower lat focus
-Back,Single Arm Cable Row,NEW,Unilateral back work
-Shoulders,Overhead Press,Current,
-Shoulders,Dumbbell Shoulder Press,Current,
-Shoulders,Arnold Press,Current,
-Shoulders,Lateral Raises,Current,
-Shoulders,Front Raises,Current,
-Shoulders,Rear Delt Flyes,Current,
-Shoulders,Upright Row,Current,
-Shoulders,Shrugs,Current,
-Shoulders,Cable Lateral Raises,Current,
-Shoulders,Push Press,NEW,Power/Olympic movement
-Shoulders,Dumbbell Shrugs,NEW,Popular trap builder
-Shoulders,Band Pull-Aparts,NEW,Rear delt/posture work
-Shoulders,Lu Raises,NEW,Advanced shoulder work
-Shoulders,Y-Raises,NEW,Shoulder stability
-Arms,Barbell Curl,Current,
-Arms,Dumbbell Curl,Current,
-Arms,Hammer Curl,Current,
-Arms,Preacher Curl,Current,
-Arms,Cable Curl,Current,
-Arms,Concentration Curl,Current,
-Arms,Close Grip Bench Press,Current,
-Arms,Tricep Dips,Current,
-Arms,Skull Crushers,Current,
-Arms,Tricep Pushdown,Current,
-Arms,Overhead Tricep Extension,Current,
-Arms,Diamond Push Ups,Current,
-Arms,Incline Dumbbell Curl,NEW,Stretched position emphasis
-Arms,Spider Curl,NEW,Peak contraction focus
-Arms,Rope Tricep Pushdown,NEW,Popular cable variation
-Arms,JM Press,NEW,Tricep mass builder
-Legs,Barbell Squat,Current,
-Legs,Front Squat,Current,
-Legs,Leg Press,Current,
-Legs,Hack Squat,Current,
-Legs,Leg Extension,Current,
-Legs,Romanian Deadlift,Current,
-Legs,Leg Curl,Current,
-Legs,Bulgarian Split Squat,Current,
-Legs,Lunges,Current,
-Legs,Calf Raises,Current,
-Legs,Seated Calf Raises,Current,
-Legs,Hip Thrust,Current,
-Legs,Glute Bridge,Current,
-Legs,Single Leg RDL,NEW,Unilateral hamstring work
-Legs,Goblet Squat,NEW,Beginner-friendly squat
-Legs,Walking Lunges,NEW,Dynamic leg exercise
-Legs,Leg Press (Single Leg),NEW,Unilateral quad work
-Legs,Nordic Curls,NEW,Advanced hamstring exercise
-Legs,Cable Pull-Throughs,NEW,Glute/hamstring activation
-Legs,Box Squats,NEW,Powerlifting variation
-Legs,Sissy Squat,NEW,Advanced quad isolation
-Legs,Deficit Deadlift,NEW,Strength variation
-Core,Plank,Current,
-Core,Crunches,Current,
-Core,Russian Twists,Current,
-Core,Leg Raises,Current,
-Core,Cable Crunches,Current,
-Core,Ab Wheel Rollout,Current,
-Core,Hanging Knee Raises,Current,
-Core,Mountain Climbers,Current,
-Core,Bicycle Crunches,Current,
-Core,Pallof Press,NEW,Anti-rotation core work
-Core,Dead Bugs,NEW,Core stability
-Core,Bird Dogs,NEW,Lower back/core stability
-Core,Hollow Body Holds,NEW,Advanced core control
-Core,Side Plank,NEW,Oblique focus
-Core,Copenhagen Plank,NEW,Advanced oblique/adductor
-Olympic/Power,Power Clean,NEW,Full body explosive movement
-Olympic/Power,Hang Clean,NEW,Olympic lift variation
-Olympic/Power,Clean and Press,NEW,Full body compound
-Olympic/Power,High Pull,NEW,Explosive upper back
-Olympic/Power,Snatch Grip Deadlift,NEW,Wide grip power variation
-Olympic/Power,Power Shrug,NEW,Explosive trap work
-Functional/Athletic,Box Jumps,NEW,Explosive leg power
-Functional/Athletic,Burpees,NEW,Full body conditioning
-Functional/Athletic,Kettlebell Swings,NEW,Posterior chain power
-Functional/Athletic,Turkish Get-Up,NEW,Full body stability
-Functional/Athletic,Battle Ropes,NEW,Conditioning/arms
-Functional/Athletic,Farmer's Walks,NEW,Grip/core strength
-Functional/Athletic,Sled Push,NEW,Leg conditioning
-Functional/Athletic,Prowler Push,NEW,Full body conditioning
-Functional/Athletic,Medicine Ball Slams,NEW,Power/core
-Bodyweight,Assisted Pull-Ups,NEW,Progression variation
-Bodyweight,Negative Pull-Ups,NEW,Strength building variation
-Bodyweight,Pistol Squats,NEW,Advanced single leg
-Bodyweight,Handstand Push-Ups,NEW,Advanced shoulder press
-Bodyweight,Pike Push-Ups,NEW,Shoulder bodyweight work
-Bodyweight,Inverted Rows,NEW,Horizontal pull bodyweight
+Type,Name,Category,Muscle Group,Video URL
+RESISTANCE,"Arnold Press",strength,shoulders,
+RESISTANCE,"Barbell Bench Press",strength,chest,
+RESISTANCE,"Barbell Curl",strength,biceps,
+RESISTANCE,"Barbell Row",strength,back,
+RESISTANCE,"Barbell Squat",strength,legs,
+RESISTANCE,"Bulgarian Split Squat",strength,legs,
+RESISTANCE,"Cable Crunches",strength,abs,
+RESISTANCE,"Cable Flyes",strength,chest,
+RESISTANCE,"Calf Raises",strength,calves,
+RESISTANCE,"Chin Ups",bodyweight,back,
+RESISTANCE,"Clean and Jerk",olympic,full_body,
+RESISTANCE,"Close Grip Bench Press",strength,triceps,
+RESISTANCE,"Crunches",bodyweight,abs,
+RESISTANCE,"Deadlift",strength,back,
+RESISTANCE,"Dips",bodyweight,triceps,
+RESISTANCE,"Dumbbell Bench Press",strength,chest,
+RESISTANCE,"Dumbbell Curl",strength,biceps,
+RESISTANCE,"Dumbbell Flyes",strength,chest,
+RESISTANCE,"Dumbbell Shoulder Press",strength,shoulders,
+RESISTANCE,"Face Pulls",strength,rear_delts,
+RESISTANCE,"Front Raises",strength,front_delts,
+RESISTANCE,"Front Squat",strength,quads,
+RESISTANCE,"Hammer Curl",strength,biceps,
+RESISTANCE,"Hang Power Clean",olympic,full_body,
+RESISTANCE,"Incline Barbell Press",strength,chest,
+RESISTANCE,"Incline Dumbbell Press",strength,chest,
+RESISTANCE,"Lat Pulldown",strength,lats,
+RESISTANCE,"Lateral Raises",strength,side_delts,
+RESISTANCE,"Leg Curl",strength,hamstrings,
+RESISTANCE,"Leg Extension",strength,quads,
+RESISTANCE,"Leg Press",strength,legs,
+RESISTANCE,"Leg Raises",bodyweight,abs,
+RESISTANCE,"Lunges",strength,legs,
+RESISTANCE,"Overhead Press",strength,shoulders,
+RESISTANCE,"Overhead Tricep Extension",strength,triceps,
+RESISTANCE,"Pendlay Row",strength,back,
+RESISTANCE,"Plank",bodyweight,core,
+RESISTANCE,"Power Clean",olympic,full_body,
+RESISTANCE,"Preacher Curl",strength,biceps,
+RESISTANCE,"Pull Ups",bodyweight,back,
+RESISTANCE,"Push Press",olympic,shoulders,
+RESISTANCE,"Push Ups",bodyweight,chest,
+RESISTANCE,"Rear Delt Flyes",strength,rear_delts,
+RESISTANCE,"Romanian Deadlift",strength,hamstrings,
+RESISTANCE,"Rope Tricep Pushdown",strength,triceps,
+RESISTANCE,"Russian Twists",bodyweight,obliques,
+RESISTANCE,"Seated Cable Row",strength,back,
+RESISTANCE,"Side Plank",bodyweight,obliques,
+RESISTANCE,"Snatch",olympic,full_body,
+RESISTANCE,"T-Bar Row",strength,back,
+CARDIO,"Air Bike",cardio,full_body,
+CARDIO,"Assault Bike",cardio,full_body,
+CARDIO,"Box Jumps",plyometric,legs,
+CARDIO,"Burpees",bodyweight,full_body,
+CARDIO,"Cross Trainer / Elliptical",cardio,full_body,
+CARDIO,"High Knees",bodyweight,legs,
+CARDIO,"Jump Rope",cardio,cardiovascular,
+CARDIO,"Jumping Jacks",bodyweight,full_body,
+CARDIO,"Mountain Climbers",bodyweight,full_body,
+CARDIO,"Rowing Machine",cardio,full_body,
+CARDIO,"Shuttle Runs",agility,cardiovascular,
+CARDIO,"Ski Erg",cardio,full_body,
+CARDIO,"Spin Bike",cardio,legs,
+CARDIO,"Stair Stepper",cardio,legs,
+CARDIO,"Treadmill",cardio,cardiovascular,
+STRETCHING,"Arm Circles",dynamic,shoulders,
+STRETCHING,"Calf Stretch",flexibility,calves,
+STRETCHING,"Cat-Cow Stretch",flexibility,spine,
+STRETCHING,"Chest Stretch",flexibility,chest,
+STRETCHING,"Child's Pose",flexibility,back,
+STRETCHING,"Cobra Stretch",flexibility,abs,
+STRETCHING,"Downward Dog",flexibility,full_body,
+STRETCHING,"Figure 4 Stretch",flexibility,hips,
+STRETCHING,"Glute Stretch",flexibility,glutes,
+STRETCHING,"Hamstring Stretch",flexibility,hamstrings,
+STRETCHING,"High Kicks",dynamic,hamstrings,
+STRETCHING,"Hip Circles",dynamic,hips,
+STRETCHING,"Hip Flexor Stretch",flexibility,hip_flexors,
+STRETCHING,"IT Band Stretch",flexibility,it_band,
+STRETCHING,"Lat Stretch",flexibility,lats,
+STRETCHING,"Leg Swings",dynamic,legs,
+STRETCHING,"Neck Stretch",flexibility,neck,
+STRETCHING,"Pigeon Pose",flexibility,hips,
+STRETCHING,"Quad Stretch",flexibility,quads,
+STRETCHING,"Seated Forward Fold",flexibility,hamstrings,
+STRETCHING,"Shoulder Stretch",flexibility,shoulders,
+STRETCHING,"Spinal Twist",flexibility,spine,
+STRETCHING,"Torso Twists",dynamic,core,
+STRETCHING,"Tricep Stretch",flexibility,triceps,
+STRETCHING,"Walking Lunges",dynamic,legs,
+STRETCHING,"World's Greatest Stretch",dynamic,full_body,
+STRETCHING,"Wrist Stretch",flexibility,wrists,
