@@ -172,7 +172,7 @@ export const ProfileScreen: React.FC = () => {
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Text style={styles.title}>Profile</Text>
+          <Text style={styles.title}>My Fitness Profile</Text>
           {isProfileComplete && (
             <TouchableOpacity onPress={() => setIsEditing(!isEditing)}>
               <Icon

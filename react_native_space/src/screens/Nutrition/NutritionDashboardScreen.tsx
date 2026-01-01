@@ -303,7 +303,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
             <IconButton
               icon="book-variant"
               size={26}
-              iconColor={COLORS.primary}
+              iconColor="#424242"
               onPress={() => navigation.navigate('FavoriteRecipes')}
             />
             <IconButton
