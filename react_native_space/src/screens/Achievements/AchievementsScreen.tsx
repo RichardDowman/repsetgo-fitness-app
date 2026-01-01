@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
-import { Text, Card, ActivityIndicator } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
+import { Text, Card, ActivityIndicator, Menu, Button } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 
+type SortOption = 'default' | 'closest';
+
 export const AchievementsScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [allAchievements, setAllAchievements] = useState<any[]>([]);
-  const [userAchievements, setUserAchievements] = useState<any[]>([]);
+  const [badgesWithProgress, setBadgesWithProgress] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
+  const [sortBy, setSortBy] = useState<SortOption>('default');
+  const [menuVisible, setMenuVisible] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -22,13 +25,11 @@ export const AchievementsScreen: React.FC = () => {
 
   const loadData = async () => {
     try {
-      const [achievements, userUnlocked, userStats] = await Promise.all([
-        apiService.getAchievements(),
-        apiService.getUserAchievements(),
+      const [badges, userStats] = await Promise.all([
+        apiService.getBadgesWithProgress(),
         apiService.getAchievementStats(),
       ]);
-      setAllAchievements(achievements || []);
-      setUserAchievements(userUnlocked || []);
+      setBadgesWithProgress(badges || []);
       setStats(userStats || {});
     } catch (error) {
       console.error('Error loading achievements:', error);
@@ -43,14 +44,25 @@ export const AchievementsScreen: React.FC = () => {
     loadData();
   };
 
-  const isUnlocked = (achievementId: string) => {
-    return userAchievements.some((ua) => ua.achievement_id === achievementId);
+  const getSortedBadges = () => {
+    if (sortBy === 'closest') {
+      // Sort by progress: unlocked first (100%), then by progress descending
+      return [...badgesWithProgress].sort((a, b) => {
+        if (a.isEarned && !b.isEarned) return -1;
+        if (!a.isEarned && b.isEarned) return 1;
+        if (!a.isEarned && !b.isEarned) {
+          return b.progress - a.progress;
+        }
+        return 0;
+      });
+    }
+    return badgesWithProgress;
   };
 
-  const getUnlockedDate = (achievementId: string) => {
-    const userAchievement = userAchievements.find((ua) => ua.achievement_id === achievementId);
-    if (!userAchievement) return null;
-    const date = new Date(userAchievement.unlocked_at);
+  const getUnlockedDate = (badge: any) => {
+    if (!badge.isEarned) return null;
+    // For now, use a placeholder date. In a real app, you'd store the earned_at date
+    const date = new Date();
     const day = String(date.getDate()).padStart(2, '0');
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const month = monthNames[date.getMonth()];
@@ -63,7 +75,40 @@ export const AchievementsScreen: React.FC = () => {
     if (name.includes('PR') || name.includes('Record')) return 'trophy';
     if (name.includes('Streak')) return 'flame';
     if (name.includes('Join')) return 'person-add';
+    if (name.includes('Cardio') || name.includes('Runner')) return 'walk';
+    if (name.includes('Flex') || name.includes('Stretch')) return 'body';
     return 'star';
+  };
+
+  const getProgressText = (badge: any) => {
+    if (badge.isEarned) return null;
+    const { currentValue, targetValue, criteria_type } = badge;
+    
+    if (criteria_type === 'workout_count') {
+      return `${currentValue} / ${targetValue} workouts`;
+    }
+    if (criteria_type === 'streak_days') {
+      return `${currentValue} / ${targetValue} days`;
+    }
+    if (criteria_type === 'weekly_consistency') {
+      return `${currentValue} / ${targetValue} weeks`;
+    }
+    if (criteria_type === 'pr_count') {
+      return `${currentValue} / ${targetValue} PRs`;
+    }
+    if (criteria_type === 'weight_milestone') {
+      return `${currentValue} / ${targetValue} kg`;
+    }
+    if (criteria_type === 'cardio_distance') {
+      return `${currentValue.toFixed(1)} / ${targetValue} km`;
+    }
+    if (criteria_type === 'cardio_time') {
+      return `${currentValue} / ${targetValue} min`;
+    }
+    if (criteria_type === 'flexibility_time') {
+      return `${currentValue} / ${targetValue} min`;
+    }
+    return null;
   };
 
   if (loading) {
@@ -74,14 +119,53 @@ export const AchievementsScreen: React.FC = () => {
     );
   }
 
+  const sortedBadges = getSortedBadges();
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView
         style={styles.scrollView}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Text style={styles.title}>Your Journey</Text>
-        <Text style={styles.subtitle}>Major milestones and achievements</Text>
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={styles.title}>Your Journey</Text>
+            <Text style={styles.subtitle}>Major milestones and achievements</Text>
+          </View>
+          
+          <Menu
+            visible={menuVisible}
+            onDismiss={() => setMenuVisible(false)}
+            anchor={
+              <TouchableOpacity 
+                style={styles.sortButton}
+                onPress={() => setMenuVisible(true)}
+              >
+                <Ionicons name="filter" size={20} color={COLORS.primary} />
+                <Text style={styles.sortButtonText}>
+                  {sortBy === 'default' ? 'Sort' : 'Closest'}
+                </Text>
+              </TouchableOpacity>
+            }
+          >
+            <Menu.Item 
+              onPress={() => {
+                setSortBy('default');
+                setMenuVisible(false);
+              }} 
+              title="Default Order"
+              leadingIcon={sortBy === 'default' ? 'check' : undefined}
+            />
+            <Menu.Item 
+              onPress={() => {
+                setSortBy('closest');
+                setMenuVisible(false);
+              }} 
+              title="Closest to Unlock"
+              leadingIcon={sortBy === 'closest' ? 'check' : undefined}
+            />
+          </Menu>
+        </View>
 
         {stats && (
           <Card style={styles.statsCard}>
@@ -110,14 +194,15 @@ export const AchievementsScreen: React.FC = () => {
 
         {/* Vertical Timeline */}
         <View style={styles.timelineContainer}>
-          {allAchievements.map((achievement, index) => {
-            const unlocked = isUnlocked(achievement.id);
-            const dateInfo = unlocked ? getUnlockedDate(achievement.id) : null;
-            const icon = getIconForAchievement(achievement.name);
-            const isLast = index === allAchievements.length - 1;
+          {sortedBadges.map((badge, index) => {
+            const unlocked = badge.isEarned;
+            const dateInfo = unlocked ? getUnlockedDate(badge) : null;
+            const icon = getIconForAchievement(badge.name);
+            const isLast = index === sortedBadges.length - 1;
+            const progressText = getProgressText(badge);
 
             return (
-              <View key={achievement.id} style={styles.timelineItem}>
+              <View key={badge.id} style={styles.timelineItem}>
                 {/* Date Box - Left Side */}
                 <View style={styles.dateBoxContainer}>
                   <View style={[styles.dateBox, unlocked && styles.dateBoxUnlocked]}>
@@ -146,11 +231,23 @@ export const AchievementsScreen: React.FC = () => {
                   <View style={styles.horizontalLineRight} />
                   <View style={[styles.achievementBox, unlocked && styles.achievementBoxUnlocked, !unlocked && styles.achievementBoxLocked]}>
                     <Text style={[styles.achievementName, !unlocked && styles.lockedAchievementName]}>
-                      {achievement.name}
+                      {badge.name}
                     </Text>
                     <Text style={[styles.achievementDescription, !unlocked && styles.lockedAchievementDescription]}>
-                      {achievement.description}
+                      {badge.description}
                     </Text>
+                    
+                    {/* Progress Bar for Locked Badges */}
+                    {!unlocked && badge.progress > 0 && (
+                      <View style={styles.progressContainer}>
+                        <View style={styles.progressBarBackground}>
+                          <View style={[styles.progressBarFill, { width: `${badge.progress}%` }]} />
+                        </View>
+                        <Text style={styles.progressText}>
+                          {badge.progress}% {progressText ? `• ${progressText}` : ''}
+                        </Text>
+                      </View>
+                    )}
                   </View>
                 </View>
               </View>
@@ -177,18 +274,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: 8,
+  },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     color: COLORS.primary,
-    marginTop: 16,
-    marginHorizontal: 16,
   },
   subtitle: {
     fontSize: 14,
     color: COLORS.textLight,
-    marginHorizontal: 16,
-    marginBottom: 16,
+    marginTop: 4,
+  },
+  sortButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    gap: 6,
+  },
+  sortButtonText: {
+    fontSize: 13,
+    color: COLORS.primary,
+    fontWeight: '600',
   },
   statsCard: {
     marginHorizontal: 16,
@@ -359,5 +477,26 @@ const styles = StyleSheet.create({
   },
   lockedAchievementDescription: {
     color: '#999',
+  },
+  // Progress bar styles
+  progressContainer: {
+    marginTop: 10,
+    gap: 6,
+  },
+  progressBarBackground: {
+    height: 6,
+    backgroundColor: '#E0E0E0',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  progressBarFill: {
+    height: '100%',
+    backgroundColor: COLORS.primary,
+    borderRadius: 3,
+  },
+  progressText: {
+    fontSize: 10,
+    color: '#777',
+    fontWeight: '600',
   },
 });

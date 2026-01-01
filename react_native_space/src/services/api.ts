@@ -270,6 +270,11 @@ class ApiService {
     await this.api.post('/badges/mark-all-seen');
   }
 
+  async getBadgesWithProgress(): Promise<any[]> {
+    const response = await this.api.get('/badges/with-progress');
+    return response.data;
+  }
+
   // Streaks
   async getStreaks(): Promise<any> {
     const response = await this.api.get('/streaks');

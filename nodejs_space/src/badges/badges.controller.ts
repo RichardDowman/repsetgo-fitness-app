@@ -52,4 +52,10 @@ export class BadgesController {
   async checkAwards(@GetUser('userId') userId: string) {
     return this.badgesService.checkAndAwardBadges(userId);
   }
+
+  @Get('with-progress')
+  @ApiOperation({ summary: 'Get all badges with progress information' })
+  async getBadgesWithProgress(@GetUser('userId') userId: string) {
+    return this.badgesService.getBadgesWithProgress(userId);
+  }
 }
