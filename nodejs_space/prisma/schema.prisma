@@ -26,6 +26,7 @@ model users {
   sport                 String?               // football, basketball, running, etc.
   onboarding_completed  Boolean               @default(false) // Whether user completed onboarding
   weight_unit           String                @default("kg") // kg or lbs
+  distance_unit         String                @default("km") // km or miles
   favorite_recipes      Json                  @default("[]") // Favorite nutrition recipes
   
   // Phase 2A - Workout Enhancement

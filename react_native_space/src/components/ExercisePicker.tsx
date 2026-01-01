@@ -11,6 +11,7 @@ import {
 import { Text, IconButton, Chip } from 'react-native-paper';
 import { COLORS } from '../constants/colors';
 import { apiService } from '../services/api';
+import { formatTag } from '../utils/formatters';
 
 type ExerciseType = 'RESISTANCE' | 'CARDIO' | 'STRETCHING';
 
@@ -190,7 +191,7 @@ export const ExercisePicker: React.FC<ExercisePickerProps> = ({
                     <View style={styles.exerciseTextContainer}>
                       <Text style={styles.exerciseName}>{item.name}</Text>
                       {item.muscle_group && (
-                        <Text style={styles.muscleGroup}>{item.muscle_group}</Text>
+                        <Text style={styles.muscleGroup}>{formatTag(item.muscle_group)}</Text>
                       )}
                     </View>
                     {item.category && (
@@ -198,7 +199,7 @@ export const ExercisePicker: React.FC<ExercisePickerProps> = ({
                         style={styles.categoryChip}
                         textStyle={styles.categoryChipText}
                       >
-                        {item.category}
+                        {formatTag(item.category)}
                       </Chip>
                     )}
                   </View>

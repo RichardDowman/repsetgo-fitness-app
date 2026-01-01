@@ -51,4 +51,14 @@ export class UpdateProfileDto {
   @IsBoolean()
   @IsOptional()
   onboarding_completed?: boolean;
+
+  @ApiPropertyOptional({ example: 'kg', description: 'Weight unit preference: kg or lbs' })
+  @IsString()
+  @IsOptional()
+  weight_unit?: string;
+
+  @ApiPropertyOptional({ example: 'km', description: 'Distance unit preference: km or miles' })
+  @IsString()
+  @IsOptional()
+  distance_unit?: string;
 }

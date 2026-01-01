@@ -36,8 +36,10 @@ interface SupersetPair {
 }
 
 interface Set {
-  weight: string;
-  reps: string;
+  weight: string; // Also used for duration (cardio/stretching)
+  reps: string; // Also used for distance (cardio) or hold time (stretching)
+  speed?: string; // For cardio exercises
+  resistance_or_incline?: string; // For cardio exercises (treadmill incline, bike resistance, etc.)
   notes: string;
   setType: SetType;
   supersetPair?: SupersetPair; // For superset sets
@@ -123,6 +125,22 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [notesModalVisible, setNotesModalVisible] = useState(false);
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState<number | null>(null);
   const [currentSetIndex, setCurrentSetIndex] = useState<number | null>(null);
+  const [weightUnit, setWeightUnit] = useState('kg');
+  const [distanceUnit, setDistanceUnit] = useState('km');
+
+  // Load user unit preferences on mount
+  useEffect(() => {
+    const loadUnitPreferences = async () => {
+      try {
+        const profile = await apiService.getUserProfile();
+        setWeightUnit(profile.weight_unit || 'kg');
+        setDistanceUnit(profile.distance_unit || 'km');
+      } catch (error) {
+        console.error('Failed to load unit preferences:', error);
+      }
+    };
+    loadUnitPreferences();
+  }, []);
 
   // Update suggested exercises when workout name changes
   useEffect(() => {
@@ -275,7 +293,14 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
   const addSet = (exerciseIndex: number, setType: SetType = 'standard') => {
     const updated = [...exercises];
-    updated[exerciseIndex].sets.push({ weight: '', reps: '', notes: '', setType });
+    updated[exerciseIndex].sets.push({ 
+      weight: '', 
+      reps: '', 
+      speed: '', 
+      resistance_or_incline: '', 
+      notes: '', 
+      setType 
+    });
     setExercises(updated);
   };
 
@@ -288,7 +313,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const updateSet = (
     exerciseIndex: number,
     setIndex: number,
-    field: 'weight' | 'reps' | 'notes',
+    field: 'weight' | 'reps' | 'speed' | 'resistance_or_incline' | 'notes',
     value: string
   ) => {
     const updated = [...exercises];
@@ -300,10 +325,14 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const renderSetInputs = (exercise: Exercise, exerciseIndex: number, set: Set, setIndex: number) => {
     const exerciseType = exercise.exerciseType || 'RESISTANCE';
 
-    // CARDIO exercises: Duration, Distance, Resistance, Incline, Speed
+    // CARDIO exercises: 4 fields in 2x2 grid (Duration, Distance, Speed, Resistance/Incline)
     if (exerciseType === 'CARDIO') {
+      const distanceLabel = distanceUnit === 'km' ? 'Distance (km)' : 'Distance (mi)';
+      const speedLabel = distanceUnit === 'km' ? 'Speed (km/h)' : 'Speed (mph)';
+      
       return (
         <>
+          {/* Row 1: Duration and Distance */}
           <View style={styles.setInputGroup}>
             <Text style={styles.setLabel}>Duration (min)</Text>
             <RNTextInput
@@ -316,10 +345,33 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             />
           </View>
           <View style={styles.setInputGroup}>
-            <Text style={styles.setLabel}>Distance (km)</Text>
+            <Text style={styles.setLabel}>{distanceLabel}</Text>
             <RNTextInput
               value={set.reps} // Reuse reps field for distance
               onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+              style={styles.setInput}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              placeholderTextColor={COLORS.textLight}
+            />
+          </View>
+          {/* Row 2: Speed and Resistance/Incline */}
+          <View style={styles.setInputGroup}>
+            <Text style={styles.setLabel}>{speedLabel}</Text>
+            <RNTextInput
+              value={set.speed || ''}
+              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'speed', text)}
+              style={styles.setInput}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              placeholderTextColor={COLORS.textLight}
+            />
+          </View>
+          <View style={styles.setInputGroup}>
+            <Text style={styles.setLabel}>Resistance/Incline</Text>
+            <RNTextInput
+              value={set.resistance_or_incline || ''}
+              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'resistance_or_incline', text)}
               style={styles.setInput}
               keyboardType="decimal-pad"
               placeholder="0"
@@ -1178,7 +1230,9 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                     style={styles.addSetButton}
                     onPress={() => addSet(exerciseIndex)}
                   >
-                    <Text style={styles.addSetButtonText}>+ Set</Text>
+                    <Text style={styles.addSetButtonText}>
+                      {exercise.exerciseType === 'CARDIO' ? '+ Split' : '+ Set'}
+                    </Text>
                   </TouchableOpacity>
                   
                   {/* ONLY show +Mod button for RESISTANCE exercises */}

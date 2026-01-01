@@ -46,6 +46,8 @@ export const ProfileScreen: React.FC = () => {
   const [sport, setSport] = useState('');
   const [goals, setGoals] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
+  const [weightUnit, setWeightUnit] = useState('kg');
+  const [distanceUnit, setDistanceUnit] = useState('km');
 
   useFocusEffect(
     useCallback(() => {
@@ -69,6 +71,10 @@ export const ProfileScreen: React.FC = () => {
         ? profile.tags.filter((tag: string) => !tag.startsWith('recipe:'))
         : [];
       setTags(cleanTags);
+      
+      // Load unit preferences
+      setWeightUnit(profile.weight_unit || 'kg');
+      setDistanceUnit(profile.distance_unit || 'km');
       
       // Check if profile is complete
       const complete = !!(profile.skill_level && profile.gender && 
@@ -115,6 +121,8 @@ export const ProfileScreen: React.FC = () => {
         sport,
         goals,
         tags,
+        weight_unit: weightUnit,
+        distance_unit: distanceUnit,
         onboarding_completed: true,
       });
       
@@ -275,6 +283,34 @@ export const ProfileScreen: React.FC = () => {
                     </Chip>
                   ))}
                 </View>
+
+                <Divider style={styles.divider} />
+
+                <Text style={styles.sectionTitle}>Unit Preferences</Text>
+
+                <Text style={styles.label}>Weight Unit</Text>
+                <RadioButton.Group onValueChange={setWeightUnit} value={weightUnit}>
+                  <View style={styles.radioRow}>
+                    <RadioButton.Android value="kg" color={COLORS.primary} />
+                    <Text style={styles.radioLabel}>Kilograms (kg)</Text>
+                  </View>
+                  <View style={styles.radioRow}>
+                    <RadioButton.Android value="lbs" color={COLORS.primary} />
+                    <Text style={styles.radioLabel}>Pounds (lbs)</Text>
+                  </View>
+                </RadioButton.Group>
+
+                <Text style={styles.label}>Distance Unit</Text>
+                <RadioButton.Group onValueChange={setDistanceUnit} value={distanceUnit}>
+                  <View style={styles.radioRow}>
+                    <RadioButton.Android value="km" color={COLORS.primary} />
+                    <Text style={styles.radioLabel}>Kilometers (km)</Text>
+                  </View>
+                  <View style={styles.radioRow}>
+                    <RadioButton.Android value="miles" color={COLORS.primary} />
+                    <Text style={styles.radioLabel}>Miles (mi)</Text>
+                  </View>
+                </RadioButton.Group>
               </>
             ) : (
               <>
@@ -312,6 +348,17 @@ export const ProfileScreen: React.FC = () => {
                     <Text style={styles.infoValue}>{tags.map(t => formatTag(t)).join(', ')}</Text>
                   </View>
                 ) : null}
+                
+                <Divider style={styles.divider} />
+                <Text style={styles.sectionTitle}>Unit Preferences</Text>
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Weight:</Text>
+                  <Text style={styles.infoValue}>{weightUnit === 'kg' ? 'Kilograms (kg)' : 'Pounds (lbs)'}</Text>
+                </View>
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Distance:</Text>
+                  <Text style={styles.infoValue}>{distanceUnit === 'km' ? 'Kilometers (km)' : 'Miles (mi)'}</Text>
+                </View>
               </>
             )}
           </Card.Content>
