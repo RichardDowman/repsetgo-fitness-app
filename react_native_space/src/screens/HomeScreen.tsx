@@ -177,37 +177,37 @@ export const HomeScreen: React.FC = () => {
     {
       title: 'Log Workout',
       icon: 'dumbbell',
-      color: COLORS.accent, // RepSetGo Red
+      color: '#09428A', // Medium Blue
       onPress: () => setSourceModalVisible(true),
     },
     {
       title: 'Calculators',
       icon: 'calculator',
-      color: COLORS.primary, // RepSetGo Blue
+      color: '#09428A', // Medium Blue
       onPress: () => navigation.navigate('Calculators'),
     },
     {
       title: 'Progress',
       icon: 'chart-line-variant',
-      color: '#10b981', // Green (growth)
+      color: '#09428A', // Medium Blue
       onPress: () => navigation.navigate('Progress'),
     },
     {
       title: 'Programs',
       icon: 'calendar',
-      color: COLORS.darkNavy, // RepSetGo Dark Navy
+      color: '#09428A', // Medium Blue
       onPress: () => navigation.navigate('Programs'),
     },
     {
       title: 'Achievements',
       icon: 'trophy',
-      color: '#FFD700', // Gold (trophy)
+      color: '#09428A', // Medium Blue
       onPress: () => navigation.navigate('Achievements'),
     },
     {
       title: 'PT Videos',
       icon: 'play-circle',
-      color: '#E31837', // Lighter red variant
+      color: '#09428A', // Medium Blue
       onPress: () => navigation.navigate('Videos'),
     },
   ];
@@ -452,12 +452,15 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 16,
     color: COLORS.textLight,
-    marginBottom: 4,
+    marginBottom: 6,
+    fontWeight: '500',
+    letterSpacing: 0.3,
   },
   userName: {
-    fontSize: 28,
-    fontWeight: '700',
+    fontSize: 32,
+    fontWeight: '800',
     color: COLORS.primary,
+    letterSpacing: -0.5,
   },
   statsContainer: {
     flexDirection: 'row',
@@ -466,50 +469,67 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    elevation: 2,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
   },
   statContent: {
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: 20,
   },
   statNumber: {
-    fontSize: 32,
-    fontWeight: '700',
+    fontSize: 36,
+    fontWeight: '800',
     color: COLORS.primary,
     marginTop: 8,
+    letterSpacing: -0.5,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 13,
     color: COLORS.textLight,
-    marginTop: 4,
+    marginTop: 6,
+    fontWeight: '600',
   },
   lastWorkoutCard: {
     marginBottom: 24,
-    elevation: 2,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
   },
   lastWorkoutContent: {
-    paddingVertical: 12,
+    paddingVertical: 16,
     alignItems: 'center',
   },
   lastWorkoutLabel: {
     fontSize: 14,
     color: COLORS.textLight,
-    fontWeight: '500',
+    fontWeight: '600',
     textAlign: 'center',
     marginBottom: 8,
+    letterSpacing: 0.2,
   },
   lastWorkoutValue: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.text,
-    textAlign: 'center',
-  },
-  sectionTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.primary,
-    marginBottom: 16,
+    color: COLORS.text,
     textAlign: 'center',
+    letterSpacing: 0.3,
+  },
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: COLORS.primary,
+    marginBottom: 20,
+    textAlign: 'center',
+    letterSpacing: 0.5,
   },
   actionsGrid: {
     flexDirection: 'row',
@@ -521,12 +541,14 @@ const styles = StyleSheet.create({
     width: CARD_WIDTH,
     height: 130,
     borderRadius: 16,
-    elevation: 4,
+    elevation: 6,
     margin: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
+    shadowColor: '#09428A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    borderWidth: 2,
+    borderColor: '#0B4FA1',
   },
   actionCardContent: {
     flex: 1,
@@ -538,19 +560,22 @@ const styles = StyleSheet.create({
   actionCardText: {
     color: 'white',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     textAlign: 'center',
+    letterSpacing: 0.3,
   },
   streaksCard: {
     backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 20,
+    borderRadius: 18,
+    padding: 24,
     marginBottom: 20,
-    elevation: 3,
+    elevation: 5,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   streakContent: {
     minHeight: 100,
@@ -644,21 +669,28 @@ const styles = StyleSheet.create({
   badgeItem: {
     flex: 1,
     backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 16,
+    padding: 16,
     alignItems: 'center',
-    elevation: 2,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   badgeIconContainer: {
-    marginBottom: 8,
+    marginBottom: 12,
   },
   badgeName: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
     color: COLORS.text,
     textAlign: 'center',
     marginBottom: 8,
     minHeight: 32,
+    letterSpacing: 0.2,
   },
   badgeTierChip: {
     height: 24,
