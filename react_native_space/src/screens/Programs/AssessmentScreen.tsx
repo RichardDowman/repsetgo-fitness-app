@@ -116,16 +116,16 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
       
       console.log('✅ Program started successfully:', result);
       
-      // Show success toast
-      setToastMessage('Program started! Check your first workout.');
-      setToastVisible(true);
+      // Navigate immediately to Programs tab
+      navigation.navigate('App', {
+        screen: 'Programs',
+      } as any);
       
-      // Navigate to Programs tab to see NEXT WORKOUT
+      // Show success toast on the Programs screen (brief delay to let screen mount)
       setTimeout(() => {
-        navigation.navigate('App', {
-          screen: 'Programs',
-        } as any);
-      }, 2000);
+        setToastMessage('Program started! Check your first workout.');
+        setToastVisible(true);
+      }, 300);
     } catch (error) {
       console.error('❌ Error starting program:', error);
       Alert.alert('Error', 'Failed to start program. Please try again.');
