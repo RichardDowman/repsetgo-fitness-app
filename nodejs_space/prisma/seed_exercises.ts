@@ -80,9 +80,11 @@ async function main() {
   const resistanceExercises = [
     // Chest
     { name: 'Barbell Bench Press', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
-    { name: 'Incline Barbell Press', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
+    { name: 'Incline Barbell Bench Press', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
+    { name: 'Decline Barbell Bench Press', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
     { name: 'Dumbbell Bench Press', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
-    { name: 'Incline Dumbbell Press', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
+    { name: 'Incline Dumbbell Bench Press', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
+    { name: 'Decline Dumbbell Bench Press', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
     { name: 'Dumbbell Flyes', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
     { name: 'Cable Flyes', type: ExerciseType.RESISTANCE, category: 'strength', muscle_group: 'chest' },
     { name: 'Push Ups', type: ExerciseType.RESISTANCE, category: 'bodyweight', muscle_group: 'chest' },

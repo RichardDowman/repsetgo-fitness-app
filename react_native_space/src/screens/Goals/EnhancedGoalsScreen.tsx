@@ -179,8 +179,6 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const [showTemplates, setShowTemplates] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedGoalForProgress, setSelectedGoalForProgress] = useState<any>(null);
-  const [badgeSortBy, setBadgeSortBy] = useState<'default' | 'closest'>('default');
-  const [sortMenuVisible, setSortMenuVisible] = useState(false);
   const [progressModalVisible, setProgressModalVisible] = useState(false);
   const [progressValue, setProgressValue] = useState('');
   
@@ -668,66 +666,26 @@ export const EnhancedGoalsScreen: React.FC = () => {
     return null;
   };
 
-  const getSortedBadges = () => {
-    if (badgeSortBy === 'closest') {
-      return [...badgesWithProgress].sort((a, b) => {
-        if (a.isEarned && !b.isEarned) return -1;
-        if (!a.isEarned && b.isEarned) return 1;
-        if (!a.isEarned && !b.isEarned) {
-          return b.progress - a.progress;
-        }
-        return 0;
-      });
-    }
-    return badgesWithProgress;
-  };
-
   const renderBadges = () => {
-    const sortedBadges = getSortedBadges();
-    const unlockedCount = badgesWithProgress.filter(b => b.isEarned).length;
+    // Use badgesWithProgress if available, otherwise fall back to badges
+    const displayBadges = badgesWithProgress.length > 0 ? badgesWithProgress : badges.map(badge => ({
+      ...badge,
+      isEarned: myBadges.some(mb => mb.badge_id === badge.id),
+      progress: 0,
+      currentValue: 0,
+      targetValue: badge.criteria_value || 0,
+    }));
+    
+    const unlockedCount = displayBadges.filter(b => b.isEarned).length;
     
     return (
       <View style={styles.tabContent}>
-        <View style={styles.badgeHeaderRow}>
-          <Text style={styles.sectionTitle}>
-            Achievements ({unlockedCount}/{badgesWithProgress.length} Unlocked)
-          </Text>
-          <Menu
-            visible={sortMenuVisible}
-            onDismiss={() => setSortMenuVisible(false)}
-            anchor={
-              <TouchableOpacity 
-                style={styles.sortButton}
-                onPress={() => setSortMenuVisible(true)}
-              >
-                <Icon source="filter-variant" size={18} color={COLORS.primary} />
-                <Text style={styles.sortButtonText}>
-                  {badgeSortBy === 'default' ? 'Sort' : 'Closest'}
-                </Text>
-              </TouchableOpacity>
-            }
-          >
-            <Menu.Item 
-              onPress={() => {
-                setBadgeSortBy('default');
-                setSortMenuVisible(false);
-              }} 
-              title="Default Order"
-              leadingIcon={badgeSortBy === 'default' ? 'check' : undefined}
-            />
-            <Menu.Item 
-              onPress={() => {
-                setBadgeSortBy('closest');
-                setSortMenuVisible(false);
-              }} 
-              title="Closest to Unlock"
-              leadingIcon={badgeSortBy === 'closest' ? 'check' : undefined}
-            />
-          </Menu>
-        </View>
+        <Text style={styles.sectionTitle}>
+          Achievements ({unlockedCount}/{displayBadges.length} Unlocked)
+        </Text>
         
         <View style={styles.badgesGrid}>
-          {sortedBadges.map((badge) => {
+          {displayBadges.map((badge) => {
             const progressText = getProgressText(badge);
             
             return (
@@ -1250,28 +1208,6 @@ const styles = StyleSheet.create({
   tierChip: {
     marginTop: 8,
     alignSelf: 'center',
-  },
-  badgeHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  sortButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: COLORS.primary,
-    gap: 4,
-  },
-  sortButtonText: {
-    fontSize: 12,
-    color: COLORS.primary,
-    fontWeight: '600',
   },
   badgeProgressContainer: {
     marginTop: 8,
