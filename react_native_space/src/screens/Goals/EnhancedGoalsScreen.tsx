@@ -167,6 +167,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const [goals, setGoals] = useState<any[]>([]);
   const [badges, setBadges] = useState<any[]>([]);
   const [myBadges, setMyBadges] = useState<any[]>([]);
+  const [badgesWithProgress, setBadgesWithProgress] = useState<any[]>([]);
   const [streaks, setStreaks] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -178,6 +179,8 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const [showTemplates, setShowTemplates] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedGoalForProgress, setSelectedGoalForProgress] = useState<any>(null);
+  const [badgeSortBy, setBadgeSortBy] = useState<'default' | 'closest'>('default');
+  const [sortMenuVisible, setSortMenuVisible] = useState(false);
   const [progressModalVisible, setProgressModalVisible] = useState(false);
   const [progressValue, setProgressValue] = useState('');
   
@@ -228,6 +231,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
         goalsData,
         badgesData,
         myBadgesData,
+        badgesProgressData,
         streaksData,
         templatesData,
         suggestionsData,
@@ -236,6 +240,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
         apiService.getGoals('active'),
         apiService.getAllBadges(),
         apiService.getMyBadges(),
+        apiService.getBadgesWithProgress(),
         apiService.getStreaks(),
         apiService.getGoalTemplates(),
         apiService.getSmartGoalSuggestions(),
@@ -244,6 +249,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
       setGoals(goalsData);
       setBadges(badgesData);
       setMyBadges(myBadgesData);
+      setBadgesWithProgress(badgesProgressData);
       setStreaks(streaksData);
       setTemplates(templatesData);
       setSuggestions(suggestionsData);
@@ -631,33 +637,111 @@ export const EnhancedGoalsScreen: React.FC = () => {
     </View>
   );
 
+  const getProgressText = (badge: any) => {
+    if (badge.isEarned) return null;
+    const { currentValue, targetValue, criteria_type } = badge;
+    
+    if (criteria_type === 'workout_count') {
+      return `${currentValue}/${targetValue} workouts`;
+    }
+    if (criteria_type === 'streak_days') {
+      return `${currentValue}/${targetValue} days`;
+    }
+    if (criteria_type === 'weekly_consistency') {
+      return `${currentValue}/${targetValue} weeks`;
+    }
+    if (criteria_type === 'pr_count') {
+      return `${currentValue}/${targetValue} PRs`;
+    }
+    if (criteria_type === 'weight_milestone') {
+      return `${currentValue}/${targetValue}kg`;
+    }
+    if (criteria_type === 'cardio_distance') {
+      return `${currentValue.toFixed(1)}/${targetValue}km`;
+    }
+    if (criteria_type === 'cardio_time') {
+      return `${currentValue}/${targetValue}min`;
+    }
+    if (criteria_type === 'flexibility_time') {
+      return `${currentValue}/${targetValue}min`;
+    }
+    return null;
+  };
+
+  const getSortedBadges = () => {
+    if (badgeSortBy === 'closest') {
+      return [...badgesWithProgress].sort((a, b) => {
+        if (a.isEarned && !b.isEarned) return -1;
+        if (!a.isEarned && b.isEarned) return 1;
+        if (!a.isEarned && !b.isEarned) {
+          return b.progress - a.progress;
+        }
+        return 0;
+      });
+    }
+    return badgesWithProgress;
+  };
+
   const renderBadges = () => {
-    // Create a map of earned badge IDs for quick lookup
-    const earnedBadgeIds = new Set(myBadges.map(mb => mb.badge_id));
+    const sortedBadges = getSortedBadges();
+    const unlockedCount = badgesWithProgress.filter(b => b.isEarned).length;
     
     return (
       <View style={styles.tabContent}>
-        <Text style={styles.sectionTitle}>
-          Achievements ({myBadges.length}/{badges.length} Unlocked)
-        </Text>
+        <View style={styles.badgeHeaderRow}>
+          <Text style={styles.sectionTitle}>
+            Achievements ({unlockedCount}/{badgesWithProgress.length} Unlocked)
+          </Text>
+          <Menu
+            visible={sortMenuVisible}
+            onDismiss={() => setSortMenuVisible(false)}
+            anchor={
+              <TouchableOpacity 
+                style={styles.sortButton}
+                onPress={() => setSortMenuVisible(true)}
+              >
+                <Icon source="filter-variant" size={18} color={COLORS.primary} />
+                <Text style={styles.sortButtonText}>
+                  {badgeSortBy === 'default' ? 'Sort' : 'Closest'}
+                </Text>
+              </TouchableOpacity>
+            }
+          >
+            <Menu.Item 
+              onPress={() => {
+                setBadgeSortBy('default');
+                setSortMenuVisible(false);
+              }} 
+              title="Default Order"
+              leadingIcon={badgeSortBy === 'default' ? 'check' : undefined}
+            />
+            <Menu.Item 
+              onPress={() => {
+                setBadgeSortBy('closest');
+                setSortMenuVisible(false);
+              }} 
+              title="Closest to Unlock"
+              leadingIcon={badgeSortBy === 'closest' ? 'check' : undefined}
+            />
+          </Menu>
+        </View>
         
         <View style={styles.badgesGrid}>
-          {badges.map((badge) => {
-            const isEarned = earnedBadgeIds.has(badge.id);
-            const userBadge = myBadges.find(mb => mb.badge_id === badge.id);
+          {sortedBadges.map((badge) => {
+            const progressText = getProgressText(badge);
             
             return (
               <Card 
                 key={badge.id} 
                 style={[
                   styles.badgeCard, 
-                  !isEarned && styles.lockedBadge
+                  !badge.isEarned && styles.lockedBadge
                 ]}
               >
                 <Card.Content style={styles.badgeCardContent}>
-                  <View style={!isEarned && styles.lockedIconContainer}>
+                  <View style={!badge.isEarned && styles.lockedIconContainer}>
                     <BadgeIcon icon={badge.icon} size={56} />
-                    {!isEarned && (
+                    {!badge.isEarned && (
                       <View style={styles.lockOverlay}>
                         <Icon source="lock" size={24} color="rgba(0,0,0,0.6)" />
                       </View>
@@ -666,7 +750,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
                   <Text 
                     style={[
                       styles.badgeName,
-                      !isEarned && styles.lockedText
+                      !badge.isEarned && styles.lockedText
                     ]}
                     numberOfLines={2}
                   >
@@ -675,13 +759,26 @@ export const EnhancedGoalsScreen: React.FC = () => {
                   <Text 
                     style={[
                       styles.badgeDescription,
-                      !isEarned && styles.lockedText
+                      !badge.isEarned && styles.lockedText
                     ]}
                     numberOfLines={2}
                   >
                     {badge.description}
                   </Text>
-                  {isEarned && (
+                  
+                  {/* Progress Bar for Locked Badges */}
+                  {!badge.isEarned && badge.progress > 0 && (
+                    <View style={styles.badgeProgressContainer}>
+                      <View style={styles.badgeProgressBarBackground}>
+                        <View style={[styles.badgeProgressBarFill, { width: `${badge.progress}%` }]} />
+                      </View>
+                      <Text style={styles.badgeProgressText}>
+                        {badge.progress}% {progressText && `• ${progressText}`}
+                      </Text>
+                    </View>
+                  )}
+                  
+                  {badge.isEarned && (
                     <Chip 
                       style={[
                         styles.tierChip, 
@@ -1153,6 +1250,50 @@ const styles = StyleSheet.create({
   tierChip: {
     marginTop: 8,
     alignSelf: 'center',
+  },
+  badgeHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  sortButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    gap: 4,
+  },
+  sortButtonText: {
+    fontSize: 12,
+    color: COLORS.primary,
+    fontWeight: '600',
+  },
+  badgeProgressContainer: {
+    marginTop: 8,
+    width: '100%',
+    gap: 4,
+  },
+  badgeProgressBarBackground: {
+    height: 4,
+    backgroundColor: '#E0E0E0',
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  badgeProgressBarFill: {
+    height: '100%',
+    backgroundColor: COLORS.primary,
+    borderRadius: 2,
+  },
+  badgeProgressText: {
+    fontSize: 9,
+    color: '#777',
+    fontWeight: '600',
+    textAlign: 'center',
   },
   streakCard: {
     marginBottom: 16,
