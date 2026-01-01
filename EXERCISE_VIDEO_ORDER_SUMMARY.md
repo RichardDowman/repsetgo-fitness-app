@@ -1,151 +1,267 @@
-# RepSetGo Exercise Video Order - 120 Exercises
+# Exercise Video Order Summary
 
-## 📊 **BREAKDOWN BY CATEGORY**
+## Overview
+Complete list of all 92 exercises in RepSetGo app that require professional demonstration videos.
 
-| Category | Total | Current | NEW |
-|----------|-------|---------|-----|
-| **Chest** | 15 | 12 | 3 |
-| **Back** | 17 | 11 | 6 |
-| **Shoulders** | 14 | 9 | 5 |
-| **Arms** | 16 | 12 | 4 |
-| **Legs** | 22 | 13 | 9 |
-| **Core** | 15 | 9 | 6 |
-| **Olympic/Power** | 6 | 0 | 6 |
-| **Functional/Athletic** | 9 | 0 | 9 |
-| **Bodyweight** | 6 | 0 | 6 |
-| **TOTAL** | **120** | **66** | **54** |
+## Exercise Breakdown
 
----
+### RESISTANCE TRAINING (50 exercises)
+**Compound Movements (11)**:
+1. Barbell Squat
+2. Deadlift
+3. Barbell Bench Press
+4. Barbell Row
+5. Overhead Press
+6. Front Squat
+7. Romanian Deadlift
+8. Pull Ups
+9. Chin Ups
+10. Clean and Jerk
+11. Snatch
 
-## ✅ **WHAT YOU'RE GETTING:**
+**Upper Body Push (10)**:
+12. Dumbbell Bench Press
+13. Incline Bench Press
+14. Close Grip Bench Press
+15. Dumbbell Shoulder Press
+16. Arnold Press
+17. Dips
+18. Cable Flyes
+19. Dumbbell Flyes
+20. Tricep Dips
+21. Tricep Pushdowns
 
-### **Current Exercises (66):**
-All your existing exercises from the app database, covering the essential compound and isolation movements.
+**Upper Body Pull (10)**:
+22. Lat Pulldown
+23. Seated Cable Row
+24. Face Pulls
+25. Barbell Curl
+26. Dumbbell Curl
+27. Hammer Curl
+28. Preacher Curl
+29. Concentration Curl
+30. Cable Curls
+31. Shrugs
 
-### **NEW Additions (54):**
+**Lower Body (9)**:
+32. Leg Press
+33. Leg Extension
+34. Leg Curl
+35. Bulgarian Split Squat
+36. Lunges
+37. Walking Lunges
+38. Calf Raises
+39. Goblet Squat
+40. Step Ups
 
-#### **1. Advanced Variations (15):**
-- Machine variations (Smith Machine, Cable variations)
-- Grip variations (Wide, Close, Sumo)
-- Angle variations (Incline/Decline cables)
-- Single arm/leg variations
+**Core (5)**:
+41. Planks
+42. Crunches
+43. Hanging Leg Raises
+44. Cable Crunches
+45. Russian Twists
 
-#### **2. Olympic/Power Lifts (6):**
-- Power Clean
-- Hang Clean
-- Clean and Press
-- High Pull
-- Snatch Grip Deadlift
-- Power Shrug
-
-#### **3. Functional/Athletic (9):**
-- Box Jumps
-- Burpees
-- Kettlebell Swings
-- Turkish Get-Up
-- Battle Ropes
-- Farmer's Walks
-- Sled Push
-- Prowler Push
-- Medicine Ball Slams
-
-#### **4. Core/Stability (6):**
-- Pallof Press
-- Dead Bugs
-- Bird Dogs
-- Hollow Body Holds
-- Side Plank
-- Copenhagen Plank
-
-#### **5. Bodyweight Progressions (6):**
-- Assisted Pull-Ups
-- Negative Pull-Ups
-- Pistol Squats
-- Handstand Push-Ups
-- Pike Push-Ups
-- Inverted Rows
-
----
-
-## 🎯 **WHY THESE 54 NEW EXERCISES?**
-
-1. **Program Expansion Ready** - Enough variety for 15+ new workout programs
-2. **All Skill Levels** - Beginner (Goblet Squat) → Advanced (Pistol Squat)
-3. **All Training Styles** - Powerlifting, Olympic, Bodybuilding, CrossFit, Calisthenics
-4. **Future-Proof** - Covers 98% of exercises users will search for
-5. **Competitive Edge** - Most fitness apps have 50-80 exercises, you'll have 120
-6. **82% Increase** - Nearly doubling your exercise library in one go
+**Bodyweight (5)**:
+46. Push Ups
+47. Diamond Push Ups
+48. Pike Push Ups
+49. Inverted Row
+50. L-Sit
 
 ---
 
-## 📦 **DELIVERY FORMAT FOR GYMVISUAL.COM:**
+### CARDIO (15 exercises)
+**Equipment-Based (8)**:
+51. Treadmill
+52. Spin Bike
+53. Rowing Machine
+54. Air Bike
+55. Assault Bike
+56. Cross Trainer / Elliptical
+57. Stair Stepper
+58. Ski Erg
 
-The attached CSV file (`RepSetGo_Exercise_List.csv`) contains:
-- **Category** - Muscle group classification
-- **Exercise Name** - Exact exercise name
-- **Status** - Current (already in app) vs NEW (additions)
-- **Notes** - Why each new exercise was added
+**Bodyweight Cardio (5)**:
+59. Burpees
+60. Jump Rope
+61. High Knees
+62. Mountain Climbers
+63. Jumping Jacks
 
-**You can share this CSV directly with gymvisual.com for their quote.**
-
----
-
-## 💡 **INTEGRATION PLAN (AFTER VIDEOS RECEIVED):**
-
-Once you receive the videos from gymvisual.com:
-
-1. **Storage Setup:**
-   - Upload videos to CDN (Cloudflare R2, AWS S3, or similar)
-   - Generate video URLs
-
-2. **Database Update:**
-   - Add `videoUrl` field to exercise database
-   - Map each exercise name to its video URL
-
-3. **UI Implementation:**
-   - Add ▶️ play icon next to exercise names
-   - Create modal/overlay for video playback
-   - Auto-play on click
-   - Show exercise name + instructions below video
-
-4. **Features to Add:**
-   - Slow-motion replay option
-   - Looping
-   - Skip to specific form cues
-   - Favorite/bookmark exercises with good form
+**Sport-Specific (2)**:
+64. Box Jumps
+65. Shuttle Runs
 
 ---
 
-## 🚀 **ESTIMATED IMPACT:**
+### STRETCHING (27 exercises)
+**Upper Body (8)**:
+66. Chest Stretch
+67. Shoulder Stretch
+68. Tricep Stretch
+69. Lat Stretch
+70. Neck Stretch
+71. Upper Back Stretch
+72. Wrist Stretch
+73. Forearm Stretch
 
-**User Experience:**
-- ✅ Reduce form-related injuries
-- ✅ Increase user confidence (especially beginners)
-- ✅ Boost engagement (video = higher retention)
-- ✅ Professional polish (separates you from competitors)
+**Lower Body (10)**:
+74. Hamstring Stretch
+75. Quad Stretch
+76. Calf Stretch
+77. Hip Flexor Stretch
+78. Glute Stretch
+79. IT Band Stretch
+80. Adductor Stretch
+81. Piriformis Stretch
+82. Ankle Mobility
+83. Seated Forward Fold
 
-**Monetization:**
-- Premium feature: "Unlock exercise video library"
-- Coach tier: "Video form checks included"
-- Certification: "Master 120 exercises with video guides"
+**Core & Full Body (9)**:
+84. Cat-Cow Stretch
+85. Child's Pose
+86. Cobra Stretch
+87. Downward Dog
+88. Spinal Twist
+89. Figure Four Stretch
+90. Butterfly Stretch
+91. Side Bend Stretch
+92. Full Body Stretch
 
 ---
 
-## ✅ **NEXT STEPS:**
+## Video Specifications
 
-1. ✅ Share CSV with gymvisual.com
-2. ⏳ Get quote for 120 exercise videos
-3. ⏳ Confirm video specs:
-   - Duration: 15-30 seconds per exercise
-   - Format: MP4 (web/mobile compatible)
-   - Resolution: 1080p minimum
-   - Angles: Front, side, or both?
-   - Branding: RepSetGo watermark?
-4. ⏳ Order videos
-5. ⏳ I'll help integrate them once received
+### Technical Requirements
+- **Resolution**: 1080p minimum (1920x1080)
+- **Frame Rate**: 30fps or 60fps
+- **Duration**: 15-30 seconds per exercise
+- **Format**: MP4 (H.264 codec)
+- **Aspect Ratio**: 16:9 (landscape) or 9:16 (vertical/mobile)
+
+### Content Requirements
+- Clear demonstration of proper form
+- 2-3 repetitions per exercise
+- Multiple angles for complex movements
+- Professional gym environment
+- Clean audio (optional instruction voiceover)
+
+### Thumbnail Requirements
+- **Resolution**: 640x360 (16:9) or 360x640 (9:16)
+- **Format**: JPG or PNG
+- Mid-movement freeze frame showing key position
 
 ---
 
-**File ready to send:** `/home/ubuntu/repsetgo_app/RepSetGo_Exercise_List.csv`
+## Priority Levels
 
-Just download it and share with gymvisual.com! 🎥
+### Priority 1 - Essential (30 exercises)
+Most commonly used exercises:
+- Barbell Squat, Deadlift, Bench Press
+- Pull Ups, Overhead Press, Rows
+- Dumbbell variations of main lifts
+- Planks, Push Ups
+- Treadmill, Spin Bike, Rowing Machine
+- Hamstring Stretch, Quad Stretch, Hip Flexor Stretch
+
+### Priority 2 - High Usage (32 exercises)
+- Accessory lifts (curls, extensions, flyes)
+- Bodyweight cardio (burpees, mountain climbers)
+- Upper body stretches
+
+### Priority 3 - Specialized (30 exercises)
+- Olympic lifts (Clean & Jerk, Snatch)
+- Advanced movements (L-Sit, Pike Push Ups)
+- Specialized equipment (Assault Bike, Ski Erg)
+- Advanced stretches
+
+---
+
+## Delivery Format
+
+Once videos are ready, provide:
+
+1. **Video Files**: Organized by type
+   ```
+   /resistance/barbell_squat.mp4
+   /cardio/treadmill.mp4
+   /stretching/hamstring_stretch.mp4
+   ```
+
+2. **Thumbnails**: Matching names
+   ```
+   /resistance/barbell_squat_thumb.jpg
+   /cardio/treadmill_thumb.jpg
+   ```
+
+3. **CSV Mapping File**:
+   ```csv
+   Exercise Name,Video URL,Thumbnail URL,Duration (seconds)
+   Barbell Squat,https://static.vecteezy.com/system/resources/thumbnails/062/086/455/small_2x/man-performing-barbell-squat-exercise-for-strength-training-in-gym-illustration-vector.jpg
+   ```
+
+---
+
+## Integration Steps
+
+### Backend Updates
+```bash
+# 1. Upload videos to hosting (S3, Cloudflare, etc.)
+# 2. Update database with URLs
+UPDATE exercise_library SET 
+  video_url = 'https://cdn.../barbell_squat.mp4',
+  thumbnail_url = 'https://static.vecteezy.com/system/resources/thumbnails/066/601/205/small_2x/man-performing-barbell-squat-exercise-for-strength-training-and-fitness-improvement-illustration-vector.jpg'
+WHERE name = 'Barbell Squat';
+```
+
+### Frontend Display
+- Exercise picker shows thumbnails
+- Tap exercise card opens full video player
+- Videos screen lists all exercises with videos
+- In-workout video reference button
+
+---
+
+## Cost Estimate
+
+Based on typical fitness video production:
+
+**Option 1 - Professional Studio**:
+- $100-200 per exercise
+- Total: $9,200-18,400 (92 exercises)
+- Includes: Editing, multiple angles, voiceover
+
+**Option 2 - Semi-Professional**:
+- $30-50 per exercise
+- Total: $2,760-4,600
+- Includes: Basic editing, single angle
+
+**Option 3 - DIY with Trainer**:
+- Equipment rental: $500-1000 one-time
+- Trainer fee: $50-100/hour (8-12 hours)
+- Editing software: Free (DaVinci Resolve)
+- Total: $1,000-2,200
+
+---
+
+## Timeline
+
+- **Priority 1 (30 exercises)**: Week 1-2
+- **Priority 2 (32 exercises)**: Week 3-4  
+- **Priority 3 (30 exercises)**: Week 5-6
+- **Integration & Testing**: Week 7
+
+**Total Duration**: 7 weeks for complete video library
+
+---
+
+## Next Steps
+
+1. ✅ Export exercise list (RepSetGo_Exercise_List.csv)
+2. ❏️ Select video production option
+3. ❏️ Begin Priority 1 filming
+4. ❏️ Set up video hosting (Cloudflare R2, AWS S3, etc.)
+5. ❏️ Upload and integrate videos
+6. ❏️ Test in-app video playback
+
+**Current Status**: Exercise list exported, ready for video production!

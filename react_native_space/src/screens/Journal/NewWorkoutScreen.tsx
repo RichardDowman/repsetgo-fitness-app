@@ -372,7 +372,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
               />
             </View>
             <View style={styles.cardioInputHalf}>
-              <Text style={styles.setLabel}>Resistance/Incline</Text>
+              <Text style={styles.setLabel} numberOfLines={1}>Resistance/Incline</Text>
               <RNTextInput
                 value={set.resistance_or_incline || ''}
                 onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'resistance_or_incline', text)}

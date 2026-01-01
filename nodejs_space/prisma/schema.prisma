@@ -55,6 +55,7 @@ model users {
   nutrition_goals     nutrition_goals?
   meals               meals[]
   recent_foods        recent_foods[]
+  favorite_exercises  favorite_exercises[]
 }
 
 model workouts {
@@ -75,18 +76,41 @@ model workouts {
 
 // Exercise Library - All available exercises
 model exercise_library {
-  id            String       @id @default(uuid())
-  name          String       @unique
-  type          ExerciseType @default(RESISTANCE)
-  category      String?      // cardio, strength, flexibility, etc
-  muscle_group  String?      // chest, back, legs, cardiovascular, etc
-  description   String?
-  video_url     String?
-  thumbnail_url String?
-  created_at    DateTime     @default(now())
+  id              String       @id @default(uuid())
+  name            String       @unique
+  type            ExerciseType @default(RESISTANCE)
+  category        String?      // cardio, strength, flexibility, etc
+  muscle_group    String?      // chest, back, legs, cardiovascular, etc
+  description     String?      // Short description
+  instructions    String?      // Detailed step-by-step instructions
+  form_cues       Json?        // Array of form cues ["Keep core tight", "Drive through heels"]
+  common_mistakes Json?        // Array of common mistakes to avoid
+  difficulty_level String?     // beginner, intermediate, advanced
+  video_url       String?
+  thumbnail_url   String?
+  is_custom       Boolean      @default(false)
+  created_by      String?      // user_id for custom exercises
+  created_at      DateTime     @default(now())
+  
+  favorite_exercises favorite_exercises[]
 
   @@index([type])
   @@index([muscle_group])
+  @@index([is_custom])
+  @@index([created_by])
+}
+
+model favorite_exercises {
+  id          String   @id @default(uuid())
+  user_id     String
+  exercise_id String
+  created_at  DateTime @default(now())
+  
+  user     users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  exercise exercise_library @relation(fields: [exercise_id], references: [id], onDelete: Cascade)
+  
+  @@unique([user_id, exercise_id])
+  @@index([user_id])
 }
 
 // Workout Exercises (instances of exercises in a workout)
