@@ -742,23 +742,11 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         console.log('⚠️ Failed to auto-update goals (non-critical)');
       }
       
-      // Check if any goals were completed
-      if (result.completedGoals && result.completedGoals.length > 0) {
-        console.log('🎉 Goals completed:', result.completedGoals);
-        const firstCompletedGoal = result.completedGoals[0];
-        setCompletedGoal(firstCompletedGoal);
-        setShowGoalCelebration(true);
-      } else {
-        // No goals completed - show normal toast and navigate
-        Toast.show({
-          type: 'success',
-          text1: 'Workout Saved!',
-          text2: 'Your workout has been logged successfully',
-          position: 'top',
-          visibilityTime: 3000,
-        });
-        navigation.navigate('App', { screen: 'Journal' });
-      }
+      // Navigate to completion screen with workout data and completed goals
+      navigation.navigate('WorkoutCompletion', {
+        workoutData,
+        completedGoals: result.completedGoals || [],
+      });
     } catch (error: any) {
       console.error('Error saving workout:', error);
       console.error('Error response:', error.response?.data);

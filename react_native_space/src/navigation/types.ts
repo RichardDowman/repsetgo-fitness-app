@@ -14,6 +14,7 @@ export type RootStackParamList = {
   // Journal
   NewWorkout: { template?: any; repsetgoWorkout?: any };
   WorkoutDetail: { workoutId: string };
+  WorkoutCompletion: { workoutData: any; completedGoals?: any[] };
   EditWorkout: { workoutId: string };
 
   // Templates
@@ -49,5 +50,6 @@ export type RootStackParamList = {
   NutritionGoals: undefined;
   AIMealSuggestions: undefined;
   AIRecipeGenerator: undefined;
+  RecipeDetail: { recipe: any };
   SevenDayMealPlan: undefined;
 };

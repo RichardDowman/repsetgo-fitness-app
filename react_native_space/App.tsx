@@ -59,8 +59,10 @@ import AssessmentScreen from './src/screens/Programs/AssessmentScreen';
 import { GoalsScreen } from './src/screens/Goals/GoalsScreen';
 // Phase 3 - Nutrition
 import { NutritionDashboardScreen, SetGoalsScreen as NutritionGoalsScreen, AddMealScreen, BarcodeScannerScreen, AIMealSuggestionsScreen, RecipeViewerScreen, MealPlannerScreen, NutritionInsightsScreen, GroceryListScreen, AIRecipeGeneratorScreen, FavoriteRecipesScreen } from './src/screens/Nutrition';
+import RecipeDetailScreen from './src/screens/Nutrition/RecipeDetailScreen';
 import { EnhancedGoalsScreen } from './src/screens/Goals/EnhancedGoalsScreen';
 import { AchievementHistoryScreen } from './src/screens/Achievements/AchievementHistoryScreen';
+import WorkoutCompletionScreen from './src/screens/Journal/WorkoutCompletionScreen';
 
 import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
 
@@ -287,6 +289,17 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
             }}
           />
           <RootStack.Screen
+            name="WorkoutCompletion"
+            component={WorkoutCompletionScreen}
+            options={{
+              title: 'Workout Complete!',
+              headerStyle: { backgroundColor: COLORS.primary },
+              headerTintColor: COLORS.white,
+              headerTitleStyle: { fontWeight: 'bold' },
+              headerLeft: () => null, // Prevent back navigation
+            }}
+          />
+          <RootStack.Screen
             name="BodyMeasurements"
             component={BodyMeasurementsScreen}
             options={{
@@ -404,6 +417,14 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
             component={RecipeViewerScreen}
             options={{
               title: 'Recipe',
+              headerShown: true,
+            }}
+          />
+          <RootStack.Screen
+            name="RecipeDetail"
+            component={RecipeDetailScreen}
+            options={{
+              title: 'Recipe Details',
               headerShown: true,
             }}
           />

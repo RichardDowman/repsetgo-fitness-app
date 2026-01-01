@@ -149,6 +149,57 @@ export const ProfileScreen: React.FC = () => {
     );
   };
 
+  const handleShareCookbook = async () => {
+    try {
+      // Fetch user's favorite recipes
+      const recipes = await apiService.getFavoriteRecipes();
+      
+      if (!recipes || recipes.length === 0) {
+        if (Platform.OS === 'web') {
+          window.alert('You haven\'t saved any recipes to your cookbook yet!');
+        } else {
+          Alert.alert('No Recipes', 'You haven\'t saved any recipes to your cookbook yet!');
+        }
+        return;
+      }
+
+      // Create shareable text
+      const recipeList = recipes.map((recipe: any, index: number) => 
+        `${index + 1}. ${recipe.name} (${recipe.difficulty || 'medium'} difficulty)`
+      ).join('\\n');
+      
+      const shareText = `🍳 My RepSetGo Cookbook 🍳\\n\\nCheck out my ${recipes.length} favorite recipes:\\n\\n${recipeList}\\n\\nJoin me on RepSetGo for more fitness and nutrition tracking!`;
+
+      if (Platform.OS === 'web') {
+        // Web sharing
+        if (navigator.share) {
+          await navigator.share({
+            title: 'My RepSetGo Cookbook',
+            text: shareText,
+          });
+        } else {
+          // Fallback: copy to clipboard
+          await navigator.clipboard.writeText(shareText);
+          window.alert('Cookbook list copied to clipboard!');
+        }
+      } else {
+        // Mobile sharing
+        const { default: Share } = await import('react-native').then(m => ({ default: m.Share }));
+        await Share.share({
+          title: 'My RepSetGo Cookbook',
+          message: shareText,
+        });
+      }
+    } catch (error) {
+      console.error('Error sharing cookbook:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to share cookbook. Please try again.');
+      } else {
+        Alert.alert('Error', 'Failed to share cookbook. Please try again.');
+      }
+    }
+  };
+
   const handleLogout = async () => {
     if (Platform.OS === 'web') {
       const confirmed = window.confirm('Are you sure you want to logout?');
@@ -378,6 +429,41 @@ export const ProfileScreen: React.FC = () => {
           </Button>
         )}
 
+        {/* Cookbook Sharing Section */}
+        {!isEditing && (
+          <Card style={styles.card}>
+            <Card.Content>
+              <View style={styles.cookbookHeader}>
+                <Icon source="book-open-variant" size={24} color={COLORS.primary} />
+                <Text style={styles.sectionTitle}>My Cookbook</Text>
+              </View>
+              <Text style={styles.cookbookDescription}>
+                Share your favorite recipes with friends and family
+              </Text>
+              <View style={styles.cookbookActions}>
+                <Button
+                  mode="contained"
+                  onPress={() => navigation.navigate('FavoriteRecipes')}
+                  style={styles.cookbookButton}
+                  icon="book-open"
+                  buttonColor={COLORS.primary}
+                >
+                  View Cookbook
+                </Button>
+                <Button
+                  mode="outlined"
+                  onPress={handleShareCookbook}
+                  style={styles.cookbookButton}
+                  icon="share-variant"
+                  textColor={COLORS.primary}
+                >
+                  Share Cookbook
+                </Button>
+              </View>
+            </Card.Content>
+          </Card>
+        )}
+
         <Button
           mode="outlined"
           onPress={handleLogout}
@@ -477,5 +563,21 @@ const styles = StyleSheet.create({
   logoutButton: {
     marginBottom: 32,
     borderColor: COLORS.error,
+  },
+  cookbookHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  cookbookDescription: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    marginBottom: 16,
+  },
+  cookbookActions: {
+    gap: 12,
+  },
+  cookbookButton: {
+    marginBottom: 8,
   },
 });
