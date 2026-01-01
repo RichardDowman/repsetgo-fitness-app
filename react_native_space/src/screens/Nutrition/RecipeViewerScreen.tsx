@@ -13,10 +13,6 @@ import {
   Card,
   Chip,
   Surface,
-  Divider,
-  FAB,
-  Portal,
-  IconButton,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, useNavigation } from '@react-navigation/native';
@@ -155,16 +151,33 @@ const RecipeViewerScreen: React.FC = () => {
       const message = `Check out this delicious ${recipe.difficulty} recipe: ${recipe.name}!\n\nNutrition (per serving):\nCalories: ${recipe.nutrition.calories}\nProtein: ${recipe.nutrition.protein}g\nCarbs: ${recipe.nutrition.carbs}g\nFats: ${recipe.nutrition.fats}g\n\nTotal time: ${recipe.prepTime + recipe.cookTime} min\n\nSaved on RepSetGo!`;
       
       if (Platform.OS === 'web') {
-        if (navigator.share) {
-          await navigator.share({
-            title: recipe.name,
-            text: message
-          });
-        } else {
-          await navigator.clipboard.writeText(message);
-          window.alert('Recipe details copied to clipboard!');
+        // Try clipboard first (more reliable on web)
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(message);
+            window.alert('Recipe details copied to clipboard!');
+          } else {
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = message;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            window.alert('Recipe details copied to clipboard!');
+          }
+        } catch (clipboardError) {
+          console.error('Clipboard failed, trying share API:', clipboardError);
+          // Only try share API if clipboard failed
+          if (navigator.share) {
+            await navigator.share({
+              title: recipe.name,
+              text: message
+            });
+          }
         }
       } else {
+        // Mobile - use React Native Share
         const RN = await import('react-native');
         await RN.Share.share({
           title: recipe.name,
@@ -173,29 +186,30 @@ const RecipeViewerScreen: React.FC = () => {
       }
     } catch (error) {
       console.error('Error sharing recipe:', error);
+      // Silent fail - already shown alert if clipboard worked
     }
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header Action Buttons */}
-      <View style={styles.headerActions}>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('FavoriteRecipes')}
-          style={styles.headerActionButton}
-        >
-          <Ionicons name="book" size={24} color={COLORS.primary} />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={handleShare}
-          style={styles.headerActionButton}
-        >
-          <Ionicons name="share-social" size={24} color={COLORS.primary} />
-        </TouchableOpacity>
-      </View>
-
       <ScrollView style={styles.scrollView}>
         <View style={styles.header}>
+          {/* Header Action Buttons - Inside Green Header */}
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('FavoriteRecipes')}
+              style={styles.headerActionButton}
+            >
+              <Ionicons name="book-outline" size={24} color="#FFF" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleShare}
+              style={styles.headerActionButton}
+            >
+              <Ionicons name="share-social" size={24} color="#FFF" />
+            </TouchableOpacity>
+          </View>
+
           <Text style={styles.title}>{recipe.name}</Text>
           <Text style={styles.description}>{recipe.description}</Text>
 
@@ -303,35 +317,6 @@ const RecipeViewerScreen: React.FC = () => {
 
         <View style={styles.footer} />
       </ScrollView>
-
-      {/* Floating Action Buttons */}
-      <Portal>
-        <FAB.Group
-          open={false}
-          visible
-          icon={saved ? 'book-check' : 'book-plus'}
-          actions={[
-            {
-              icon: 'file-pdf-box',
-              label: 'Export PDF',
-              onPress: handleExportPDF,
-            },
-            {
-              icon: saved ? 'book-check' : 'book-plus',
-              label: saved ? 'Saved' : 'Add to Cookbook',
-              onPress: handleSaveFavorite,
-              disabled: saving,
-            },
-          ]}
-          onStateChange={() => {}}
-          onPress={handleSaveFavorite}
-          fabStyle={{
-            backgroundColor: '#FFFFFF',
-            transform: [{ scale: scaleAnim }],
-          }}
-          color={saved ? '#4CAF50' : '#666666'}
-        />
-      </Portal>
     </SafeAreaView>
   );
 };
@@ -342,16 +327,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
   },
   headerActions: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
     flexDirection: 'row',
-    justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    backgroundColor: '#F5F5F5',
+    gap: 12,
+    zIndex: 10,
   },
   headerActionButton: {
     padding: 8,
-    marginLeft: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: 20,
   },
   scrollView: {
     flex: 1,

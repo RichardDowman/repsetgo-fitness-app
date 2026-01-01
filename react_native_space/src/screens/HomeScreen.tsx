@@ -165,8 +165,13 @@ export const HomeScreen: React.FC = () => {
     if (!userProfile?.last_workout_date) return 'No workouts yet';
     const date = new Date(userProfile.last_workout_date);
     const today = new Date();
-    const diffTime = Math.abs(today.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    // Reset both dates to start of day for accurate day comparison
+    const lastWorkoutDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const todayDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    
+    const diffTime = todayDay.getTime() - lastWorkoutDay.getTime();
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
     
     if (diffDays === 0) return 'Today';
     if (diffDays === 1) return 'Yesterday';

@@ -24,10 +24,19 @@ const { width } = Dimensions.get('window');
 const WorkoutCompletionScreen: React.FC = () => {
   const route = useRoute();
   const navigation = useNavigation<NavigationProp>();
-  const { workoutData, completedGoals } = route.params as {
-    workoutData: any;
+  const { workout, workoutData, badges, goals, completedGoals, prs } = route.params as {
+    workout?: any;
+    workoutData?: any;
+    badges?: any[];
+    goals?: any[];
     completedGoals?: any[];
+    prs?: boolean | any[];
   };
+  
+  // Support both old and new param formats
+  const data = workout || workoutData;
+  const achievedGoals = goals || completedGoals || [];
+  const newBadges = badges || [];
 
   const [scaleAnim] = useState(new Animated.Value(0));
   const confettiRef = React.useRef<any>(null);
@@ -50,23 +59,23 @@ const WorkoutCompletionScreen: React.FC = () => {
     }).start();
   }, []);
 
-  const totalVolume = workoutData.exercises.reduce((sum: number, ex: any) => {
+  const totalVolume = data.exercises?.reduce((sum: number, ex: any) => {
     return sum + ex.sets.reduce((setSum: number, set: any) => {
       return setSum + (set.weight || 0) * (set.reps || 0);
     }, 0);
-  }, 0);
+  }, 0) || 0;
 
-  const totalSets = workoutData.exercises.reduce((sum: number, ex: any) => {
+  const totalSets = data.exercises?.reduce((sum: number, ex: any) => {
     return sum + ex.sets.length;
-  }, 0);
+  }, 0) || 0;
 
   const getShareData = () => {
-    const title = `${workoutData.name} - Completed! 🏋️`;
+    const title = `${data.workoutName || data.name || 'Workout'} - Completed!`;
     const stats = [
-      `💪 ${workoutData.exercises.length} exercises`,
-      `🔢 ${totalSets} sets`,
-      `⚡ ${totalVolume.toFixed(0)}kg total volume`,
-      `⏱️ ${workoutData.duration || 60} minutes`,
+      `${data.exercises?.length || 0} exercises`,
+      `${totalSets} sets`,
+      `${totalVolume.toFixed(0)}kg total volume`,
+      `${data.duration || 60} minutes`,
     ];
     const message = `Just crushed a workout on RepSetGo!\n\n${title}\n\n${stats.join('\n')}\n\n#RepSetGo #FitnessGoals`;
     return { title, message };
@@ -116,15 +125,56 @@ const WorkoutCompletionScreen: React.FC = () => {
           </Card.Content>
         </Card>
 
+        {/* New Badges */}
+        {newBadges.length > 0 && (
+          <Card style={styles.badgesCard}>
+            <Card.Content>
+              <View style={styles.celebrationHeader}>
+                <Ionicons name="medal" size={28} color="#FFD700" />
+                <Text style={styles.celebrationTitle}>New Badges Earned!</Text>
+              </View>
+              {newBadges.map((badge: any, index: number) => (
+                <Surface key={index} style={styles.badgeItem}>
+                  <View style={styles.badgeContent}>
+                    <View style={styles.badgeIcon}>
+                      <Text style={styles.badgeEmoji}>{badge.icon || '🏆'}</Text>
+                    </View>
+                    <View style={styles.badgeInfo}>
+                      <Text style={styles.badgeName}>{badge.name}</Text>
+                      <Text style={styles.badgeDescription}>{badge.description}</Text>
+                    </View>
+                  </View>
+                </Surface>
+              ))}
+            </Card.Content>
+          </Card>
+        )}
+
+        {/* PRs Detected */}
+        {prs && (Array.isArray(prs) ? prs.length > 0 : prs === true) && (
+          <Card style={styles.prsCard}>
+            <Card.Content>
+              <View style={styles.celebrationHeader}>
+                <Ionicons name="trophy" size={28} color="#FF6B35" />
+                <Text style={styles.celebrationTitle}>Personal Records!</Text>
+              </View>
+              <Surface style={styles.prItem}>
+                <Text style={styles.prText}>You set new personal records!</Text>
+                <Text style={styles.prSubtext}>Check your Progress tab for details</Text>
+              </Surface>
+            </Card.Content>
+          </Card>
+        )}
+
         {/* Completed Goals */}
-        {completedGoals && completedGoals.length > 0 && (
+        {achievedGoals.length > 0 && (
           <Card style={styles.goalsCard}>
             <Card.Content>
-              <View style={styles.goalsHeader}>
-                <Ionicons name="ribbon" size={24} color="#4CAF50" />
-                <Text style={styles.goalsTitle}>Goals Completed!</Text>
+              <View style={styles.celebrationHeader}>
+                <Ionicons name="ribbon" size={28} color="#4CAF50" />
+                <Text style={styles.celebrationTitle}>Goals Completed!</Text>
               </View>
-              {completedGoals.map((goal: any, index: number) => (
+              {achievedGoals.map((goal: any, index: number) => (
                 <Surface key={index} style={styles.goalItem}>
                   <View style={styles.goalContent}>
                     <Text style={styles.goalText}>{goal.name || goal.type}</Text>
@@ -137,19 +187,21 @@ const WorkoutCompletionScreen: React.FC = () => {
         )}
 
         {/* Exercise Breakdown */}
-        <Card style={styles.exercisesCard}>
-          <Card.Content>
-            <Text style={styles.sectionTitle}>Exercise Breakdown</Text>
-            {workoutData.exercises.map((exercise: any, index: number) => (
-              <Surface key={index} style={styles.exerciseItem}>
-                <Text style={styles.exerciseName}>{exercise.name}</Text>
-                <Text style={styles.exerciseDetails}>
-                  {exercise.sets.length} sets × {exercise.sets[0]?.reps || 0} reps @ {exercise.sets[0]?.weight || 0}kg
-                </Text>
-              </Surface>
-            ))}
-          </Card.Content>
-        </Card>
+        {data.exercises && data.exercises.length > 0 && (
+          <Card style={styles.exercisesCard}>
+            <Card.Content>
+              <Text style={styles.sectionTitle}>Exercise Breakdown</Text>
+              {data.exercises.map((exercise: any, index: number) => (
+                <Surface key={index} style={styles.exerciseItem}>
+                  <Text style={styles.exerciseName}>{exercise.exerciseName || exercise.name}</Text>
+                  <Text style={styles.exerciseDetails}>
+                    {exercise.sets.length} sets × {exercise.sets[0]?.reps || 0} reps @ {exercise.sets[0]?.weight || 0}kg
+                  </Text>
+                </Surface>
+              ))}
+            </Card.Content>
+          </Card>
+        )}
 
         {/* Action Buttons */}
         <View style={styles.actionsContainer}>
@@ -382,6 +434,105 @@ const styles = StyleSheet.create({
   viewProgressButtonLabel: {
     color: COLORS.primary,
     fontSize: 14,
+  },
+  // Celebration styles
+  celebrationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  celebrationTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginLeft: 12,
+    color: COLORS.text,
+  },
+  // Badge styles
+  badgesCard: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 12,
+    backgroundColor: '#FFF9E6',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#FFD700',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
+  badgeItem: {
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 8,
+    backgroundColor: '#FFF',
+  },
+  badgeContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  badgeIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#FFD700',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  badgeEmoji: {
+    fontSize: 28,
+  },
+  badgeInfo: {
+    flex: 1,
+  },
+  badgeName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  badgeDescription: {
+    fontSize: 13,
+    color: COLORS.textLight,
+    lineHeight: 18,
+  },
+  // PR styles
+  prsCard: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 12,
+    backgroundColor: '#FFE8E1',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#FF6B35',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
+  prItem: {
+    padding: 16,
+    borderRadius: 8,
+    backgroundColor: '#FFF',
+  },
+  prText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FF6B35',
+    marginBottom: 4,
+  },
+  prSubtext: {
+    fontSize: 13,
+    color: '#666',
   },
 });
 

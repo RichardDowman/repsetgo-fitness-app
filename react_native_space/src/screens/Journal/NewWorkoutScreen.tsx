@@ -742,17 +742,38 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         console.log('⚠️ Failed to auto-update goals (non-critical)');
       }
       
-      // Show success toast and navigate to Journal
-      Toast.show({
-        type: 'success',
-        text1: 'Workout Completed!',
-        text2: 'Great work today!',
-        position: 'top',
-        visibilityTime: 3000,
-      });
+      // Check for celebrations (badges, goals, PRs)
+      const hasCelebrations = (result.newBadges && result.newBadges.length > 0) ||
+                              (result.completedGoals && result.completedGoals.length > 0) ||
+                              (result.prsDetected && (Array.isArray(result.prsDetected) ? result.prsDetected.length > 0 : result.prsDetected === true));
       
-      // Navigate back to Journal
-      navigation.navigate('App', { screen: 'Journal' });
+      if (hasCelebrations) {
+        console.log('🎉 Celebrations detected:', {
+          newBadges: result.newBadges?.length || 0,
+          completedGoals: result.completedGoals?.length || 0,
+          prsDetected: result.prsDetected
+        });
+        
+        // Navigate to WorkoutCompletion with celebration data
+        navigation.navigate('WorkoutCompletion', {
+          workout: result,
+          badges: result.newBadges || [],
+          goals: result.completedGoals || [],
+          prs: result.prsDetected || false
+        });
+      } else {
+        // Show success toast and navigate to Journal
+        Toast.show({
+          type: 'success',
+          text1: 'Workout Completed!',
+          text2: 'Great work today!',
+          position: 'top',
+          visibilityTime: 3000,
+        });
+        
+        // Navigate back to Journal
+        navigation.navigate('App', { screen: 'Journal' });
+      }
     } catch (error: any) {
       console.error('Error saving workout:', error);
       console.error('Error response:', error.response?.data);
