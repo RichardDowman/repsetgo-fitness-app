@@ -154,35 +154,44 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
     outputRange: ['0deg', '360deg'],
   });
 
-  // PARTY POPPER: Confetti shoots UP from bottom, then falls down
+  // PARTY POPPER: Confetti shoots STRAIGHT UP and at 45° angles, then floats down
   const ConfettiPiece = ({ animValue, color, angle, delay = 0, shape }: any) => {
-    // Start from bottom center, shoot up and out
-    const startY = height * 0.9;
+    // Start from bottom center
+    const startY = height * 0.85;
     const centerX = width / 2;
     
-    // Calculate trajectory based on angle
-    const distance = 200 + Math.random() * 150; // How far it travels
-    const endX = centerX + Math.cos(angle) * distance;
+    // Calculate trajectory: straight up (angle=0) or 45° left/right
+    const horizontalDistance = Math.abs(angle) * 180; // Distance for 45° shots
+    const peakHeight = 400 + Math.random() * 150; // How high it goes
     
-    // Explosion phase: shoot UP and OUT
+    // Horizontal movement: 0 for straight up, ±180px for 45° angles
     const translateX = animValue.interpolate({
-      inputRange: [0, 0.3, 1],
-      outputRange: [centerX, endX, endX + Math.cos(angle) * 50],
+      inputRange: [0, 0.4, 1],
+      outputRange: [
+        centerX, 
+        centerX + (angle * horizontalDistance), // Move during ascent
+        centerX + (angle * horizontalDistance) + (angle * 30) // Slight drift during fall
+      ],
     });
 
-    // Shoot up first (negative = up), then fall down with gravity
+    // Vertical: shoot up fast, float down slowly
     const translateY = animValue.interpolate({
-      inputRange: [0, 0.3, 1],
-      outputRange: [startY, startY - 300 - Math.random() * 200, height + 50],
+      inputRange: [0, 0.35, 0.5, 1], // Quick up, pause at peak, slow fall
+      outputRange: [
+        startY, 
+        startY - peakHeight, // Peak
+        startY - peakHeight + 30, // Slight hover at top
+        height + 50 // Fall off screen
+      ],
     });
 
     const rotate = animValue.interpolate({
       inputRange: [0, 1],
-      outputRange: ['0deg', `${Math.random() * 1080}deg`], // More rotation
+      outputRange: ['0deg', `${Math.random() * 720 - 360}deg`],
     });
 
     const opacity = animValue.interpolate({
-      inputRange: [0, 0.05, 0.9, 1],
+      inputRange: [0, 0.05, 0.85, 1],
       outputRange: [0, 1, 1, 0],
     });
 
@@ -256,6 +265,10 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
               )}
 
               <View style={styles.buttonRow}>
+                <ShareButton
+                  content={`I just earned the "${badgeName}" badge! ${badgeDescription}`}
+                  style={styles.shareButton}
+                />
                 <Button
                   mode="contained"
                   onPress={handleNext}
@@ -270,9 +283,10 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
           </Card>
         </Animated.View>
 
-        {/* PARTY POPPER: Confetti explodes from bottom in all directions */}
-        {[...Array(12)].map((_, i) => {
-          const angle = (Math.PI / 12) * i - Math.PI / 2; // Spread in 180° arc
+        {/* PARTY POPPER: Confetti shoots STRAIGHT UP and at 45° angles */}
+        {[...Array(10)].map((_, i) => {
+          // Straight up (angle = 0), 45° left (angle = -1), 45° right (angle = +1)
+          const angles = [0, -1, 1, 0, -1, 1, 0, -1, 1, 0];
           const shapes = ['square', 'rect', 'circle'];
           const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#95E1D3', '#F38181', '#FFA500'];
           return (
@@ -280,13 +294,13 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
               key={`confetti1-${i}`}
               animValue={confettiAnim1}
               color={colors[i % colors.length]}
-              angle={angle}
+              angle={angles[i]}
               shape={shapes[i % 3]}
             />
           );
         })}
-        {[...Array(12)].map((_, i) => {
-          const angle = (Math.PI / 12) * i - Math.PI / 2 + 0.1;
+        {[...Array(10)].map((_, i) => {
+          const angles = [-1, 0, 1, -1, 0, 1, -1, 0, 1, -1];
           const shapes = ['circle', 'square', 'rect'];
           const colors = ['#4ECDC4', '#FFD700', '#F38181', '#95E1D3', '#FF6B6B', '#FFA500'];
           return (
@@ -294,13 +308,13 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
               key={`confetti2-${i}`}
               animValue={confettiAnim2}
               color={colors[i % colors.length]}
-              angle={angle}
+              angle={angles[i]}
               shape={shapes[i % 3]}
             />
           );
         })}
-        {[...Array(12)].map((_, i) => {
-          const angle = (Math.PI / 12) * i - Math.PI / 2 - 0.1;
+        {[...Array(10)].map((_, i) => {
+          const angles = [1, -1, 0, 1, -1, 0, 1, -1, 0, 1];
           const shapes = ['rect', 'circle', 'square'];
           const colors = ['#FF6B6B', '#95E1D3', '#FFD700', '#4ECDC4', '#FFA500', '#F38181'];
           return (
@@ -308,7 +322,7 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
               key={`confetti3-${i}`}
               animValue={confettiAnim3}
               color={colors[i % colors.length]}
-              angle={angle}
+              angle={angles[i]}
               shape={shapes[i % 3]}
             />
           );
@@ -379,9 +393,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 12,
+  },
+  shareButton: {
+    marginRight: 0,
   },
   button: {
-    minWidth: 160,
+    minWidth: 140,
     borderRadius: 25,
     elevation: 4,
   },
