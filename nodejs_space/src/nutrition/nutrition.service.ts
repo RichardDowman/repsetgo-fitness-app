@@ -1013,16 +1013,50 @@ Be specific, actionable, and encouraging. Return ONLY the JSON object.`;
 
   // AI-powered grocery list generator from meal plan
   async generateGroceryList(mealPlan: any, servings: number = 1) {
+    // Validate input
+    if (!mealPlan || typeof mealPlan !== 'object') {
+      console.error('❌ Invalid mealPlan:', mealPlan);
+      throw new BadRequestException('Invalid meal plan provided');
+    }
+
+    const dayKeys = Object.keys(mealPlan);
+    if (dayKeys.length === 0) {
+      console.error('❌ Empty meal plan');
+      throw new BadRequestException('Meal plan is empty');
+    }
+
+    console.log(`📋 Generating grocery list for ${dayKeys.length} days`);
+
     // Extract all ingredients from meal plan
     const allIngredients: string[] = [];
 
-    Object.values(mealPlan).forEach((dayMeals: any) => {
-      dayMeals.forEach((meal: any) => {
-        if (meal.ingredients) {
+    Object.entries(mealPlan).forEach(([day, dayMeals]: [string, any]) => {
+      if (!Array.isArray(dayMeals)) {
+        console.warn(`⚠️ Day ${day} meals is not an array:`, dayMeals);
+        return;
+      }
+
+      dayMeals.forEach((meal: any, index: number) => {
+        if (!meal) {
+          console.warn(`⚠️ Null meal in ${day} at index ${index}`);
+          return;
+        }
+
+        if (meal.ingredients && Array.isArray(meal.ingredients)) {
+          console.log(`✅ ${day} - ${meal.name || 'Unnamed meal'}: ${meal.ingredients.length} ingredients`);
           allIngredients.push(...meal.ingredients);
+        } else {
+          console.warn(`⚠️ ${day} - ${meal.name || 'Unnamed meal'}: No ingredients array found`, meal);
         }
       });
     });
+
+    if (allIngredients.length === 0) {
+      console.error('❌ No ingredients found in meal plan');
+      throw new BadRequestException('No ingredients found in meal plan. Please regenerate your meal plan.');
+    }
+
+    console.log(`✅ Total ingredients collected: ${allIngredients.length}`);
 
     const prompt = `You are a grocery shopping assistant. Create a smart grocery list from these meal plan ingredients:
 

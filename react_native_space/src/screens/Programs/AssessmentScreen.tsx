@@ -17,6 +17,7 @@ import {
   Modal,
   IconButton,
 } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
 import { COLORS } from '../../constants/colors';
@@ -137,7 +138,7 @@ export default function AssessmentScreen({ route, navigation }: Props) {
             value={maxes[key]}
             onChangeText={(text) => setMaxes({ ...maxes, [key]: text })}
           />
-          <Text style={styles.unitText}>lbs</Text>
+          <Text style={styles.unitText}>kg</Text>
           
           <TouchableOpacity
             style={styles.calcButton}
@@ -151,7 +152,7 @@ export default function AssessmentScreen({ route, navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <Card style={styles.card}>
           <Card.Content>
@@ -196,10 +197,10 @@ export default function AssessmentScreen({ route, navigation }: Props) {
 
           <View style={styles.calculatorInputs}>
             <View style={styles.calcInputGroup}>
-              <Text style={styles.calcLabel}>Weight (lbs)</Text>
+              <Text style={styles.calcLabel}>Weight (kg)</Text>
               <TextInput
                 style={styles.calcInput}
-                placeholder="e.g., 225"
+                placeholder="e.g., 100"
                 keyboardType="numeric"
                 value={calculatorData.weight}
                 onChangeText={(text) =>
@@ -248,7 +249,7 @@ export default function AssessmentScreen({ route, navigation }: Props) {
         onDismiss={() => setToastVisible(false)}
         duration={1500}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 

@@ -345,7 +345,13 @@ export const HomeScreen: React.FC = () => {
                 }
                 
                 // Parse icon string like "barbell-bronze" into iconType and tier
-                const iconString = userBadge.badge.icon || 'trophy-bronze';
+                // CRITICAL: Add safety checks for undefined/null icon
+                const iconString = userBadge.badge.icon;
+                if (!iconString || typeof iconString !== 'string') {
+                  console.warn('Invalid badge icon:', iconString, 'for badge:', userBadge.badge.name);
+                  return null; // Skip rendering this badge
+                }
+                
                 const iconParts = iconString.split('-');
                 const iconType = iconParts[0] || 'trophy';
                 const iconTier = userBadge.badge.tier || 'bronze';
