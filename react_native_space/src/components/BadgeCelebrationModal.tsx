@@ -8,6 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { Text, Button, Card } from 'react-native-paper';
+import ConfettiCannon from 'react-native-confetti-cannon';
 import { ShareButton } from './ShareButton';
 import { BadgeIcon } from './badges/BadgeIcon';
 import { COLORS } from '../constants/colors';
@@ -29,9 +30,7 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
   const [scaleAnim] = useState(new Animated.Value(0));
   const [fadeAnim] = useState(new Animated.Value(0));
   const [rotateAnim] = useState(new Animated.Value(0));
-  const confettiAnim1 = useRef(new Animated.Value(0)).current;
-  const confettiAnim2 = useRef(new Animated.Value(0)).current;
-  const confettiAnim3 = useRef(new Animated.Value(0)).current;
+  const confettiRef = useRef<any>(null);
 
   useEffect(() => {
     if (visible) {
@@ -45,11 +44,8 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
       scaleAnim.setValue(0);
       fadeAnim.setValue(0);
       rotateAnim.setValue(0);
-      confettiAnim1.setValue(0);
-      confettiAnim2.setValue(0);
-      confettiAnim3.setValue(0);
 
-      // UPGRADED: Orchestrated celebration animation
+      // AAA-QUALITY: Orchestrated celebration animation
       Animated.parallel([
         // Badge entrance
         Animated.spring(scaleAnim, {
@@ -76,25 +72,12 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
             useNativeDriver: true,
           }),
         ]),
-        // Confetti falling animations (staggered)
-        Animated.timing(confettiAnim1, {
-          toValue: 1,
-          duration: 2000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(confettiAnim2, {
-          toValue: 1,
-          duration: 2200,
-          delay: 100,
-          useNativeDriver: true,
-        }),
-        Animated.timing(confettiAnim3, {
-          toValue: 1,
-          duration: 2400,
-          delay: 200,
-          useNativeDriver: true,
-        }),
       ]).start();
+
+      // Trigger professional confetti cannon
+      setTimeout(() => {
+        confettiRef.current?.start();
+      }, 300);
     }
   }, [currentBadgeIndex, newBadges]);
 
@@ -153,71 +136,6 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
   });
-
-  // PARTY POPPER: Confetti shoots STRAIGHT UP and at 45° angles, then floats down
-  const ConfettiPiece = ({ animValue, color, angle, delay = 0, shape }: any) => {
-    // Start from bottom center
-    const startY = height * 0.85;
-    const centerX = width / 2;
-    
-    // Calculate trajectory: straight up (angle=0) or 45° left/right
-    const horizontalDistance = Math.abs(angle) * 180; // Distance for 45° shots
-    const peakHeight = 400 + Math.random() * 150; // How high it goes
-    
-    // Horizontal movement: 0 for straight up, ±180px for 45° angles
-    const translateX = animValue.interpolate({
-      inputRange: [0, 0.4, 1],
-      outputRange: [
-        centerX, 
-        centerX + (angle * horizontalDistance), // Move during ascent
-        centerX + (angle * horizontalDistance) + (angle * 30) // Slight drift during fall
-      ],
-    });
-
-    // Vertical: shoot up fast, float down slowly
-    const translateY = animValue.interpolate({
-      inputRange: [0, 0.35, 0.5, 1], // Quick up, pause at peak, slow fall
-      outputRange: [
-        startY, 
-        startY - peakHeight, // Peak
-        startY - peakHeight + 30, // Slight hover at top
-        height + 50 // Fall off screen
-      ],
-    });
-
-    const rotate = animValue.interpolate({
-      inputRange: [0, 1],
-      outputRange: ['0deg', `${Math.random() * 720 - 360}deg`],
-    });
-
-    const opacity = animValue.interpolate({
-      inputRange: [0, 0.05, 0.85, 1],
-      outputRange: [0, 1, 1, 0],
-    });
-
-    // Different shapes: square, rectangle, or circle
-    const shapeStyle = shape === 'circle' 
-      ? { width: 8, height: 8, borderRadius: 4 }
-      : shape === 'rect'
-      ? { width: 12, height: 6, borderRadius: 1 }
-      : { width: 8, height: 8, borderRadius: 1 }; // square
-
-    return (
-      <Animated.View
-        style={[
-          styles.confettiPiece,
-          shapeStyle,
-          {
-            left: 0,
-            top: 0,
-            backgroundColor: color,
-            transform: [{ translateX }, { translateY }, { rotate }],
-            opacity,
-          },
-        ]}
-      />
-    );
-  };
 
   return (
     <Modal
@@ -283,50 +201,17 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
           </Card>
         </Animated.View>
 
-        {/* PARTY POPPER: Confetti shoots STRAIGHT UP and at 45° angles */}
-        {[...Array(10)].map((_, i) => {
-          // Straight up (angle = 0), 45° left (angle = -1), 45° right (angle = +1)
-          const angles = [0, -1, 1, 0, -1, 1, 0, -1, 1, 0];
-          const shapes = ['square', 'rect', 'circle'];
-          const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#95E1D3', '#F38181', '#FFA500'];
-          return (
-            <ConfettiPiece
-              key={`confetti1-${i}`}
-              animValue={confettiAnim1}
-              color={colors[i % colors.length]}
-              angle={angles[i]}
-              shape={shapes[i % 3]}
-            />
-          );
-        })}
-        {[...Array(10)].map((_, i) => {
-          const angles = [-1, 0, 1, -1, 0, 1, -1, 0, 1, -1];
-          const shapes = ['circle', 'square', 'rect'];
-          const colors = ['#4ECDC4', '#FFD700', '#F38181', '#95E1D3', '#FF6B6B', '#FFA500'];
-          return (
-            <ConfettiPiece
-              key={`confetti2-${i}`}
-              animValue={confettiAnim2}
-              color={colors[i % colors.length]}
-              angle={angles[i]}
-              shape={shapes[i % 3]}
-            />
-          );
-        })}
-        {[...Array(10)].map((_, i) => {
-          const angles = [1, -1, 0, 1, -1, 0, 1, -1, 0, 1];
-          const shapes = ['rect', 'circle', 'square'];
-          const colors = ['#FF6B6B', '#95E1D3', '#FFD700', '#4ECDC4', '#FFA500', '#F38181'];
-          return (
-            <ConfettiPiece
-              key={`confetti3-${i}`}
-              animValue={confettiAnim3}
-              color={colors[i % colors.length]}
-              angle={angles[i]}
-              shape={shapes[i % 3]}
-            />
-          );
-        })}
+        {/* AAA-QUALITY: Professional confetti with physics */}
+        <ConfettiCannon
+          ref={confettiRef}
+          count={150}
+          origin={{ x: width / 2, y: height * 0.85 }}
+          autoStart={false}
+          fadeOut
+          fallSpeed={2500}
+          explosionSpeed={350}
+          colors={['#FFD700', '#FF6B6B', '#4ECDC4', '#95E1D3', '#F38181', '#FFA500']}
+        />
       </View>
     </Modal>
   );
@@ -402,10 +287,5 @@ const styles = StyleSheet.create({
     minWidth: 140,
     borderRadius: 25,
     elevation: 4,
-  },
-  // Confetti styles (size set dynamically based on shape)
-  confettiPiece: {
-    position: 'absolute',
-    zIndex: 999, // Ensure confetti appears in front of everything
   },
 });
