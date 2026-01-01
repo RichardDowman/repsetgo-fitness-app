@@ -45,9 +45,12 @@ interface Set {
   supersetGroupId?: string; // For grouping consecutive superset sets
 }
 
+type ExerciseType = 'RESISTANCE' | 'CARDIO' | 'STRETCHING';
+
 interface Exercise {
   name: string;
   sets: Set[];
+  exerciseType?: ExerciseType; // Track exercise type for conditional rendering
 }
 
 type Props = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'> & {
@@ -261,9 +264,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     setExercises(updated);
   };
 
-  const updateExerciseName = (index: number, name: string) => {
+  const updateExerciseName = (index: number, name: string, type?: ExerciseType) => {
     const updated = [...exercises];
     updated[index].name = name;
+    if (type) {
+      updated[index].exerciseType = type;
+    }
     setExercises(updated);
   };
 
@@ -288,6 +294,99 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     const updated = [...exercises];
     updated[exerciseIndex].sets[setIndex][field] = value;
     setExercises(updated);
+  };
+
+  // Helper function to render input fields based on exercise type
+  const renderSetInputs = (exercise: Exercise, exerciseIndex: number, set: Set, setIndex: number) => {
+    const exerciseType = exercise.exerciseType || 'RESISTANCE';
+
+    // CARDIO exercises: Duration, Distance, Resistance, Incline, Speed
+    if (exerciseType === 'CARDIO') {
+      return (
+        <>
+          <View style={styles.setInputGroup}>
+            <Text style={styles.setLabel}>Duration (min)</Text>
+            <RNTextInput
+              value={set.weight} // Reuse weight field for duration
+              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+              style={styles.setInput}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              placeholderTextColor={COLORS.textLight}
+            />
+          </View>
+          <View style={styles.setInputGroup}>
+            <Text style={styles.setLabel}>Distance (km)</Text>
+            <RNTextInput
+              value={set.reps} // Reuse reps field for distance
+              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+              style={styles.setInput}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              placeholderTextColor={COLORS.textLight}
+            />
+          </View>
+        </>
+      );
+    }
+
+    // STRETCHING exercises: Duration (seconds), Hold Time
+    if (exerciseType === 'STRETCHING') {
+      return (
+        <>
+          <View style={styles.setInputGroup}>
+            <Text style={styles.setLabel}>Duration (sec)</Text>
+            <RNTextInput
+              value={set.weight} // Reuse weight field for duration
+              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+              style={styles.setInput}
+              keyboardType="number-pad"
+              placeholder="0"
+              placeholderTextColor={COLORS.textLight}
+            />
+          </View>
+          <View style={styles.setInputGroup}>
+            <Text style={styles.setLabel}>Hold (sec)</Text>
+            <RNTextInput
+              value={set.reps} // Reuse reps field for hold time
+              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+              style={styles.setInput}
+              keyboardType="number-pad"
+              placeholder="0"
+              placeholderTextColor={COLORS.textLight}
+            />
+          </View>
+        </>
+      );
+    }
+
+    // RESISTANCE exercises (default): Weight, Reps
+    return (
+      <>
+        <View style={styles.setInputGroup}>
+          <Text style={styles.setLabel}>Weight</Text>
+          <RNTextInput
+            value={set.weight}
+            onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+            style={styles.setInput}
+            keyboardType="decimal-pad"
+            placeholder="0"
+            placeholderTextColor={COLORS.textLight}
+          />
+        </View>
+        <View style={styles.setInputGroup}>
+          <Text style={styles.setLabel}>Reps</Text>
+          <RNTextInput
+            value={set.reps}
+            onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+            style={styles.setInput}
+            keyboardType="number-pad"
+            placeholder="0"
+            placeholderTextColor={COLORS.textLight}
+          />
+        </View>
+      </>
+    );
   };
 
   const updateSupersetPair = (
@@ -821,28 +920,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                               <Text style={styles.setNumberText}>{index + 1}</Text>
                             </View>
                             <View style={styles.setInputs}>
-                              <View style={styles.setInputGroup}>
-                                <Text style={styles.setLabel}>Weight</Text>
-                                <RNTextInput
-                                  value={set.weight}
-                                  onChangeText={(text) => updateSet(exerciseIndex, index, 'weight', text)}
-                                  style={styles.setInput}
-                                  keyboardType="decimal-pad"
-                                  placeholder="0"
-                                  placeholderTextColor={COLORS.textLight}
-                                />
-                              </View>
-                              <View style={styles.setInputGroup}>
-                                <Text style={styles.setLabel}>Reps</Text>
-                                <RNTextInput
-                                  value={set.reps}
-                                  onChangeText={(text) => updateSet(exerciseIndex, index, 'reps', text)}
-                                  style={styles.setInput}
-                                  keyboardType="number-pad"
-                                  placeholder="0"
-                                  placeholderTextColor={COLORS.textLight}
-                                />
-                              </View>
+                              {renderSetInputs(exercise, exerciseIndex, set, index)}
                             </View>
                           </View>
                         </View>
@@ -1026,28 +1104,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                           <Text style={styles.setNumberText}>{currentIndex + 1}</Text>
                         </View>
                         <View style={styles.setInputs}>
-                          <View style={styles.setInputGroup}>
-                            <Text style={styles.setLabel}>Weight</Text>
-                            <RNTextInput
-                              value={set.weight}
-                              onChangeText={(text) => updateSet(exerciseIndex, currentIndex, 'weight', text)}
-                              style={styles.setInput}
-                              keyboardType="decimal-pad"
-                              placeholder="0"
-                              placeholderTextColor={COLORS.textLight}
-                            />
-                          </View>
-                          <View style={styles.setInputGroup}>
-                            <Text style={styles.setLabel}>Reps</Text>
-                            <RNTextInput
-                              value={set.reps}
-                              onChangeText={(text) => updateSet(exerciseIndex, currentIndex, 'reps', text)}
-                              style={styles.setInput}
-                              keyboardType="number-pad"
-                              placeholder="0"
-                              placeholderTextColor={COLORS.textLight}
-                            />
-                          </View>
+                          {renderSetInputs(exercise, exerciseIndex, set, currentIndex)}
                         </View>
                         <View style={styles.setIcons}>
                           <IconButton
@@ -1099,8 +1156,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                   <View style={styles.exerciseNameContainer}>
                     <ExercisePicker
                       value={exercise.name}
-                      onChange={(name) => updateExerciseName(exerciseIndex, name)}
-                      suggestedExercises={suggestedExercises}
+                      onChange={(name, type) => updateExerciseName(exerciseIndex, name, type)}
                       placeholder="Select exercise"
                     />
                   </View>
@@ -1125,16 +1181,19 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                     <Text style={styles.addSetButtonText}>+ Set</Text>
                   </TouchableOpacity>
                   
-                  <TouchableOpacity
-                    style={styles.addModButton}
-                    onPress={() => {
-                      setCurrentExerciseIndex(exerciseIndex);
-                      setCurrentSetIndex(null); // Not modifying existing set
-                      setModifierModalVisible(true);
-                    }}
-                  >
-                    <Text style={styles.addModButtonText}>+ Mod</Text>
-                  </TouchableOpacity>
+                  {/* ONLY show +Mod button for RESISTANCE exercises */}
+                  {(exercise.exerciseType || 'RESISTANCE') === 'RESISTANCE' && (
+                    <TouchableOpacity
+                      style={styles.addModButton}
+                      onPress={() => {
+                        setCurrentExerciseIndex(exerciseIndex);
+                        setCurrentSetIndex(null); // Not modifying existing set
+                        setModifierModalVisible(true);
+                      }}
+                    >
+                      <Text style={styles.addModButtonText}>+ Mod</Text>
+                    </TouchableOpacity>
+                  )}
                   
                   <TouchableOpacity
                     style={styles.restTimerButton}

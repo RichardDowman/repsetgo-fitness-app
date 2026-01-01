@@ -24,6 +24,7 @@ import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
 import { apiService } from '../../services/api';
+import { formatTag } from '../../utils/formatters';
 
 type ProfileScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -255,7 +256,7 @@ export const ProfileScreen: React.FC = () => {
                       style={styles.chip}
                       selectedColor={COLORS.primary}
                     >
-                      {(goal || '').replace('_', ' ').toUpperCase()}
+                      {formatTag(goal)}
                     </Chip>
                   ))}
                 </View>
@@ -270,7 +271,7 @@ export const ProfileScreen: React.FC = () => {
                       style={styles.chip}
                       selectedColor={COLORS.primary}
                     >
-                      {tag.toUpperCase()}
+                      {formatTag(tag)}
                     </Chip>
                   ))}
                 </View>
@@ -301,14 +302,14 @@ export const ProfileScreen: React.FC = () => {
                   <View style={styles.infoRow}>
                     <Text style={styles.infoLabel}>Goals:</Text>
                     <Text style={styles.infoValue}>
-                      {goals.map(g => (g || '').replace('_', ' ')).join(', ')}
+                      {goals.map(g => formatTag(g)).join(', ')}
                     </Text>
                   </View>
                 ) : null}
                 {tags.length > 0 ? (
                   <View style={styles.infoRow}>
                     <Text style={styles.infoLabel}>Styles:</Text>
-                    <Text style={styles.infoValue}>{tags.join(', ')}</Text>
+                    <Text style={styles.infoValue}>{tags.map(t => formatTag(t)).join(', ')}</Text>
                   </View>
                 ) : null}
               </>

@@ -8,6 +8,7 @@ import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
 import { Ionicons } from '@expo/vector-icons';
+import { formatTag } from '../../utils/formatters';
 
 type ProgramsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -270,7 +271,7 @@ export const ProgramsScreen: React.FC = () => {
                   <View style={styles.programHeader}>
                     <Text style={styles.programName}>{program.name}</Text>
                     <Chip style={styles.difficultyChip} textStyle={{ ...styles.chipText, color: COLORS.white }}>
-                      {program.difficulty}
+                      {formatTag(program.difficulty)}
                     </Chip>
                   </View>
                   <Text style={styles.programDescription}>{program.description}</Text>

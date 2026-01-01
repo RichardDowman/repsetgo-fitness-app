@@ -28,6 +28,7 @@ import { useFocusEffect, useRoute, useNavigation, RouteProp } from '@react-navig
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
+import { formatTag } from '../../utils/formatters';
 import { BadgeIcon } from '../../components/badges/BadgeIcon';
 import { RootStackParamList } from '../../navigation/types';
 
@@ -556,7 +557,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
                   <Icon source="trophy" size={32} color={COLORS.primary} />
                   <Text style={styles.templateTitle}>{template.title}</Text>
                   <Text style={styles.templateDescription}>{template.description}</Text>
-                  <Chip style={styles.templateChip}>{template.category}</Chip>
+                  <Chip style={styles.templateChip}>{formatTag(template.category)}</Chip>
                 </TouchableOpacity>
               ))}
             </View>
