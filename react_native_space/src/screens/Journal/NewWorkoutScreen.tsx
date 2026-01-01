@@ -742,45 +742,17 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         console.log('⚠️ Failed to auto-update goals (non-critical)');
       }
       
-      // Check for celebrations (badges, goals, PRs)
-      const hasCelebrations = (result.newBadges && result.newBadges.length > 0) ||
-                              (result.completedGoals && result.completedGoals.length > 0) ||
-                              (result.prsDetected && (Array.isArray(result.prsDetected) ? result.prsDetected.length > 0 : result.prsDetected === true));
+      // Show success toast
+      Toast.show({
+        type: 'success',
+        text1: 'Workout Saved!',
+        position: 'top',
+        visibilityTime: 2000,
+      });
       
-      if (hasCelebrations) {
-        console.log('🎉 Celebrations detected:', {
-          newBadges: result.newBadges?.length || 0,
-          completedGoals: result.completedGoals?.length || 0,
-          prsDetected: result.prsDetected
-        });
-        
-        // Navigate to WorkoutCompletion with celebration data
-        // FIXED: Pass workoutData instead of workout to avoid nested structure issues
-        navigation.navigate('WorkoutCompletion', {
-          workoutData: {
-            ...workoutData,
-            id: result.id,
-            exercises: exercises.map(ex => ({
-              exerciseName: ex.name,
-              sets: ex.sets
-            }))
-          },
-          badges: result.newBadges || [],
-          completedGoals: result.completedGoals || [],
-          prs: result.prsDetected || false
-        });
-      } else {
-        // Show success toast and navigate to Journal
-        Toast.show({
-          type: 'success',
-          text1: 'Workout Saved!',
-          position: 'top',
-          visibilityTime: 3000,
-        });
-        
-        // Navigate back to Journal
-        navigation.navigate('App', { screen: 'Journal' });
-      }
+      // Navigate back to Journal
+      // Badge celebrations will trigger automatically via the global badge system
+      navigation.navigate('App', { screen: 'Journal' });
     } catch (error: any) {
       console.error('Error saving workout:', error);
       console.error('Error response:', error.response?.data);

@@ -199,32 +199,6 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
       onRequestClose={onDismiss}
     >
       <View style={styles.overlay}>
-        {/* UPGRADED: Multiple confetti streams */}
-        {[...Array(8)].map((_, i) => (
-          <ConfettiPiece
-            key={`confetti1-${i}`}
-            animValue={confettiAnim1}
-            color={['#FFD700', '#FF6B6B', '#4ECDC4', '#95E1D3', '#F38181'][i % 5]}
-            startX={`${(i + 1) * 12}%`}
-          />
-        ))}
-        {[...Array(8)].map((_, i) => (
-          <ConfettiPiece
-            key={`confetti2-${i}`}
-            animValue={confettiAnim2}
-            color={['#FF6B6B', '#4ECDC4', '#FFD700', '#F38181', '#95E1D3'][i % 5]}
-            startX={`${(i + 1) * 12 + 2}%`}
-          />
-        ))}
-        {[...Array(8)].map((_, i) => (
-          <ConfettiPiece
-            key={`confetti3-${i}`}
-            animValue={confettiAnim3}
-            color={['#4ECDC4', '#FFD700', '#95E1D3', '#FF6B6B', '#F38181'][i % 5]}
-            startX={`${(i + 1) * 12 + 4}%`}
-          />
-        ))}
-
         <Animated.View
           style={[
             styles.container,
@@ -276,6 +250,32 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
             </Card.Content>
           </Card>
         </Animated.View>
+
+        {/* UPGRADED: Multiple confetti streams - positioned AFTER card so they render on top */}
+        {[...Array(8)].map((_, i) => (
+          <ConfettiPiece
+            key={`confetti1-${i}`}
+            animValue={confettiAnim1}
+            color={['#FFD700', '#FF6B6B', '#4ECDC4', '#95E1D3', '#F38181'][i % 5]}
+            startX={`${(i + 1) * 12}%`}
+          />
+        ))}
+        {[...Array(8)].map((_, i) => (
+          <ConfettiPiece
+            key={`confetti2-${i}`}
+            animValue={confettiAnim2}
+            color={['#FF6B6B', '#4ECDC4', '#FFD700', '#F38181', '#95E1D3'][i % 5]}
+            startX={`${(i + 1) * 12 + 2}%`}
+          />
+        ))}
+        {[...Array(8)].map((_, i) => (
+          <ConfettiPiece
+            key={`confetti3-${i}`}
+            animValue={confettiAnim3}
+            color={['#4ECDC4', '#FFD700', '#95E1D3', '#FF6B6B', '#F38181'][i % 5]}
+            startX={`${(i + 1) * 12 + 4}%`}
+          />
+        ))}
       </View>
     </Modal>
   );
@@ -355,5 +355,6 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
     top: 0,
+    zIndex: 999, // Ensure confetti appears in front of everything
   },
 });
