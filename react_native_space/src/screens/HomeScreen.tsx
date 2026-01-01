@@ -338,8 +338,14 @@ export const HomeScreen: React.FC = () => {
             </View>
             <View style={styles.badgesRow}>
               {recentBadges.map((userBadge, index) => {
+                // Safety check: Ensure badge object exists
+                if (!userBadge?.badge) {
+                  console.warn('Invalid badge data:', userBadge);
+                  return null;
+                }
+                
                 // Parse icon string like "barbell-bronze" into iconType and tier
-                const iconString = userBadge.badge.icon || '';
+                const iconString = userBadge.badge.icon || 'trophy-bronze';
                 const iconParts = iconString.split('-');
                 const iconType = iconParts[0] || 'trophy';
                 const iconTier = userBadge.badge.tier || 'bronze';
@@ -354,7 +360,7 @@ export const HomeScreen: React.FC = () => {
                       />
                     </View>
                     <Text style={styles.badgeName} numberOfLines={2}>
-                      {userBadge.badge.name}
+                      {userBadge.badge.name || 'Badge'}
                     </Text>
                     <Chip style={styles.badgeTierChip} textStyle={styles.badgeTierText}>
                       {iconTier.charAt(0).toUpperCase() + iconTier.slice(1)}

@@ -67,6 +67,7 @@ export const AchievementHistoryScreen: React.FC = () => {
         mb.badge.tier === 'gold' || mb.badge.tier === 'platinum'
       );
       majorBadges.forEach((mb: any) => {
+        const iconString = mb.badge?.icon || 'trophy-bronze';
         events.push({
           id: `badge-${mb.id}`,
           type: 'badge',
@@ -74,8 +75,8 @@ export const AchievementHistoryScreen: React.FC = () => {
           description: mb.badge.description,
           date: mb.earned_at,
           badgeIcon: {
-            iconType: mb.badge.icon.split('-')[0],
-            tier: mb.badge.tier,
+            iconType: iconString.split('-')[0] || 'trophy',
+            tier: mb.badge.tier || 'bronze',
           },
         });
       });
