@@ -19,6 +19,7 @@ model users {
   sport                 String?               // football, basketball, running, etc.
   onboarding_completed  Boolean               @default(false) // Whether user completed onboarding
   weight_unit           String                @default("kg") // kg or lbs
+  favorite_recipes      Json                  @default("[]") // Favorite nutrition recipes
   
   // Phase 2A - Workout Enhancement
   rest_timer_default    Int                   @default(90) // Default rest time in seconds

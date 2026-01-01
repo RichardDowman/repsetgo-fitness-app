@@ -62,7 +62,12 @@ export const ProfileScreen: React.FC = () => {
       setGender(profile.gender || '');
       setSport(profile.sport || '');
       setGoals(Array.isArray(profile.goals) ? profile.goals : []);
-      setTags(Array.isArray(profile.tags) ? profile.tags : []);
+      
+      // Filter out any recipe data from tags (cleanup for old data)
+      const cleanTags = Array.isArray(profile.tags) 
+        ? profile.tags.filter((tag: string) => !tag.startsWith('recipe:'))
+        : [];
+      setTags(cleanTags);
       
       // Check if profile is complete
       const complete = !!(profile.skill_level && profile.gender && 

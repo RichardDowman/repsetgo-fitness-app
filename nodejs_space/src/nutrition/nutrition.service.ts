@@ -1200,25 +1200,28 @@ Return ONLY the JSON object, no additional text.`;
   async saveFavoriteRecipe(userId: string, recipe: any) {
     console.log(`[NutritionService] Saving favorite recipe for user ${userId}: ${recipe.name}`);
     
-    // Store in user tags (existing field) - use a special format
     const user = await this.prisma.users.findUnique({ where: { id: userId } });
     if (!user) throw new Error('User not found');
     
-    // Store recipes in tags with a special prefix
-    const favoriteTag = `recipe:${JSON.stringify({
+    // Store in dedicated favorite_recipes field
+    const favoriteRecipe = {
       id: `recipe_${Date.now()}`,
       ...recipe,
       savedAt: new Date().toISOString(),
-    })}`;
+    };
     
-    const updatedTags = [...(user.tags || []), favoriteTag];
+    const existingRecipes = Array.isArray(user.favorite_recipes) 
+      ? user.favorite_recipes as any[] 
+      : [];
+    
+    const updatedRecipes = [...existingRecipes, favoriteRecipe];
     
     await this.prisma.users.update({
       where: { id: userId },
-      data: { tags: updatedTags },
+      data: { favorite_recipes: updatedRecipes as any },
     });
     
-    return { id: `recipe_${Date.now()}`, ...recipe, savedAt: new Date().toISOString() };
+    return favoriteRecipe;
   }
 
   async getFavoriteRecipes(userId: string) {
@@ -1227,17 +1230,10 @@ Return ONLY the JSON object, no additional text.`;
     const user = await this.prisma.users.findUnique({ where: { id: userId } });
     if (!user) return [];
     
-    // Extract recipes from tags
-    const recipes = (user.tags || [])
-      .filter((tag: string) => tag.startsWith('recipe:'))
-      .map((tag: string) => {
-        try {
-          return JSON.parse(tag.substring(7)); // Remove 'recipe:' prefix
-        } catch {
-          return null;
-        }
-      })
-      .filter((r: any) => r !== null);
+    // Get recipes from dedicated favorite_recipes field
+    const recipes = Array.isArray(user.favorite_recipes) 
+      ? user.favorite_recipes as any[] 
+      : [];
     
     return recipes;
   }
@@ -1248,20 +1244,16 @@ Return ONLY the JSON object, no additional text.`;
     const user = await this.prisma.users.findUnique({ where: { id: userId } });
     if (!user) throw new Error('User not found');
     
-    // Remove recipe from tags
-    const updatedTags = (user.tags || []).filter((tag: string) => {
-      if (!tag.startsWith('recipe:')) return true;
-      try {
-        const recipe = JSON.parse(tag.substring(7));
-        return recipe.id !== recipeId;
-      } catch {
-        return true;
-      }
-    });
+    // Remove recipe from favorite_recipes field
+    const existingRecipes = Array.isArray(user.favorite_recipes) 
+      ? user.favorite_recipes as any[] 
+      : [];
+    
+    const updatedRecipes = existingRecipes.filter((recipe: any) => recipe.id !== recipeId);
     
     await this.prisma.users.update({
       where: { id: userId },
-      data: { tags: updatedTags },
+      data: { favorite_recipes: updatedRecipes as any },
     });
     
     return { success: true };
