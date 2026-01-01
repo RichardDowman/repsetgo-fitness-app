@@ -7,6 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Exercise Types Enum
+enum ExerciseType {
+  RESISTANCE  // Weight training
+  CARDIO      // Treadmill, rower, bike, etc.
+  STRETCHING  // Flexibility work
+}
+
 model users {
   id                    String                @id @default(uuid())
   email                 String                @unique
@@ -65,11 +72,28 @@ model workouts {
   @@index([date])
 }
 
+// Exercise Library - All available exercises
+model exercise_library {
+  id            String       @id @default(uuid())
+  name          String       @unique
+  type          ExerciseType @default(RESISTANCE)
+  category      String?      // cardio, strength, flexibility, etc
+  muscle_group  String?      // chest, back, legs, cardiovascular, etc
+  description   String?
+  video_url     String?
+  thumbnail_url String?
+  created_at    DateTime     @default(now())
+
+  @@index([type])
+  @@index([muscle_group])
+}
+
+// Workout Exercises (instances of exercises in a workout)
 model exercises {
   id            String   @id @default(uuid())
   workout_id    String
   exercise_name String
-  sets          Json     // Array of {weight, reps, rpe, notes, setType: 'standard'|'warmup'|'dropset'|'restpause'|'cluster'|'myoreps'|'amrap'}
+  sets          Json     // Array of {weight, reps, rpe, notes, setType: 'standard'|'warmup'|'dropset'|'restpause'|'cluster'|'myoreps'|'amrap', duration_seconds, distance_km, resistance_level, speed_kmh, incline_percent, calories, avg_heart_rate, hold_seconds}
   set_type      String   @default("standard") // standard, superset, giant_set
   superset_group Int?    // Groups exercises in a superset
   is_pb         Boolean  @default(false)

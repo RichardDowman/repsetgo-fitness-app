@@ -531,6 +531,20 @@ class ApiService {
   async updateGoalProgress(): Promise<void> {
     await this.api.post('/goals/update-progress');
   }
+
+  // Exercise Library
+  async getExercises(type?: string): Promise<any[]> {
+    const params = type ? { type } : {};
+    const response = await this.api.get('/exercises', { params });
+    return response.data;
+  }
+
+  async searchExercises(query: string, type?: string): Promise<any[]> {
+    const params: any = { query };
+    if (type) params.type = type;
+    const response = await this.api.get('/exercises/search', { params });
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

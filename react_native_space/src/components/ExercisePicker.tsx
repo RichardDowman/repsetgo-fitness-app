@@ -6,54 +6,104 @@ import {
   FlatList,
   Modal,
   TextInput as RNTextInput,
+  ScrollView,
 } from 'react-native';
 import { Text, IconButton, Chip } from 'react-native-paper';
 import { COLORS } from '../constants/colors';
-import { searchExercises, ExerciseData } from '../data/exercises';
+import { apiService } from '../services/api';
+
+type ExerciseType = 'RESISTANCE' | 'CARDIO' | 'STRETCHING';
+
+interface Exercise {
+  id: string;
+  name: string;
+  type: ExerciseType;
+  category?: string;
+  muscle_group?: string;
+}
 
 interface ExercisePickerProps {
   value: string;
-  onChange: (name: string) => void;
-  suggestedExercises?: ExerciseData[];
+  onChange: (name: string, type?: ExerciseType) => void;
   placeholder?: string;
 }
 
 export const ExercisePicker: React.FC<ExercisePickerProps> = ({
   value,
   onChange,
-  suggestedExercises = [],
   placeholder = 'Exercise Name',
 }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filteredExercises, setFilteredExercises] = useState<ExerciseData[]>([]);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [filteredExercises, setFilteredExercises] = useState<Exercise[]>([]);
+  const [selectedType, setSelectedType] = useState<ExerciseType>('RESISTANCE');
+  const [loading, setLoading] = useState(false);
 
+  // Fetch exercises when modal opens or type changes
+  useEffect(() => {
+    if (isModalVisible) {
+      fetchExercises();
+    }
+  }, [isModalVisible, selectedType]);
+
+  // Filter exercises based on search query
   useEffect(() => {
     if (searchQuery.trim()) {
-      setFilteredExercises(searchExercises(searchQuery));
+      const filtered = exercises.filter(ex =>
+        ex.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      setFilteredExercises(filtered);
     } else {
-      // Show suggested exercises first, then all exercises
-      const suggested = suggestedExercises.slice(0, 10);
-      const remaining = searchExercises('').filter(
-        ex => !suggested.find(s => s.name === ex.name)
-      ).slice(0, 20);
-      setFilteredExercises([...suggested, ...remaining]);
+      setFilteredExercises(exercises);
     }
-  }, [searchQuery, suggestedExercises]);
+  }, [searchQuery, exercises]);
 
-  const handleSelect = (exerciseName: string) => {
-    onChange(exerciseName);
+  const fetchExercises = async () => {
+    try {
+      setLoading(true);
+      const data = await apiService.getExercises(selectedType);
+      setExercises(data);
+      setFilteredExercises(data);
+    } catch (error) {
+      console.error('Error fetching exercises:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSelect = (exercise: Exercise) => {
+    onChange(exercise.name, exercise.type);
     setIsModalVisible(false);
     setSearchQuery('');
   };
 
   const handleCustomName = () => {
     if (searchQuery.trim()) {
-      onChange(searchQuery.trim());
+      onChange(searchQuery.trim(), selectedType);
       setIsModalVisible(false);
       setSearchQuery('');
     }
   };
+
+  const renderTypeTab = (type: ExerciseType, label: string) => (
+    <TouchableOpacity
+      style={[
+        styles.typeTab,
+        selectedType === type && styles.typeTabActive,
+      ]}
+      onPress={() => setSelectedType(type)}
+    >
+      <Text
+        style={[
+          styles.typeTabText,
+          selectedType === type && styles.typeTabTextActive,
+        ]}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
 
   return (
     <>
@@ -99,6 +149,13 @@ export const ExercisePicker: React.FC<ExercisePickerProps> = ({
               />
             </View>
 
+            {/* Exercise Type Tabs */}
+            <View style={styles.typeTabsContainer}>
+              {renderTypeTab('RESISTANCE', 'Resistance')}
+              {renderTypeTab('CARDIO', 'Cardio')}
+              {renderTypeTab('STRETCHING', 'Stretching')}
+            </View>
+
             <View style={styles.searchContainer}>
               <RNTextInput
                 value={searchQuery}
@@ -123,30 +180,43 @@ export const ExercisePicker: React.FC<ExercisePickerProps> = ({
 
             <FlatList
               data={filteredExercises}
-              keyExtractor={(item, index) => `${item.name}-${index}`}
+              keyExtractor={(item) => item.id}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   style={styles.exerciseItem}
-                  onPress={() => handleSelect(item.name)}
+                  onPress={() => handleSelect(item)}
                 >
                   <View style={styles.exerciseInfo}>
-                    <Text style={styles.exerciseName}>{item.name}</Text>
-                    <Chip
-                      style={styles.categoryChip}
-                      textStyle={styles.categoryChipText}
-                    >
-                      {item.category}
-                    </Chip>
+                    <View style={styles.exerciseTextContainer}>
+                      <Text style={styles.exerciseName}>{item.name}</Text>
+                      {item.muscle_group && (
+                        <Text style={styles.muscleGroup}>{item.muscle_group}</Text>
+                      )}
+                    </View>
+                    {item.category && (
+                      <Chip
+                        style={styles.categoryChip}
+                        textStyle={styles.categoryChipText}
+                      >
+                        {item.category}
+                      </Chip>
+                    )}
                   </View>
                 </TouchableOpacity>
               )}
               ListEmptyComponent={
                 <View style={styles.emptyContainer}>
-                  <Text style={styles.emptyText}>No exercises found</Text>
-                  {searchQuery.trim() && (
-                    <Text style={styles.emptySubtext}>
-                      Tap above to use "{searchQuery}" as custom name
-                    </Text>
+                  {loading ? (
+                    <Text style={styles.emptyText}>Loading...</Text>
+                  ) : (
+                    <>
+                      <Text style={styles.emptyText}>No exercises found</Text>
+                      {searchQuery.trim() && (
+                        <Text style={styles.emptySubtext}>
+                          Tap above to use "{searchQuery}" as custom name
+                        </Text>
+                      )}
+                    </>
                   )}
                 </View>
               }
@@ -198,13 +268,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingTop: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    paddingBottom: 8,
   },
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: COLORS.text,
+  },
+  typeTabsContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  typeTab: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginHorizontal: 4,
+    borderRadius: 8,
+    backgroundColor: COLORS.background,
+    alignItems: 'center',
+  },
+  typeTabActive: {
+    backgroundColor: COLORS.primary,
+  },
+  typeTabText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textLight,
+  },
+  typeTabTextActive: {
+    color: COLORS.white,
   },
   searchContainer: {
     padding: 16,
@@ -247,11 +343,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  exerciseName: {
-    fontSize: 16,
-    color: COLORS.text,
+  exerciseTextContainer: {
     flex: 1,
     marginRight: 8,
+  },
+  exerciseName: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: COLORS.text,
+    marginBottom: 2,
+  },
+  muscleGroup: {
+    fontSize: 13,
+    color: COLORS.textLight,
+    textTransform: 'capitalize',
   },
   categoryChip: {
     backgroundColor: COLORS.background,
