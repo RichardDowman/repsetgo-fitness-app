@@ -755,18 +755,25 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         });
         
         // Navigate to WorkoutCompletion with celebration data
+        // FIXED: Pass workoutData instead of workout to avoid nested structure issues
         navigation.navigate('WorkoutCompletion', {
-          workout: result,
+          workoutData: {
+            ...workoutData,
+            id: result.id,
+            exercises: exercises.map(ex => ({
+              exerciseName: ex.name,
+              sets: ex.sets
+            }))
+          },
           badges: result.newBadges || [],
-          goals: result.completedGoals || [],
+          completedGoals: result.completedGoals || [],
           prs: result.prsDetected || false
         });
       } else {
         // Show success toast and navigate to Journal
         Toast.show({
           type: 'success',
-          text1: 'Workout Completed!',
-          text2: 'Great work today!',
+          text1: 'Workout Saved!',
           position: 'top',
           visibilityTime: 3000,
         });

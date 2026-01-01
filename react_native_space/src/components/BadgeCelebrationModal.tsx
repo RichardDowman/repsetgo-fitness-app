@@ -95,11 +95,19 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
   const currentBadge = newBadges[currentBadgeIndex];
   if (!currentBadge) return null;
 
+  // FIXED: Handle both nested and flat badge formats
+  // Nested format: { id: "user_badge_id", badge: { name, description, icon, tier } }
+  // Flat format: { id: "badge_id", name, description, icon, tier }
+  const badgeData = currentBadge.badge || currentBadge; // Support both formats
+  const badgeName = badgeData.name || 'Achievement';
+  const badgeDescription = badgeData.description || 'Great job!';
+  const badgeIcon = badgeData.icon || 'trophy';
+  const badgeTier = badgeData.tier || 'bronze';
+
   // Parse icon string like "barbell-bronze" into iconType and tier
-  const iconString = currentBadge.badge.icon || '';
-  const iconParts = iconString.split('-');
+  const iconParts = badgeIcon.split('-');
   const iconType = iconParts[0] || 'trophy';
-  const iconTier = currentBadge.badge.tier || 'bronze';
+  const iconTier = iconParts.length > 1 ? iconParts[1] : badgeTier;
 
   return (
     <Modal
@@ -130,9 +138,9 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
                 />
               </View>
 
-              <Text style={styles.badgeName}>{currentBadge.badge.name}</Text>
+              <Text style={styles.badgeName}>{badgeName}</Text>
               <Text style={styles.badgeDescription}>
-                {currentBadge.badge.description}
+                {badgeDescription}
               </Text>
 
               {newBadges.length > 1 && (
