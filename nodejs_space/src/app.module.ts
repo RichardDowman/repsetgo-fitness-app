@@ -34,22 +34,13 @@ import { NutritionModule } from './nutrition/nutrition.module';
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
     }),
-    // Serve app-panel assets at /assets for mobile web app
-    ServeStaticModule.forRoot({
-      rootPath: join(process.cwd(), 'dist', 'app-panel', 'public', 'assets'),
-      serveRoot: '/assets',
-      serveStaticOptions: {
-        index: false,
-        redirect: false,
-      },
-    }),
-    // Serve React Native web app at /app
+    // Serve React Native web app at /app (with all its assets)
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'public', 'app'),
       serveRoot: '/app',
       serveStaticOptions: {
         index: ['index.html'],
-        redirect: true,
+        redirect: false, // Changed to false to prevent redirect loops
       },
     }),
     PrismaModule,
