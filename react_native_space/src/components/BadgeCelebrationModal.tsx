@@ -8,6 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { Text, Button, Card } from 'react-native-paper';
+import { ShareButton } from './ShareButton';
 import { BadgeIcon } from './badges/BadgeIcon';
 import { COLORS } from '../constants/colors';
 import { apiService } from '../services/api';
@@ -140,15 +141,23 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
                 </Text>
               )}
 
-              <Button
-                mode="contained"
-                onPress={handleNext}
-                style={styles.button}
-                buttonColor={COLORS.primary}
-                textColor="white"
-              >
-                {currentBadgeIndex < newBadges.length - 1 ? 'Next' : 'Awesome!'}
-              </Button>
+              <View style={styles.buttonRow}>
+                <ShareButton
+                  type="badge"
+                  data={currentBadge}
+                  iconName="share-variant"
+                  iconColor={COLORS.primary}
+                />
+                <Button
+                  mode="contained"
+                  onPress={handleNext}
+                  style={styles.button}
+                  buttonColor={COLORS.primary}
+                  textColor="white"
+                >
+                  {currentBadgeIndex < newBadges.length - 1 ? 'Next' : 'Awesome!'}
+                </Button>
+              </View>
             </Card.Content>
           </Card>
         </Animated.View>
@@ -209,6 +218,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.textLight,
     marginBottom: 16,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
   },
   button: {
     minWidth: 120,

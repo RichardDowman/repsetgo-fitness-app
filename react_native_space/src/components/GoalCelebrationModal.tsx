@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, Dimensions } from 'react-native';
 import { Portal, Modal, Text, Button, Icon } from 'react-native-paper';
 import { COLORS } from '../constants/colors';
+import { ShareButton } from './ShareButton';
 
 interface GoalCelebrationModalProps {
   visible: boolean;
@@ -161,14 +162,24 @@ export const GoalCelebrationModal: React.FC<GoalCelebrationModalProps> = ({
             Incredible work! You've reached your goal!
           </Text>
 
-          <Button
-            mode="contained"
-            onPress={onDismiss}
-            style={styles.button}
-            labelStyle={styles.buttonLabel}
-          >
-            AWESOME!
-          </Button>
+          <View style={styles.buttonRow}>
+            {goal && (
+              <ShareButton
+                type="goal"
+                data={goal}
+                iconName="share-variant"
+                iconColor={COLORS.primary}
+              />
+            )}
+            <Button
+              mode="contained"
+              onPress={onDismiss}
+              style={styles.button}
+              labelStyle={styles.buttonLabel}
+            >
+              AWESOME!
+            </Button>
+          </View>
         </View>
       </Modal>
     </Portal>
@@ -230,6 +241,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 24,
     lineHeight: 24,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
   },
   button: {
     backgroundColor: COLORS.primary,

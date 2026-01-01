@@ -25,6 +25,7 @@ import { BadgesModule } from './badges/badges.module';
 import { StreaksModule } from './streaks/streaks.module';
 import { NutritionModule } from './nutrition/nutrition.module';
 import { ExercisesModule } from './exercises/exercises.module';
+import { SharingModule } from './sharing/sharing.module';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { ExercisesModule } from './exercises/exercises.module';
     NutritionModule,
     // Exercise Library
     ExercisesModule,
+    SharingModule,
   ],
 })
 export class AppModule {}

@@ -56,6 +56,7 @@ model users {
   meals               meals[]
   recent_foods        recent_foods[]
   favorite_exercises  favorite_exercises[]
+  user_shares         user_shares[]
 }
 
 model workouts {
@@ -484,4 +485,23 @@ model recent_foods {
   @@unique([user_id, food_id])
   @@index([user_id])
   @@index([last_used_at])
+}
+
+// Sharing System
+model user_shares {
+  id           String   @id @default(uuid())
+  user_id      String
+  share_type   String   // workout, badge, goal, recipe, grocery_list, cookbook, personal_record, streak
+  content_id   String?  // ID of the shared item (null for cookbook)
+  platform     String   // instagram, twitter, facebook, whatsapp, email, copy
+  is_social    Boolean  @default(false) // true for instagram/twitter/facebook (counts toward badges)
+  created_at   DateTime @default(now())
+  
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  @@index([user_id])
+  @@index([share_type])
+  @@index([platform])
+  @@index([is_social])
+  @@index([created_at])
 }
