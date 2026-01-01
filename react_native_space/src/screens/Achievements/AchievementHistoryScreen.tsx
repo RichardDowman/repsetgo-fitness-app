@@ -238,14 +238,7 @@ export const AchievementHistoryScreen: React.FC = () => {
                     <View style={styles.eventHeader}>
                       <View style={styles.eventTitleRow}>
                         <Text style={styles.eventTitle}>{event.title}</Text>
-                        <Chip 
-                          style={[styles.typeChip, { backgroundColor: getEventColor(event.type) }]}
-                          textStyle={styles.typeChipText}
-                        >
-                          {event.type.toUpperCase()}
-                        </Chip>
                       </View>
-                      <Text style={styles.eventDate}>{formatDate(event.date)}</Text>
                       <Text style={styles.eventFullDate}>{formatFullDate(event.date)}</Text>
                     </View>
                     {event.description && (

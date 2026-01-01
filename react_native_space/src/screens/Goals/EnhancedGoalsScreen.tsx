@@ -466,8 +466,9 @@ export const EnhancedGoalsScreen: React.FC = () => {
       weight_target: 'Weight Target',
       streak: 'Streak Goal',
       custom: 'Custom Goal',
+      strength_pr: 'Strength PR',
     };
-    return labels[type] || type;
+    return labels[type] || formatTag(type);
   };
 
   const renderGoals = () => (
@@ -762,16 +763,6 @@ export const EnhancedGoalsScreen: React.FC = () => {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.headerContainer}>
         <Text style={styles.title}>Goals & Achievements</Text>
-        <Button
-          mode="text"
-          icon="history"
-          onPress={() => navigation.navigate('AchievementHistory')}
-          compact
-          style={styles.historyButton}
-          labelStyle={styles.historyButtonLabel}
-        >
-          Your Journey
-        </Button>
       </View>
       
       <SegmentedButtons

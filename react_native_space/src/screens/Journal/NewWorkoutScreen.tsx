@@ -325,7 +325,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const renderSetInputs = (exercise: Exercise, exerciseIndex: number, set: Set, setIndex: number) => {
     const exerciseType = exercise.exerciseType || 'RESISTANCE';
 
-    // CARDIO exercises: 4 fields in 2x2 grid (Duration, Distance, Speed, Resistance/Incline)
+    // CARDIO exercises: 4 fields in 2 rows (Duration, Distance | Speed, Resistance/Incline)
     if (exerciseType === 'CARDIO') {
       const distanceLabel = distanceUnit === 'km' ? 'Distance (km)' : 'Distance (mi)';
       const speedLabel = distanceUnit === 'km' ? 'Speed (km/h)' : 'Speed (mph)';
@@ -333,50 +333,55 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       return (
         <>
           {/* Row 1: Duration and Distance */}
-          <View style={styles.setInputGroup}>
-            <Text style={styles.setLabel}>Duration (min)</Text>
-            <RNTextInput
-              value={set.weight} // Reuse weight field for duration
-              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
-              style={styles.setInput}
-              keyboardType="decimal-pad"
-              placeholder="0"
-              placeholderTextColor={COLORS.textLight}
-            />
+          <View style={styles.cardioInputRow}>
+            <View style={styles.cardioInputHalf}>
+              <Text style={styles.setLabel}>Duration (min)</Text>
+              <RNTextInput
+                value={set.weight} // Reuse weight field for duration
+                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+                style={styles.setInput}
+                keyboardType="decimal-pad"
+                placeholder="0"
+                placeholderTextColor={COLORS.textLight}
+              />
+            </View>
+            <View style={styles.cardioInputHalf}>
+              <Text style={styles.setLabel}>{distanceLabel}</Text>
+              <RNTextInput
+                value={set.reps} // Reuse reps field for distance
+                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+                style={styles.setInput}
+                keyboardType="decimal-pad"
+                placeholder="0"
+                placeholderTextColor={COLORS.textLight}
+              />
+            </View>
           </View>
-          <View style={styles.setInputGroup}>
-            <Text style={styles.setLabel}>{distanceLabel}</Text>
-            <RNTextInput
-              value={set.reps} // Reuse reps field for distance
-              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
-              style={styles.setInput}
-              keyboardType="decimal-pad"
-              placeholder="0"
-              placeholderTextColor={COLORS.textLight}
-            />
-          </View>
+          
           {/* Row 2: Speed and Resistance/Incline */}
-          <View style={styles.setInputGroup}>
-            <Text style={styles.setLabel}>{speedLabel}</Text>
-            <RNTextInput
-              value={set.speed || ''}
-              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'speed', text)}
-              style={styles.setInput}
-              keyboardType="decimal-pad"
-              placeholder="0"
-              placeholderTextColor={COLORS.textLight}
-            />
-          </View>
-          <View style={styles.setInputGroup}>
-            <Text style={styles.setLabel}>Resistance/Incline</Text>
-            <RNTextInput
-              value={set.resistance_or_incline || ''}
-              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'resistance_or_incline', text)}
-              style={styles.setInput}
-              keyboardType="decimal-pad"
-              placeholder="0"
-              placeholderTextColor={COLORS.textLight}
-            />
+          <View style={styles.cardioInputRow}>
+            <View style={styles.cardioInputHalf}>
+              <Text style={styles.setLabel}>{speedLabel}</Text>
+              <RNTextInput
+                value={set.speed || ''}
+                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'speed', text)}
+                style={styles.setInput}
+                keyboardType="decimal-pad"
+                placeholder="0"
+                placeholderTextColor={COLORS.textLight}
+              />
+            </View>
+            <View style={styles.cardioInputHalf}>
+              <Text style={styles.setLabel}>Resistance/Incline</Text>
+              <RNTextInput
+                value={set.resistance_or_incline || ''}
+                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'resistance_or_incline', text)}
+                style={styles.setInput}
+                keyboardType="decimal-pad"
+                placeholder="0"
+                placeholderTextColor={COLORS.textLight}
+              />
+            </View>
           </View>
         </>
       );
@@ -1426,6 +1431,15 @@ const styles = StyleSheet.create({
     marginHorizontal: 0,
   },
   setInputGroup: {
+    flex: 1,
+  },
+  cardioInputRow: {
+    flexDirection: 'row',
+    gap: 12,
+    width: '100%',
+    marginBottom: 8,
+  },
+  cardioInputHalf: {
     flex: 1,
   },
   setLabel: {
