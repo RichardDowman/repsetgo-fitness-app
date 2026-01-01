@@ -122,10 +122,10 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
       
       // Navigate to Programs tab to see NEXT WORKOUT
       setTimeout(() => {
-        navigation.navigate('MainTabs', {
+        navigation.navigate('App', {
           screen: 'Programs',
         } as any);
-      }, 1500);
+      }, 2000);
     } catch (error) {
       console.error('❌ Error starting program:', error);
       Alert.alert('Error', 'Failed to start program. Please try again.');
@@ -183,7 +183,7 @@ const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
         <View style={styles.introCard}>
           <Icon name="information" size={32} color={COLORS.primary} />
-          <Text style={styles.introTitle}>Personalize Your Program</Text>
+          <Text style={styles.introTitle}>Personalise Your Program</Text>
           <Text style={styles.introText}>
             To create workouts tailored to your strength level, we need to know your 1-rep max for key lifts.
           </Text>

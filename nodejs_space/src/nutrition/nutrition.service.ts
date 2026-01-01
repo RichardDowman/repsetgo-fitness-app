@@ -1058,19 +1058,26 @@ Be specific, actionable, and encouraging. Return ONLY the JSON object.`;
 
     console.log(`✅ Total ingredients collected: ${allIngredients.length}`);
 
-    const prompt = `You are a grocery shopping assistant. Create a smart grocery list from these meal plan ingredients:
+    const prompt = `You are a UK-based grocery shopping assistant. Create a smart grocery list from these meal plan ingredients using UK produce names and measurements.
 
 Ingredients needed across the week:
 ${allIngredients.join(', ')}
 
 Number of servings: ${servings}
 
+IMPORTANT UK LOCALISATION REQUIREMENTS:
+- Use UK produce names (e.g., "courgette" not "zucchini", "aubergine" not "eggplant", "coriander" not "cilantro")
+- Use metric units primarily (g, kg) with imperial as alternative (e.g., "500g (1.1 lbs)")
+- Estimate prices in British pounds (£) based on typical UK supermarket prices (Tesco, Sainsbury's, Asda)
+- Consider UK shopping patterns (typical pack sizes, common brands)
+
 Create a consolidated grocery list that:
-1. Combines duplicate ingredients with proper quantities
-2. Groups items by category (Produce, Protein, Grains, Dairy, Pantry, etc.)
-3. Provides estimated quantities in standard units
-4. Suggests bulk buying where appropriate
+1. Combines duplicate ingredients with proper quantities in metric units
+2. Groups items by category (Produce, Proteins, Grains & Bread, Dairy, Pantry Staples, etc.)
+3. Provides estimated quantities in g/kg/ml/L (with imperial equivalents in parentheses)
+4. Suggests bulk buying where appropriate for UK shoppers
 5. Marks items that are typically pantry staples
+6. Estimates realistic UK supermarket prices in pounds
 
 Format your response as a JSON object:
 {
@@ -1079,16 +1086,17 @@ Format your response as a JSON object:
       "name": "Produce",
       "items": [
         {
-          "name": "Item name",
-          "quantity": "2 lbs" or "6 pieces",
+          "name": "Item name (UK spelling)",
+          "quantity": "500g (1.1 lbs)" or "6 pieces",
+          "estimatedPrice": "£2.50",
           "isPantryStaple": false,
-          "notes": "Optional buying tips"
+          "notes": "Optional buying tips for UK shoppers"
         }
       ]
     }
   ],
-  "estimatedCost": number (USD),
-  "shoppingTips": ["tip 1", "tip 2"]
+  "estimatedTotal": "£45.00",
+  "shoppingTips": ["UK-specific tip 1", "UK-specific tip 2"]
 }
 
 Return ONLY the JSON object, no additional text.`;

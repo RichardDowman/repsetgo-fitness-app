@@ -152,41 +152,62 @@ export class WorkoutProgramsService {
 
     // Calculate weights based on assessment data
     const assessmentData = assignment.assessment_data as any;
+    
+    // Map lift codes to display names
+    const liftNameMap: Record<string, string> = {
+      squat: 'Barbell Squat',
+      bench: 'Bench Press',
+      deadlift: 'Barbell Deadlift',
+      ohp: 'Overhead Press',
+    };
+    
     const exercisesWithWeights = workout.exercises.map((ex: any) => {
-      // Get exercise name (handle both 'name' and 'exerciseName' fields)
-      const exerciseName = ex.name || ex.exerciseName || 'Unknown Exercise';
+      // CRITICAL: Handle both 'lift' (main lifts) and 'name' (accessories) fields
+      let exerciseName: string;
+      let targetWeight = 0;
+      let targetReps = 10; // Default
       
       // Parse reps (handle "8-10" string format or number)
-      let targetReps = 10; // Default
       if (typeof ex.reps === 'string') {
         const repsParts = ex.reps.split('-');
         targetReps = parseInt(repsParts[0]) || 10;
       } else if (typeof ex.reps === 'number') {
         targetReps = ex.reps;
       }
-
-      // Calculate target weight based on exercise and assessment
-      let targetWeight = 0;
-      if (assessmentData) {
-        // Map exercise names to lift types
-        const exerciseNameLower = exerciseName.toLowerCase();
-        if (exerciseNameLower.includes('squat')) {
-          targetWeight = Math.round(assessmentData.squat_max * 0.7); // 70% for beginner week
-        } else if (exerciseNameLower.includes('bench') || exerciseNameLower.includes('press') && exerciseNameLower.includes('chest')) {
-          targetWeight = Math.round(assessmentData.bench_max * 0.7);
-        } else if (exerciseNameLower.includes('deadlift')) {
-          targetWeight = Math.round(assessmentData.deadlift_max * 0.7);
-        } else if (exerciseNameLower.includes('overhead') || exerciseNameLower.includes('ohp')) {
-          targetWeight = Math.round(assessmentData.ohp_max * 0.7);
-        } else {
-          // For accessory exercises, use 50-60% of relevant max
-          if (exerciseNameLower.includes('row')) {
+      
+      // Check if this is a main lift (has 'lift' and 'intensity_percent' fields)
+      if (ex.lift && ex.intensity_percent) {
+        // Main lift: Use lift code to get display name
+        exerciseName = liftNameMap[ex.lift] || ex.lift;
+        
+        // Calculate weight dynamically using intensity_percent
+        if (assessmentData) {
+          targetWeight = this.calculateWeight(ex.lift, ex.intensity_percent, assessmentData);
+        }
+      } else {
+        // Accessory exercise: Use provided name
+        exerciseName = ex.name || ex.exerciseName || 'Unknown Exercise';
+        
+        // Calculate weight based on exercise type for accessories
+        if (assessmentData && exerciseName !== 'Unknown Exercise') {
+          const exerciseNameLower = exerciseName.toLowerCase();
+          
+          if (exerciseNameLower.includes('row') || exerciseNameLower.includes('pulldown')) {
             targetWeight = Math.round(assessmentData.deadlift_max * 0.5);
-          } else if (exerciseNameLower.includes('leg')) {
-            targetWeight = Math.round(assessmentData.squat_max * 0.6);
+          } else if (exerciseNameLower.includes('goblet') || exerciseNameLower.includes('leg')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.5);
+          } else if (exerciseNameLower.includes('dumbbell bench')) {
+            targetWeight = Math.round(assessmentData.bench_max * 0.4); // Per dumbbell
+          } else if (exerciseNameLower.includes('face pull')) {
+            targetWeight = Math.round(assessmentData.ohp_max * 0.4);
+          } else if (exerciseNameLower.includes('plank')) {
+            targetWeight = 0; // Bodyweight
+            targetReps = ex.reps || 30; // Time in seconds
           } else {
-            targetWeight = 0; // Bodyweight or needs manual input
+            targetWeight = ex.weight || 0; // Use provided weight or 0
           }
+        } else {
+          targetWeight = ex.weight || 0;
         }
       }
 
