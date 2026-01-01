@@ -182,7 +182,7 @@ const RecipeDetailScreen: React.FC = () => {
 
   const getShareData = () => {
     const title = `${recipe.name} Recipe`;
-    const message = `Check out this delicious ${recipe.difficulty} recipe: ${recipe.name}!\n\n📊 Nutrition (per serving):\n• Calories: ${recipe.nutrition.calories}\n• Protein: ${recipe.nutrition.protein}g\n• Carbs: ${recipe.nutrition.carbs}g\n• Fats: ${recipe.nutrition.fats}g\n\n⏱️ Total time: ${recipe.prepTime + recipe.cookTime} min\n\nSaved on RepSetGo! 🍽️`;
+    const message = `Check out this delicious ${recipe.difficulty} recipe: ${recipe.name}!\n\nNutrition (per serving):\nCalories: ${recipe.nutrition.calories}\nProtein: ${recipe.nutrition.protein}g\nCarbs: ${recipe.nutrition.carbs}g\nFats: ${recipe.nutrition.fats}g\n\nTotal time: ${recipe.prepTime + recipe.cookTime} min\n\nSaved on RepSetGo!`;
     return { title, message };
   };
 
@@ -250,9 +250,13 @@ const RecipeDetailScreen: React.FC = () => {
             <Chip
               style={[
                 styles.metaChip,
-                { backgroundColor: getDifficultyColor(recipe.difficulty) },
+                { 
+                  backgroundColor: 'transparent',
+                  borderWidth: 1,
+                  borderColor: getDifficultyColor(recipe.difficulty)
+                },
               ]}
-              textStyle={[styles.chipText, { color: '#FFF' }]}
+              textStyle={[styles.chipText, { color: getDifficultyColor(recipe.difficulty) }]}
             >
               {recipe.difficulty}
             </Chip>

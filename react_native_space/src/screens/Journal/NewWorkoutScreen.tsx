@@ -745,7 +745,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       // Show success toast and navigate to Journal
       Toast.show({
         type: 'success',
-        text1: 'Workout Saved! 💪',
+        text1: 'Workout Completed!',
         text2: 'Great work today!',
         position: 'top',
         visibilityTime: 3000,

@@ -111,6 +111,32 @@ const FavoriteRecipesScreen: React.FC = () => {
     navigation.navigate('RecipeViewer' as never, { recipe } as never);
   };
 
+  const handleShareRecipe = async (recipe: Recipe) => {
+    try {
+      const message = `Check out this delicious recipe: ${recipe.name}!\n\nNutrition (per serving):\nCalories: ${recipe.calories} | Protein: ${recipe.protein}g | Carbs: ${recipe.carbs}g | Fats: ${recipe.fats}g\n\nTotal time: ${recipe.prepTime + recipe.cookTime} min\n\nSaved on RepSetGo!`;
+      
+      if (Platform.OS === 'web') {
+        if (navigator.share) {
+          await navigator.share({
+            title: recipe.name,
+            text: message
+          });
+        } else {
+          await navigator.clipboard.writeText(message);
+          window.alert('Recipe details copied to clipboard!');
+        }
+      } else {
+        const RN = await import('react-native');
+        await RN.Share.share({
+          title: recipe.name,
+          message: message
+        });
+      }
+    } catch (error) {
+      console.error('Error sharing recipe:', error);
+    }
+  };
+
   const handleAddToToday = async (recipe: Recipe) => {
     // Show confirmation popup
     const confirmed = Platform.OS === 'web'
@@ -330,28 +356,38 @@ const FavoriteRecipesScreen: React.FC = () => {
                 </View>
 
                 <View style={styles.recipeDetails}>
-                  <Text style={styles.detailText}>⏱️ {recipe.prepTime + recipe.cookTime} min</Text>
-                  <Text style={styles.detailText}>🍽️ {recipe.servings} serving{recipe.servings > 1 ? 's' : ''}</Text>
+                  <Text style={styles.detailText}>{recipe.prepTime + recipe.cookTime} min</Text>
+                  <Text style={styles.detailText}>{recipe.servings} serving{recipe.servings > 1 ? 's' : ''}</Text>
                 </View>
 
                 <View style={styles.buttonRow}>
                   <Button
                     mode="outlined"
                     onPress={() => handleViewRecipe(recipe)}
-                    style={styles.halfButton}
+                    style={styles.thirdButton}
                     icon="eye"
+                    compact
                   >
                     View
                   </Button>
                   <Button
+                    mode="outlined"
+                    onPress={() => handleShareRecipe(recipe)}
+                    style={styles.thirdButton}
+                    icon="share-variant"
+                    compact
+                  >
+                    Share
+                  </Button>
+                  <Button
                     mode="contained"
                     onPress={() => handleAddToToday(recipe)}
-                    style={styles.halfButton}
+                    style={styles.thirdButton}
                     buttonColor={COLORS.primary}
+                    compact
                     textColor="white"
-                    icon="food-apple"
                   >
-                    Log Meal
+                    Log
                   </Button>
                 </View>
               </Card.Content>
@@ -491,6 +527,9 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   halfButton: {
+    flex: 1,
+  },
+  thirdButton: {
     flex: 1,
   },
   fab: {

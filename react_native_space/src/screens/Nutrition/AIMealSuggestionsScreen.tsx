@@ -23,6 +23,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { COLORS } from '../../constants/colors';
 
 interface MealSuggestion {
   name: string;
@@ -338,18 +339,18 @@ export const AIMealSuggestionsScreen = () => {
       <SafeAreaView style={styles.container}>
         <View style={styles.premiumLoadingContainer}>
           <View style={styles.loadingHeader}>
-            <Text style={styles.loadingTitle}>RepSetGo AI</Text>
+            <Text style={styles.loadingTitle}>RepSetGo Prep Chef</Text>
             <Text style={styles.loadingSubtitle}>Creating Your Perfect Meals</Text>
           </View>
 
           <View style={styles.iconContainer}>
-            <ActivityIndicator size="large" color="#2196F3" />
+            <ActivityIndicator size="large" color="COLORS.primary" />
           </View>
 
           <View style={styles.progressContainer}>
             <ProgressBar 
               progress={loadingProgress} 
-              color="#2196F3"
+              color="COLORS.primary"
               style={styles.progressBar}
             />
             <Text style={styles.progressText}>
@@ -380,9 +381,9 @@ export const AIMealSuggestionsScreen = () => {
       >
         {/* HEADER */}
         <View style={styles.header}>
-          <Text style={styles.title}>RepSetGo Meal Generator</Text>
+          <Text style={styles.title}>RepSetGo Prep Chef</Text>
           <Text style={styles.subtitle}>
-            AI-powered meal suggestions based on your goals
+            Smart meal suggestions based on your goals
           </Text>
         </View>
 
@@ -548,7 +549,7 @@ export const AIMealSuggestionsScreen = () => {
                       <IconButton 
                         icon="clock-outline" 
                         size={16} 
-                        iconColor="#2196F3"
+                        iconColor="COLORS.primary"
                         style={{ margin: 0 }}
                       />
                       <Text style={styles.prepTime}>{meal.prepTime} min</Text>
@@ -602,7 +603,7 @@ export const AIMealSuggestionsScreen = () => {
 
             <View style={styles.footer}>
               <Text style={styles.footerText}>
-                Powered by RepSetGo AI Nutritionist
+                Powered by advanced AI nutrition analysis
               </Text>
             </View>
           </View>
@@ -639,7 +640,7 @@ const styles = StyleSheet.create({
   loadingTitle: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#2196F3',
+    color: 'COLORS.primary',
     marginBottom: 8,
   },
   loadingSubtitle: {
@@ -654,7 +655,7 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     ...Platform.select({
       ios: {
-        shadowColor: '#2196F3',
+        shadowColor: 'COLORS.primary',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.2,
         shadowRadius: 8,
@@ -678,7 +679,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 14,
     fontWeight: '600',
-    color: '#2196F3',
+    color: 'COLORS.primary',
   },
   messageContainer: {
     marginBottom: 24,
@@ -712,7 +713,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#2196F3',
+    color: 'COLORS.primary',
     textAlign: 'center',
     marginBottom: 10,
     letterSpacing: -0.5,
@@ -790,7 +791,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     ...Platform.select({
       ios: {
-        shadowColor: '#2196F3',
+        shadowColor: 'COLORS.primary',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.25,
         shadowRadius: 4,
@@ -817,13 +818,13 @@ const styles = StyleSheet.create({
   newSearchButton: {
     marginBottom: 20,
     borderRadius: 8,
-    borderColor: '#2196F3',
+    borderColor: 'COLORS.primary',
     borderWidth: 1.5,
   },
   newSearchButtonLabel: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#2196F3',
+    color: 'COLORS.primary',
   },
 
   // REMAINING MACROS
@@ -849,7 +850,7 @@ const styles = StyleSheet.create({
   macroValue: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#2196F3',
+    color: 'COLORS.primary',
   },
   macroLabel: {
     fontSize: 12,
@@ -913,7 +914,7 @@ const styles = StyleSheet.create({
   },
   prepTime: {
     fontSize: 14,
-    color: '#2196F3',
+    color: 'COLORS.primary',
     fontWeight: '500',
   },
   mealDescription: {
@@ -960,7 +961,7 @@ const styles = StyleSheet.create({
   },
   moreIngredientsText: {
     fontSize: 12,
-    color: '#2196F3',
+    color: 'COLORS.primary',
     fontStyle: 'italic',
     marginTop: 4,
   },

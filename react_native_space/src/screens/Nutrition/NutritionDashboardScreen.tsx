@@ -297,24 +297,20 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {/* Snappy Heading */}
+        {/* Header with Title and Actions */}
         <View style={styles.dashboardHeader}>
-          <Text style={styles.dashboardTitle}>Fuel Your Goals 🍎</Text>
-          <Text style={styles.dashboardSubtitle}>Track what you eat, reach what you seek</Text>
-        </View>
-
-        {/* Header Actions */}
-        <View style={styles.header}>
+          <Text style={styles.dashboardTitle}>Nutrition</Text>
           <View style={styles.headerActions}>
             <IconButton
               icon="book-variant"
               size={26}
-              iconColor="#424242"
+              iconColor={COLORS.primary}
               onPress={() => navigation.navigate('FavoriteRecipes')}
             />
             <IconButton
               icon="cog"
               size={24}
+              iconColor={COLORS.primary}
               onPress={() => navigation.navigate('SetGoals')}
             />
           </View>
@@ -555,6 +551,9 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   dashboardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 16,
     paddingHorizontal: 4,
   },
@@ -562,12 +561,6 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     color: COLORS.primary,
-    marginBottom: 4,
-  },
-  dashboardSubtitle: {
-    fontSize: 14,
-    color: '#666',
-    fontStyle: 'italic',
   },
   centered: {
     flex: 1,
