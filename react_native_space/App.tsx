@@ -7,6 +7,8 @@ import { PaperProvider, MD3LightTheme } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { BadgeProvider } from './src/context/BadgeContext';
+import { GlobalBadgeCelebration } from './src/components/GlobalBadgeCelebration';
 import { COLORS } from './src/constants/colors';
 import { View, ActivityIndicator, Platform, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -483,10 +485,13 @@ export default function App() {
       <SafeAreaProvider>
         <PaperProvider theme={theme}>
           <AuthProvider>
-            <NavigationContainer ref={navigationRef}>
-              <RootNavigator navigationRef={navigationRef} />
-              <StatusBar style="light" />
-            </NavigationContainer>
+            <BadgeProvider>
+              <NavigationContainer ref={navigationRef}>
+                <RootNavigator navigationRef={navigationRef} />
+                <StatusBar style="light" />
+              </NavigationContainer>
+              <GlobalBadgeCelebration />
+            </BadgeProvider>
           </AuthProvider>
         </PaperProvider>
       </SafeAreaProvider>

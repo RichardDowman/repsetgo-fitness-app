@@ -24,6 +24,7 @@ import { GoalCelebrationModal } from '../../components/GoalCelebrationModal';
 import { RestTimerBar } from '../../components/RestTimerBar';
 import { ExerciseModifierModal } from '../../components/ExerciseModifierModal';
 import { ExerciseNotesModal } from '../../components/ExerciseNotesModal';
+import { useBadgeContext } from '../../context/BadgeContext';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
 
@@ -109,6 +110,7 @@ const abbreviateExerciseName = (name: string): string => {
 
 export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const navigation = useNavigation<NewWorkoutScreenNavigationProp>();
+  const { triggerBadgeCheck } = useBadgeContext();
   const { template, repsetgoWorkout } = route?.params || {};
   
   const [workoutName, setWorkoutName] = useState('');
@@ -750,8 +752,11 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         visibilityTime: 2000,
       });
       
+      // IMMEDIATE badge check trigger - no need to wait for screen navigation
+      console.log('🎉 Triggering immediate badge check...');
+      triggerBadgeCheck();
+      
       // Navigate back to Journal
-      // Badge celebrations will trigger automatically via the global badge system
       navigation.navigate('App', { screen: 'Journal' });
     } catch (error: any) {
       console.error('Error saving workout:', error);
