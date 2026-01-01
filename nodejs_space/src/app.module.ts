@@ -43,6 +43,15 @@ import { NutritionModule } from './nutrition/nutrition.module';
         redirect: false,
       },
     }),
+    // Serve React Native web app at /app
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'public', 'app'),
+      serveRoot: '/app',
+      serveStaticOptions: {
+        index: ['index.html'],
+        redirect: true,
+      },
+    }),
     PrismaModule,
     AuthModule,
     WorkoutsModule,
