@@ -97,8 +97,16 @@ const RecipeViewerScreen: React.FC = () => {
           Alert.alert('Removed', 'Recipe removed from your cookbook');
         }
       } else {
-        // Favorite
-        const result = await apiService.saveFavoriteRecipe(recipe);
+        // Favorite - flatten nutrition data for storage
+        const flattenedRecipe = {
+          ...recipe,
+          calories: recipe.nutrition.calories,
+          protein: recipe.nutrition.protein,
+          carbs: recipe.nutrition.carbs,
+          fats: recipe.nutrition.fats,
+          fiber: recipe.nutrition.fiber,
+        };
+        const result = await apiService.saveFavoriteRecipe(flattenedRecipe);
         setSaved(true);
         setSavedRecipeId(result.id || recipe.name); // Store the ID returned from API
         animateBook();

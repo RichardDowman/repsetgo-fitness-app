@@ -301,8 +301,9 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         <View style={styles.header}>
           <View style={styles.headerActions}>
             <IconButton
-              icon="book-open"
-              size={24}
+              icon="book-variant"
+              size={26}
+              iconColor={COLORS.primary}
               onPress={() => navigation.navigate('FavoriteRecipes')}
             />
             <IconButton
