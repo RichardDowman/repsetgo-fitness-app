@@ -25,7 +25,7 @@ async function seedPrograms() {
               exercises: [
                 { lift: 'squat', sets: 3, reps: 8, intensity_percent: 70, notes: 'Focus on form' },
                 { lift: 'bench', sets: 3, reps: 8, intensity_percent: 70, notes: 'Control the descent' },
-                { name: 'Bent Over Row', sets: 3, reps: 10, weight: 0, notes: 'Squeeze at top' },
+                { name: 'Barbell Row', sets: 3, reps: 10, weight: 0, notes: 'Squeeze at top' },
                 { name: 'Plank', sets: 3, reps: 30, weight: 0, notes: '30-45 seconds' },
               ],
             },
@@ -60,7 +60,7 @@ async function seedPrograms() {
               exercises: [
                 { lift: 'squat', sets: 3, reps: 8, intensity_percent: 72, notes: 'Slight increase' },
                 { lift: 'bench', sets: 3, reps: 8, intensity_percent: 72, notes: 'Maintain control' },
-                { name: 'Bent Over Row', sets: 3, reps: 10, weight: 0, notes: 'Increase weight if easy' },
+                { name: 'Barbell Row', sets: 3, reps: 10, weight: 0, notes: 'Increase weight if easy' },
                 { name: 'Plank', sets: 3, reps: 40, weight: 0, notes: '40-50 seconds' },
               ],
             },
@@ -96,7 +96,7 @@ async function seedPrograms() {
               exercises: [
                 { lift: 'squat', sets: 4, reps: 6, intensity_percent: 75, notes: 'More sets, higher intensity' },
                 { lift: 'bench', sets: 4, reps: 6, intensity_percent: 75, notes: 'Building strength' },
-                { name: 'Bent Over Row', sets: 4, reps: 8, weight: 0, notes: 'More sets' },
+                { name: 'Barbell Row', sets: 4, reps: 8, weight: 0, notes: 'More sets' },
                 { name: 'Plank', sets: 3, reps: 50, weight: 0, notes: '50-60 seconds' },
               ],
             },
@@ -131,7 +131,7 @@ async function seedPrograms() {
               exercises: [
                 { lift: 'squat', sets: 4, reps: 6, intensity_percent: 77, notes: 'Progressive overload' },
                 { lift: 'bench', sets: 4, reps: 6, intensity_percent: 77, notes: 'Getting stronger!' },
-                { name: 'Bent Over Row', sets: 4, reps: 8, weight: 0, notes: 'Increase weight' },
+                { name: 'Barbell Row', sets: 4, reps: 8, weight: 0, notes: 'Increase weight' },
                 { name: 'Plank', sets: 3, reps: 60, weight: 0, notes: '60+ seconds' },
               ],
             },
@@ -167,7 +167,7 @@ async function seedPrograms() {
               exercises: [
                 { lift: 'squat', sets: 5, reps: 5, intensity_percent: 80, notes: 'Peak week!' },
                 { lift: 'bench', sets: 5, reps: 5, intensity_percent: 80, notes: 'Heavy but safe' },
-                { name: 'Bent Over Row', sets: 4, reps: 6, weight: 0, notes: 'Heavy rows' },
+                { name: 'Barbell Row', sets: 4, reps: 6, weight: 0, notes: 'Heavy rows' },
                 { name: 'Plank', sets: 3, reps: 60, weight: 0, notes: 'Hold strong' },
               ],
             },
@@ -202,7 +202,7 @@ async function seedPrograms() {
               exercises: [
                 { lift: 'squat', sets: 5, reps: 5, intensity_percent: 82, notes: 'Final push!' },
                 { lift: 'bench', sets: 5, reps: 5, intensity_percent: 82, notes: 'New PR territory' },
-                { name: 'Bent Over Row', sets: 4, reps: 6, weight: 0, notes: 'Finish strong' },
+                { name: 'Barbell Row', sets: 4, reps: 6, weight: 0, notes: 'Finish strong' },
                 { name: 'Plank', sets: 3, reps: 60, weight: 0, notes: 'Core solid' },
               ],
             },
@@ -260,7 +260,7 @@ async function seedPrograms() {
               name: 'Pull Day',
               exercises: [
                 { lift: 'deadlift', sets: 4, reps: 8, intensity_percent: 65, notes: 'Build back' },
-                { name: 'Bent Over Row', sets: 4, reps: 10, weight: 0, notes: 'Thickness' },
+                { name: 'Barbell Row', sets: 4, reps: 10, weight: 0, notes: 'Thickness' },
                 { name: 'Lat Pulldown', sets: 4, reps: 12, weight: 0, notes: 'Width' },
                 { name: 'Face Pulls', sets: 4, reps: 15, weight: 0, notes: 'Rear delts' },
                 { name: 'Barbell Curl', sets: 4, reps: 12, weight: 0, notes: 'Bicep peak' },
@@ -311,7 +311,7 @@ async function seedPrograms() {
               name: 'Pull Day - Peak Week',
               exercises: [
                 { lift: 'deadlift', sets: 4, reps: 6, intensity_percent: 75, notes: 'Power' },
-                { name: 'Bent Over Row', sets: 4, reps: 8, weight: 0, notes: 'Heavy' },
+                { name: 'Barbell Row', sets: 4, reps: 8, weight: 0, notes: 'Heavy' },
                 { name: 'Lat Pulldown', sets: 4, reps: 10, weight: 0, notes: 'Near bodyweight' },
                 { name: 'Face Pulls', sets: 4, reps: 15, weight: 0, notes: 'Shoulders healthy' },
                 { name: 'Barbell Curl', sets: 4, reps: 10, weight: 0, notes: 'Strength' },
@@ -364,7 +364,7 @@ async function seedPrograms() {
                 { lift: 'squat', sets: 5, reps: 5, intensity_percent: 75, notes: 'Competition stance' },
                 { name: 'Pause Squat', sets: 3, reps: 3, weight: 0, notes: '2 second pause at bottom' },
                 { name: 'Leg Press', sets: 3, reps: 12, weight: 0, notes: 'Accessory volume' },
-                { name: 'Core Work', sets: 4, reps: 15, weight: 0, notes: 'Planks + ab wheel' },
+                { name: 'Ab Wheel Rollout', sets: 4, reps: 15, weight: 0, notes: 'Core strength' },
               ],
             },
             {
@@ -384,7 +384,7 @@ async function seedPrograms() {
                 { lift: 'deadlift', sets: 5, reps: 5, intensity_percent: 75, notes: 'Competition style' },
                 { name: 'Deficit Deadlift', sets: 3, reps: 5, weight: 0, notes: '1-2 inch deficit' },
                 { name: 'Romanian Deadlift', sets: 4, reps: 8, weight: 0, notes: 'Hamstring strength' },
-                { name: 'Back Work', sets: 4, reps: 10, weight: 0, notes: 'Rows for thickness' },
+                { name: 'Seated Cable Row', sets: 4, reps: 10, weight: 0, notes: 'Rows for thickness' },
               ],
             },
             {
@@ -393,8 +393,8 @@ async function seedPrograms() {
               exercises: [
                 { name: 'Front Squat', sets: 4, reps: 6, weight: 0, notes: 'Quad emphasis' },
                 { lift: 'ohp', sets: 4, reps: 6, intensity_percent: 75, notes: 'Overhead strength' },
-                { name: 'Chest Supported Row', sets: 4, reps: 10, weight: 0, notes: 'Back thickness' },
-                { name: 'Bicep + Tricep', sets: 3, reps: 12, weight: 0, notes: 'Arm health' },
+                { name: 'T-Bar Row', sets: 4, reps: 10, weight: 0, notes: 'Back thickness' },
+                { name: 'Barbell Curl', sets: 3, reps: 12, weight: 0, notes: 'Arm pump' },
               ],
             },
           ],
