@@ -1,68 +1,83 @@
 import React, { useState } from 'react';
 import {
   View,
-  ScrollView,
+  Text,
   StyleSheet,
-  Alert,
+  ScrollView,
   TouchableOpacity,
   TextInput,
   Platform,
+  Alert,
 } from 'react-native';
-import {
-  Text,
-  Button,
-  Card,
-  ActivityIndicator,
-  Portal,
-  Modal,
-  IconButton,
-} from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Button, ActivityIndicator, HelperText } from 'react-native-paper';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../../navigation/types';
 import { COLORS } from '../../constants/colors';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { apiService } from '../../services/api';
 import { AchievementToast } from '../../components/AchievementToast';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Assessment'>;
+type AssessmentScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Assessment'>;
+type AssessmentScreenRouteProp = RouteProp<RootStackParamList, 'Assessment'>;
+
+type Props = {
+  navigation: AssessmentScreenNavigationProp;
+  route: AssessmentScreenRouteProp;
+};
 
 type LiftType = 'squat' | 'bench' | 'deadlift' | 'ohp';
+
+interface MaxData {
+  squat_max: string;
+  bench_max: string;
+  deadlift_max: string;
+  ohp_max: string;
+}
 
 interface CalculatorData {
   weight: string;
   reps: string;
 }
 
-export default function AssessmentScreen({ route, navigation }: Props) {
-  const { programId } = route.params;
+const AssessmentScreen: React.FC<Props> = ({ navigation, route }) => {
+  const { programId, programName } = route.params || {};
   
-  const [maxes, setMaxes] = useState({
+  const [maxes, setMaxes] = useState<MaxData>({
     squat_max: '',
     bench_max: '',
     deadlift_max: '',
     ohp_max: '',
   });
   
-  const [loading, setLoading] = useState(false);
   const [showCalculator, setShowCalculator] = useState<LiftType | null>(null);
   const [calculatorData, setCalculatorData] = useState<CalculatorData>({
     weight: '',
     reps: '',
   });
+  
+  const [loading, setLoading] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
+  // Calculate 1RM using Epley formula: 1RM = weight × (1 + reps/30)
   const calculateOneRepMax = (weight: number, reps: number): number => {
-    // Epley formula: 1RM = weight × (1 + reps/30)
+    if (reps === 1) return weight;
     return Math.round(weight * (1 + reps / 30));
   };
 
-  const handleCalculate = () => {
+  const openCalculator = (lift: LiftType) => {
+    setShowCalculator(lift);
+    setCalculatorData({ weight: '', reps: '' });
+  };
+
+  const applyCalculation = () => {
     const weight = parseFloat(calculatorData.weight);
     const reps = parseInt(calculatorData.reps);
     
-    if (!weight || !reps || reps < 1 || reps > 20) {
-      Alert.alert('Invalid Input', 'Please enter valid weight and reps (1-20)');
+    if (!weight || !reps || reps < 1 || reps > 15) {
+      Alert.alert('Invalid Input', 'Please enter valid weight and reps (1-15 range works best)');
       return;
     }
     
@@ -94,6 +109,8 @@ export default function AssessmentScreen({ route, navigation }: Props) {
         ohp_max: parseFloat(maxes.ohp_max),
       };
       
+      console.log('🔥 Starting program with assessment:', { programId, assessmentData });
+      
       // Call API to start program with assessment
       const result = await apiService.startProgramWithAssessment(programId, assessmentData);
       
@@ -103,14 +120,14 @@ export default function AssessmentScreen({ route, navigation }: Props) {
       setToastMessage('Program started! Check your first workout.');
       setToastVisible(true);
       
-      // Navigate back to Programs tab to see NEXT WORKOUT
+      // Navigate to Programs tab to see NEXT WORKOUT
       setTimeout(() => {
         navigation.navigate('MainTabs', {
           screen: 'Programs',
-        });
+        } as any);
       }, 1500);
     } catch (error) {
-      console.error('Error starting program:', error);
+      console.error('❌ Error starting program:', error);
       Alert.alert('Error', 'Failed to start program. Please try again.');
     } finally {
       setLoading(false);
@@ -122,125 +139,145 @@ export default function AssessmentScreen({ route, navigation }: Props) {
     lift: LiftType,
     icon: string,
   ) => {
-    const key = `${lift}_max`;
+    const value = maxes[`${lift}_max`];
+    
     return (
-      <View style={styles.inputRow}>
-        <View style={styles.inputHeader}>
-          <IconButton icon={icon} size={24} iconColor={COLORS.primary} />
-          <Text style={styles.inputLabel}>{label}</Text>
+      <View style={styles.liftCard}>
+        <View style={styles.liftHeader}>
+          <Icon name={icon} size={32} color={COLORS.primary} />
+          <Text style={styles.liftLabel}>{label}</Text>
         </View>
         
-        <View style={styles.inputContainer}>
+        <View style={styles.inputRow}>
           <TextInput
-            style={styles.input}
-            placeholder="Enter 1RM"
+            style={styles.maxInput}
+            value={value}
+            onChangeText={(text) => setMaxes((prev) => ({ ...prev, [`${lift}_max`]: text }))}
+            placeholder="Enter max"
+            placeholderTextColor={COLORS.textLight}
             keyboardType="numeric"
-            value={maxes[key]}
-            onChangeText={(text) => setMaxes({ ...maxes, [key]: text })}
           />
           <Text style={styles.unitText}>kg</Text>
-          
-          <TouchableOpacity
-            style={styles.calcButton}
-            onPress={() => setShowCalculator(lift)}
-          >
-            <IconButton icon="calculator" size={20} iconColor={COLORS.primary} />
-          </TouchableOpacity>
         </View>
+        
+        <TouchableOpacity
+          style={styles.calculatorButton}
+          onPress={() => openCalculator(lift)}
+        >
+          <Icon name="calculator" size={20} color={COLORS.primary} />
+          <Text style={styles.calculatorButtonText}>Use Calculator</Text>
+        </TouchableOpacity>
       </View>
     );
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <Card style={styles.card}>
-          <Card.Content>
-            <Text style={styles.title}>Strength Assessment</Text>
-            <Text style={styles.subtitle}>
-              Enter your 1-rep max (1RM) for each lift. Don't know your max? Use the calculator!
-            </Text>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+          <Icon name="arrow-left" size={24} color="#fff" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Strength Assessment</Text>
+      </View>
 
-            <View style={styles.liftsContainer}>
-              {renderLiftInput('Barbell Squat', 'squat', 'dumbbell')}
-              {renderLiftInput('Bench Press', 'bench', 'arm-flex')}
-              {renderLiftInput('Deadlift', 'deadlift', 'weight-lifter')}
-              {renderLiftInput('Overhead Press', 'ohp', 'human-handsup')}
-            </View>
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.introCard}>
+          <Icon name="information" size={32} color={COLORS.primary} />
+          <Text style={styles.introTitle}>Personalize Your Program</Text>
+          <Text style={styles.introText}>
+            To create workouts tailored to your strength level, we need to know your 1-rep max for key lifts.
+          </Text>
+          <Text style={styles.introSubtext}>
+            Don't know your max? No problem! Use the calculator to estimate it from a recent heavy set.
+          </Text>
+        </View>
 
-            <Button
-              mode="contained"
-              onPress={handleStartProgram}
-              loading={loading}
-              disabled={loading}
-              style={styles.startButton}
-              contentStyle={styles.startButtonContent}
-              labelStyle={styles.startButtonLabel}
-            >
-              Start Program
-            </Button>
-          </Card.Content>
-        </Card>
+        <Text style={styles.sectionTitle}>Your Maxes</Text>
+        
+        {renderLiftInput('Barbell Squat', 'squat', 'weight-lifter')}
+        {renderLiftInput('Bench Press', 'bench', 'weight')}
+        {renderLiftInput('Deadlift', 'deadlift', 'dumbbell')}
+        {renderLiftInput('Overhead Press', 'ohp', 'arm-flex')}
+
+        <Button
+          mode="contained"
+          onPress={handleStartProgram}
+          style={styles.startButton}
+          contentStyle={styles.startButtonContent}
+          labelStyle={styles.startButtonLabel}
+          loading={loading}
+          disabled={loading}
+        >
+          Start Program
+        </Button>
       </ScrollView>
 
       {/* Calculator Modal */}
-      <Portal>
-        <Modal
-          visible={showCalculator !== null}
-          onDismiss={() => setShowCalculator(null)}
-          contentContainerStyle={styles.modalContent}
-        >
-          <Text style={styles.modalTitle}>1RM Calculator</Text>
-          <Text style={styles.modalSubtitle}>
-            Enter the weight and reps from a recent heavy set
-          </Text>
-
-          <View style={styles.calculatorInputs}>
-            <View style={styles.calcInputGroup}>
-              <Text style={styles.calcLabel}>Weight (kg)</Text>
-              <TextInput
-                style={styles.calcInput}
-                placeholder="e.g., 100"
-                keyboardType="numeric"
-                value={calculatorData.weight}
-                onChangeText={(text) =>
-                  setCalculatorData({ ...calculatorData, weight: text })
-                }
-              />
+      {showCalculator && (
+        <View style={styles.calculatorOverlay}>
+          <View style={styles.calculatorModal}>
+            <Text style={styles.calculatorTitle}>
+              Calculate 1RM - {showCalculator.charAt(0).toUpperCase() + showCalculator.slice(1)}
+            </Text>
+            
+            <Text style={styles.calculatorInstructions}>
+              Enter the weight and reps from your recent heavy set (best results with 3-10 reps)
+            </Text>
+            
+            <View style={styles.calculatorInputRow}>
+              <View style={styles.calculatorInputContainer}>
+                <Text style={styles.calculatorInputLabel}>Weight (kg)</Text>
+                <TextInput
+                  style={styles.calculatorInput}
+                  value={calculatorData.weight}
+                  onChangeText={(text) => setCalculatorData((prev) => ({ ...prev, weight: text }))}
+                  placeholder="e.g., 80"
+                  placeholderTextColor={COLORS.textLight}
+                  keyboardType="numeric"
+                />
+              </View>
+              
+              <View style={styles.calculatorInputContainer}>
+                <Text style={styles.calculatorInputLabel}>Reps</Text>
+                <TextInput
+                  style={styles.calculatorInput}
+                  value={calculatorData.reps}
+                  onChangeText={(text) => setCalculatorData((prev) => ({ ...prev, reps: text }))}
+                  placeholder="e.g., 5"
+                  placeholderTextColor={COLORS.textLight}
+                  keyboardType="numeric"
+                />
+              </View>
             </View>
-
-            <View style={styles.calcInputGroup}>
-              <Text style={styles.calcLabel}>Reps (1-20)</Text>
-              <TextInput
-                style={styles.calcInput}
-                placeholder="e.g., 5"
-                keyboardType="numeric"
-                value={calculatorData.reps}
-                onChangeText={(text) =>
-                  setCalculatorData({ ...calculatorData, reps: text })
-                }
-              />
+            
+            {calculatorData.weight && calculatorData.reps && (
+              <View style={styles.calculatorResult}>
+                <Text style={styles.calculatorResultLabel}>Estimated 1RM:</Text>
+                <Text style={styles.calculatorResultValue}>
+                  {calculateOneRepMax(parseFloat(calculatorData.weight), parseInt(calculatorData.reps))} kg
+                </Text>
+              </View>
+            )}
+            
+            <View style={styles.calculatorButtons}>
+              <Button
+                mode="outlined"
+                onPress={() => setShowCalculator(null)}
+                style={styles.calculatorCancelButton}
+              >
+                Cancel
+              </Button>
+              <Button
+                mode="contained"
+                onPress={applyCalculation}
+                style={styles.calculatorApplyButton}
+              >
+                Apply
+              </Button>
             </View>
           </View>
-
-          <View style={styles.modalButtons}>
-            <Button
-              mode="outlined"
-              onPress={() => setShowCalculator(null)}
-              style={styles.modalButton}
-            >
-              Cancel
-            </Button>
-            <Button
-              mode="contained"
-              onPress={handleCalculate}
-              style={styles.modalButton}
-            >
-              Calculate
-            </Button>
-          </View>
-        </Modal>
-      </Portal>
+        </View>
+      )}
 
       {/* Success Toast */}
       <AchievementToast
@@ -251,123 +288,248 @@ export default function AssessmentScreen({ route, navigation }: Props) {
       />
     </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    backgroundColor: COLORS.primary,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  backButton: {
+    padding: 8,
+    marginRight: 8,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
   scrollView: {
     flex: 1,
   },
-  card: {
-    margin: 16,
-    backgroundColor: COLORS.surface,
+  scrollContent: {
+    padding: 16,
   },
-  title: {
-    fontSize: 24,
+  introCard: {
+    backgroundColor: COLORS.white,
+    padding: 20,
+    borderRadius: 12,
+    marginBottom: 24,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  introTitle: {
+    fontSize: 22,
     fontWeight: 'bold',
     color: COLORS.text,
+    marginTop: 12,
     marginBottom: 8,
+    textAlign: 'center',
   },
-  subtitle: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    marginBottom: 24,
-    lineHeight: 20,
+  introText: {
+    fontSize: 15,
+    color: COLORS.text,
+    textAlign: 'center',
+    marginBottom: 12,
+    lineHeight: 22,
   },
-  liftsContainer: {
-    marginBottom: 24,
+  introSubtext: {
+    fontSize: 13,
+    color: COLORS.textLight,
+    textAlign: 'center',
+    fontStyle: 'italic',
   },
-  inputRow: {
-    marginBottom: 20,
-  },
-  inputHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  inputLabel: {
-    fontSize: 16,
+  sectionTitle: {
+    fontSize: 18,
     fontWeight: '600',
     color: COLORS.text,
+    marginBottom: 16,
+    textAlign: 'center',
   },
-  inputContainer: {
+  liftCard: {
+    backgroundColor: COLORS.white,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 16,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+  },
+  liftHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F5F5',
-    borderRadius: 8,
-    paddingHorizontal: 12,
+    justifyContent: 'center',
+    marginBottom: 12,
   },
-  input: {
-    flex: 1,
-    height: 48,
-    fontSize: 16,
+  liftLabel: {
+    fontSize: 18,
+    fontWeight: '600',
     color: COLORS.text,
+    marginLeft: 12,
+    textAlign: 'center',
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  maxInput: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    borderRadius: 8,
+    padding: 12,
+    color: COLORS.text,
+    fontSize: 16,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    textAlign: 'center',
   },
   unitText: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    marginRight: 8,
+    fontSize: 16,
+    color: COLORS.textLight,
+    fontWeight: '500',
   },
-  calcButton: {
-    margin: 0,
-    padding: 0,
+  calculatorButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+  },
+  calculatorButtonText: {
+    color: COLORS.primary,
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 6,
   },
   startButton: {
-    marginTop: 8,
-    backgroundColor: COLORS.primary,
-  },
-  startButtonContent: {
-    height: 50,
-  },
-  startButtonLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  modalContent: {
-    backgroundColor: COLORS.surface,
-    padding: 24,
-    margin: 20,
+    marginTop: 24,
+    marginBottom: 32,
     borderRadius: 12,
   },
-  modalTitle: {
+  startButtonContent: {
+    paddingVertical: 8,
+  },
+  startButtonLabel: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  calculatorOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  calculatorModal: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 24,
+    width: '100%',
+    maxWidth: 400,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+  },
+  calculatorTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: COLORS.text,
-    marginBottom: 8,
+    marginBottom: 12,
+    textAlign: 'center',
   },
-  modalSubtitle: {
+  calculatorInstructions: {
     fontSize: 14,
-    color: COLORS.textSecondary,
-    marginBottom: 24,
+    color: COLORS.textLight,
+    marginBottom: 20,
+    textAlign: 'center',
+    lineHeight: 20,
   },
-  calculatorInputs: {
-    marginBottom: 24,
+  calculatorInputRow: {
+    flexDirection: 'row',
+    gap: 16,
+    marginBottom: 20,
   },
-  calcInputGroup: {
-    marginBottom: 16,
+  calculatorInputContainer: {
+    flex: 1,
   },
-  calcLabel: {
+  calculatorInputLabel: {
     fontSize: 14,
-    fontWeight: '600',
     color: COLORS.text,
     marginBottom: 8,
+    fontWeight: '600',
+    textAlign: 'center',
   },
-  calcInput: {
-    backgroundColor: '#F5F5F5',
+  calculatorInput: {
+    backgroundColor: COLORS.background,
     borderRadius: 8,
     padding: 12,
-    fontSize: 16,
     color: COLORS.text,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    textAlign: 'center',
   },
-  modalButtons: {
+  calculatorResult: {
+    backgroundColor: COLORS.primary + '20',
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 20,
+    alignItems: 'center',
+  },
+  calculatorResultLabel: {
+    fontSize: 14,
+    color: COLORS.text,
+    marginBottom: 4,
+    textAlign: 'center',
+  },
+  calculatorResultValue: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    textAlign: 'center',
+  },
+  calculatorButtons: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     gap: 12,
   },
-  modalButton: {
+  calculatorCancelButton: {
+    flex: 1,
+  },
+  calculatorApplyButton: {
     flex: 1,
   },
 });
+
+export default AssessmentScreen;

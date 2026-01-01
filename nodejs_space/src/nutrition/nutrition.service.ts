@@ -1099,14 +1099,14 @@ Return ONLY the JSON object, no additional text.`;
         {
           messages: [{ role: 'user', content: prompt }],
           stream: false,
-          model: 'gpt-4o-mini', // Fast model for grocery list
+          model: 'gpt-4o', // Use faster GPT-4o instead of mini
         },
         {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${process.env.ABACUSAI_API_KEY}`,
           },
-          timeout: 30000,
+          timeout: 60000, // Increased to 60 seconds
         },
       );
 
