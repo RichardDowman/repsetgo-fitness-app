@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -18,6 +18,8 @@ interface BadgeCelebrationModalProps {
   onDismiss: () => void;
 }
 
+const { width, height } = Dimensions.get('window');
+
 export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
   visible,
   onDismiss,
@@ -26,6 +28,10 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
   const [currentBadgeIndex, setCurrentBadgeIndex] = useState(0);
   const [scaleAnim] = useState(new Animated.Value(0));
   const [fadeAnim] = useState(new Animated.Value(0));
+  const [rotateAnim] = useState(new Animated.Value(0));
+  const confettiAnim1 = useRef(new Animated.Value(0)).current;
+  const confettiAnim2 = useRef(new Animated.Value(0)).current;
+  const confettiAnim3 = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
@@ -35,17 +41,57 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
 
   useEffect(() => {
     if (newBadges.length > 0) {
-      // Animate badge entrance
+      // Reset animations
+      scaleAnim.setValue(0);
+      fadeAnim.setValue(0);
+      rotateAnim.setValue(0);
+      confettiAnim1.setValue(0);
+      confettiAnim2.setValue(0);
+      confettiAnim3.setValue(0);
+
+      // UPGRADED: Orchestrated celebration animation
       Animated.parallel([
+        // Badge entrance
         Animated.spring(scaleAnim, {
           toValue: 1,
-          friction: 8,
+          friction: 6,
           tension: 40,
           useNativeDriver: true,
         }),
         Animated.timing(fadeAnim, {
           toValue: 1,
-          duration: 300,
+          duration: 400,
+          useNativeDriver: true,
+        }),
+        // Badge rotation for flair
+        Animated.sequence([
+          Animated.timing(rotateAnim, {
+            toValue: 1,
+            duration: 600,
+            useNativeDriver: true,
+          }),
+          Animated.spring(rotateAnim, {
+            toValue: 0,
+            friction: 4,
+            useNativeDriver: true,
+          }),
+        ]),
+        // Confetti falling animations (staggered)
+        Animated.timing(confettiAnim1, {
+          toValue: 1,
+          duration: 2000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(confettiAnim2, {
+          toValue: 1,
+          duration: 2200,
+          delay: 100,
+          useNativeDriver: true,
+        }),
+        Animated.timing(confettiAnim3, {
+          toValue: 1,
+          duration: 2400,
+          delay: 200,
           useNativeDriver: true,
         }),
       ]).start();
@@ -58,8 +104,6 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
       if (unseenBadges.length > 0) {
         setNewBadges(unseenBadges);
         setCurrentBadgeIndex(0);
-        scaleAnim.setValue(0);
-        fadeAnim.setValue(0);
       } else {
         onDismiss();
       }
@@ -72,15 +116,12 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
   const handleNext = async () => {
     if (currentBadgeIndex < newBadges.length - 1) {
       setCurrentBadgeIndex(currentBadgeIndex + 1);
-      scaleAnim.setValue(0);
-      fadeAnim.setValue(0);
     } else {
       // Mark all as seen
       try {
         for (const badge of newBadges) {
-          // Use badge.id (the user_badge ID from the API response)
           const badgeId = badge.id || badge.user_badge_id;
-          console.log('[BadgeCelebration] Marking badge as seen:', badgeId, badge);
+          console.log('[BadgeCelebration] Marking badge as seen:', badgeId);
           await apiService.markBadgeSeen(badgeId);
         }
       } catch (error) {
@@ -95,10 +136,8 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
   const currentBadge = newBadges[currentBadgeIndex];
   if (!currentBadge) return null;
 
-  // FIXED: Handle both nested and flat badge formats
-  // Nested format: { id: "user_badge_id", badge: { name, description, icon, tier } }
-  // Flat format: { id: "badge_id", name, description, icon, tier }
-  const badgeData = currentBadge.badge || currentBadge; // Support both formats
+  // Handle both nested and flat badge formats
+  const badgeData = currentBadge.badge || currentBadge;
   const badgeName = badgeData.name || 'Achievement';
   const badgeDescription = badgeData.description || 'Great job!';
   const badgeIcon = badgeData.icon || 'trophy';
@@ -109,6 +148,49 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
   const iconType = iconParts[0] || 'trophy';
   const iconTier = iconParts.length > 1 ? iconParts[1] : badgeTier;
 
+  // Badge rotation interpolation
+  const rotation = rotateAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+
+  // Confetti piece component
+  const ConfettiPiece = ({ animValue, color, startX, delay = 0 }: any) => {
+    const translateY = animValue.interpolate({
+      inputRange: [0, 1],
+      outputRange: [-50, height],
+    });
+
+    const translateX = animValue.interpolate({
+      inputRange: [0, 0.5, 1],
+      outputRange: [0, Math.random() * 60 - 30, Math.random() * 80 - 40],
+    });
+
+    const rotate = animValue.interpolate({
+      inputRange: [0, 1],
+      outputRange: ['0deg', `${Math.random() * 720}deg`],
+    });
+
+    const opacity = animValue.interpolate({
+      inputRange: [0, 0.1, 0.8, 1],
+      outputRange: [0, 1, 1, 0],
+    });
+
+    return (
+      <Animated.View
+        style={[
+          styles.confettiPiece,
+          {
+            left: startX,
+            backgroundColor: color,
+            transform: [{ translateY }, { translateX }, { rotate }],
+            opacity,
+          },
+        ]}
+      />
+    );
+  };
+
   return (
     <Modal
       visible={visible}
@@ -117,6 +199,32 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
       onRequestClose={onDismiss}
     >
       <View style={styles.overlay}>
+        {/* UPGRADED: Multiple confetti streams */}
+        {[...Array(8)].map((_, i) => (
+          <ConfettiPiece
+            key={`confetti1-${i}`}
+            animValue={confettiAnim1}
+            color={['#FFD700', '#FF6B6B', '#4ECDC4', '#95E1D3', '#F38181'][i % 5]}
+            startX={`${(i + 1) * 12}%`}
+          />
+        ))}
+        {[...Array(8)].map((_, i) => (
+          <ConfettiPiece
+            key={`confetti2-${i}`}
+            animValue={confettiAnim2}
+            color={['#FF6B6B', '#4ECDC4', '#FFD700', '#F38181', '#95E1D3'][i % 5]}
+            startX={`${(i + 1) * 12 + 2}%`}
+          />
+        ))}
+        {[...Array(8)].map((_, i) => (
+          <ConfettiPiece
+            key={`confetti3-${i}`}
+            animValue={confettiAnim3}
+            color={['#4ECDC4', '#FFD700', '#95E1D3', '#FF6B6B', '#F38181'][i % 5]}
+            startX={`${(i + 1) * 12 + 4}%`}
+          />
+        ))}
+
         <Animated.View
           style={[
             styles.container,
@@ -130,13 +238,18 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
             <Card.Content style={styles.content}>
               <Text style={styles.congratsText}>Achievement Unlocked!</Text>
               
-              <View style={styles.badgeContainer}>
+              <Animated.View 
+                style={[
+                  styles.badgeContainer,
+                  { transform: [{ rotate: rotation }] }
+                ]}
+              >
                 <BadgeIcon
                   iconType={iconType}
                   tier={iconTier}
-                  size={120}
+                  size={140}
                 />
-              </View>
+              </Animated.View>
 
               <Text style={styles.badgeName}>{badgeName}</Text>
               <Text style={styles.badgeDescription}>
@@ -150,12 +263,6 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
               )}
 
               <View style={styles.buttonRow}>
-                <ShareButton
-                  type="badge"
-                  data={currentBadge}
-                  iconName="share-variant"
-                  iconColor={COLORS.primary}
-                />
                 <Button
                   mode="contained"
                   onPress={handleNext}
@@ -177,7 +284,7 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: 'rgba(0, 0, 0, 0.85)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -186,54 +293,67 @@ const styles = StyleSheet.create({
     maxWidth: 400,
   },
   card: {
-    elevation: 8,
-    borderRadius: 16,
+    elevation: 12,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
   },
   content: {
     alignItems: 'center',
-    paddingVertical: 32,
+    paddingVertical: 40,
+    paddingHorizontal: 20,
   },
   congratsText: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
     color: COLORS.primary,
-    marginBottom: 24,
+    marginBottom: 30,
     textAlign: 'center',
   },
   badgeContainer: {
-    marginVertical: 20,
-    padding: 20,
-    backgroundColor: COLORS.background,
+    marginVertical: 24,
+    padding: 24,
+    backgroundColor: 'rgba(8, 66, 138, 0.05)',
     borderRadius: 100,
-    elevation: 4,
+    elevation: 8,
   },
   badgeName: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
     color: COLORS.text,
-    marginTop: 20,
+    marginTop: 24,
     marginBottom: 12,
     textAlign: 'center',
   },
   badgeDescription: {
-    fontSize: 14,
+    fontSize: 15,
     color: COLORS.textLight,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: 28,
     paddingHorizontal: 20,
+    lineHeight: 22,
   },
   progressText: {
-    fontSize: 12,
+    fontSize: 13,
     color: COLORS.textLight,
-    marginBottom: 16,
+    marginBottom: 20,
+    fontWeight: '600',
   },
   buttonRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
   },
   button: {
-    minWidth: 120,
+    minWidth: 160,
+    borderRadius: 25,
+    elevation: 4,
+  },
+  // Confetti styles
+  confettiPiece: {
+    position: 'absolute',
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    top: 0,
   },
 });
