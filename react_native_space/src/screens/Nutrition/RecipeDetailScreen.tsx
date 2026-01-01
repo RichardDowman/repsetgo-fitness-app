@@ -188,6 +188,36 @@ const RecipeDetailScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Header Action Buttons */}
+      <View style={styles.headerActions}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('FavoriteRecipes')}
+          style={styles.headerActionButton}
+        >
+          <Ionicons name="book" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            const { message } = getShareData();
+            if (Platform.OS === 'web') {
+              if (navigator.share) {
+                navigator.share({ title: recipe.name, text: message });
+              } else {
+                navigator.clipboard.writeText(message);
+                window.alert('Recipe copied to clipboard!');
+              }
+            } else {
+              import('react-native').then((RN) => {
+                RN.Share.share({ title: recipe.name, message });
+              });
+            }
+          }}
+          style={styles.headerActionButton}
+        >
+          <Ionicons name="share-social" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+      </View>
+
       <ScrollView style={styles.scrollView}>
         {/* Header with Image Placeholder */}
         <View style={styles.headerImageContainer}>
@@ -361,15 +391,6 @@ const RecipeDetailScreen: React.FC = () => {
           </Card>
         )}
 
-        {/* Share Button */}
-        <View style={styles.shareContainer}>
-          <ShareButton
-            title={getShareData().title}
-            message={getShareData().message}
-            style={styles.shareButtonStyle}
-          />
-        </View>
-
         <View style={styles.footer} />
       </ScrollView>
 
@@ -409,6 +430,33 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',
+  },
+  headerActions: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    flexDirection: 'row',
+    gap: 12,
+    zIndex: 10,
+  },
+  headerActionButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
   },
   scrollView: {
     flex: 1,
@@ -662,13 +710,7 @@ const styles = StyleSheet.create({
     flex: 1,
     lineHeight: 20,
   },
-  shareContainer: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-  },
-  shareButtonStyle: {
-    width: '100%',
-  },
+
   footer: {
     height: 80,
   },

@@ -372,7 +372,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
               />
             </View>
             <View style={styles.cardioInputHalf}>
-              <Text style={styles.setLabel} numberOfLines={1}>Resistance/Incline</Text>
+              <Text style={styles.setLabel} numberOfLines={1}>Resist/Incline</Text>
               <RNTextInput
                 value={set.resistance_or_incline || ''}
                 onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'resistance_or_incline', text)}
@@ -742,11 +742,17 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         console.log('⚠️ Failed to auto-update goals (non-critical)');
       }
       
-      // Navigate to completion screen with workout data and completed goals
-      navigation.navigate('WorkoutCompletion', {
-        workoutData,
-        completedGoals: result.completedGoals || [],
+      // Show success toast and navigate to Journal
+      Toast.show({
+        type: 'success',
+        text1: 'Workout Saved! 💪',
+        text2: 'Great work today!',
+        position: 'top',
+        visibilityTime: 3000,
       });
+      
+      // Navigate back to Journal
+      navigation.navigate('App', { screen: 'Journal' });
     } catch (error: any) {
       console.error('Error saving workout:', error);
       console.error('Error response:', error.response?.data);

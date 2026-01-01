@@ -297,6 +297,12 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
+        {/* Snappy Heading */}
+        <View style={styles.dashboardHeader}>
+          <Text style={styles.dashboardTitle}>Fuel Your Goals 🍎</Text>
+          <Text style={styles.dashboardSubtitle}>Track what you eat, reach what you seek</Text>
+        </View>
+
         {/* Header Actions */}
         <View style={styles.header}>
           <View style={styles.headerActions}>
@@ -547,6 +553,21 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
+  },
+  dashboardHeader: {
+    marginBottom: 16,
+    paddingHorizontal: 4,
+  },
+  dashboardTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 4,
+  },
+  dashboardSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    fontStyle: 'italic',
   },
   centered: {
     flex: 1,

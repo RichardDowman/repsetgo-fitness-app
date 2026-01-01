@@ -53,6 +53,7 @@ export const AIMealSuggestionsScreen = () => {
   const [menuVisible, setMenuVisible] = useState(false);
   const [showRecipe, setShowRecipe] = useState(false);
   const [currentRecipe, setCurrentRecipe] = useState<any>(null);
+  const [recipeCache, setRecipeCache] = useState<Map<string, any>>(new Map());
 
   const dietaryOptions = [
     'Vegetarian',
@@ -206,6 +207,15 @@ export const AIMealSuggestionsScreen = () => {
   const handleGenerateRecipe = async (meal: MealSuggestion) => {
     console.log('[AIMealSuggestions] Generate recipe for:', meal.name);
     
+    // Check cache first
+    const cacheKey = `${meal.name}-${meal.calories}-${meal.protein}`;
+    if (recipeCache.has(cacheKey)) {
+      console.log('[AIMealSuggestions] Recipe found in cache, navigating...');
+      const cachedRecipe = recipeCache.get(cacheKey);
+      navigation.navigate('RecipeViewer' as never, { recipe: cachedRecipe } as never);
+      return;
+    }
+    
     try {
       setLoading(true);
       setLoadingProgress(0);
@@ -224,10 +234,17 @@ export const AIMealSuggestionsScreen = () => {
       
       setLoading(false);
       
+      // Cache the generated recipe
+      setRecipeCache((prevCache) => {
+        const newCache = new Map(prevCache);
+        newCache.set(cacheKey, recipe);
+        return newCache;
+      });
+      
       // Navigate to RecipeViewer screen with the generated recipe
       navigation.navigate('RecipeViewer' as never, { recipe } as never);
       
-      console.log('[AIMealSuggestions] Recipe generated and navigated');
+      console.log('[AIMealSuggestions] Recipe generated, cached, and navigated');
     } catch (error: any) {
       setLoading(false);
       console.error('[AIMealSuggestions] Recipe generation error:', error);
