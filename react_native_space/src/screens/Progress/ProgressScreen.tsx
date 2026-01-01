@@ -194,9 +194,9 @@ export const ProgressScreen: React.FC = () => {
 
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: '#f59e0b' }]}
-            onPress={() => navigation.navigate('Goals')}
+            onPress={() => navigation.navigate('AchievementHistory')}
           >
-            <Text style={styles.actionButtonText}>Goals & Streaks</Text>
+            <Text style={styles.actionButtonText}>Timeline</Text>
           </TouchableOpacity>
         </View>
 

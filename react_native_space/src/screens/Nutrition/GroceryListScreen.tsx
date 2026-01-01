@@ -3,6 +3,7 @@ import { View, StyleSheet, ScrollView, Platform } from 'react-native';
 import { Text, Card, Checkbox, Chip, Surface } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute } from '@react-navigation/native';
+import { COLORS } from '../../constants/colors';
 
 const GroceryListScreen: React.FC = () => {
   const route = useRoute();
@@ -27,19 +28,15 @@ const GroceryListScreen: React.FC = () => {
           <Text style={styles.subtitle}>Smart shopping list for your meal plan</Text>
         </View>
 
-        {groceryList.estimatedCost && (
+        {(groceryList.estimatedTotal || groceryList.estimatedCost) && (
           <Surface style={styles.costCard}>
-            <Text style={styles.costLabel}>Estimated Cost</Text>
-            <Text style={styles.costValue}>${groceryList.estimatedCost.toFixed(2)}</Text>
-            <Text style={styles.costNote}>Prices may vary by location and store</Text>
+            <Text style={styles.costLabel}>Estimated Total</Text>
+            <Text style={styles.costValue}>
+              {groceryList.estimatedTotal || `£${groceryList.estimatedCost?.toFixed(2)}`}
+            </Text>
+            <Text style={styles.costNote}>Based on typical UK supermarket prices</Text>
           </Surface>
         )}
-
-        <View style={styles.servingsInfo}>
-          <Chip icon="account-group" style={styles.servingsChip}>
-            {groceryList.servings} {groceryList.servings === 1 ? 'serving' : 'servings'}
-          </Chip>
-        </View>
 
         {groceryList.categories?.map((category: any, catIndex: number) => (
           <Card key={catIndex} style={styles.categoryCard}>
@@ -62,9 +59,16 @@ const GroceryListScreen: React.FC = () => {
                           </Chip>
                         )}
                       </View>
-                      <Text style={[styles.itemQuantity, isChecked && styles.itemTextChecked]}>
-                        {item.quantity}
-                      </Text>
+                      <View style={styles.itemDetailsRow}>
+                        <Text style={[styles.itemQuantity, isChecked && styles.itemTextChecked]}>
+                          {item.quantity}
+                        </Text>
+                        {item.estimatedPrice && (
+                          <Text style={[styles.itemPrice, isChecked && styles.itemTextChecked]}>
+                            {item.estimatedPrice}
+                          </Text>
+                        )}
+                      </View>
                       {item.notes && (
                         <Text style={[styles.itemNotes, isChecked && styles.itemTextChecked]}>
                           {item.notes}
@@ -118,7 +122,9 @@ const styles = StyleSheet.create({
   itemHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
   itemName: { fontSize: 15, fontWeight: '600', color: '#333', flex: 1 },
   itemTextChecked: { textDecorationLine: 'line-through', color: '#999' },
-  itemQuantity: { fontSize: 13, color: '#666', marginBottom: 4 },
+  itemDetailsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  itemQuantity: { fontSize: 13, color: '#666', flex: 1 },
+  itemPrice: { fontSize: 14, fontWeight: '600', color: COLORS.primary },
   itemNotes: { fontSize: 12, color: '#999', fontStyle: 'italic' },
   pantryChip: { backgroundColor: '#FFF3E0', marginLeft: 8 },
   pantryChipText: { fontSize: 10, color: '#FF9800' },

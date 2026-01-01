@@ -12,9 +12,10 @@ import {
   Divider,
   Chip,
   Icon,
+  Button,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 import { BadgeIcon } from '../../components/badges/BadgeIcon';
@@ -30,6 +31,7 @@ interface TimelineEvent {
 }
 
 export const AchievementHistoryScreen: React.FC = () => {
+  const navigation = useNavigation();
   const [loading, setLoading] = useState(true);
   const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
 
@@ -186,16 +188,28 @@ export const AchievementHistoryScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Text style={styles.title}>Your Journey</Text>
-      <Text style={styles.subtitle}>Major milestones and achievements</Text>
+      <View style={styles.headerContainer}>
+        <Icon source="timeline-text" size={48} color={COLORS.primary} />
+        <Text style={styles.title}>Your Journey</Text>
+        <Text style={styles.subtitle}>Track your fitness milestones and achievements</Text>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {timeline.length === 0 ? (
           <Card style={styles.emptyCard}>
-            <Card.Content>
+            <Card.Content style={styles.emptyCardContent}>
+              <Icon source="trophy-outline" size={64} color={COLORS.textLight} />
+              <Text style={styles.emptyTitle}>Start Your Journey</Text>
               <Text style={styles.emptyText}>
-                Your achievement history will appear here as you progress
+                Complete workouts, achieve goals, and earn badges to see your milestones appear here
               </Text>
+              <Button 
+                mode="contained" 
+                onPress={() => navigation.navigate('Goals' as any)}
+                style={styles.emptyButton}
+              >
+                Set Your First Goal
+              </Button>
             </Card.Content>
           </Card>
         ) : (
@@ -257,30 +271,69 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  headerContainer: {
+    alignItems: 'center',
+    paddingTop: 24,
+    paddingBottom: 16,
+    paddingHorizontal: 16,
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
   title: {
-    fontSize: 28,
+    fontSize: 36,
     fontWeight: '700',
     color: COLORS.primary,
     textAlign: 'center',
-    marginTop: 16,
-    marginBottom: 4,
+    marginTop: 12,
+    marginBottom: 8,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: COLORS.textLight,
     textAlign: 'center',
-    marginBottom: 16,
+    fontWeight: '500',
   },
   scrollContent: {
     padding: 16,
   },
   emptyCard: {
     marginTop: 32,
+    marginHorizontal: 16,
+  },
+  emptyCardContent: {
+    alignItems: 'center',
+    paddingVertical: 32,
+  },
+  emptyTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    marginTop: 16,
+    marginBottom: 8,
+    textAlign: 'center',
   },
   emptyText: {
     textAlign: 'center',
     color: COLORS.textLight,
-    fontSize: 14,
+    fontSize: 15,
+    lineHeight: 22,
+    marginBottom: 24,
+    paddingHorizontal: 16,
+  },
+  emptyButton: {
+    marginTop: 8,
   },
   timeline: {
     position: 'relative',
