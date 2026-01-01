@@ -189,9 +189,7 @@ export const AchievementHistoryScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.headerContainer}>
-        <Icon source="timeline-text" size={48} color={COLORS.primary} />
-        <Text style={styles.title}>Your Journey</Text>
-        <Text style={styles.subtitle}>Track your fitness milestones and achievements</Text>
+        <Text style={styles.subtitle}>See your fitness progress since joining RepSetGo</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -227,16 +225,16 @@ export const AchievementHistoryScreen: React.FC = () => {
                     <BadgeIcon 
                       iconType={event.badgeIcon.iconType} 
                       tier={event.badgeIcon.tier} 
-                      size={24} 
+                      size={18} 
                     />
                   ) : (
-                    <Icon source={getEventIcon(event.type)} size={20} color="white" />
+                    <Icon source={getEventIcon(event.type)} size={16} color="white" />
                   )}
                 </View>
 
                 {/* Event Card */}
                 <Card style={styles.eventCard}>
-                  <Card.Content>
+                  <Card.Content style={styles.eventCardContent}>
                     <View style={styles.eventHeader}>
                       <View style={styles.eventTitleRow}>
                         <Text style={styles.eventTitle}>{event.title}</Text>
@@ -272,24 +270,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   headerContainer: {
-    alignItems: 'center',
-    paddingTop: 24,
-    paddingBottom: 16,
-    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    paddingHorizontal: 20,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
   },
   title: {
     fontSize: 36,
@@ -300,17 +286,19 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: COLORS.textLight,
     textAlign: 'center',
-    fontWeight: '500',
+    fontWeight: '400',
+    lineHeight: 20,
   },
   scrollContent: {
-    padding: 16,
+    padding: 12,
+    paddingTop: 16,
   },
   emptyCard: {
-    marginTop: 32,
-    marginHorizontal: 16,
+    marginTop: 16,
+    marginHorizontal: 12,
   },
   emptyCardContent: {
     alignItems: 'center',
@@ -340,13 +328,13 @@ const styles = StyleSheet.create({
   },
   timelineItem: {
     position: 'relative',
-    marginBottom: 32,
-    paddingLeft: 50,
+    marginBottom: 16,
+    paddingLeft: 40,
   },
   timelineLine: {
     position: 'absolute',
-    left: 19,
-    top: 40,
+    left: 15,
+    top: 32,
     width: 2,
     height: '100%',
     zIndex: 0,
@@ -355,21 +343,21 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: 0,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 3.84,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 2,
       },
       android: {
-        elevation: 5,
+        elevation: 3,
       },
     }),
   },
@@ -377,44 +365,49 @@ const styles = StyleSheet.create({
     elevation: 2,
     borderLeftWidth: 3,
     borderLeftColor: COLORS.primary,
+    marginBottom: 2,
+  },
+  eventCardContent: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
   eventHeader: {
-    marginBottom: 8,
+    marginBottom: 4,
   },
   eventTitleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 4,
   },
   eventTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
     color: COLORS.text,
     flex: 1,
     marginRight: 8,
   },
   typeChip: {
-    height: 24,
+    height: 20,
   },
   typeChipText: {
-    fontSize: 10,
+    fontSize: 9,
     color: 'white',
     fontWeight: '600',
   },
   eventDate: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     color: COLORS.primary,
-    marginBottom: 2,
+    marginBottom: 1,
   },
   eventFullDate: {
-    fontSize: 12,
+    fontSize: 11,
     color: COLORS.textLight,
   },
   eventDescription: {
-    fontSize: 14,
+    fontSize: 13,
     color: COLORS.textLight,
-    marginTop: 4,
+    marginTop: 2,
   },
 });
