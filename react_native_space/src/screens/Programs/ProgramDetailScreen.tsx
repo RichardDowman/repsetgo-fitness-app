@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, Button, Card, ActivityIndicator } from 'react-native-paper';
+import { Text, Button, Card, ActivityIndicator, IconButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, RouteProp, useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
+import { WorkoutAdviceModal } from '../../components/WorkoutAdviceModal';
+import { getWorkoutAdvice } from '../../data/workoutAdvice';
 
 type ProgramDetailRouteProp = RouteProp<RootStackParamList, 'ProgramDetail'>;
 type ProgramDetailNavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -19,6 +21,7 @@ export const ProgramDetailScreen: React.FC = () => {
   const [enrolling, setEnrolling] = useState(false);
   const [program, setProgram] = useState<any>(null);
   const [isEnrolled, setIsEnrolled] = useState(false);
+  const [showAdvice, setShowAdvice] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -74,10 +77,23 @@ export const ProgramDetailScreen: React.FC = () => {
   const weekStructure = program.week_structure || {};
   const weeks = Object.keys(weekStructure).sort((a, b) => parseInt(a) - parseInt(b));
 
+  const advice = getWorkoutAdvice(program.name);
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView style={styles.scrollView}>
-        <Text style={styles.title}>{program.name}</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>{program.name}</Text>
+          {advice && (
+            <IconButton
+              icon="information-outline"
+              size={24}
+              iconColor={COLORS.primary}
+              onPress={() => setShowAdvice(true)}
+              style={styles.infoButton}
+            />
+          )}
+        </View>
         <Text style={styles.description}>{program.description}</Text>
 
         <View style={styles.metaRow}>
@@ -142,6 +158,14 @@ export const ProgramDetailScreen: React.FC = () => {
 
         <View style={{ height: 50 }} />
       </ScrollView>
+
+      {advice && (
+        <WorkoutAdviceModal
+          visible={showAdvice}
+          onDismiss={() => setShowAdvice(false)}
+          advice={advice}
+        />
+      )}
     </SafeAreaView>
   );
 };
@@ -159,12 +183,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 16,
+    marginHorizontal: 16,
+  },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     color: COLORS.primary,
-    marginTop: 16,
-    marginHorizontal: 16,
+    flex: 1,
+  },
+  infoButton: {
+    margin: 0,
   },
   description: {
     fontSize: 16,

@@ -6,6 +6,7 @@ import {
   Platform,
   Alert,
   Animated,
+  TouchableOpacity,
 } from 'react-native';
 import {
   Text,
@@ -15,11 +16,13 @@ import {
   Divider,
   FAB,
   Portal,
+  IconButton,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
+import { Ionicons } from '@expo/vector-icons';
 
 interface Recipe {
   id?: string;
@@ -147,8 +150,50 @@ const RecipeViewerScreen: React.FC = () => {
     }
   };
 
+  const handleShare = async () => {
+    try {
+      const message = `Check out this delicious ${recipe.difficulty} recipe: ${recipe.name}!\n\nNutrition (per serving):\nCalories: ${recipe.nutrition.calories}\nProtein: ${recipe.nutrition.protein}g\nCarbs: ${recipe.nutrition.carbs}g\nFats: ${recipe.nutrition.fats}g\n\nTotal time: ${recipe.prepTime + recipe.cookTime} min\n\nSaved on RepSetGo!`;
+      
+      if (Platform.OS === 'web') {
+        if (navigator.share) {
+          await navigator.share({
+            title: recipe.name,
+            text: message
+          });
+        } else {
+          await navigator.clipboard.writeText(message);
+          window.alert('Recipe details copied to clipboard!');
+        }
+      } else {
+        const RN = await import('react-native');
+        await RN.Share.share({
+          title: recipe.name,
+          message: message
+        });
+      }
+    } catch (error) {
+      console.error('Error sharing recipe:', error);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
+      {/* Header Action Buttons */}
+      <View style={styles.headerActions}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('FavoriteRecipes')}
+          style={styles.headerActionButton}
+        >
+          <Ionicons name="book" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={handleShare}
+          style={styles.headerActionButton}
+        >
+          <Ionicons name="share-social" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+      </View>
+
       <ScrollView style={styles.scrollView}>
         <View style={styles.header}>
           <Text style={styles.title}>{recipe.name}</Text>
@@ -172,9 +217,13 @@ const RecipeViewerScreen: React.FC = () => {
             <Chip
               style={[
                 styles.metaChip,
-                { backgroundColor: getDifficultyColor(recipe.difficulty) },
+                { 
+                  backgroundColor: 'transparent',
+                  borderWidth: 1,
+                  borderColor: getDifficultyColor(recipe.difficulty)
+                },
               ]}
-              textStyle={[styles.chipText, { color: '#FFF' }]}
+              textStyle={[styles.chipText, { color: getDifficultyColor(recipe.difficulty) }]}
             >
               {recipe.difficulty}
             </Chip>
@@ -242,7 +291,9 @@ const RecipeViewerScreen: React.FC = () => {
               <Text style={styles.sectionTitle}>Tips</Text>
               {recipe.tips.map((tip, index) => (
                 <View key={index} style={styles.tipRow}>
-                  <Text style={styles.tipIcon}>💡</Text>
+                  <View style={styles.tipIconContainer}>
+                    <Text style={styles.tipIconText}>!</Text>
+                  </View>
                   <Text style={styles.tipText}>{tip}</Text>
                 </View>
               ))}
@@ -289,6 +340,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    backgroundColor: '#F5F5F5',
+  },
+  headerActionButton: {
+    padding: 8,
+    marginLeft: 8,
   },
   scrollView: {
     flex: 1,
@@ -435,10 +498,22 @@ const styles = StyleSheet.create({
   tipRow: {
     flexDirection: 'row',
     marginBottom: 12,
+    alignItems: 'flex-start',
   },
-  tipIcon: {
-    fontSize: 16,
-    marginRight: 8,
+  tipIconContainer: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#4CAF50',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+    marginTop: 2,
+  },
+  tipIconText: {
+    color: '#FFF',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   tipText: {
     fontSize: 14,

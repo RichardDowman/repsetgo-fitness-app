@@ -142,16 +142,16 @@ const MealPlannerScreen: React.FC = () => {
           </View>
           
           <View style={styles.iconContainer}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
+            <ActivityIndicator size="large" color="#4CAF50" />
           </View>
           
           <View style={styles.progressContainer}>
             <ProgressBar 
               progress={loadingProgress} 
-              color={COLORS.primary}
+              color="#4CAF50"
               style={styles.progressBar}
             />
-            <Text style={[styles.progressText, { color: COLORS.primary }]}>
+            <Text style={[styles.progressText, { color: '#4CAF50' }]}>
               {Math.round(loadingProgress * 100)}%
             </Text>
           </View>
@@ -331,9 +331,9 @@ const styles = StyleSheet.create({
   loadingText: { marginTop: 16, fontSize: 16, color: '#666' },
   premiumLoadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32, backgroundColor: '#F5F5F5' },
   loadingHeader: { alignItems: 'center', marginBottom: 40 },
-  loadingTitle: { fontSize: 28, fontWeight: 'bold', color: COLORS.primary, marginBottom: 8 },
+  loadingTitle: { fontSize: 28, fontWeight: 'bold', color: '#4CAF50', marginBottom: 8 },
   loadingSubtitle: { fontSize: 16, color: '#666', fontWeight: '500' },
-  iconContainer: { marginBottom: 40, padding: 20, backgroundColor: '#fff', borderRadius: 60, ...Platform.select({ ios: { shadowColor: COLORS.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 }, android: { elevation: 8 } }) },
+  iconContainer: { marginBottom: 40, padding: 20, backgroundColor: '#fff', borderRadius: 60, ...Platform.select({ ios: { shadowColor: '#4CAF50', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 }, android: { elevation: 8 } }) },
   progressContainer: { width: '100%', maxWidth: 320, marginBottom: 32 },
   progressBar: { height: 8, borderRadius: 4, backgroundColor: '#E0E0E0' },
   progressText: { marginTop: 12, fontSize: 16, fontWeight: '600', textAlign: 'center' },
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   loadingMessage: { fontSize: 16, color: '#333', fontWeight: '500', textAlign: 'center' },
   infoContainer: { maxWidth: 300, paddingHorizontal: 20 },
   infoText: { fontSize: 13, color: '#999', textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
-  header: { padding: 20, backgroundColor: COLORS.primary, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 }, android: { elevation: 4 } }) },
+  header: { padding: 20, backgroundColor: '#4CAF50', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 }, android: { elevation: 4 } }) },
   title: { fontSize: 24, fontWeight: 'bold', color: '#FFF', marginBottom: 4 },
   subtitle: { fontSize: 14, color: '#E8F5E9' },
   card: { margin: 16, borderRadius: 12 },
@@ -355,13 +355,13 @@ const styles = StyleSheet.create({
   totalsTitle: { fontSize: 18, fontWeight: 'bold', color: '#333', marginBottom: 12 },
   macroRow: { flexDirection: 'row', justifyContent: 'space-around' },
   macroItem: { alignItems: 'center' },
-  macroValue: { fontSize: 20, fontWeight: 'bold', color: COLORS.primary },
+  macroValue: { fontSize: 20, fontWeight: 'bold', color: '#4CAF50' },
   macroLabel: { fontSize: 12, color: '#666', marginTop: 4 },
   mealCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 12 },
   mealHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   mealName: { fontSize: 18, fontWeight: 'bold', color: '#333', flex: 1 },
   prepTimeContainer: { backgroundColor: '#E3F2FD', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  prepTime: { fontSize: 11, color: COLORS.primary, fontWeight: '600' },
+  prepTime: { fontSize: 11, color: '#4CAF50', fontWeight: '600' },
   mealType: { fontSize: 11, color: '#999', fontWeight: '600', marginBottom: 8 },
   mealDescription: { fontSize: 14, color: '#666', marginBottom: 12, lineHeight: 20 },
   nutritionRow: { flexDirection: 'row', marginBottom: 12, alignItems: 'center' },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     borderRadius: 8,
   },
-  fab: { position: 'absolute', bottom: 16, right: 16, backgroundColor: COLORS.primary },
+  fab: { position: 'absolute', bottom: 16, right: 16, backgroundColor: '#4CAF50' },
 });
 
 export default MealPlannerScreen;

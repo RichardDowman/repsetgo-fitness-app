@@ -632,6 +632,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 32,
+    backgroundColor: '#F5F5F5',
   },
   loadingHeader: {
     alignItems: 'center',
