@@ -25,8 +25,9 @@
         <div class="header">
             <h1>Video Library</h1>
             <div style="display: flex; gap: 10px;">
-                <button class="btn btn-secondary" onclick="showBulkUploadModal()">📊 Bulk Upload from URLs</button>
-                <button class="btn btn-primary" onclick="showUploadModal()">+ Upload Video File</button>
+                <button class="btn btn-secondary" onclick="showBulkFileUploadModal()">📁 Bulk Upload Files</button>
+                <button class="btn btn-secondary" onclick="showBulkUploadModal()">🔗 Bulk Upload from URLs</button>
+                <button class="btn btn-primary" onclick="showUploadModal()">+ Upload Single Video</button>
             </div>
         </div>
 
@@ -64,6 +65,61 @@
                     <button type="submit" class="btn btn-primary" id="uploadBtn">Upload</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Bulk File Upload Modal -->
+    <div id="bulkFileUploadModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2>Bulk Upload Video Files</h2>
+                <span class="close" onclick="closeBulkFileUploadModal()">&times;</span>
+            </div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 15px; color: #666;">
+                    Select multiple video files from your computer. You can add titles and thumbnails for each video.
+                </p>
+                
+                <div class="form-group">
+                    <label for="bulkVideoFiles">
+                        <strong>1. Select Video Files</strong>
+                        <button type="button" class="btn btn-primary" style="margin-left: 10px; padding: 8px 16px;" onclick="document.getElementById('bulkVideoFiles').click()">
+                            Browse Videos
+                        </button>
+                    </label>
+                    <input type="file" id="bulkVideoFiles" accept="video/*" multiple style="display: none;">
+                    <div id="videoFilesPreview" style="margin-top: 10px; color: #666;"></div>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="bulkThumbnailFiles">
+                        <strong>2. Select Thumbnail Images (Optional)</strong>
+                        <button type="button" class="btn btn-secondary" style="margin-left: 10px; padding: 8px 16px;" onclick="document.getElementById('bulkThumbnailFiles').click()">
+                            Browse Thumbnails
+                        </button>
+                    </label>
+                    <input type="file" id="bulkThumbnailFiles" accept="image/*" multiple style="display: none;">
+                    <div id="thumbnailFilesPreview" style="margin-top: 10px; color: #666;"></div>
+                    <small style="color: #999;">Tip: Name thumbnails same as videos for auto-matching (e.g., video1.mp4 → video1.jpg)</small>
+                </div>
+
+                <div id="bulkFilesList" style="margin-top: 20px; display: none;">
+                    <h3 style="margin-bottom: 15px;">Videos to Upload</h3>
+                    <div id="bulkFilesTable" style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px;"></div>
+                </div>
+
+                <div class="modal-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeBulkFileUploadModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="processBulkFileUpload()" id="bulkFileUploadBtn" disabled>
+                        Upload All Videos
+                    </button>
+                </div>
+
+                <div id="uploadProgress" style="display: none; margin-top: 20px;">
+                    <h3>Upload Progress</h3>
+                    <div id="progressList" style="max-height: 300px; overflow-y: auto; background: #f5f5f5; padding: 15px; border-radius: 4px; font-family: monospace; font-size: 12px;"></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -206,6 +262,177 @@ https://vimeo.com/123456, Squat Technique" style="width: 100%; padding: 10px; bo
             } catch (error) {
                 showError(error.message);
             }
+        }
+
+        // Bulk File Upload State
+        let bulkVideoFiles = [];
+        let bulkThumbnailFiles = [];
+        let videoThumbnailMap = {};
+
+        function showBulkFileUploadModal() {
+            document.getElementById('bulkFileUploadModal').style.display = 'flex';
+            bulkVideoFiles = [];
+            bulkThumbnailFiles = [];
+            videoThumbnailMap = {};
+            document.getElementById('bulkVideoFiles').value = '';
+            document.getElementById('bulkThumbnailFiles').value = '';
+            document.getElementById('videoFilesPreview').textContent = '';
+            document.getElementById('thumbnailFilesPreview').textContent = '';
+            document.getElementById('bulkFilesList').style.display = 'none';
+            document.getElementById('uploadProgress').style.display = 'none';
+            document.getElementById('bulkFileUploadBtn').disabled = true;
+        }
+
+        function closeBulkFileUploadModal() {
+            document.getElementById('bulkFileUploadModal').style.display = 'none';
+        }
+
+        // Video files selected
+        document.getElementById('bulkVideoFiles')?.addEventListener('change', function(e) {
+            bulkVideoFiles = Array.from(e.target.files);
+            document.getElementById('videoFilesPreview').textContent = `${bulkVideoFiles.length} video(s) selected`;
+            updateBulkFilesList();
+        });
+
+        // Thumbnail files selected
+        document.getElementById('bulkThumbnailFiles')?.addEventListener('change', function(e) {
+            bulkThumbnailFiles = Array.from(e.target.files);
+            document.getElementById('thumbnailFilesPreview').textContent = `${bulkThumbnailFiles.length} thumbnail(s) selected`;
+            updateBulkFilesList();
+        });
+
+        function getFileBaseName(filename) {
+            return filename.replace(/\.[^/.]+$/, "").toLowerCase();
+        }
+
+        function updateBulkFilesList() {
+            if (bulkVideoFiles.length === 0) {
+                document.getElementById('bulkFilesList').style.display = 'none';
+                document.getElementById('bulkFileUploadBtn').disabled = true;
+                return;
+            }
+
+            // Auto-match thumbnails to videos by filename
+            videoThumbnailMap = {};
+            bulkVideoFiles.forEach(video => {
+                const videoBase = getFileBaseName(video.name);
+                const matchedThumb = bulkThumbnailFiles.find(thumb => 
+                    getFileBaseName(thumb.name) === videoBase
+                );
+                videoThumbnailMap[video.name] = matchedThumb || null;
+            });
+
+            // Build table
+            const table = document.getElementById('bulkFilesTable');
+            let html = '<table style="width: 100%; border-collapse: collapse;">';
+            html += '<thead><tr style="background: #f5f5f5; text-align: left;">';
+            html += '<th style="padding: 10px; border-bottom: 2px solid #ddd;">#</th>';
+            html += '<th style="padding: 10px; border-bottom: 2px solid #ddd;">Video File</th>';
+            html += '<th style="padding: 10px; border-bottom: 2px solid #ddd;">Thumbnail</th>';
+            html += '<th style="padding: 10px; border-bottom: 2px solid #ddd;">Title</th>';
+            html += '</tr></thead><tbody>';
+
+            bulkVideoFiles.forEach((video, idx) => {
+                const thumb = videoThumbnailMap[video.name];
+                const videoTitle = getFileBaseName(video.name)
+                    .replace(/[-_]/g, ' ')
+                    .replace(/\b\w/g, l => l.toUpperCase());
+
+                html += '<tr style="border-bottom: 1px solid #eee;">';
+                html += `<td style="padding: 10px;">${idx + 1}</td>`;
+                html += `<td style="padding: 10px; font-family: monospace; font-size: 11px;">${video.name}</td>`;
+                html += `<td style="padding: 10px; color: ${thumb ? '#4CAF50' : '#ff9800'};">${thumb ? '✓ ' + thumb.name : '⚠ No thumbnail'}</td>`;
+                html += `<td style="padding: 10px;">
+                    <input type="text" id="title_${idx}" value="${videoTitle}" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 3px;">
+                </td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            table.innerHTML = html;
+
+            document.getElementById('bulkFilesList').style.display = 'block';
+            document.getElementById('bulkFileUploadBtn').disabled = false;
+        }
+
+        async function processBulkFileUpload() {
+            if (bulkVideoFiles.length === 0) {
+                alert('Please select at least one video file');
+                return;
+            }
+
+            const btn = document.getElementById('bulkFileUploadBtn');
+            btn.disabled = true;
+            btn.textContent = 'Uploading...';
+
+            document.getElementById('uploadProgress').style.display = 'block';
+            const progressList = document.getElementById('progressList');
+            progressList.innerHTML = '';
+
+            let successCount = 0;
+            let failCount = 0;
+
+            for (let i = 0; i < bulkVideoFiles.length; i++) {
+                const video = bulkVideoFiles[i];
+                const thumb = videoThumbnailMap[video.name];
+                const titleInput = document.getElementById(`title_${i}`);
+                const title = titleInput ? titleInput.value : getFileBaseName(video.name);
+
+                progressList.innerHTML += `<div style="margin-bottom: 5px;">📤 Uploading ${i + 1}/${bulkVideoFiles.length}: ${video.name}...</div>`;
+                progressList.scrollTop = progressList.scrollHeight;
+
+                try {
+                    const formData = new FormData();
+                    formData.append('title', title);
+                    formData.append('description', `Uploaded via bulk upload`);
+                    formData.append('video', video);
+                    
+                    if (thumb) {
+                        formData.append('thumbnail', thumb);
+                    } else {
+                        // Create a placeholder thumbnail (1x1 transparent PNG)
+                        const placeholderBlob = await fetch('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
+                            .then(res => res.blob());
+                        formData.append('thumbnail', placeholderBlob, 'placeholder.png');
+                    }
+
+                    const token = localStorage.getItem('adminToken');
+                    const response = await fetch('/pt-admin/videos', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    progressList.innerHTML += `<div style="margin-bottom: 5px; color: #4CAF50;">✓ Success: ${video.name}</div>`;
+                    successCount++;
+                } catch (error) {
+                    progressList.innerHTML += `<div style="margin-bottom: 5px; color: #f44336;">✗ Failed: ${video.name} - ${error.message}</div>`;
+                    failCount++;
+                }
+
+                progressList.scrollTop = progressList.scrollHeight;
+            }
+
+            // Summary
+            progressList.innerHTML += `<div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #ddd; font-weight: bold;">
+                📊 Upload Complete: ${successCount} succeeded, ${failCount} failed
+            </div>`;
+
+            btn.disabled = false;
+            btn.textContent = 'Upload Complete';
+            
+            showSuccess(`Bulk upload complete! ${successCount} videos uploaded successfully.`);
+            
+            // Reload videos list
+            setTimeout(() => {
+                loadVideos();
+            }, 2000);
         }
 
         // Bulk Upload Functions
