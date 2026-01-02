@@ -151,13 +151,11 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   useEffect(() => {
     const loadExerciseTypes = async () => {
       try {
-        const response = await apiService.request('/exercises', {
-          method: 'GET',
-        });
+        const exercises = await apiService.getExercises();
         
         // Create lookup map: exercise name → type
         const typeMap = new Map<string, ExerciseType>();
-        response.forEach((ex: any) => {
+        exercises.forEach((ex: any) => {
           typeMap.set(ex.name, ex.type as ExerciseType);
         });
         setExerciseTypeMap(typeMap);
