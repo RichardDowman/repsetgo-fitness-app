@@ -149,8 +149,6 @@ const RecipeDetailScreen: React.FC = () => {
             data={recipe}
             iconName="share-variant"
             iconColor={COLORS.primary}
-            size={20}
-            style={styles.iconButton}
           />
           <IconButton
             icon="book-open-variant"

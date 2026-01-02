@@ -69,19 +69,7 @@ const WorkoutCompletionScreen: React.FC = () => {
     return sum + ex.sets.length;
   }, 0) || 0;
 
-  const getShareData = () => {
-    const title = `${data.workoutName || data.name || 'Workout'} - Completed!`;
-    const stats = [
-      `${data.exercises?.length || 0} exercises`,
-      `${totalSets} sets`,
-      `${totalVolume.toFixed(0)}kg total volume`,
-      `${data.duration || 60} minutes`,
-    ];
-    const message = `Just crushed a workout on RepSetGo!\n\n${title}\n\n${stats.join('\n')}\n\n#RepSetGo #FitnessGoals`;
-    return { title, message };
-  };
-
-  return (
+    return (
     <SafeAreaView style={styles.container}>
       {Platform.OS !== 'web' && (
         <Confetti ref={confettiRef} confettiCount={50} timeout={3} />
@@ -206,9 +194,14 @@ const WorkoutCompletionScreen: React.FC = () => {
         {/* Action Buttons */}
         <View style={styles.actionsContainer}>
           <ShareButton
-            title={getShareData().title}
-            message={getShareData().message}
-            style={styles.shareButton}
+            type="workout"
+            data={{
+              workout_name: data.workoutName || data.name || 'Workout',
+              exercises: data.exercises,
+              duration: data.duration || 60,
+            }}
+            iconName="share-variant"
+            iconColor={COLORS.primary}
           />
 
           <Button

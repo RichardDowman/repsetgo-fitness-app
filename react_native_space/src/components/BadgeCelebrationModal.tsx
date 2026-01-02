@@ -182,7 +182,8 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
                 </Text>
               )}
 
-              <View style={styles.buttonRow}>
+              {/* Share button centered below text */}
+              <View style={styles.shareButtonContainer}>
                 <ShareButton
                   type="badge"
                   data={{
@@ -190,8 +191,12 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
                     name: badgeName,
                     description: badgeDescription,
                   }}
-                  iconColor="white"
+                  iconColor={COLORS.primary}
                 />
+              </View>
+
+              {/* Awesome button centered */}
+              <View style={styles.buttonContainer}>
                 <Button
                   mode="contained"
                   onPress={handleNext}
@@ -279,17 +284,19 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontWeight: '600',
   },
-  buttonRow: {
-    flexDirection: 'row',
+  shareButtonContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
+    marginTop: 12,
+    marginBottom: 8,
   },
-  shareButton: {
-    marginRight: 0,
+  buttonContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
   },
   button: {
-    minWidth: 140,
+    minWidth: 160,
     borderRadius: 25,
     elevation: 4,
   },

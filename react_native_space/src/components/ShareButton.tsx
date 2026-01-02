@@ -78,8 +78,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     try {
       // WEB PLATFORM: Use Web Share API or clipboard fallback
       if (Platform.OS === 'web') {
-        // Check if Web Share API is available
-        if (typeof navigator !== 'undefined' && navigator.share) {
+        // Detect if inside iframe (like Abacus preview) where APIs are blocked
+        const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
+        
+        // Skip Web Share API if in iframe (it will fail with NotAllowedError)
+        if (!isInIframe && typeof navigator !== 'undefined' && navigator.share) {
           try {
             await navigator.share({
               title: 'Share from RepSetGo',
@@ -89,17 +92,20 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
             await trackShare('web_share');
             onShare?.();
             Alert.alert('Shared!', 'Thanks for sharing!');
+            return;
           } catch (err: any) {
             if (err.name !== 'AbortError') {
               console.error('Web share failed:', err);
-              // Fallback to clipboard
-              await copyToClipboard(message);
+              // Continue to clipboard fallback
+            } else {
+              // User cancelled, don't show error
+              return;
             }
           }
-        } else {
-          // Fallback: Copy to clipboard
-          await copyToClipboard(message);
         }
+        
+        // Fallback: Show alert with text (works everywhere)
+        await showShareAlert(message);
         return;
       }
 
@@ -152,6 +158,40 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       console.error('Share error:', error);
       Alert.alert('Share Failed', 'Unable to share at this time.');
     }
+  };
+
+  const showShareAlert = async (text: string) => {
+    // Works in any environment, even iframes with blocked APIs
+    Alert.alert(
+      'Share Your Achievement',
+      text,
+      [
+        {
+          text: 'Copy Text',
+          onPress: async () => {
+            try {
+              // Try clipboard if available
+              if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                await trackShare('clipboard');
+                onShare?.();
+                Alert.alert('Copied!', 'Share text copied! Paste it anywhere to share.');
+              } else {
+                // Show text in alert for manual copy
+                Alert.alert('Share Text', text);
+              }
+            } catch {
+              // Fallback: show text in another alert
+              Alert.alert('Share Text', text);
+            }
+          }
+        },
+        {
+          text: 'Close',
+          style: 'cancel'
+        }
+      ]
+    );
   };
 
   const copyToClipboard = async (text: string) => {
