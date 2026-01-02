@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -24,6 +24,7 @@ import { GoalCelebrationModal } from '../../components/GoalCelebrationModal';
 import { RestTimerBar } from '../../components/RestTimerBar';
 import { ExerciseModifierModal } from '../../components/ExerciseModifierModal';
 import { ExerciseNotesModal } from '../../components/ExerciseNotesModal';
+import { WorkoutAdviceModal } from '../../components/WorkoutAdviceModal';
 import { useBadgeContext } from '../../context/BadgeContext';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
@@ -130,6 +131,21 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [weightUnit, setWeightUnit] = useState('kg');
   const [distanceUnit, setDistanceUnit] = useState('km');
   const [exerciseTypeMap, setExerciseTypeMap] = useState<Map<string, ExerciseType>>(new Map());
+  const [workoutAdviceVisible, setWorkoutAdviceVisible] = useState(false);
+
+  // Set header button for workout advice
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <IconButton
+          icon="information-outline"
+          iconColor={COLORS.white}
+          size={24}
+          onPress={() => setWorkoutAdviceVisible(true)}
+        />
+      ),
+    });
+  }, [navigation]);
 
   // Load exercise types from database
   useEffect(() => {
@@ -180,7 +196,13 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
   // Load template or RepSetGo workout
   useEffect(() => {
-    console.log('[NewWorkoutScreen] useEffect triggered');
+    // CRITICAL: Wait for exercise type map to load before processing exercises
+    if (exerciseTypeMap.size === 0) {
+      console.log('[NewWorkoutScreen] Waiting for exercise type map to load...');
+      return;
+    }
+    
+    console.log('[NewWorkoutScreen] useEffect triggered with', exerciseTypeMap.size, 'exercise types loaded');
     console.log('[NewWorkoutScreen] template:', JSON.stringify(template, null, 2));
     console.log('[NewWorkoutScreen] repsetgoWorkout:', JSON.stringify(repsetgoWorkout, null, 2));
     
@@ -1383,6 +1405,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         exerciseName={
           currentExerciseIndex !== null ? exercises[currentExerciseIndex]?.name || 'Exercise' : 'Exercise'
         }
+      />
+
+      <WorkoutAdviceModal
+        visible={workoutAdviceVisible}
+        onDismiss={() => setWorkoutAdviceVisible(false)}
+        workoutName={workoutName}
       />
     </SafeAreaView>
   );
