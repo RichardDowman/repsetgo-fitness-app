@@ -184,8 +184,13 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
 
               <View style={styles.buttonRow}>
                 <ShareButton
-                  content={`I just earned the "${badgeName}" badge! ${badgeDescription}`}
-                  style={styles.shareButton}
+                  type="badge"
+                  data={{
+                    id: currentBadge.id,
+                    name: badgeName,
+                    description: badgeDescription,
+                  }}
+                  iconColor="white"
                 />
                 <Button
                   mode="contained"

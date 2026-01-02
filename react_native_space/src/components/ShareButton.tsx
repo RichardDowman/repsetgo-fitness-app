@@ -4,6 +4,13 @@ import { IconButton } from 'react-native-paper';
 import { api } from '../services/api';
 import { COLORS } from '../constants/colors';
 
+// Web Share API types
+declare global {
+  interface Navigator {
+    share?: (data: { title?: string; text?: string; url?: string }) => Promise<void>;
+  }
+}
+
 interface ShareButtonProps {
   type: 'workout' | 'badge' | 'goal' | 'recipe' | 'grocery_list' | 'cookbook' | 'personal_record' | 'streak';
   data: any;
@@ -69,6 +76,34 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     const message = generateShareText();
 
     try {
+      // WEB PLATFORM: Use Web Share API or clipboard fallback
+      if (Platform.OS === 'web') {
+        // Check if Web Share API is available
+        if (typeof navigator !== 'undefined' && navigator.share) {
+          try {
+            await navigator.share({
+              title: 'Share from RepSetGo',
+              text: message,
+              url: 'https://repsetgo.app',
+            });
+            await trackShare('web_share');
+            onShare?.();
+            Alert.alert('Shared!', 'Thanks for sharing!');
+          } catch (err: any) {
+            if (err.name !== 'AbortError') {
+              console.error('Web share failed:', err);
+              // Fallback to clipboard
+              await copyToClipboard(message);
+            }
+          }
+        } else {
+          // Fallback: Copy to clipboard
+          await copyToClipboard(message);
+        }
+        return;
+      }
+
+      // MOBILE PLATFORMS: Use React Native Share API
       const result = await Share.share(
         {
           message: message,
@@ -116,6 +151,40 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     } catch (error: any) {
       console.error('Share error:', error);
       Alert.alert('Share Failed', 'Unable to share at this time.');
+    }
+  };
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        await trackShare('clipboard');
+        onShare?.();
+        Alert.alert('Copied!', 'Share text copied to clipboard!');
+      } else if (typeof document !== 'undefined') {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        if (successful) {
+          await trackShare('clipboard');
+          onShare?.();
+          Alert.alert('Copied!', 'Share text copied to clipboard!');
+        } else {
+          throw new Error('Copy command failed');
+        }
+      } else {
+        throw new Error('Clipboard API not available');
+      }
+    } catch (err) {
+      console.error('Clipboard copy failed:', err);
+      Alert.alert('Copy Failed', 'Unable to copy to clipboard.');
     }
   };
 
