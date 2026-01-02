@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, Alert, Platform } from 'react-native';
 import { Text, Button, Card, ActivityIndicator, Chip, SegmentedButtons } from 'react-native-paper';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
+import { WorkoutAdviceModal } from '../../components/WorkoutAdviceModal';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -27,6 +29,8 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [filterMode, setFilterMode] = useState<'all' | 'for-me'>('all');
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [workoutAdviceVisible, setWorkoutAdviceVisible] = useState(false);
+  const [selectedWorkoutForAdvice, setSelectedWorkoutForAdvice] = useState<string>('');
 
   useEffect(() => {
     if (visible) {
@@ -150,6 +154,11 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
     onSelectWorkout(payload);
   };
 
+  const handleShowWorkoutAdvice = (workoutName: string) => {
+    setSelectedWorkoutForAdvice(workoutName);
+    setWorkoutAdviceVisible(true);
+  };
+
   return (
     <Modal
       visible={visible}
@@ -264,7 +273,16 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
               ) : (
                 repsetgoWorkouts.map((workout) => (
                   <Card key={workout.id} style={styles.card}>
-                    <Card.Content>
+                    <Card.Content style={styles.cardContentWithIcon}>
+                      {/* Info Icon in Top Right */}
+                      <TouchableOpacity
+                        style={styles.infoIconButton}
+                        onPress={() => handleShowWorkoutAdvice(workout.name)}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      >
+                        <Ionicons name="information-circle" size={24} color={COLORS.primary} />
+                      </TouchableOpacity>
+
                       <Text variant="titleMedium" style={styles.workoutName}>
                         {workout.name}
                       </Text>
@@ -310,6 +328,13 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
             </>
           )}
         </ScrollView>
+
+        {/* Workout Advice Modal */}
+        <WorkoutAdviceModal
+          visible={workoutAdviceVisible}
+          onDismiss={() => setWorkoutAdviceVisible(false)}
+          workoutName={selectedWorkoutForAdvice}
+        />
       </View>
     </Modal>
   );
@@ -353,6 +378,16 @@ const styles = StyleSheet.create({
   card: {
     marginBottom: 12,
     elevation: 2,
+  },
+  cardContentWithIcon: {
+    position: 'relative',
+  },
+  infoIconButton: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    zIndex: 10,
+    padding: 4,
   },
   cardTitle: {
     marginBottom: 8,
