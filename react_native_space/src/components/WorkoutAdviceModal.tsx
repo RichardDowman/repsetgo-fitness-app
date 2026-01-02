@@ -75,10 +75,12 @@ export const WorkoutAdviceModal: React.FC<WorkoutAdviceModalProps> = ({
         </View>
 
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-          {/* Workout Name */}
-          <Surface style={styles.workoutNameCard}>
-            <Text style={styles.workoutName}>{workoutName}</Text>
-          </Surface>
+          {/* Workout Name - Only show if workout has a name */}
+          {workoutName && workoutName.trim() !== '' && (
+            <Surface style={styles.workoutNameCard}>
+              <Text style={styles.workoutName}>{workoutName}</Text>
+            </Surface>
+          )}
 
           {/* Warm-Up Section */}
           <View style={styles.section}>
