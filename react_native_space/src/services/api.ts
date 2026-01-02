@@ -550,6 +550,12 @@ class ApiService {
     const response = await this.api.get('/exercises/search', { params });
     return response.data;
   }
+
+  // Videos
+  async getExercisesWithVideos(): Promise<any> {
+    const response = await this.api.get('/videos/exercises/with-videos');
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

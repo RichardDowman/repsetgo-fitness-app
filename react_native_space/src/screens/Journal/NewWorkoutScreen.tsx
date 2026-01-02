@@ -132,6 +132,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [distanceUnit, setDistanceUnit] = useState('km');
   const [exerciseTypeMap, setExerciseTypeMap] = useState<Map<string, ExerciseType>>(new Map());
   const [workoutAdviceVisible, setWorkoutAdviceVisible] = useState(false);
+  const [exercisesWithVideos, setExercisesWithVideos] = useState<Set<string>>(new Set());
 
   // Set header button for workout advice
   useLayoutEffect(() => {
@@ -179,6 +180,21 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       }
     };
     loadUnitPreferences();
+  }, []);
+
+  // Load exercises that have form videos
+  useEffect(() => {
+    const loadExercisesWithVideos = async () => {
+      try {
+        const result = await apiService.getExercisesWithVideos();
+        const exerciseNames = new Set(result.exercises.map((ex: any) => ex.exercise_name));
+        setExercisesWithVideos(exerciseNames);
+        console.log('[NewWorkoutScreen] Loaded', exerciseNames.size, 'exercises with form videos');
+      } catch (error) {
+        console.error('Failed to load exercises with videos:', error);
+      }
+    };
+    loadExercisesWithVideos();
   }, []);
 
   // Update suggested exercises when workout name changes
@@ -1273,6 +1289,14 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                       onChange={(name, type) => updateExerciseName(exerciseIndex, name, type)}
                       placeholder="Select exercise"
                     />
+                    {/* Show play icon if exercise has form video */}
+                    {exercisesWithVideos.has(exercise.name) && (
+                      <Icon
+                        source="play-circle"
+                        size={18}
+                        color={COLORS.primary}
+                      />
+                    )}
                   </View>
                   
                   <IconButton

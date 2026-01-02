@@ -146,14 +146,14 @@ model progress {
 model videos {
   id            String     @id @default(uuid())
   title         String
-  description   String
+  description   String?    // Optional
   video_url     String
-  thumbnail_url String
-  uploaded_by   String
+  thumbnail_url String?    // Optional
+  uploaded_by   String?    // Optional for bulk uploads
   tags          String[]   @default([]) // beginner, intermediate, advanced, wheelchair, injury, etc.
   skill_levels  String[]   @default([]) // beginner, intermediate, advanced
   created_at    DateTime   @default(now())
-  pt_admin      pt_admins  @relation(fields: [uploaded_by], references: [id])
+  pt_admin      pt_admins? @relation(fields: [uploaded_by], references: [id])
 
   @@index([created_at])
 }
