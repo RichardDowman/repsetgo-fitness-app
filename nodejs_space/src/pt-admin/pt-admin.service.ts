@@ -63,10 +63,12 @@ export class PtAdminService {
     if (updateVideoDto.title) updateData.title = updateVideoDto.title;
     if (updateVideoDto.description) updateData.description = updateVideoDto.description;
     if (thumbnailFile) {
-      // Delete old thumbnail
-      const oldThumbnailPath = path.join(process.cwd(), video.thumbnail_url);
-      if (fs.existsSync(oldThumbnailPath)) {
-        fs.unlinkSync(oldThumbnailPath);
+      // Delete old thumbnail if it exists
+      if (video.thumbnail_url) {
+        const oldThumbnailPath = path.join(process.cwd(), video.thumbnail_url);
+        if (fs.existsSync(oldThumbnailPath)) {
+          fs.unlinkSync(oldThumbnailPath);
+        }
       }
       updateData.thumbnail_url = `/uploads/${thumbnailFile.filename}`;
     }
@@ -118,13 +120,15 @@ export class PtAdminService {
 
     // Delete files
     const videoPath = path.join(process.cwd(), video.video_url);
-    const thumbnailPath = path.join(process.cwd(), video.thumbnail_url);
-
     if (fs.existsSync(videoPath)) {
       fs.unlinkSync(videoPath);
     }
-    if (fs.existsSync(thumbnailPath)) {
-      fs.unlinkSync(thumbnailPath);
+    
+    if (video.thumbnail_url) {
+      const thumbnailPath = path.join(process.cwd(), video.thumbnail_url);
+      if (fs.existsSync(thumbnailPath)) {
+        fs.unlinkSync(thumbnailPath);
+      }
     }
 
     await this.prisma.videos.delete({
