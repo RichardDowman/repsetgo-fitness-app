@@ -1299,12 +1299,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                 {/* Exercise Header */}
                 <View style={styles.exerciseHeader}>
                   <View style={styles.exerciseNameContainer}>
-                    <ExercisePicker
-                      value={exercise.name}
-                      onChange={(name, type) => updateExerciseName(exerciseIndex, name, type)}
-                      placeholder="Select exercise"
-                    />
-                    {/* Show play icon if exercise has video */}
+                    {/* Show play icon if exercise has video - LEFT of exercise name */}
                     {exerciseDataMap.get(exercise.name)?.video && (
                       <TouchableOpacity
                         onPress={() => {
@@ -1315,15 +1310,20 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                             setVideoModalVisible(true);
                           }
                         }}
-                        style={{ marginLeft: 8 }}
+                        style={{ marginRight: 8, justifyContent: 'center' }}
                       >
                         <Icon
                           source="play-circle"
-                          size={20}
+                          size={22}
                           color={COLORS.primary}
                         />
                       </TouchableOpacity>
                     )}
+                    <ExercisePicker
+                      value={exercise.name}
+                      onChange={(name, type) => updateExerciseName(exerciseIndex, name, type)}
+                      placeholder="Select exercise"
+                    />
                   </View>
                   
                   <IconButton

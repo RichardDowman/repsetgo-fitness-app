@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
 import { Video, ResizeMode, AVPlaybackStatus } from 'expo-av';
+import { API_BASE_URL } from '../src/constants/api';
 
 interface ExerciseVideoModalProps {
   visible: boolean;
@@ -50,7 +51,11 @@ export function ExerciseVideoModal({
 
   const fullVideoUrl = videoUrl.startsWith('http')
     ? videoUrl
-    : `${process.env.EXPO_PUBLIC_API_URL}${videoUrl}`;
+    : `${API_BASE_URL}${videoUrl}`;
+
+  console.log('[ExerciseVideoModal] Video URL:', videoUrl);
+  console.log('[ExerciseVideoModal] Full URL:', fullVideoUrl);
+  console.log('[ExerciseVideoModal] API_BASE_URL:', API_BASE_URL);
 
   return (
     <Modal
