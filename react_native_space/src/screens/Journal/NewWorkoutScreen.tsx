@@ -1310,7 +1310,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                             setVideoModalVisible(true);
                           }
                         }}
-                        style={{ paddingRight: 8 }}
+                        style={{ paddingLeft: 4, paddingRight: 8 }}
                       >
                         <Icon
                           source="play-circle"

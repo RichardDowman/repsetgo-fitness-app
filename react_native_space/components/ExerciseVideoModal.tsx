@@ -7,8 +7,8 @@ import {
   Dimensions,
   Platform,
 } from 'react-native';
-import { IconButton, Text } from 'react-native-paper';
-import { Video, ResizeMode, AVPlaybackStatus } from 'expo-av';
+import { IconButton, Text, ActivityIndicator } from 'react-native-paper';
+import { Video, ResizeMode } from 'expo-av';
 import { API_BASE_URL } from '../src/constants/api';
 
 interface ExerciseVideoModalProps {
@@ -19,7 +19,7 @@ interface ExerciseVideoModalProps {
 }
 
 const { width: screenWidth } = Dimensions.get('window');
-const VIDEO_WIDTH = Math.min(screenWidth * 0.8, 400);
+const VIDEO_WIDTH = Math.min(screenWidth * 0.85, 500);
 const VIDEO_HEIGHT = VIDEO_WIDTH * 0.75; // 4:3 aspect ratio
 
 export function ExerciseVideoModal({
@@ -33,15 +33,9 @@ export function ExerciseVideoModal({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (visible && videoRef.current) {
-      // Reset states
+    if (visible) {
       setIsLoading(true);
       setError(null);
-
-      // Play video
-      videoRef.current
-        .playAsync()
-        .catch((err) => setError('Failed to play video'));
     }
   }, [visible]);
 
@@ -53,9 +47,78 @@ export function ExerciseVideoModal({
     ? videoUrl
     : `${API_BASE_URL}${videoUrl}`;
 
+  console.log('[ExerciseVideoModal] Platform:', Platform.OS);
   console.log('[ExerciseVideoModal] Video URL:', videoUrl);
   console.log('[ExerciseVideoModal] Full URL:', fullVideoUrl);
-  console.log('[ExerciseVideoModal] API_BASE_URL:', API_BASE_URL);
+
+  // Render HTML5 video for web
+  const renderWebVideo = () => {
+    if (Platform.OS !== 'web') return null;
+
+    return (
+      <div
+        style={{
+          width: VIDEO_WIDTH,
+          height: VIDEO_HEIGHT,
+          backgroundColor: '#000',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <video
+          src={fullVideoUrl}
+          controls
+          autoPlay
+          loop
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+          }}
+          onLoadStart={() => {
+            console.log('[ExerciseVideoModal] Web video loading...');
+            setIsLoading(true);
+          }}
+          onLoadedData={() => {
+            console.log('[ExerciseVideoModal] Web video loaded');
+            setIsLoading(false);
+          }}
+          onError={(e) => {
+            console.error('[ExerciseVideoModal] Web video error:', e);
+            setError('Failed to load video');
+            setIsLoading(false);
+          }}
+        />
+      </div>
+    );
+  };
+
+  // Render native Video for mobile
+  const renderNativeVideo = () => {
+    if (Platform.OS === 'web') return null;
+
+    return (
+      <Video
+        ref={videoRef}
+        source={{ uri: fullVideoUrl }}
+        style={styles.video}
+        resizeMode={ResizeMode.CONTAIN}
+        isLooping
+        shouldPlay
+        useNativeControls
+        onLoad={() => {
+          console.log('[ExerciseVideoModal] Native video loaded');
+          setIsLoading(false);
+        }}
+        onError={(err) => {
+          console.error('[ExerciseVideoModal] Native video error:', err);
+          setError('Failed to load video');
+          setIsLoading(false);
+        }}
+      />
+    );
+  };
 
   return (
     <Modal
@@ -97,31 +160,11 @@ export function ExerciseVideoModal({
                 </View>
               ) : (
                 <>
-                  <Video
-                    ref={videoRef}
-                    source={{ uri: fullVideoUrl }}
-                    style={styles.video}
-                    resizeMode={ResizeMode.CONTAIN}
-                    isLooping
-                    shouldPlay
-                    useNativeControls
-                    onLoad={() => {
-                      console.log('[ExerciseVideoModal] Video loaded successfully');
-                      setIsLoading(false);
-                    }}
-                    onError={(err) => {
-                      console.error('[ExerciseVideoModal] Video error:', err);
-                      setError('Failed to load video. Please try again.');
-                      setIsLoading(false);
-                    }}
-                    onLoadStart={() => {
-                      console.log('[ExerciseVideoModal] Video load started');
-                      setIsLoading(true);
-                    }}
-                  />
+                  {Platform.OS === 'web' ? renderWebVideo() : renderNativeVideo()}
                   {isLoading && (
                     <View style={styles.loadingContainer}>
-                      <Text style={styles.loadingText}>Loading...</Text>
+                      <ActivityIndicator size="large" color="#fff" />
+                      <Text style={styles.loadingText}>Loading video...</Text>
                     </View>
                   )}
                 </>
