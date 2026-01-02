@@ -31,13 +31,16 @@ model users {
   
   // Phase 2A - Workout Enhancement
   rest_timer_default    Int                   @default(90) // Default rest time in seconds
-  current_streak        Int                   @default(0)  // Current consecutive workout days
-  longest_streak        Int                   @default(0)  // Longest streak ever
+  current_streak        Int                   @default(0)  // Current consecutive workout days (DEPRECATED - use weekly)
+  longest_streak        Int                   @default(0)  // Longest streak ever (DEPRECATED - use weekly)
   last_workout_date     DateTime?             // Last workout date for streak calculation
   
-  // Phase 2C - Goals
-  weekly_workout_goal   Int                   @default(3)  // Goal workouts per week
-  notifications_enabled Boolean               @default(true)
+  // Phase 2C - Goals & Weekly Streaks
+  weekly_workout_goal      Int                   @default(3)  // Goal workouts per week
+  current_weekly_streak    Int                   @default(0)  // Consecutive weeks hitting goal
+  longest_weekly_streak    Int                   @default(0)  // All-time weekly streak record
+  last_streak_check_date   DateTime?             // Last time weekly streak was checked (prevents double-counting)
+  notifications_enabled    Boolean               @default(true)
   
   created_at            DateTime              @default(now())
   workouts            workouts[]

@@ -556,6 +556,12 @@ class ApiService {
     const response = await this.api.get('/videos/exercises/with-videos');
     return response.data;
   }
+
+  // Weekly Streaks
+  async getWeeklyStreakInfo(): Promise<any> {
+    const response = await this.api.get('/streaks/weekly');
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

@@ -34,4 +34,10 @@ export class StreaksController {
     await this.streaksService.updateStreaksAfterWorkout(userId);
     return { message: 'Streaks updated' };
   }
+
+  @Get('weekly')
+  @ApiOperation({ summary: 'Get weekly streak info with smart messages' })
+  async getWeeklyStreak(@GetUser('userId') userId: string) {
+    return this.streaksService.getWeeklyStreakInfo(userId);
+  }
 }

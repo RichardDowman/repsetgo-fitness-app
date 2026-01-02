@@ -21,6 +21,7 @@ export const OnboardingScreen: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [weightUnit, setWeightUnit] = useState<string>('kg');
   const [distanceUnit, setDistanceUnit] = useState<string>('km');
+  const [weeklyWorkoutGoal, setWeeklyWorkoutGoal] = useState<number>(3);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [hasCompleted, setHasCompleted] = useState(false);
@@ -44,6 +45,7 @@ export const OnboardingScreen: React.FC = () => {
       if (profile.tags && Array.isArray(profile.tags)) setTags(profile.tags);
       if (profile.weightUnit) setWeightUnit(profile.weightUnit);
       if (profile.distanceUnit) setDistanceUnit(profile.distanceUnit);
+      if (profile.weeklyWorkoutGoal) setWeeklyWorkoutGoal(profile.weeklyWorkoutGoal);
     } catch (error) {
       console.error('OnboardingScreen: Error loading profile:', error);
     } finally {
@@ -134,6 +136,7 @@ export const OnboardingScreen: React.FC = () => {
         tags,
         weight_unit: weightUnit,
         distance_unit: distanceUnit,
+        weekly_workout_goal: weeklyWorkoutGoal,
         onboarding_completed: true,
       };
       
@@ -353,6 +356,39 @@ export const OnboardingScreen: React.FC = () => {
                 </View>
               </RadioButton.Group>
             </View>
+          </View>
+        )}
+
+        {/* Step 6: Weekly Workout Goal */}
+        {step >= 1 && goals.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Step 6: Weekly Workout Goal
+            </Text>
+            <Text style={styles.preferenceLabel}>
+              How many times per week do you want to work out?
+            </Text>
+            <View style={styles.chipContainer}>
+              {[2, 3, 4, 5, 6, 7].map((num) => (
+                <Chip
+                  key={num}
+                  selected={weeklyWorkoutGoal === num}
+                  onPress={() => setWeeklyWorkoutGoal(num)}
+                  style={[
+                    styles.chip,
+                    weeklyWorkoutGoal === num && styles.chipSelected,
+                  ]}
+                  textStyle={{
+                    color: weeklyWorkoutGoal === num ? COLORS.primary : COLORS.text,
+                  }}
+                >
+                  {num} {num === 1 ? 'day' : 'days'}/week
+                </Chip>
+              ))}
+            </View>
+            <Text style={{ fontSize: 13, color: COLORS.textLight, marginTop: 12, fontStyle: 'italic' }}>
+              This helps us track your consistency and maintain healthy streaks
+            </Text>
           </View>
         )}
 
