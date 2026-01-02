@@ -24,7 +24,10 @@
     <div class="main-content">
         <div class="header">
             <h1>Video Library</h1>
-            <button class="btn btn-primary" onclick="showUploadModal()">+ Upload Video</button>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-secondary" onclick="showBulkUploadModal()">📊 Bulk Upload from URLs</button>
+                <button class="btn btn-primary" onclick="showUploadModal()">+ Upload Video File</button>
+            </div>
         </div>
 
         <div id="videosList" class="videos-grid">
@@ -61,6 +64,43 @@
                     <button type="submit" class="btn btn-primary" id="uploadBtn">Upload</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Bulk Upload Modal -->
+    <div id="bulkUploadModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>Bulk Upload Videos from URLs</h2>
+                <span class="close" onclick="closeBulkUploadModal()">&times;</span>
+            </div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 15px; color: #666;">
+                    Enter video URLs below (one per line). You can use YouTube, Vimeo, or direct video links.
+                    Optionally add a title after the URL separated by a comma.
+                </p>
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 4px; margin-bottom: 15px; font-family: monospace; font-size: 12px;">
+                    <strong>Format examples:</strong><br>
+                    https://youtube.com/watch?v=abc123<br>
+                    https://youtube.com/watch?v=xyz789, Custom Video Title<br>
+                    https://vimeo.com/123456789, Another Video
+                </div>
+                <div class="form-group">
+                    <label for="videoUrls">Video URLs (one per line)</label>
+                    <textarea id="videoUrls" rows="10" placeholder="https://youtube.com/watch?v=example1
+https://youtube.com/watch?v=example2, Bench Press Form
+https://vimeo.com/123456, Squat Technique" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: monospace; font-size: 13px;"></textarea>
+                    <small style="color: #666;">Only URL is required. Title defaults to video ID if not provided.</small>
+                </div>
+                <div id="bulkPreview" style="margin-top: 15px; display: none;">
+                    <h3 style="margin-bottom: 10px;">Preview</h3>
+                    <div id="bulkPreviewContent" style="background: #f5f5f5; padding: 15px; border-radius: 4px; max-height: 200px; overflow-y: auto;"></div>
+                </div>
+                <div class="modal-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeBulkUploadModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="processBulkUpload()" id="bulkUploadBtn">Upload Videos</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -166,6 +206,112 @@
             } catch (error) {
                 showError(error.message);
             }
+        }
+
+        // Bulk Upload Functions
+        function showBulkUploadModal() {
+            document.getElementById('bulkUploadModal').style.display = 'flex';
+            document.getElementById('videoUrls').value = '';
+            document.getElementById('bulkPreview').style.display = 'none';
+        }
+
+        function closeBulkUploadModal() {
+            document.getElementById('bulkUploadModal').style.display = 'none';
+        }
+
+        // Preview videos as user types
+        document.getElementById('videoUrls')?.addEventListener('input', function() {
+            const text = this.value.trim();
+            if (!text) {
+                document.getElementById('bulkPreview').style.display = 'none';
+                return;
+            }
+
+            const lines = text.split('\n').filter(l => l.trim());
+            const preview = lines.map((line, idx) => {
+                const [url, title] = line.split(',').map(s => s.trim());
+                return `${idx + 1}. ${url}${title ? ` → "${title}"` : ' (auto-title)'}`;
+            }).join('\n');
+
+            document.getElementById('bulkPreviewContent').textContent = preview;
+            document.getElementById('bulkPreview').style.display = 'block';
+        });
+
+        async function processBulkUpload() {
+            const textarea = document.getElementById('videoUrls');
+            const text = textarea.value.trim();
+            
+            if (!text) {
+                alert('Please enter at least one video URL');
+                return;
+            }
+
+            const btn = document.getElementById('bulkUploadBtn');
+            btn.disabled = true;
+            btn.textContent = 'Uploading...';
+
+            try {
+                // Parse input
+                const lines = text.split('\n').filter(l => l.trim());
+                const videos = lines.map(line => {
+                    const [url, title] = line.split(',').map(s => s.trim());
+                    const video = { video_url: url };
+                    if (title) video.title = title;
+                    return video;
+                });
+
+                console.log('Uploading videos:', videos);
+
+                // Call bulk upload API
+                const token = localStorage.getItem('adminToken');
+                const response = await fetch('/videos/bulk-upload', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ videos })
+                });
+
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.message || 'Upload failed');
+                }
+
+                console.log('Upload result:', result);
+                showSuccess(`Successfully uploaded ${result.videos.length} videos!`);
+                closeBulkUploadModal();
+                loadVideos();
+
+                // Show video IDs for mapping
+                if (result.videos && result.videos.length > 0) {
+                    const videoList = result.videos.map(v => `${v.title}: ${v.id}`).join('\n');
+                    console.log('Video IDs for mapping:\n' + videoList);
+                }
+            } catch (error) {
+                console.error('Bulk upload error:', error);
+                alert('Error uploading videos: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload Videos';
+            }
+        }
+
+        function showSuccess(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #4CAF50; color: white; padding: 15px 20px; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 10000;';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 4000);
+        }
+
+        function showError(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #f44336; color: white; padding: 15px 20px; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 10000;';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 4000);
         }
 
         loadVideos();
