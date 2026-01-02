@@ -25,6 +25,7 @@ import { RestTimerBar } from '../../components/RestTimerBar';
 import { ExerciseModifierModal } from '../../components/ExerciseModifierModal';
 import { ExerciseNotesModal } from '../../components/ExerciseNotesModal';
 import { WorkoutAdviceModal } from '../../components/WorkoutAdviceModal';
+import { ExerciseVideoModal } from '../../../components/ExerciseVideoModal';
 import { useBadgeContext } from '../../context/BadgeContext';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
@@ -55,6 +56,12 @@ interface Exercise {
   name: string;
   sets: Set[];
   exerciseType?: ExerciseType; // Track exercise type for conditional rendering
+  video?: {
+    id: string;
+    video_url: string;
+    thumbnail_url?: string;
+    title: string;
+  } | null;
 }
 
 type Props = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'> & {
@@ -131,8 +138,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [weightUnit, setWeightUnit] = useState('kg');
   const [distanceUnit, setDistanceUnit] = useState('km');
   const [exerciseTypeMap, setExerciseTypeMap] = useState<Map<string, ExerciseType>>(new Map());
+  const [exerciseDataMap, setExerciseDataMap] = useState<Map<string, any>>(new Map());
   const [workoutAdviceVisible, setWorkoutAdviceVisible] = useState(false);
   const [exercisesWithVideos, setExercisesWithVideos] = useState<Set<string>>(new Set());
+  const [videoModalVisible, setVideoModalVisible] = useState(false);
+  const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
+  const [selectedExerciseName, setSelectedExerciseName] = useState('');
 
   // Set header button for workout advice
   useLayoutEffect(() => {
@@ -154,13 +165,17 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       try {
         const exercises = await apiService.getExercises();
         
-        // Create lookup map: exercise name → type
+        // Create lookup maps: exercise name → type and exercise name → full data
         const typeMap = new Map<string, ExerciseType>();
+        const dataMap = new Map<string, any>();
         exercises.forEach((ex: any) => {
           typeMap.set(ex.name, ex.type as ExerciseType);
+          dataMap.set(ex.name, ex); // Store full exercise data including video
         });
         setExerciseTypeMap(typeMap);
-        console.log('[NewWorkoutScreen] Loaded exercise type map with', typeMap.size, 'exercises');
+        setExerciseDataMap(dataMap);
+        console.log('[NewWorkoutScreen] Loaded', exercises.length, 'exercises,', 
+                    exercises.filter((ex: any) => ex.video).length, 'with videos');
       } catch (error) {
         console.error('Failed to load exercise types:', error);
       }
@@ -1289,13 +1304,25 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                       onChange={(name, type) => updateExerciseName(exerciseIndex, name, type)}
                       placeholder="Select exercise"
                     />
-                    {/* Show play icon if exercise has form video */}
-                    {exercisesWithVideos.has(exercise.name) && (
-                      <Icon
-                        source="play-circle"
-                        size={18}
-                        color={COLORS.primary}
-                      />
+                    {/* Show play icon if exercise has video */}
+                    {exerciseDataMap.get(exercise.name)?.video && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          const exData = exerciseDataMap.get(exercise.name);
+                          if (exData?.video) {
+                            setSelectedVideoUrl(exData.video.video_url);
+                            setSelectedExerciseName(exercise.name);
+                            setVideoModalVisible(true);
+                          }
+                        }}
+                        style={{ marginLeft: 8 }}
+                      >
+                        <Icon
+                          source="play-circle"
+                          size={20}
+                          color={COLORS.primary}
+                        />
+                      </TouchableOpacity>
                     )}
                   </View>
                   
@@ -1433,6 +1460,17 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         visible={workoutAdviceVisible}
         onDismiss={() => setWorkoutAdviceVisible(false)}
         workoutName={workoutName}
+      />
+
+      <ExerciseVideoModal
+        visible={videoModalVisible}
+        videoUrl={selectedVideoUrl}
+        exerciseName={selectedExerciseName}
+        onClose={() => {
+          setVideoModalVisible(false);
+          setSelectedVideoUrl(null);
+          setSelectedExerciseName('');
+        }}
       />
     </SafeAreaView>
   );

@@ -15,6 +15,16 @@ export class ExercisesService {
         { type: 'asc' },
         { name: 'asc' },
       ],
+      include: {
+        video: {
+          select: {
+            id: true,
+            video_url: true,
+            thumbnail_url: true,
+            title: true,
+          },
+        },
+      },
     });
   }
 
@@ -34,6 +44,16 @@ export class ExercisesService {
       where,
       orderBy: { name: 'asc' },
       take: 20,
+      include: {
+        video: {
+          select: {
+            id: true,
+            video_url: true,
+            thumbnail_url: true,
+            title: true,
+          },
+        },
+      },
     });
   }
 
@@ -41,12 +61,32 @@ export class ExercisesService {
     return this.prisma.exercise_library.findMany({
       where: { muscle_group: muscleGroup },
       orderBy: { name: 'asc' },
+      include: {
+        video: {
+          select: {
+            id: true,
+            video_url: true,
+            thumbnail_url: true,
+            title: true,
+          },
+        },
+      },
     });
   }
 
   async getExerciseByName(name: string) {
     return this.prisma.exercise_library.findUnique({
       where: { name },
+      include: {
+        video: {
+          select: {
+            id: true,
+            video_url: true,
+            thumbnail_url: true,
+            title: true,
+          },
+        },
+      },
     });
   }
 }

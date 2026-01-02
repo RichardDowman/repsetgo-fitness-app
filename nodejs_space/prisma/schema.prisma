@@ -91,6 +91,8 @@ model exercise_library {
   video_url       String?
   thumbnail_url   String?
   form_video_id   String?      // YouTube video ID for form demonstration
+  video_id        String?      // Reference to videos table for uploaded exercise videos
+  video           videos?      @relation(fields: [video_id], references: [id])
   is_custom       Boolean      @default(false)
   created_by      String?      // user_id for custom exercises
   created_at      DateTime     @default(now())
@@ -144,16 +146,17 @@ model progress {
 }
 
 model videos {
-  id            String     @id @default(uuid())
+  id            String              @id @default(uuid())
   title         String
-  description   String?    // Optional
+  description   String?             // Optional
   video_url     String
-  thumbnail_url String?    // Optional
-  uploaded_by   String?    // Optional for bulk uploads
-  tags          String[]   @default([]) // beginner, intermediate, advanced, wheelchair, injury, etc.
-  skill_levels  String[]   @default([]) // beginner, intermediate, advanced
-  created_at    DateTime   @default(now())
-  pt_admin      pt_admins? @relation(fields: [uploaded_by], references: [id])
+  thumbnail_url String?             // Optional
+  uploaded_by   String?             // Optional for bulk uploads
+  tags          String[]            @default([]) // beginner, intermediate, advanced, wheelchair, injury, etc.
+  skill_levels  String[]            @default([]) // beginner, intermediate, advanced
+  created_at    DateTime            @default(now())
+  pt_admin      pt_admins?          @relation(fields: [uploaded_by], references: [id])
+  exercises     exercise_library[]  // Exercises using this video
 
   @@index([created_at])
 }
