@@ -10,22 +10,51 @@ import {
 import { Text, Surface, Divider, IconButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../constants/colors';
-import { WorkoutAdvice } from '../data/workoutAdvice';
+import { WORKOUT_ADVICE, WorkoutAdvice } from '../data/workoutAdvice';
 import { Ionicons } from '@expo/vector-icons';
 
 interface WorkoutAdviceModalProps {
   visible: boolean;
   onDismiss: () => void;
   workoutName: string;
-  advice: WorkoutAdvice;
 }
+
+// Default advice for workouts without specific guidance
+const defaultAdvice: WorkoutAdvice = {
+  warmUp: [
+    '5-7 minutes of light cardio (treadmill, bike, or rowing)',
+    'Dynamic stretches: Arm circles, leg swings, hip circles',
+    'Activation exercises for target muscle groups'
+  ],
+  coolDown: [
+    '5 minutes walking to lower heart rate',
+    'Static stretches for major muscle groups',
+    'Focus on areas worked during the session'
+  ],
+  restPeriods: 'Rest 60-90 seconds between sets for hypertrophy, 2-3 minutes for strength work.',
+  tips: [
+    'Focus on proper form over heavy weight',
+    'Control both the lifting and lowering phases',
+    'Breathe consistently - exhale on exertion',
+    'Track your weights and aim for progressive overload',
+    'Stay hydrated throughout your workout'
+  ],
+  stretches: [
+    'Hamstring stretch - 30 seconds each side',
+    'Quad stretch - 30 seconds each side',
+    'Chest stretch - 30 seconds',
+    'Shoulder stretch - 30 seconds each side',
+    'Child\'s pose - 60 seconds for full body relaxation'
+  ]
+};
 
 export const WorkoutAdviceModal: React.FC<WorkoutAdviceModalProps> = ({
   visible,
   onDismiss,
   workoutName,
-  advice,
 }) => {
+  // Look up advice for this workout, use default if not found
+  const advice = WORKOUT_ADVICE[workoutName] || defaultAdvice;
   return (
     <Modal
       visible={visible}
