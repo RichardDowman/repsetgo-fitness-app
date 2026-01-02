@@ -442,7 +442,7 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
             name="FavoriteRecipes"
             component={FavoriteRecipesScreen}
             options={{
-              title: 'Favorite Recipes',
+              title: 'Cookbook',
               headerShown: true,
             }}
           />

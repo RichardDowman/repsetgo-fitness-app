@@ -276,7 +276,7 @@ const FavoriteRecipesScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title}>View and Log Favourites</Text>
+        <Text style={styles.title}>Cookbook</Text>
         <Text style={styles.subtitle}>{recipes.length} saved recipe{recipes.length !== 1 ? 's' : ''}</Text>
       </View>
 

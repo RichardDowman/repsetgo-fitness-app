@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { addRepSetGoStructure } from '../common/workout-structure.utils';
 
 @Injectable()
 export class RepsetgoWorkoutsService {
@@ -31,13 +32,20 @@ export class RepsetgoWorkoutsService {
       orderBy: { created_at: 'desc' },
     });
     this.logger.log(`findAll returned ${workouts.length} workouts`);
-    return workouts;
+    
+    // Add industry-standard warm-up and cool-down to all workouts
+    return workouts.map(workout => addRepSetGoStructure(workout, { adjustDuration: false }));
   }
 
   async findOne(id: string) {
-    return this.prisma.repsetgo_workouts.findUnique({
+    const workout = await this.prisma.repsetgo_workouts.findUnique({
       where: { id },
     });
+    
+    if (!workout) return null;
+    
+    // Add industry-standard warm-up and cool-down
+    return addRepSetGoStructure(workout, { adjustDuration: false });
   }
 
   async findForUser(userId: string) {
@@ -129,6 +137,8 @@ export class RepsetgoWorkoutsService {
     }
 
     this.logger.log(`findForUser returned ${workouts.length} workouts`);
-    return workouts;
+    
+    // Add industry-standard warm-up and cool-down to all workouts
+    return workouts.map(workout => addRepSetGoStructure(workout, { adjustDuration: false }));
   }
 }

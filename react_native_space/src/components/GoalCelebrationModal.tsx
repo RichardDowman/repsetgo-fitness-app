@@ -162,22 +162,26 @@ export const GoalCelebrationModal: React.FC<GoalCelebrationModalProps> = ({
             Incredible work! You've reached your goal!
           </Text>
 
-          <View style={styles.buttonRow}>
-            {goal && (
-              <ShareButton
-                type="goal"
-                data={goal}
-                iconName="share-variant"
-                iconColor={COLORS.primary}
-              />
-            )}
+          {/* Share button centered below text */}
+          <View style={styles.shareButtonContainer}>
+            <ShareButton
+              type="goal"
+              data={goal}
+              iconName="share-variant"
+              iconColor={COLORS.primary}
+            />
+          </View>
+
+          {/* Awesome button centered */}
+          <View style={styles.buttonContainer}>
             <Button
               mode="contained"
               onPress={onDismiss}
               style={styles.button}
-              labelStyle={styles.buttonLabel}
+              buttonColor={COLORS.primary}
+              textColor="white"
             >
-              AWESOME!
+              Awesome!
             </Button>
           </View>
         </View>
@@ -242,19 +246,19 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     lineHeight: 24,
   },
-  buttonRow: {
-    flexDirection: 'row',
+  shareButtonContainer: {
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  buttonContainer: {
+    width: '100%',
+    alignItems: 'center',
+    marginTop: 8,
   },
   button: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 32,
-  },
-  buttonLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    paddingHorizontal: 40,
+    paddingVertical: 8,
   },
   confetti: {
     position: 'absolute',

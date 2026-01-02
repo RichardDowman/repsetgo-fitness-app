@@ -76,35 +76,8 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     const message = generateShareText();
 
     try {
-      // WEB PLATFORM: Use Web Share API or clipboard fallback
+      // WEB PLATFORM: Always use safe alert method (works in iframes/preview)
       if (Platform.OS === 'web') {
-        // Detect if inside iframe (like Abacus preview) where APIs are blocked
-        const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
-        
-        // Skip Web Share API if in iframe (it will fail with NotAllowedError)
-        if (!isInIframe && typeof navigator !== 'undefined' && navigator.share) {
-          try {
-            await navigator.share({
-              title: 'Share from RepSetGo',
-              text: message,
-              url: 'https://repsetgo.app',
-            });
-            await trackShare('web_share');
-            onShare?.();
-            Alert.alert('Shared!', 'Thanks for sharing!');
-            return;
-          } catch (err: any) {
-            if (err.name !== 'AbortError') {
-              console.error('Web share failed:', err);
-              // Continue to clipboard fallback
-            } else {
-              // User cancelled, don't show error
-              return;
-            }
-          }
-        }
-        
-        // Fallback: Show alert with text (works everywhere)
         await showShareAlert(message);
         return;
       }
@@ -155,8 +128,12 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         console.log('Share dismissed');
       }
     } catch (error: any) {
-      console.error('Share error:', error);
-      Alert.alert('Share Failed', 'Unable to share at this time.');
+      console.error(`Error sharing ${type}:`, error);
+      if (Platform.OS === 'web') {
+        // Already showed alert, don't show error
+      } else {
+        Alert.alert('Share Failed', 'Unable to share at this time.');
+      }
     }
   };
 
@@ -194,48 +171,12 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     );
   };
 
-  const copyToClipboard = async (text: string) => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        await trackShare('clipboard');
-        onShare?.();
-        Alert.alert('Copied!', 'Share text copied to clipboard!');
-      } else if (typeof document !== 'undefined') {
-        // Fallback for older browsers
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        textArea.style.position = 'fixed';
-        textArea.style.opacity = '0';
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        const successful = document.execCommand('copy');
-        document.body.removeChild(textArea);
-        if (successful) {
-          await trackShare('clipboard');
-          onShare?.();
-          Alert.alert('Copied!', 'Share text copied to clipboard!');
-        } else {
-          throw new Error('Copy command failed');
-        }
-      } else {
-        throw new Error('Clipboard API not available');
-      }
-    } catch (err) {
-      console.error('Clipboard copy failed:', err);
-      Alert.alert('Copy Failed', 'Unable to copy to clipboard.');
-    }
-  };
-
   return (
     <IconButton
       icon={iconName}
       iconColor={iconColor}
-      size={24}
+      size={20}
       onPress={handleShare}
-      accessibilityLabel="Share"
-      accessibilityHint="Share this achievement with friends"
     />
   );
 };

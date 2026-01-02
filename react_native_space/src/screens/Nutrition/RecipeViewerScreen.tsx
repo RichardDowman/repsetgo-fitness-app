@@ -167,14 +167,9 @@ const RecipeViewerScreen: React.FC = () => {
             window.alert('Recipe details copied to clipboard!');
           }
         } catch (clipboardError) {
-          console.error('Clipboard failed, trying share API:', clipboardError);
-          // Only try share API if clipboard failed
-          if (navigator.share) {
-            await navigator.share({
-              title: recipe.name,
-              text: message
-            });
-          }
+          console.error('Clipboard failed:', clipboardError);
+          // Fallback: show alert with text (works in iframes)
+          window.alert(message);
         }
       } else {
         // Mobile - use React Native Share

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { addProgramStructure, addWorkoutStructure } from '../common/workout-structure.utils';
 
 @Injectable()
 export class WorkoutProgramsService {
@@ -28,9 +29,14 @@ export class WorkoutProgramsService {
   }
 
   async findOne(id: string) {
-    return this.prisma.workout_programs.findUnique({
+    const program = await this.prisma.workout_programs.findUnique({
       where: { id },
     });
+    
+    if (!program) return null;
+    
+    // Add industry-standard warm-up and cool-down
+    return addProgramStructure(program, { adjustDuration: false });
   }
 
   async enrollUser(userId: string, programId: string) {
@@ -145,10 +151,13 @@ export class WorkoutProgramsService {
       return null;
     }
 
-    const workout = weekData.workouts.find((w: any) => w.day === currentDay);
+    let workout = weekData.workouts.find((w: any) => w.day === currentDay);
     if (!workout) {
       return null;
     }
+
+    // Add industry-standard warm-up and cool-down
+    workout = addWorkoutStructure(workout, { adjustDuration: false });
 
     // Calculate weights based on assessment data
     const assessmentData = assignment.assessment_data as any;

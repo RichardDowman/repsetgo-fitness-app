@@ -15,7 +15,7 @@ import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
 import Confetti from 'react-native-confetti';
 import { Ionicons } from '@expo/vector-icons';
-import { ShareButton } from '../../components/ShareButton';
+
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'WorkoutCompletion'>;
 
@@ -193,17 +193,6 @@ const WorkoutCompletionScreen: React.FC = () => {
 
         {/* Action Buttons */}
         <View style={styles.actionsContainer}>
-          <ShareButton
-            type="workout"
-            data={{
-              workout_name: data.workoutName || data.name || 'Workout',
-              exercises: data.exercises,
-              duration: data.duration || 60,
-            }}
-            iconName="share-variant"
-            iconColor={COLORS.primary}
-          />
-
           <Button
             mode="contained"
             onPress={() => navigation.navigate('App', { screen: 'Journal' })}

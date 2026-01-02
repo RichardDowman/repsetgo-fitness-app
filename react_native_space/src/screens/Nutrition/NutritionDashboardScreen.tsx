@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import {
   View,
   ScrollView,
@@ -39,6 +39,27 @@ export default function NutritionDashboardScreen({ navigation }: any) {
       loadData();
     }, [])
   );
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 8 }}>
+          <IconButton
+            icon="book-variant"
+            iconColor="white"
+            size={22}
+            onPress={() => navigation.navigate('FavoriteRecipes')}
+          />
+          <IconButton
+            icon="cog"
+            iconColor="white"
+            size={22}
+            onPress={() => navigation.navigate('SetGoals')}
+          />
+        </View>
+      ),
+    });
+  }, [navigation]);
 
   const loadData = async () => {
     try {
@@ -297,25 +318,6 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {/* Header with Title and Actions */}
-        <View style={styles.dashboardHeader}>
-          <Text style={styles.dashboardTitle}>Nutrition</Text>
-          <View style={styles.headerActions}>
-            <IconButton
-              icon="book-variant"
-              size={26}
-              iconColor={COLORS.primary}
-              onPress={() => navigation.navigate('FavoriteRecipes')}
-            />
-            <IconButton
-              icon="cog"
-              size={24}
-              iconColor={COLORS.primary}
-              onPress={() => navigation.navigate('SetGoals')}
-            />
-          </View>
-        </View>
-
         {/* Calorie Progress Card */}
         <Card style={styles.card}>
           <Card.Content>
