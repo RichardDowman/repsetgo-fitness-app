@@ -27,11 +27,19 @@ export class RepsetgoWorkoutsService {
     }
 
     this.logger.log(`findAll query where: ${JSON.stringify(where)}`);
-    const workouts = await this.prisma.repsetgo_workouts.findMany({
+    let workouts = await this.prisma.repsetgo_workouts.findMany({
       where,
       orderBy: { created_at: 'desc' },
     });
     this.logger.log(`findAll returned ${workouts.length} workouts`);
+    
+    // Sort by difficulty: beginner, intermediate, advanced
+    const difficultyOrder: { [key: string]: number } = { 'beginner': 1, 'intermediate': 2, 'advanced': 3 };
+    workouts = workouts.sort((a, b) => {
+      const orderA = difficultyOrder[a.difficulty] || 999;
+      const orderB = difficultyOrder[b.difficulty] || 999;
+      return orderA - orderB;
+    });
     
     // Add industry-standard warm-up and cool-down to all workouts
     return workouts.map(workout => addRepSetGoStructure(workout, { adjustDuration: false }));
@@ -137,6 +145,14 @@ export class RepsetgoWorkoutsService {
     }
 
     this.logger.log(`findForUser returned ${workouts.length} workouts`);
+    
+    // Sort by difficulty: beginner, intermediate, advanced
+    const difficultyOrder: { [key: string]: number } = { 'beginner': 1, 'intermediate': 2, 'advanced': 3 };
+    workouts = workouts.sort((a, b) => {
+      const orderA = difficultyOrder[a.difficulty] || 999;
+      const orderB = difficultyOrder[b.difficulty] || 999;
+      return orderA - orderB;
+    });
     
     // Add industry-standard warm-up and cool-down to all workouts
     return workouts.map(workout => addRepSetGoStructure(workout, { adjustDuration: false }));

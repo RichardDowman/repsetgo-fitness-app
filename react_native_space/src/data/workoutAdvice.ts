@@ -935,5 +935,177 @@ export const WORKOUT_ADVICE: { [key: string]: WorkoutAdvice } = {
       'Mental Prep - Visualize Your Test Day Success!',
       'Almost There - Test Week Coming!'
     ]
+  },
+
+  // ==================== BODYBUILDING SPLIT WORKOUTS ====================
+
+  'Chest & Triceps Destroyer': {
+    warmUp: [
+      '5-7 minutes treadmill or bike',
+      'Dynamic chest and shoulder stretches',
+      'Barbell-only bench press practice (empty bar × 15, 50% × 12, 60% × 10)',
+      'Push-ups × 15 for chest activation',
+      'Band pull-aparts × 20 for shoulder health'
+    ],
+    restPeriods: '60-90 seconds - hypertrophy range, not powerlifting. Keep the pump going!',
+    coolDown: [
+      '5-10 minutes walking',
+      'Chest doorway stretch - hold 45 seconds',
+      'Tricep overhead stretch',
+      'Shoulder circles and mobility work'
+    ],
+    tips: [
+      'MIND-MUSCLE CONNECTION is key - feel every rep in the chest and triceps',
+      'Time under tension: 3-1-3 tempo (3 sec down, 1 sec pause, 3 sec up)',
+      'Squeeze and hold at peak contraction for 1-2 seconds',
+      'Dropset on final tricep exercise - drop 30% twice for maximum pump',
+      'Volume > weight for bodybuilding - chase the pump, not the ego',
+      'Focus on chest stretch at bottom of pressing movements',
+      'Lock out fully on all pressing to engage triceps',
+      'Keep elbows tucked on close-grip and tricep work'
+    ],
+    stretches: [
+      'Pec Major Stretch - doorway or corner stretch',
+      'Pec Minor Stretch - arm behind back',
+      'Tricep Overhead Stretch - deep and long',
+      'Shoulder Circles - restore mobility'
+    ]
+  },
+
+  'Back & Biceps Thickness': {
+    warmUp: [
+      '5-7 minutes rowing machine',
+      'Band pull-aparts × 20 for rear delt activation',
+      'Light lat pulldowns × 15 to feel the lats',
+      'Deadlift bar-only practice × 10',
+      'Scapular retractions × 15'
+    ],
+    restPeriods: '60-90 seconds - let the muscle recover but keep intensity high.',
+    coolDown: [
+      '10 minutes rowing or walking',
+      'Lat stretch - hang from bar or doorframe',
+      'Spinal decompression - child\\'s pose or hanging',
+      'Bicep stretch against wall'
+    ],
+    tips: [
+      'Pull WITH YOUR BACK, not your arms - retract shoulder blades first',
+      'On all rows: SQUEEZE at full contraction for 2 seconds',
+      'Wide grip pull-ups = lats. Feel the stretch at bottom, squeeze at top.',
+      'Deadlifts are for BACK THICKNESS, not just a lift - feel the lats engage',
+      'On curls: NO SWINGING. Strict form. Peak contraction matters.',
+      'Slow negatives on bicep work - 3-4 seconds down',
+      'Vary grip width on back exercises for complete development',
+      'Think \"elbows back\" on rows, not \"hands back\"'
+    ],
+    stretches: [
+      'Lat Stretch - overhead reach and side bend',
+      'Lower Back Decompression - child\\'s pose',
+      'Bicep Wall Stretch - arm extended',
+      'Thoracic Mobility - foam roll upper back'
+    ]
+  },
+
+  'Shoulder & Abs Sculptor': {
+    warmUp: [
+      '5 minutes assault bike or cross trainer',
+      'Arm circles - forward and backward × 20 each',
+      'Band pull-aparts × 25',
+      'Empty bar overhead press × 15',
+      'Light lateral raises × 15 for activation'
+    ],
+    restPeriods: '60-75 seconds - shoulders respond well to slightly shorter rest.',
+    coolDown: [
+      '5 minutes walking',
+      'Cross-body shoulder stretch',
+      'Overhead tricep/lat stretch',
+      'Thoracic spine mobility work'
+    ],
+    tips: [
+      'SHOULDER HEALTH IS PRIORITY - never sacrifice form for weight',
+      'Full range of motion on all presses - no partial reps',
+      'Lateral raises: lead with ELBOW, not hand. Slight bend maintained.',
+      'Pause at top of every lateral and front raise - 1-2 seconds',
+      'Face pulls are for REAR DELT and ROTATOR CUFF - don\\'t skip',
+      'Core work at end - maintain strict form even when exhausted',
+      'Ab wheel rollouts: go as far as you can with ZERO lower back arch',
+      'Hanging leg raises: lift knees to chest, don\\'t swing'
+    ],
+    stretches: [
+      'Cross-body Shoulder Stretch - each arm',
+      'Overhead Reach - lat and delt stretch',
+      'Doorway Pec Stretch - restore posture',
+      'Cobra Pose - spinal extension after core work'
+    ]
+  },
+
+  'Leg Day Annihilation': {
+    warmUp: [
+      '10 minutes assault bike or treadmill incline walk',
+      'Bodyweight squats × 20',
+      'Walking lunges × 10 each leg',
+      'Glute bridges × 20',
+      'Hip circles × 10 each direction',
+      'Empty bar squats × 15'
+    ],
+    restPeriods: '90-120 seconds - legs need slightly longer recovery for hypertrophy.',
+    coolDown: [
+      '10-15 minutes walking - DO NOT SKIP, prevents soreness',
+      'Quad stretch - standing or kneeling',
+      'Hamstring stretch - seated or standing',
+      'Glute pigeon stretch',
+      'Calf stretch against wall'
+    ],
+    tips: [
+      'Squats: depth is KING. Ass to grass if mobility allows.',
+      'Drive through HEELS on squats and leg press',
+      'RDLs: feel the stretch in hamstrings at bottom. Flat back always.',
+      'Leg press: full depth, knees to chest. Push through quads.',
+      'Dropset on leg extensions - drop weight twice, no rest. BURN IT OUT.',
+      'Walking lunges: back knee ALMOST touches ground each rep',
+      'Calf raises: FULL stretch at bottom, HIGH on toes at top',
+      'Glute kickbacks: squeeze glutes at top, 2-second hold'
+    ],
+    stretches: [
+      'Quad Stretch - standing, grab ankle',
+      'Hamstring Stretch - seated or standing toe touch',
+      'Hip Flexor Stretch - lunge position',
+      'Pigeon Pose - deep glute stretch',
+      'Calf Stretch - wall lean'
+    ]
+  },
+
+  'Arm Pump Supersets': {
+    warmUp: [
+      '5 minutes bike or rowing',
+      'Band pull-aparts × 20',
+      'Arm circles × 15 each direction',
+      'Light curls with empty bar × 15',
+      'Light tricep pushdowns × 15'
+    ],
+    restPeriods: 'SUPERSETS! 0 seconds between bicep/tricep. 60 seconds between superset rounds.',
+    coolDown: [
+      '5 minutes walking',
+      'Bicep wall stretch - each arm',
+      'Tricep overhead stretch - each arm',
+      'Forearm stretches - wrist flexion/extension'
+    ],
+    tips: [
+      'THIS IS A PUMP WORKOUT - chase the blood flow, not max weight',
+      'Superset structure: Bicep exercise → immediate tricep exercise → rest',
+      'NO REST between paired exercises in a superset',
+      'Strict form on all curls - no body English or swinging',
+      'On curls: squeeze at top for 1-2 seconds, slow 3-sec negative',
+      'On tricep work: full lockout every rep, feel the contraction',
+      'Final superset is 21s + dips to failure - FINISH STRONG',
+      '21s = 7 bottom half reps, 7 top half reps, 7 full reps',
+      'Your arms should feel like they\\'re going to explode - that\\'s the goal'
+    ],
+    stretches: [
+      'Bicep Wall Stretch - arm straight, palm on wall',
+      'Tricep Overhead Stretch - pull elbow behind head',
+      'Forearm Extensors - palm down, pull fingers back',
+      'Forearm Flexors - palm up, pull fingers back',
+      'Shoulder Circles - restore mobility after arm work'
+    ]
   }
 };
