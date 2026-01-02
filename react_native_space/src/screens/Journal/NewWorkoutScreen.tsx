@@ -129,6 +129,29 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [currentSetIndex, setCurrentSetIndex] = useState<number | null>(null);
   const [weightUnit, setWeightUnit] = useState('kg');
   const [distanceUnit, setDistanceUnit] = useState('km');
+  const [exerciseTypeMap, setExerciseTypeMap] = useState<Map<string, ExerciseType>>(new Map());
+
+  // Load exercise types from database
+  useEffect(() => {
+    const loadExerciseTypes = async () => {
+      try {
+        const response = await apiService.request('/exercises', {
+          method: 'GET',
+        });
+        
+        // Create lookup map: exercise name → type
+        const typeMap = new Map<string, ExerciseType>();
+        response.forEach((ex: any) => {
+          typeMap.set(ex.name, ex.type as ExerciseType);
+        });
+        setExerciseTypeMap(typeMap);
+        console.log('[NewWorkoutScreen] Loaded exercise type map with', typeMap.size, 'exercises');
+      } catch (error) {
+        console.error('Failed to load exercise types:', error);
+      }
+    };
+    loadExerciseTypes();
+  }, []);
 
   // Load user unit preferences on mount
   useEffect(() => {
@@ -191,14 +214,21 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       const templateExercises = (actualTemplate.exercises || []).map((ex: any, idx: number) => {
         console.log(`[NewWorkoutScreen] Processing template exercise ${idx}:`, ex);
         
+        const exerciseName = ex.exerciseName || ex.name;
+        const exerciseType = exerciseTypeMap.get(exerciseName) || 'RESISTANCE';
+        console.log(`[NewWorkoutScreen] Exercise "${exerciseName}" type: ${exerciseType}`);
+        
         // Check if sets is an array of objects with actual data (from programs)
         if (Array.isArray(ex.sets) && ex.sets.length > 0 && typeof ex.sets[0] === 'object') {
           console.log(`[NewWorkoutScreen] Using pre-filled set data for ${ex.name}`);
           return {
-            name: ex.exerciseName || ex.name,
+            name: exerciseName,
+            exerciseType,
             sets: ex.sets.map((s: any) => ({
               weight: s.weight?.toString() || '',
               reps: s.reps?.toString() || '',
+              speed: s.speed?.toString() || '',
+              resistance_or_incline: s.resistance_or_incline?.toString() || '',
               notes: s.notes || '',
               setType: s.setType || 'standard',
             })),
@@ -208,7 +238,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         // Otherwise, create blank sets
         const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
         return {
-          name: ex.exerciseName || ex.name,
+          name: exerciseName,
+          exerciseType,
           sets: Array(numSets).fill(null).map(() => ({ weight: '', reps: '', notes: '', setType: 'standard' })),
         };
       });
@@ -229,6 +260,10 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       const workoutExercises = (actualRepSetGo.exercises || []).map((ex: any, idx: number) => {
         console.log(`[NewWorkoutScreen] Processing RepSetGo exercise ${idx}:`, ex);
         
+        const exerciseName = ex.exerciseName || ex.name;
+        const exerciseType = exerciseTypeMap.get(exerciseName) || 'RESISTANCE';
+        console.log(`[NewWorkoutScreen] Exercise "${exerciseName}" type: ${exerciseType}`);
+        
         // CRITICAL FIX: Preserve set modifiers (dropset, superset) from RepSetGo workouts
         let setsArray;
         if (Array.isArray(ex.sets)) {
@@ -236,6 +271,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
           setsArray = ex.sets.map((s: any) => ({
             weight: s.weight?.toString() || '',
             reps: s.reps?.toString() || '',
+            speed: s.speed?.toString() || '',
+            resistance_or_incline: s.resistance_or_incline?.toString() || '',
             notes: s.notes || '',
             setType: s.setType || 'standard',
             dropsetGroupId: s.dropsetGroupId,
@@ -258,7 +295,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         }
         
         return {
-          name: ex.exerciseName || ex.name,
+          name: exerciseName,
+          exerciseType,
           sets: setsArray,
         };
       });
@@ -267,7 +305,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     } else {
       console.log('[NewWorkoutScreen] No template or RepSetGo workout provided - blank workout');
     }
-  }, [template, repsetgoWorkout]);
+  }, [template, repsetgoWorkout, exerciseTypeMap]);
 
   const addExercise = () => {
     setExercises([
