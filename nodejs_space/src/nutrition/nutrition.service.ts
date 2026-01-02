@@ -1416,21 +1416,23 @@ Return ONLY the JSON object, no additional text.`;
       const servings = recipe.servings || 1;
       const prepTime = recipe.prepTime || 0;
       const cookTime = recipe.cookTime || 0;
-      doc.text(`🍽️  ${servings} serving${servings > 1 ? 's' : ''}     ⏱️  ${prepTime + cookTime} min`, { align: 'left' });
+      doc.text(`${servings} serving${servings > 1 ? 's' : ''}  |  ${prepTime + cookTime} min`, { align: 'left' });
       doc.moveDown(1);
       
       // Nutrition Box
-      doc.rect(doc.x, doc.y, 495, 70).fillAndStroke('#e8f5e9', '#4caf50');
-      doc.fillColor('#1b5e20').fontSize(11).text('Nutrition', doc.x + 10, doc.y - 65);
-      doc.moveDown(0.3);
-      const nutritionY = doc.y;
+      const boxX = 50;
+      const boxY = doc.y;
+      const boxWidth = 495;
+      const boxHeight = 70;
+      doc.rect(boxX, boxY, boxWidth, boxHeight).fillAndStroke('#e8f5e9', '#4caf50');
+      doc.fillColor('#1b5e20').fontSize(11).text('Nutrition', boxX + 10, boxY + 10);
+      const nutritionY = boxY + 30;
       doc.fontSize(9).fillColor('#333');
-      doc.text(`${recipe.calories || 0} cal`, doc.x + 10, nutritionY);
-      doc.text(`${recipe.protein || 0}g protein`, doc.x + 140, nutritionY);
-      doc.text(`${recipe.carbs || 0}g carbs`, doc.x + 270, nutritionY);
-      doc.text(`${recipe.fats || 0}g fats`, doc.x + 400, nutritionY);
-      doc.y = nutritionY + 45;
-      doc.moveDown(1);
+      doc.text(`${recipe.calories || 0} cal`, boxX + 10, nutritionY);
+      doc.text(`${recipe.protein || 0}g protein`, boxX + 140, nutritionY);
+      doc.text(`${recipe.carbs || 0}g carbs`, boxX + 270, nutritionY);
+      doc.text(`${recipe.fats || 0}g fats`, boxX + 400, nutritionY);
+      doc.y = boxY + boxHeight + 20;
       
       // Ingredients
       doc.fontSize(13).fillColor('#2c3e75').text('Ingredients', { underline: true });

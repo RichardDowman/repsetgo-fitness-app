@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -21,6 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
+import { ShareButton } from '../../components/ShareButton';
 
 interface Recipe {
   id: string;
@@ -50,6 +51,29 @@ const FavoriteRecipesScreen: React.FC = () => {
       loadRecipes();
     }, [])
   );
+
+  useLayoutEffect(() => {
+    if (recipes.length > 0) {
+      navigation.setOptions({
+        headerRight: () => (
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 8 }}>
+            <IconButton
+              icon="download"
+              iconColor="white"
+              size={20}
+              onPress={handleExportAll}
+            />
+            <ShareButton
+              type="cookbook"
+              data={{ recipes }}
+              iconName="share-variant"
+              iconColor="white"
+            />
+          </View>
+        ),
+      });
+    }
+  }, [navigation, recipes]);
 
   const loadRecipes = async () => {
     try {
@@ -255,20 +279,6 @@ const FavoriteRecipesScreen: React.FC = () => {
         <Text style={styles.title}>View and Log Favourites</Text>
         <Text style={styles.subtitle}>{recipes.length} saved recipe{recipes.length !== 1 ? 's' : ''}</Text>
       </View>
-
-      {recipes.length > 0 && (
-        <View style={styles.actionsBar}>
-          <Button
-            mode="outlined"
-            icon="file-pdf-box"
-            onPress={handleExportAll}
-            style={styles.exportButton}
-            compact
-          >
-            Export All to PDF
-          </Button>
-        </View>
-      )}
 
       <ScrollView
         style={styles.scrollView}
