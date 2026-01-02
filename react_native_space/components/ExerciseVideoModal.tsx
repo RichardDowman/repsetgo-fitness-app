@@ -104,11 +104,19 @@ export function ExerciseVideoModal({
                     resizeMode={ResizeMode.CONTAIN}
                     isLooping
                     shouldPlay
-                    onLoad={() => setIsLoading(false)}
-                    onError={(err) => {
-                      console.error('Video error:', err);
-                      setError('Failed to load video');
+                    useNativeControls
+                    onLoad={() => {
+                      console.log('[ExerciseVideoModal] Video loaded successfully');
                       setIsLoading(false);
+                    }}
+                    onError={(err) => {
+                      console.error('[ExerciseVideoModal] Video error:', err);
+                      setError('Failed to load video. Please try again.');
+                      setIsLoading(false);
+                    }}
+                    onLoadStart={() => {
+                      console.log('[ExerciseVideoModal] Video load started');
+                      setIsLoading(true);
                     }}
                   />
                   {isLoading && (

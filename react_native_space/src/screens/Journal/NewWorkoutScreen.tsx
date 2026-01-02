@@ -1310,20 +1310,22 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                             setVideoModalVisible(true);
                           }
                         }}
-                        style={{ marginRight: 8, justifyContent: 'center' }}
+                        style={{ paddingRight: 8 }}
                       >
                         <Icon
                           source="play-circle"
-                          size={22}
+                          size={24}
                           color={COLORS.primary}
                         />
                       </TouchableOpacity>
                     )}
-                    <ExercisePicker
-                      value={exercise.name}
-                      onChange={(name, type) => updateExerciseName(exerciseIndex, name, type)}
-                      placeholder="Select exercise"
-                    />
+                    <View style={{ flex: 1 }}>
+                      <ExercisePicker
+                        value={exercise.name}
+                        onChange={(name, type) => updateExerciseName(exerciseIndex, name, type)}
+                        placeholder="Select exercise"
+                      />
+                    </View>
                   </View>
                   
                   <IconButton
@@ -1517,6 +1519,8 @@ const styles = StyleSheet.create({
   },
   exerciseNameContainer: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   setRow: {
     flexDirection: 'row',
