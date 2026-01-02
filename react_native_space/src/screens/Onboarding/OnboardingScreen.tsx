@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
-import { Text, Button, Chip, ActivityIndicator } from 'react-native-paper';
+import { Text, Button, Chip, ActivityIndicator, RadioButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -19,6 +19,8 @@ export const OnboardingScreen: React.FC = () => {
   const [gender, setGender] = useState<string>('');
   const [goals, setGoals] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
+  const [weightUnit, setWeightUnit] = useState<string>('kg');
+  const [distanceUnit, setDistanceUnit] = useState<string>('km');
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [hasCompleted, setHasCompleted] = useState(false);
@@ -40,6 +42,8 @@ export const OnboardingScreen: React.FC = () => {
       if (profile.gender) setGender(profile.gender);
       if (profile.goals && Array.isArray(profile.goals)) setGoals(profile.goals);
       if (profile.tags && Array.isArray(profile.tags)) setTags(profile.tags);
+      if (profile.weightUnit) setWeightUnit(profile.weightUnit);
+      if (profile.distanceUnit) setDistanceUnit(profile.distanceUnit);
     } catch (error) {
       console.error('OnboardingScreen: Error loading profile:', error);
     } finally {
@@ -128,6 +132,8 @@ export const OnboardingScreen: React.FC = () => {
         gender,
         goals,
         tags,
+        weight_unit: weightUnit,
+        distance_unit: distanceUnit,
         onboarding_completed: true,
       };
       
@@ -218,7 +224,7 @@ export const OnboardingScreen: React.FC = () => {
                     skillLevel === level.value && styles.chipSelected,
                   ]}
                   textStyle={{
-                    color: skillLevel === level.value ? COLORS.white : COLORS.primary,
+                    color: skillLevel === level.value ? COLORS.text : COLORS.primary,
                   }}
                 >
                   {level.label}
@@ -243,7 +249,7 @@ export const OnboardingScreen: React.FC = () => {
                     gender === g.value && styles.chipSelected,
                   ]}
                   textStyle={{
-                    color: gender === g.value ? COLORS.white : COLORS.primary,
+                    color: gender === g.value ? COLORS.text : COLORS.primary,
                   }}
                 >
                   {g.label}
@@ -270,7 +276,7 @@ export const OnboardingScreen: React.FC = () => {
                     goals.includes(goal.value) && styles.chipSelected,
                   ]}
                   textStyle={{
-                    color: goals.includes(goal.value) ? COLORS.white : COLORS.primary,
+                    color: goals.includes(goal.value) ? COLORS.text : COLORS.primary,
                   }}
                 >
                   {goal.label}
@@ -297,7 +303,7 @@ export const OnboardingScreen: React.FC = () => {
                     tags.includes(option.value) && styles.chipSelected,
                   ]}
                   textStyle={{
-                    color: tags.includes(option.value) ? COLORS.white : COLORS.primary,
+                    color: tags.includes(option.value) ? COLORS.text : COLORS.primary,
                   }}
                 >
                   {option.label}
@@ -307,15 +313,59 @@ export const OnboardingScreen: React.FC = () => {
           </View>
         )}
 
+        {/* Step 5: Unit Preferences */}
+        {step >= 1 && goals.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              Step 5: Unit Preferences
+            </Text>
+            
+            {/* Weight Unit */}
+            <View style={styles.preferenceGroup}>
+              <Text style={styles.preferenceLabel}>Weight Unit</Text>
+              <RadioButton.Group onValueChange={setWeightUnit} value={weightUnit}>
+                <View style={styles.radioRow}>
+                  <View style={styles.radioOption}>
+                    <RadioButton.Android value="kg" color={COLORS.primary} />
+                    <Text style={styles.radioLabel}>Kilograms (kg)</Text>
+                  </View>
+                  <View style={styles.radioOption}>
+                    <RadioButton.Android value="lbs" color={COLORS.primary} />
+                    <Text style={styles.radioLabel}>Pounds (lbs)</Text>
+                  </View>
+                </View>
+              </RadioButton.Group>
+            </View>
+
+            {/* Distance Unit */}
+            <View style={styles.preferenceGroup}>
+              <Text style={styles.preferenceLabel}>Distance Unit</Text>
+              <RadioButton.Group onValueChange={setDistanceUnit} value={distanceUnit}>
+                <View style={styles.radioRow}>
+                  <View style={styles.radioOption}>
+                    <RadioButton.Android value="km" color={COLORS.primary} />
+                    <Text style={styles.radioLabel}>Kilometers (km/km/h)</Text>
+                  </View>
+                  <View style={styles.radioOption}>
+                    <RadioButton.Android value="miles" color={COLORS.primary} />
+                    <Text style={styles.radioLabel}>Miles (mi/mph)</Text>
+                  </View>
+                </View>
+              </RadioButton.Group>
+            </View>
+          </View>
+        )}
+
         {/* Complete Button */}
         {goals.length > 0 && (
           <Button
-            mode="contained" textColor="white"
+            mode="contained"
             onPress={handleComplete}
             loading={loading}
             disabled={loading}
             style={styles.completeButton}
-            buttonColor={COLORS.accent} textColor="white"
+            buttonColor={COLORS.accent}
+            textColor={COLORS.white}
           >
             Complete Setup
           </Button>
@@ -366,11 +416,39 @@ const styles = StyleSheet.create({
     marginRight: 8,
     marginBottom: 8,
     backgroundColor: COLORS.white,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: COLORS.primary,
   },
   chipSelected: {
-    backgroundColor: COLORS.primary,
+    // Light blue background with dark text for AAA contrast
+    backgroundColor: '#E3F2FD',
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+  },
+  preferenceGroup: {
+    marginBottom: 20,
+  },
+  preferenceLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 12,
+  },
+  radioRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
+  },
+  radioOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 16,
+    minWidth: 150,
+  },
+  radioLabel: {
+    fontSize: 15,
+    color: COLORS.text,
+    marginLeft: 4,
   },
   completeButton: {
     marginTop: 24,
