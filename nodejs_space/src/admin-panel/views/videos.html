@@ -166,8 +166,8 @@ https://vimeo.com/123456, Squat Technique" style="width: 100%; padding: 10px; bo
 
         async function loadVideos() {
             try {
-                // Get all videos from the regular videos endpoint
-                const data = await fetch('/videos', {
+                // Get all videos from the PT admin endpoint
+                const data = await fetch('/pt-admin/videos', {
                     headers: {
                         'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
                     },
