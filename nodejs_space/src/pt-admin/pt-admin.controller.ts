@@ -2,6 +2,7 @@ import {
   Controller,
   Post,
   Put,
+  Patch,
   Delete,
   Get,
   Body,
@@ -124,5 +125,57 @@ export class PtAdminController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getDashboard() {
     return this.ptAdminService.getDashboard();
+  }
+
+  // Exercise Videos Management
+  @Get('exercise-videos')
+  @ApiOperation({ summary: 'Get all exercises with video status' })
+  @ApiResponse({ status: 200, description: 'Exercises retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async getExerciseVideos(@Request() req: any) {
+    const { type, status, search } = req.query;
+    return this.ptAdminService.getExerciseVideos(type, status, search);
+  }
+
+  @Patch('exercise-videos/:id/link-video')
+  @ApiOperation({ summary: 'Link a YouTube video to an exercise' })
+  @ApiResponse({ status: 200, description: 'Video linked successfully' })
+  @ApiResponse({ status: 404, description: 'Exercise not found' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async linkVideoToExercise(@Param('id') id: string, @Body() body: { videoId: string }) {
+    return this.ptAdminService.linkVideoToExercise(id, body.videoId);
+  }
+
+  @Delete('exercise-videos/:id/remove-video')
+  @ApiOperation({ summary: 'Remove video link from exercise' })
+  @ApiResponse({ status: 200, description: 'Video link removed successfully' })
+  @ApiResponse({ status: 404, description: 'Exercise not found' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async removeVideoFromExercise(@Param('id') id: string) {
+    return this.ptAdminService.removeVideoFromExercise(id);
+  }
+
+  @Post('exercise-videos/bulk-import')
+  @ApiOperation({ summary: 'Bulk import exercise videos from CSV' })
+  @ApiConsumes('multipart/form-data')
+  @ApiResponse({ status: 200, description: 'Videos imported successfully' })
+  @ApiResponse({ status: 400, description: 'Bad request' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @UseInterceptors(
+    FileFieldsInterceptor([{ name: 'file', maxCount: 1 }], {
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (req, file, cb) => {
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+          cb(null, `bulk-import-${uniqueSuffix}.csv`);
+        },
+      }),
+    }),
+  )
+  async bulkImportExerciseVideos(@UploadedFiles() files: { file?: Express.Multer.File[] }) {
+    if (!files.file) {
+      throw new BadRequestException('CSV file is required');
+    }
+    return this.ptAdminService.bulkImportExerciseVideos(files.file[0]);
   }
 }

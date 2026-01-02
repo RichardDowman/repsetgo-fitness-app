@@ -115,4 +115,16 @@ export class AdminPanelController {
       res.status(404).send('App.js not found');
     }
   }
+
+  @Get('exercise-videos.html')
+  async getExerciseVideos(@Res({ passthrough: false }) res: Response) {
+    try {
+      const filePath = this.getFilePath('exercise-videos.html');
+      const content = readFileSync(filePath, 'utf-8');
+      res.setHeader('Content-Type', 'text/html');
+      res.send(content);
+    } catch (error) {
+      res.status(404).send('Exercise videos page not found');
+    }
+  }
 }

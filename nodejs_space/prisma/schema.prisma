@@ -82,6 +82,7 @@ model exercise_library {
   type            ExerciseType @default(RESISTANCE)
   category        String?      // cardio, strength, flexibility, etc
   muscle_group    String?      // chest, back, legs, cardiovascular, etc
+  primary_muscle_group String? // For filtering/display
   description     String?      // Short description
   instructions    String?      // Detailed step-by-step instructions
   form_cues       Json?        // Array of form cues ["Keep core tight", "Drive through heels"]
@@ -89,6 +90,7 @@ model exercise_library {
   difficulty_level String?     // beginner, intermediate, advanced
   video_url       String?
   thumbnail_url   String?
+  form_video_id   String?      // YouTube video ID for form demonstration
   is_custom       Boolean      @default(false)
   created_by      String?      // user_id for custom exercises
   created_at      DateTime     @default(now())
@@ -99,6 +101,7 @@ model exercise_library {
   @@index([muscle_group])
   @@index([is_custom])
   @@index([created_by])
+  @@index([form_video_id])
 }
 
 model favorite_exercises {

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RepSetGo Admin - Exercise Videos</title>
+    <link rel="stylesheet" href="/admin/styles.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>RepSetGo</h2>
+            <p>Admin Panel</p>
+        </div>
+        <nav>
+            <a href="/admin/dashboard.html">📊 Dashboard</a>
+            <a href="/admin/videos.html">🎥 Videos</a>
+            <a href="/admin/exercise-videos.html" class="active">💪 Exercise Videos</a>
+            <a href="/admin/users.html">👥 Users</a>
+            <a href="#" id="logoutBtn">🚪 Logout</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Exercise Form Videos</h1>
+            <div>
+                <button class="btn btn-secondary" onclick="showBulkImportModal()">📊 Bulk Import</button>
+                <button class="btn btn-primary" onclick="showLinkVideoModal()">+ Link Video to Exercise</button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" style="margin-bottom: 30px;">
+            <div class="stat-card">
+                <h3>Total Exercises</h3>
+                <p class="stat-number" id="totalExercises">-</p>
+            </div>
+            <div class="stat-card">
+                <h3>Videos Linked</h3>
+                <p class="stat-number" id="linkedVideos">-</p>
+            </div>
+            <div class="stat-card">
+                <h3>Missing Videos</h3>
+                <p class="stat-number" id="missingVideos">-</p>
+            </div>
+            <div class="stat-card">
+                <h3>Completion</h3>
+                <p class="stat-number" id="completion">-</p>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar" style="margin-bottom: 20px; display: flex; gap: 10px;">
+            <select id="typeFilter" onchange="loadExerciseVideos()">
+                <option value="">All Types</option>
+                <option value="RESISTANCE">Resistance</option>
+                <option value="CARDIO">Cardio</option>
+                <option value="STRETCHING">Stretching</option>
+            </select>
+            <select id="statusFilter" onchange="loadExerciseVideos()">
+                <option value="">All Status</option>
+                <option value="linked">Has Video</option>
+                <option value="missing">Missing Video</option>
+            </select>
+            <input type="text" id="searchInput" placeholder="Search exercises..." oninput="loadExerciseVideos()" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+
+        <!-- Exercise Videos Table -->
+        <div class="table-container">
+            <table id="exerciseVideosTable">
+                <thead>
+                    <tr>
+                        <th>Exercise Name</th>
+                        <th>Type</th>
+                        <th>Muscle Group</th>
+                        <th>Video ID</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="exerciseVideosBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px;">
+                            <p class="loading">Loading exercises...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Link Video Modal -->
+    <div id="linkVideoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Link Video to Exercise</h2>
+                <span class="close" onclick="closeLinkVideoModal()">&times;</span>
+            </div>
+            <form id="linkVideoForm">
+                <input type="hidden" id="exerciseId">
+                <div class="form-group">
+                    <label for="exerciseName">Exercise Name</label>
+                    <input type="text" id="exerciseName" disabled>
+                </div>
+                <div class="form-group">
+                    <label for="videoId">YouTube Video ID</label>
+                    <input type="text" id="videoId" placeholder="e.g., dQw4w9WgXcQ" required>
+                    <small>Enter the video ID from YouTube URL (the part after v=)</small>
+                </div>
+                <div class="form-group">
+                    <label for="videoPreview">Preview</label>
+                    <div id="videoPreview" style="aspect-ratio: 16/9; background: #f5f5f5; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999;">
+                        Enter a Video ID to preview
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeLinkVideoModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Link</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Import Modal -->
+    <div id="bulkImportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Bulk Import Exercise Videos</h2>
+                <span class="close" onclick="closeBulkImportModal()">&times;</span>
+            </div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 20px;">Upload a CSV file with columns: <strong>exercise_name, video_id</strong></p>
+                <div class="form-group">
+                    <label for="csvFile">CSV File</label>
+                    <input type="file" id="csvFile" accept=".csv" style="padding: 10px; border: 1px solid #ddd; border-radius: 4px; width: 100%;">
+                </div>
+                <div id="importPreview" style="margin-top: 20px; display: none;">
+                    <h3>Preview (first 5 rows)</h3>
+                    <div id="previewContent" style="background: #f5f5f5; padding: 15px; border-radius: 4px; font-family: monospace; font-size: 12px; max-height: 200px; overflow-y: auto;"></div>
+                </div>
+                <div class="modal-footer" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeBulkImportModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="processBulkImport()" id="importBtn" disabled>Import</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/admin/app.js"></script>
+    <script>
+        // Video ID preview
+        document.getElementById('videoId')?.addEventListener('input', function(e) {
+            const videoId = e.target.value.trim();
+            const preview = document.getElementById('videoPreview');
+            if (videoId) {
+                preview.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            } else {
+                preview.innerHTML = 'Enter a Video ID to preview';
+            }
+        });
+
+        // CSV file preview
+        document.getElementById('csvFile')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const text = event.target.result;
+                    const lines = text.split('\n').filter(l => l.trim()).slice(0, 6); // Header + 5 rows
+                    document.getElementById('previewContent').textContent = lines.join('\n');
+                    document.getElementById('importPreview').style.display = 'block';
+                    document.getElementById('importBtn').disabled = false;
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Load exercises
+        async function loadExerciseVideos() {
+            const type = document.getElementById('typeFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const search = document.getElementById('searchInput').value;
+
+            try {
+                const response = await apiRequest('/pt-admin/exercise-videos', {
+                    params: { type, status, search }
+                });
+
+                const tbody = document.getElementById('exerciseVideosBody');
+                tbody.innerHTML = '';
+
+                if (!response || response.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: #999;">No exercises found</td></tr>';
+                    return;
+                }
+
+                response.forEach(exercise => {
+                    const row = document.createElement('tr');
+                    const hasVideo = exercise.form_video_id;
+                    row.innerHTML = `
+                        <td><strong>${exercise.name}</strong></td>
+                        <td><span class="badge">${exercise.type}</span></td>
+                        <td>${exercise.primary_muscle_group || '-'}</td>
+                        <td>${hasVideo ? `<code>${exercise.form_video_id}</code>` : '<span style="color: #999;">-</span>'}</td>
+                        <td>${hasVideo ? '<span class="badge badge-success">✓ Linked</span>' : '<span class="badge badge-warning">Missing</span>'}</td>
+                        <td>
+                            <button class="btn-small btn-primary" onclick="editExerciseVideo('${exercise.id}', '${exercise.name}', '${exercise.form_video_id || ''}')">${hasVideo ? 'Edit' : 'Add'} Video</button>
+                            ${hasVideo ? `<button class="btn-small btn-danger" onclick="removeExerciseVideo('${exercise.id}')">Remove</button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                // Update stats
+                updateStats(response);
+            } catch (error) {
+                console.error('Error loading exercises:', error);
+                document.getElementById('exerciseVideosBody').innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: #f44336;">Error loading exercises</td></tr>';
+            }
+        }
+
+        function updateStats(exercises) {
+            const total = exercises.length;
+            const linked = exercises.filter(e => e.form_video_id).length;
+            const missing = total - linked;
+            const completion = total > 0 ? Math.round((linked / total) * 100) : 0;
+
+            document.getElementById('totalExercises').textContent = total;
+            document.getElementById('linkedVideos').textContent = linked;
+            document.getElementById('missingVideos').textContent = missing;
+            document.getElementById('completion').textContent = completion + '%';
+        }
+
+        function showLinkVideoModal() {
+            document.getElementById('linkVideoModal').style.display = 'flex';
+            document.getElementById('linkVideoForm').reset();
+            document.getElementById('exerciseId').value = '';
+            document.getElementById('exerciseName').value = '';
+            document.getElementById('videoPreview').innerHTML = 'Enter a Video ID to preview';
+        }
+
+        function closeLinkVideoModal() {
+            document.getElementById('linkVideoModal').style.display = 'none';
+        }
+
+        function editExerciseVideo(id, name, videoId) {
+            document.getElementById('exerciseId').value = id;
+            document.getElementById('exerciseName').value = name;
+            document.getElementById('videoId').value = videoId;
+            if (videoId) {
+                document.getElementById('videoPreview').innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+            }
+            document.getElementById('linkVideoModal').style.display = 'flex';
+        }
+
+        async function removeExerciseVideo(id) {
+            if (!confirm('Remove video link from this exercise?')) return;
+
+            try {
+                await apiRequest(`/pt-admin/exercise-videos/${id}/remove-video`, { method: 'DELETE' });
+                showNotification('Video link removed successfully');
+                loadExerciseVideos();
+            } catch (error) {
+                alert('Error removing video link: ' + error.message);
+            }
+        }
+
+        document.getElementById('linkVideoForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const exerciseId = document.getElementById('exerciseId').value;
+            const videoId = document.getElementById('videoId').value;
+
+            if (!exerciseId) {
+                alert('Please select an exercise');
+                return;
+            }
+
+            try {
+                await apiRequest(`/pt-admin/exercise-videos/${exerciseId}/link-video`, {
+                    method: 'PATCH',
+                    body: { videoId }
+                });
+                showNotification('Video linked successfully!');
+                closeLinkVideoModal();
+                loadExerciseVideos();
+            } catch (error) {
+                alert('Error linking video: ' + error.message);
+            }
+        });
+
+        function showBulkImportModal() {
+            document.getElementById('bulkImportModal').style.display = 'flex';
+        }
+
+        function closeBulkImportModal() {
+            document.getElementById('bulkImportModal').style.display = 'none';
+        }
+
+        async function processBulkImport() {
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/pt-admin/exercise-videos/bulk-import', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Import failed');
+
+                showNotification(`Successfully imported ${result.imported} videos!`);
+                closeBulkImportModal();
+                loadExerciseVideos();
+            } catch (error) {
+                alert('Error importing: ' + error.message);
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #4CAF50; color: white; padding: 15px 20px; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 10000;';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Load on page load
+        loadExerciseVideos();
+    </script>
+</body>
+</html>

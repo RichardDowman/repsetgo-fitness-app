@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateVideoDto } from './dto/create-video.dto';
 import { UpdateVideoDto } from './dto/update-video.dto';
@@ -179,6 +179,153 @@ export class PtAdminService {
       totalUsers,
       totalVideos,
       recentActivity,
+    };
+  }
+
+  // Exercise Videos Management
+  async getExerciseVideos(type?: string, status?: string, search?: string) {
+    const where: any = {};
+    
+    if (type) {
+      where.type = type;
+    }
+    
+    if (search) {
+      where.name = {
+        contains: search,
+        mode: 'insensitive',
+      };
+    }
+
+    const exercises = await this.prisma.exercise_library.findMany({
+      where,
+      orderBy: { name: 'asc' },
+    });
+
+    // Filter by status if specified
+    let filteredExercises = exercises;
+    if (status === 'linked') {
+      filteredExercises = exercises.filter(e => e.form_video_id);
+    } else if (status === 'missing') {
+      filteredExercises = exercises.filter(e => !e.form_video_id);
+    }
+
+    return filteredExercises;
+  }
+
+  async linkVideoToExercise(exerciseId: string, videoId: string) {
+    const exercise = await this.prisma.exercise_library.findUnique({
+      where: { id: exerciseId },
+    });
+
+    if (!exercise) {
+      throw new NotFoundException('Exercise not found');
+    }
+
+    const updated = await this.prisma.exercise_library.update({
+      where: { id: exerciseId },
+      data: { form_video_id: videoId },
+    });
+
+    return {
+      message: 'Video linked successfully',
+      exercise: updated,
+    };
+  }
+
+  async removeVideoFromExercise(exerciseId: string) {
+    const exercise = await this.prisma.exercise_library.findUnique({
+      where: { id: exerciseId },
+    });
+
+    if (!exercise) {
+      throw new NotFoundException('Exercise not found');
+    }
+
+    const updated = await this.prisma.exercise_library.update({
+      where: { id: exerciseId },
+      data: { form_video_id: null },
+    });
+
+    return {
+      message: 'Video link removed successfully',
+      exercise: updated,
+    };
+  }
+
+  async bulkImportExerciseVideos(file: Express.Multer.File) {
+    const fs = require('fs');
+    const path = require('path');
+    const csvContent = fs.readFileSync(file.path, 'utf-8');
+
+    // Parse CSV
+    const lines = csvContent.split('\n').filter((line: string) => line.trim());
+    const headers = lines[0].toLowerCase().split(',').map((h: string) => h.trim());
+    
+    const nameIndex = headers.findIndex((h: string) => h.includes('name') || h.includes('exercise'));
+    const videoIndex = headers.findIndex((h: string) => h.includes('video'));
+
+    if (nameIndex === -1 || videoIndex === -1) {
+      throw new BadRequestException('CSV must have "exercise_name" and "video_id" columns');
+    }
+
+    let imported = 0;
+    let skipped = 0;
+    const errors: string[] = [];
+
+    // Process each row
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.trim()) continue;
+
+      const values = line.split(',').map((v: string) => v.trim());
+      const exerciseName = values[nameIndex];
+      const videoId = values[videoIndex];
+
+      if (!exerciseName || !videoId) {
+        errors.push(`Row ${i + 1}: Missing name or video ID`);
+        skipped++;
+        continue;
+      }
+
+      try {
+        // Find exercise by name (case insensitive)
+        const exercise = await this.prisma.exercise_library.findFirst({
+          where: {
+            name: {
+              equals: exerciseName,
+              mode: 'insensitive',
+            },
+          },
+        });
+
+        if (!exercise) {
+          errors.push(`Row ${i + 1}: Exercise "${exerciseName}" not found`);
+          skipped++;
+          continue;
+        }
+
+        // Update exercise with video ID
+        await this.prisma.exercise_library.update({
+          where: { id: exercise.id },
+          data: { form_video_id: videoId },
+        });
+
+        imported++;
+      } catch (error) {
+        errors.push(`Row ${i + 1}: ${error.message}`);
+        skipped++;
+      }
+    }
+
+    // Clean up uploaded file
+    fs.unlinkSync(file.path);
+
+    return {
+      imported,
+      skipped,
+      errors: errors.length > 0 ? errors.slice(0, 10) : [], // Return first 10 errors
+      message: `Successfully imported ${imported} videos. Skipped ${skipped} rows.`,
     };
   }
 }
