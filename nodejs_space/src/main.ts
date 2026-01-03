@@ -65,12 +65,12 @@ async function bootstrap() {
   const express = require('express');
   const { join } = require('path');
   
-  // Try to find the app-panel public directory
+  // Try to find the public directory (assets copied during deployment)
   const possiblePaths = [
-    join('/run/root/app/.build/standalone/app/app-panel/public'),
-    join('/run/root/app/.build/standalone', 'app-panel', 'public'),
-    join(process.cwd(), 'dist', 'app-panel', 'public'),
-    join(process.cwd(), 'src', 'app-panel', 'public'),
+    join('/run/root/app/.build/standalone/app/public'), // Production path
+    join(process.cwd(), 'public'), // Development path
+    join(process.cwd(), 'dist', 'app-panel', 'public'), // Fallback
+    join(process.cwd(), 'src', 'app-panel', 'public'), // Fallback
   ];
   
   let publicPath: string | null = null;
