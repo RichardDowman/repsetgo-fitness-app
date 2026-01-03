@@ -19,8 +19,8 @@ export class PtAdminService {
   async createVideo(
     adminId: string,
     createVideoDto: CreateVideoDto,
-    videoFile: Express.Multer.File,
-    thumbnailFile: Express.Multer.File,
+    videoFile: any,
+    thumbnailFile: any,
   ) {
     const videoUrl = `/uploads/${videoFile.filename}`;
     const thumbnailUrl = `/uploads/${thumbnailFile.filename}`;
@@ -49,7 +49,7 @@ export class PtAdminService {
   async updateVideo(
     id: string,
     updateVideoDto: UpdateVideoDto,
-    thumbnailFile?: Express.Multer.File,
+    thumbnailFile?: any,
   ) {
     const video = await this.prisma.videos.findUnique({
       where: { id },
@@ -257,7 +257,7 @@ export class PtAdminService {
     };
   }
 
-  async bulkImportExerciseVideos(file: Express.Multer.File) {
+  async bulkImportExerciseVideos(file: any) {
     const fs = require('fs');
     const path = require('path');
     const csvContent = fs.readFileSync(file.path, 'utf-8');

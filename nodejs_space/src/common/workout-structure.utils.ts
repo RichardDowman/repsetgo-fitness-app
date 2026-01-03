@@ -34,7 +34,6 @@ export interface Workout {
 const WARM_UP_EXERCISES: Exercise[] = [
   {
     name: 'Treadmill Jog',
-    exerciseName: 'Treadmill',
     sets: 1,
     duration: 300,  // 5 minutes
     distance: 0,
@@ -44,7 +43,6 @@ const WARM_UP_EXERCISES: Exercise[] = [
   },
   {
     name: 'Arm Circles',
-    exerciseName: 'Arm Circles',
     sets: 1,
     reps: 20,
     type: 'STRETCHING',
@@ -53,7 +51,6 @@ const WARM_UP_EXERCISES: Exercise[] = [
   },
   {
     name: 'Leg Swings',
-    exerciseName: 'Leg Swings',
     sets: 1,
     reps: 20,
     type: 'STRETCHING',
@@ -70,7 +67,6 @@ const WARM_UP_EXERCISES: Exercise[] = [
 const COOL_DOWN_EXERCISES: Exercise[] = [
   {
     name: 'Treadmill Walk',
-    exerciseName: 'Treadmill',
     sets: 1,
     duration: 180,  // 3 minutes
     distance: 0,
@@ -80,7 +76,6 @@ const COOL_DOWN_EXERCISES: Exercise[] = [
   },
   {
     name: 'Quad Stretch',
-    exerciseName: 'Quad Stretch',
     sets: 1,
     duration: 30,
     type: 'STRETCHING',
@@ -89,7 +84,6 @@ const COOL_DOWN_EXERCISES: Exercise[] = [
   },
   {
     name: 'Hamstring Stretch',
-    exerciseName: 'Hamstring Stretch',
     sets: 1,
     duration: 30,
     type: 'STRETCHING',
@@ -98,7 +92,6 @@ const COOL_DOWN_EXERCISES: Exercise[] = [
   },
   {
     name: 'Chest Stretch',
-    exerciseName: 'Chest Stretch',
     sets: 1,
     duration: 30,
     type: 'STRETCHING',
@@ -107,7 +100,6 @@ const COOL_DOWN_EXERCISES: Exercise[] = [
   },
   {
     name: 'Shoulder Stretch',
-    exerciseName: 'Shoulder Stretch',
     sets: 1,
     duration: 30,
     type: 'STRETCHING',

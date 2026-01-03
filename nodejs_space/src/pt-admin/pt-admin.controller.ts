@@ -55,7 +55,7 @@ export class PtAdminController {
   async createVideo(
     @Request() req: any,
     @Body() createVideoDto: CreateVideoDto,
-    @UploadedFiles() files: { video?: Express.Multer.File[]; thumbnail?: Express.Multer.File[] },
+    @UploadedFiles() files: { video?: any[]; thumbnail?: any[] },
   ) {
     if (!files.video || !files.thumbnail) {
       throw new BadRequestException('Video and thumbnail files are required');
@@ -89,7 +89,7 @@ export class PtAdminController {
   async updateVideo(
     @Param('id') id: string,
     @Body() updateVideoDto: UpdateVideoDto,
-    @UploadedFiles() files: { thumbnail?: Express.Multer.File[] },
+    @UploadedFiles() files: { thumbnail?: any[] },
   ) {
     return this.ptAdminService.updateVideo(id, updateVideoDto, files.thumbnail?.[0]);
   }
@@ -172,7 +172,7 @@ export class PtAdminController {
       }),
     }),
   )
-  async bulkImportExerciseVideos(@UploadedFiles() files: { file?: Express.Multer.File[] }) {
+  async bulkImportExerciseVideos(@UploadedFiles() files: { file?: any[] }) {
     if (!files.file) {
       throw new BadRequestException('CSV file is required');
     }

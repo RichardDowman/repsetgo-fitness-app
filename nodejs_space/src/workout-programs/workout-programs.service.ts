@@ -167,6 +167,18 @@ export class WorkoutProgramsService {
 
     // Add industry-standard warm-up and cool-down
     workout = addWorkoutStructure(workout, { adjustDuration: false });
+    
+    console.log('\n🏋️ [Backend] After addWorkoutStructure, exercise count:', workout.exercises.length);
+    workout.exercises.forEach((ex: any, idx: number) => {
+      const exerciseName = ex.name || ex.exerciseName || 'Unknown';
+      console.log(`  [${idx}] ${exerciseName}:`, {
+        name: ex.name,
+        exerciseName: ex.exerciseName,
+        type: ex.type,
+        sets: ex.sets,
+        category: ex.category,
+      });
+    });
 
     // Calculate weights based on assessment data
     const assessmentData = assignment.assessment_data as any;
@@ -302,6 +314,16 @@ export class WorkoutProgramsService {
       };
     });
 
+    console.log('\n🏋️ [Backend] After mapping, exercise count:', exercisesWithWeights.length);
+    exercisesWithWeights.forEach((ex: any, idx: number) => {
+      console.log(`  [${idx}] ${ex.name}:`, {
+        type: ex.type,
+        category: ex.category,
+        sets_count: ex.sets.length,
+        first_set: ex.sets[0],
+      });
+    });
+    
     // Convert units if needed
     const weightUnit = userProfile?.weight_unit || 'kg';
     const distanceUnit = userProfile?.distance_unit || 'km';
