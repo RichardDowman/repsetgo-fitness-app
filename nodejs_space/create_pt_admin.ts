@@ -39,7 +39,7 @@ async function createPTAdmin() {
     console.log('Password:', password);
     console.log('Name:', name);
     console.log('Admin ID:', admin.id);
-    console.log('\nLogin URL: https://1738d1babb.na103.preview.abacusai.app/pt-admin');
+    console.log('\nLogin URL: https://repsetgo.abacusai.app/pt-admin');
   } catch (error) {
     console.error('❌ Error creating PT admin:', error);
   } finally {
