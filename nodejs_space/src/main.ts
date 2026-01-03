@@ -60,6 +60,19 @@ async function bootstrap() {
     next();
   });
 
+  // CRITICAL: Redirect asset requests to /app/ prefix
+  // This fixes React Native web assets being requested at /assets/* instead of /app/assets/*
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    // Redirect root-level asset requests to /app/
+    if (req.path.startsWith('/assets/') || req.path.startsWith('/_expo/')) {
+      const newPath = '/app' + req.path;
+      logger.log(`Redirecting asset: ${req.path} → ${newPath}`);
+      return res.redirect(301, newPath);
+    }
+    next();
+  });
+  logger.log('✅ Asset path redirect middleware configured');
+
   // CRITICAL: Prevent browser caching of frontend JS bundles
   // This fixes the issue where browsers cache old JavaScript with old API URLs
   app.use('/app', (req: Request, res: Response, next: NextFunction) => {
