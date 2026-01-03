@@ -191,10 +191,17 @@ export class WorkoutProgramsService {
       ohp: 'Overhead Press',
     };
     
-    const exercisesWithWeights = workout.exercises.map((ex: any) => {
+    const exercisesWithWeights = workout.exercises.map((ex: any, idx: number) => {
+      console.log(`\n[Mapping ${idx}] Exercise:`, ex.name || ex.exerciseName);
+      console.log(`  Raw ex.type: "${ex.type}" (typeof: ${typeof ex.type})`);
+      console.log(`  Raw ex.category: "${ex.category}"`);
+      console.log(`  Raw ex.sets: ${ex.sets} (typeof: ${typeof ex.sets})`);
+      
       const exerciseType = ex.type || 'RESISTANCE';
       const exerciseName = ex.name || ex.exerciseName || ex.lift || 'Unknown Exercise';
       const category = ex.category || 'strength';
+      
+      console.log(`  → Final exerciseType: "${exerciseType}"`);
       
       // Handle CARDIO exercises
       if (exerciseType === 'CARDIO') {
