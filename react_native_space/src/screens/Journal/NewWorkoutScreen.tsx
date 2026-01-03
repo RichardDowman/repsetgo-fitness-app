@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Text, TextInput, Button, IconButton, Card, Chip, Icon } from 'react-native-paper';
+import { Text, TextInput, Button, IconButton, Card, Chip, Icon, Dialog, Portal } from 'react-native-paper';
 import Toast from 'react-native-toast-message';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -146,17 +146,26 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [videoModalVisible, setVideoModalVisible] = useState(false);
   const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
   const [selectedExerciseName, setSelectedExerciseName] = useState('');
+  const [saveTemplateDialogVisible, setSaveTemplateDialogVisible] = useState(false);
 
-  // Set header button for workout advice
+  // Set header buttons for save template and workout advice
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <IconButton
-          icon="information-outline"
-          iconColor={COLORS.white}
-          size={24}
-          onPress={() => setWorkoutAdviceVisible(true)}
-        />
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <IconButton
+            icon="content-save-outline"
+            iconColor={COLORS.white}
+            size={24}
+            onPress={() => setSaveTemplateDialogVisible(true)}
+          />
+          <IconButton
+            icon="information-outline"
+            iconColor={COLORS.white}
+            size={24}
+            onPress={() => setWorkoutAdviceVisible(true)}
+          />
+        </View>
       ),
     });
   }, [navigation]);
@@ -1473,17 +1482,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
           <View style={{ height: 100 }} />
         </ScrollView>
 
-        {/* Save Buttons */}
+        {/* Save Button */}
         <View style={styles.footer}>
-          <Button
-            mode="outlined"
-            onPress={handleSaveAsTemplate}
-            disabled={saving}
-            style={[styles.saveButton, { marginBottom: 8 }]}
-            textColor={COLORS.primary}
-          >
-            Save as Template
-          </Button>
           <Button
             mode="contained" textColor="white"
             onPress={handleSave}
@@ -1559,6 +1559,39 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
           setSelectedExerciseName('');
         }}
       />
+
+      {/* Save as Template Confirmation Dialog */}
+      <Portal>
+        <Dialog
+          visible={saveTemplateDialogVisible}
+          onDismiss={() => setSaveTemplateDialogVisible(false)}
+          style={{ backgroundColor: COLORS.white }}
+        >
+          <Dialog.Title>Save as Template</Dialog.Title>
+          <Dialog.Content>
+            <Text style={{ color: COLORS.textSecondary }}>
+              Would you like to save this workout to your templates? You can use it to quickly start workouts in the future.
+            </Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button 
+              textColor={COLORS.textSecondary}
+              onPress={() => setSaveTemplateDialogVisible(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              textColor={COLORS.primary}
+              onPress={() => {
+                setSaveTemplateDialogVisible(false);
+                handleSaveAsTemplate();
+              }}
+            >
+              Save
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </SafeAreaView>
   );
 };
