@@ -141,6 +141,15 @@ export class WorkoutProgramsService {
       return null;
     }
 
+    // Get user profile for unit preferences
+    const userProfile = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: { 
+        weight_unit: true, 
+        distance_unit: true 
+      },
+    });
+
     const programWeeks = assignment.program.program_weeks as any[];
     const currentWeek = assignment.current_week;
     const currentDay = assignment.current_day;
@@ -171,8 +180,60 @@ export class WorkoutProgramsService {
     };
     
     const exercisesWithWeights = workout.exercises.map((ex: any) => {
-      // CRITICAL: Handle both 'lift' (main lifts) and 'name' (accessories) fields
-      let exerciseName: string;
+      const exerciseType = ex.type || 'RESISTANCE';
+      const exerciseName = ex.name || ex.exerciseName || ex.lift || 'Unknown Exercise';
+      const category = ex.category || 'strength';
+      
+      // Handle CARDIO exercises
+      if (exerciseType === 'CARDIO') {
+        const duration = ex.duration || 300; // Default 5 minutes
+        let distance = ex.distance || 0;
+        let speed = 0;
+        
+        // Calculate appropriate warm-up values based on exercise name
+        if (exerciseName.toLowerCase().includes('jog')) {
+          // Light jog: 8-10 km/h for 5 minutes = ~0.7km
+          speed = 9;
+          distance = 0.75;
+        } else if (exerciseName.toLowerCase().includes('walk')) {
+          // Cool-down walk: 4-5 km/h for 3 minutes = ~0.25km
+          speed = 5;
+          distance = 0.25;
+        }
+        
+        return {
+          id: ex.id || `ex_${Math.random()}`,
+          name: exerciseName,
+          type: exerciseType,
+          category,
+          sets: [{
+            set_number: 1,
+            duration,
+            distance,
+            speed,
+          }],
+          notes: ex.notes || '',
+        };
+      }
+      
+      // Handle STRETCHING exercises
+      if (exerciseType === 'STRETCHING') {
+        const duration = ex.duration || (ex.reps ? ex.reps : 30);
+        
+        return {
+          id: ex.id || `ex_${Math.random()}`,
+          name: exerciseName,
+          type: exerciseType,
+          category,
+          sets: [{
+            set_number: 1,
+            duration,
+          }],
+          notes: ex.notes || '',
+        };
+      }
+      
+      // Handle RESISTANCE exercises (main lifts and accessories)
       let targetWeight = 0;
       let targetReps = 10; // Default
       
@@ -186,29 +247,27 @@ export class WorkoutProgramsService {
       
       // Check if this is a main lift (has 'lift' and 'intensity_percent' fields)
       if (ex.lift && ex.intensity_percent) {
-        // Main lift: Use lift code to get display name
-        exerciseName = liftNameMap[ex.lift] || ex.lift;
-        
-        // Calculate weight dynamically using intensity_percent
+        // Main lift: Calculate weight dynamically using intensity_percent
         if (assessmentData) {
           targetWeight = this.calculateWeight(ex.lift, ex.intensity_percent, assessmentData);
         }
       } else {
-        // Accessory exercise: Use provided name
-        exerciseName = ex.name || ex.exerciseName || 'Unknown Exercise';
-        
-        // Calculate weight based on exercise type for accessories
+        // Accessory exercise: Calculate weight based on exercise name
         if (assessmentData && exerciseName !== 'Unknown Exercise') {
           const exerciseNameLower = exerciseName.toLowerCase();
           
-          if (exerciseNameLower.includes('row') || exerciseNameLower.includes('pulldown')) {
+          if (exerciseNameLower.includes('row') || exerciseNameLower.includes('pulldown') || exerciseNameLower.includes('lat')) {
             targetWeight = Math.round(assessmentData.deadlift_max * 0.5);
-          } else if (exerciseNameLower.includes('goblet') || exerciseNameLower.includes('leg')) {
-            targetWeight = Math.round(assessmentData.squat_max * 0.5);
+          } else if (exerciseNameLower.includes('goblet') || exerciseNameLower.includes('leg curl') || exerciseNameLower.includes('leg extension')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.4);
           } else if (exerciseNameLower.includes('dumbbell bench')) {
-            targetWeight = Math.round(assessmentData.bench_max * 0.4); // Per dumbbell
-          } else if (exerciseNameLower.includes('face pull')) {
-            targetWeight = Math.round(assessmentData.ohp_max * 0.4);
+            targetWeight = Math.round(assessmentData.bench_max * 0.35); // Per dumbbell
+          } else if (exerciseNameLower.includes('face pull') || exerciseNameLower.includes('lateral raise')) {
+            targetWeight = Math.round(assessmentData.ohp_max * 0.3);
+          } else if (exerciseNameLower.includes('curl')) {
+            targetWeight = Math.round(assessmentData.bench_max * 0.3);
+          } else if (exerciseNameLower.includes('tricep') || exerciseNameLower.includes('extension')) {
+            targetWeight = Math.round(assessmentData.bench_max * 0.35);
           } else if (exerciseNameLower.includes('plank')) {
             targetWeight = 0; // Bodyweight
             targetReps = ex.reps || 30; // Time in seconds
@@ -236,8 +295,43 @@ export class WorkoutProgramsService {
       return {
         id: ex.id || `ex_${Math.random()}`,
         name: exerciseName,
+        type: exerciseType,
+        category,
         sets: sets,
         notes: ex.notes || '',
+      };
+    });
+
+    // Convert units if needed
+    const weightUnit = userProfile?.weight_unit || 'kg';
+    const distanceUnit = userProfile?.distance_unit || 'km';
+    
+    // Apply unit conversions
+    const exercisesWithUnits = exercisesWithWeights.map((ex: any) => {
+      const convertedSets = ex.sets.map((set: any) => {
+        const convertedSet = { ...set };
+        
+        // Convert weight if user prefers lbs
+        if (weightUnit === 'lbs' && set.target_weight && set.target_weight > 0) {
+          convertedSet.target_weight = Math.round(set.target_weight * 2.20462); // kg to lbs
+        }
+        
+        // Convert distance and speed if user prefers miles
+        if (distanceUnit === 'miles') {
+          if (set.distance && set.distance > 0) {
+            convertedSet.distance = parseFloat((set.distance * 0.621371).toFixed(2)); // km to miles
+          }
+          if (set.speed && set.speed > 0) {
+            convertedSet.speed = parseFloat((set.speed * 0.621371).toFixed(1)); // km/h to mph
+          }
+        }
+        
+        return convertedSet;
+      });
+      
+      return {
+        ...ex,
+        sets: convertedSets,
       };
     });
 
@@ -247,7 +341,11 @@ export class WorkoutProgramsService {
       week_number: currentWeek,
       day_number: currentDay,
       name: workout.name,
-      exercises: exercisesWithWeights,
+      exercises: exercisesWithUnits,
+      user_preferences: {
+        weight_unit: weightUnit,
+        distance_unit: distanceUnit,
+      },
     };
   }
 

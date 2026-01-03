@@ -76,20 +76,44 @@ export const ProgramsScreen: React.FC = () => {
 
     // Navigate to NewWorkout screen with pre-filled exercises
     // IMPORTANT: NewWorkoutScreen expects weight/reps as strings, not numbers
+    // Handle different exercise types: RESISTANCE, CARDIO, STRETCHING
     const workoutData = {
       name: todaysWorkout.name,
-      duration_min: estimatedDuration, // Add estimated duration
-      exercises: (todaysWorkout.exercises || []).map((ex: any) => ({
-        name: ex.name,
-        sets: Array.isArray(ex.sets) 
-          ? ex.sets.map((set: any) => ({
-              weight: String(set.target_weight || 0),
-              reps: String(set.target_reps || 0),
-              notes: '',
-              setType: set.set_type || 'standard',
-            }))
-          : [],
-      })),
+      duration_min: estimatedDuration,
+      exercises: (todaysWorkout.exercises || []).map((ex: any) => {
+        const exerciseType = ex.type || 'RESISTANCE';
+        
+        return {
+          name: ex.name,
+          type: exerciseType,
+          category: ex.category || 'strength',
+          sets: Array.isArray(ex.sets) 
+            ? ex.sets.map((set: any) => {
+                if (exerciseType === 'CARDIO') {
+                  return {
+                    duration: String(set.duration || 0),
+                    distance: String(set.distance || 0),
+                    speed: String(set.speed || 0),
+                    notes: '',
+                  };
+                } else if (exerciseType === 'STRETCHING') {
+                  return {
+                    duration: String(set.duration || 0),
+                    notes: '',
+                  };
+                } else {
+                  // RESISTANCE
+                  return {
+                    weight: String(set.target_weight || 0),
+                    reps: String(set.target_reps || 0),
+                    notes: '',
+                    setType: set.set_type || 'standard',
+                  };
+                }
+              })
+            : [],
+        };
+      }),
     };
 
     console.log('🏋️ Navigating with workout data (duration:', estimatedDuration, 'min):', workoutData);
@@ -181,14 +205,39 @@ export const ProgramsScreen: React.FC = () => {
 
                 {/* Exercise Preview */}
                 <View style={styles.exerciseList}>
-                  {todaysWorkout.exercises?.slice(0, 5).map((ex: any, idx: number) => (
-                    <View key={idx} style={styles.exerciseItem}>
-                      <Ionicons name="barbell" size={14} color={COLORS.textLight} />
-                      <Text style={styles.exerciseText}>
-                        {ex.name}: {ex.sets?.length || 0} sets @ {ex.sets?.[0]?.target_weight || 0} kg
-                      </Text>
-                    </View>
-                  ))}
+                  {todaysWorkout.exercises?.slice(0, 5).map((ex: any, idx: number) => {
+                    const weightUnit = todaysWorkout.user_preferences?.weight_unit || 'kg';
+                    const distanceUnit = todaysWorkout.user_preferences?.distance_unit || 'km';
+                    const firstSet = ex.sets?.[0];
+                    const exerciseType = ex.type || 'RESISTANCE';
+                    
+                    // Determine display text based on exercise type
+                    let displayText = '';
+                    let iconName: any = 'barbell';
+                    
+                    if (exerciseType === 'CARDIO') {
+                      iconName = 'walk';
+                      const duration = firstSet?.duration || 0;
+                      const distance = firstSet?.distance || 0;
+                      const minutes = Math.floor(duration / 60);
+                      displayText = `${ex.name}: ${minutes} min @ ${distance} ${distanceUnit}`;
+                    } else if (exerciseType === 'STRETCHING') {
+                      iconName = 'body';
+                      const duration = firstSet?.duration || 0;
+                      displayText = `${ex.name}: ${duration}s hold`;
+                    } else {
+                      // RESISTANCE
+                      const weight = firstSet?.target_weight || 0;
+                      displayText = `${ex.name}: ${ex.sets?.length || 0} sets @ ${weight} ${weightUnit}`;
+                    }
+                    
+                    return (
+                      <View key={idx} style={styles.exerciseItem}>
+                        <Ionicons name={iconName} size={14} color={COLORS.textLight} />
+                        <Text style={styles.exerciseText}>{displayText}</Text>
+                      </View>
+                    );
+                  })}
                   {todaysWorkout.exercises?.length > 5 && (
                     <Text style={styles.moreExercises}>
                       + {todaysWorkout.exercises.length - 5} more exercises

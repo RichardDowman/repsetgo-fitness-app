@@ -225,7 +225,7 @@ export class WeeklyStreakService {
     }
 
     // Rest day reminder (hit goal this week)
-    if (showRestDayReminder) {
+    if (showRestReminder) {
       return `You've hit your ${weeklyGoal}-workout goal this week! Time for some well-deserved rest.`;
     }
 

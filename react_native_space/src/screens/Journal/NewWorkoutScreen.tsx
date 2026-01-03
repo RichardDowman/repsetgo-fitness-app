@@ -266,7 +266,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         console.log(`[NewWorkoutScreen] Processing template exercise ${idx}:`, ex);
         
         const exerciseName = ex.exerciseName || ex.name;
-        const exerciseType = exerciseTypeMap.get(exerciseName) || 'RESISTANCE';
+        // IMPORTANT: Use type from template if provided (from programs), otherwise lookup
+        const exerciseType = ex.type || exerciseTypeMap.get(exerciseName) || 'RESISTANCE';
         console.log(`[NewWorkoutScreen] Exercise "${exerciseName}" type: ${exerciseType}`);
         
         // Check if sets is an array of objects with actual data (from programs)
@@ -278,6 +279,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             sets: ex.sets.map((s: any) => ({
               weight: s.weight?.toString() || '',
               reps: s.reps?.toString() || '',
+              duration: s.duration?.toString() || '',
+              distance: s.distance?.toString() || '',
               speed: s.speed?.toString() || '',
               resistance_or_incline: s.resistance_or_incline?.toString() || '',
               notes: s.notes || '',
@@ -288,10 +291,16 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         
         // Otherwise, create blank sets
         const numSets = typeof ex.sets === 'number' ? ex.sets : (Array.isArray(ex.sets) ? ex.sets.length : 3);
+        const blankSet = exerciseType === 'CARDIO' 
+          ? { duration: '', distance: '', speed: '', resistance_or_incline: '', notes: '' }
+          : exerciseType === 'STRETCHING'
+          ? { duration: '', notes: '' }
+          : { weight: '', reps: '', notes: '', setType: 'standard' };
+        
         return {
           name: exerciseName,
           exerciseType,
-          sets: Array(numSets).fill(null).map(() => ({ weight: '', reps: '', notes: '', setType: 'standard' })),
+          sets: Array(numSets).fill(null).map(() => ({ ...blankSet })),
         };
       });
       console.log('[NewWorkoutScreen] Loaded template exercises:', templateExercises);
