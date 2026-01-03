@@ -288,11 +288,15 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         
         // Check if sets is an array of objects with actual data (from programs)
         if (Array.isArray(ex.sets) && ex.sets.length > 0 && typeof ex.sets[0] === 'object') {
-          console.log(`[NewWorkoutScreen] Using pre-filled set data for ${ex.name}`);
-          return {
-            name: exerciseName,
-            exerciseType,
-            sets: ex.sets.map((s: any) => ({
+          console.log(`[NewWorkoutScreen] ✅ Using pre-filled set data for ${exerciseName}`);
+          console.log(`[NewWorkoutScreen]   Exercise type: ${exerciseType}`);
+          console.log(`[NewWorkoutScreen]   Raw sets from ProgramsScreen:`, JSON.stringify(ex.sets, null, 2));
+          
+          const mappedSets = ex.sets.map((s: any, setIdx: number) => {
+            console.log(`[NewWorkoutScreen]   Set ${setIdx} - Fields available:`, Object.keys(s));
+            console.log(`[NewWorkoutScreen]   Set ${setIdx} - weight: "${s.weight}", reps: "${s.reps}", duration: "${s.duration}"`);
+            
+            return {
               weight: s.weight?.toString() || '',
               reps: s.reps?.toString() || '',
               duration: s.duration?.toString() || '',
@@ -301,7 +305,15 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
               resistance_or_incline: s.resistance_or_incline?.toString() || '',
               notes: s.notes || '',
               setType: s.setType || 'standard',
-            })),
+            };
+          });
+          
+          console.log(`[NewWorkoutScreen]   Mapped sets:`, JSON.stringify(mappedSets, null, 2));
+          
+          return {
+            name: exerciseName,
+            exerciseType,
+            sets: mappedSets,
           };
         }
         
@@ -310,7 +322,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         const blankSet = exerciseType === 'CARDIO' 
           ? { duration: '', distance: '', speed: '', resistance_or_incline: '', notes: '' }
           : exerciseType === 'STRETCHING'
-          ? { duration: '', notes: '' }
+          ? { duration: '', distance: '', notes: '' } // distance field reused for hold time
           : { weight: '', reps: '', notes: '', setType: 'standard' };
         
         return {
@@ -427,6 +439,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     } else if (exerciseType === 'STRETCHING') {
       newSet = { 
         duration: '', 
+        distance: '', // reused for hold time
         notes: '',
         weight: '',
         reps: '',
@@ -535,7 +548,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       );
     }
 
-    // STRETCHING exercises: Duration (seconds)
+    // STRETCHING exercises: Duration (seconds) and Hold Time (seconds)
     if (exerciseType === 'STRETCHING') {
       return (
         <>
@@ -544,6 +557,17 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             <RNTextInput
               value={set.duration || ''}
               onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'duration', text)}
+              style={styles.setInput}
+              keyboardType="number-pad"
+              placeholder="0"
+              placeholderTextColor={COLORS.textLight}
+            />
+          </View>
+          <View style={styles.setInputGroup}>
+            <Text style={styles.setLabel}>Hold (sec)</Text>
+            <RNTextInput
+              value={set.distance || ''}
+              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'distance', text)}
               style={styles.setInput}
               keyboardType="number-pad"
               placeholder="0"
@@ -849,6 +873,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
               baseSet.resistance_or_incline = set.resistance_or_incline ? parseFloat(set.resistance_or_incline) : 0;
             } else if (exerciseType === 'STRETCHING') {
               baseSet.duration = set.duration ? parseInt(set.duration) : 0;
+              baseSet.hold_time = set.distance ? parseInt(set.distance) : 0; // distance field reused for hold time
             } else {
               // RESISTANCE
               baseSet.weight = set.weight ? parseFloat(set.weight) : 0;

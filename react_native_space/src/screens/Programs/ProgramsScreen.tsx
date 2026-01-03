@@ -104,6 +104,7 @@ export const ProgramsScreen: React.FC = () => {
                 } else if (exerciseType === 'STRETCHING') {
                   return {
                     duration: String(set.duration || 0),
+                    distance: String(set.duration || 0), // Set hold time same as duration initially
                     notes: '',
                   };
                 } else {
@@ -123,7 +124,11 @@ export const ProgramsScreen: React.FC = () => {
 
     console.log('🏋️ Navigating with workout data (duration:', estimatedDuration, 'min):', workoutData);
     console.log('🏋️ User preferences:', workoutData.user_preferences);
-    console.log('🏋️ First exercise:', workoutData.exercises[0]);
+    console.log('🏋️ DETAILED EXERCISE BREAKDOWN:');
+    workoutData.exercises.forEach((ex: any, idx: number) => {
+      console.log(`  Exercise ${idx}: ${ex.name} (${ex.type})`);
+      console.log(`    Sets (${ex.sets.length}):`, JSON.stringify(ex.sets, null, 2));
+    });
     navigation.navigate('NewWorkout', { template: workoutData });
   };
 
@@ -233,9 +238,14 @@ export const ProgramsScreen: React.FC = () => {
                       const duration = firstSet?.duration || 0;
                       displayText = `${ex.name}: ${duration}s hold`;
                     } else {
-                      // RESISTANCE
+                      // RESISTANCE - only show if it has actual weight data
                       const weight = firstSet?.target_weight || 0;
-                      displayText = `${ex.name}: ${ex.sets?.length || 0} sets @ ${weight} ${weightUnit}`;
+                      if (weight > 0) {
+                        displayText = `${ex.name}: ${ex.sets?.length || 0} sets @ ${weight} ${weightUnit}`;
+                      } else {
+                        // If no weight data, just show exercise name (e.g., bodyweight exercises in warm-up)
+                        displayText = `${ex.name}: ${ex.sets?.length || 0} sets`;
+                      }
                     }
                     
                     return (
