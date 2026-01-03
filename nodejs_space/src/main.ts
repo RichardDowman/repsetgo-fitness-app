@@ -3,6 +3,9 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { Request, Response, NextFunction } from 'express';
+import * as express from 'express';
+import { join } from 'path';
+import { existsSync } from 'fs';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -62,8 +65,7 @@ async function bootstrap() {
 
   // CRITICAL: Serve React Native web assets at root level AND /app/ level
   // This fixes icon font loading issues where CSS requests /assets/* instead of /app/assets/*
-  const express = require('express');
-  const { join } = require('path');
+  logger.log('🔍 Attempting to configure static asset middleware...');
   
   // Try to find the public directory (assets copied during deployment)
   const possiblePaths = [
@@ -73,28 +75,36 @@ async function bootstrap() {
     join(process.cwd(), 'src', 'app-panel', 'public'), // Fallback
   ];
   
+  logger.log(`🔍 Searching for public directory in: ${possiblePaths.join(', ')}`);
+  
   let publicPath: string | null = null;
   for (const path of possiblePaths) {
-    if (require('fs').existsSync(path)) {
+    logger.log(`🔍 Checking: ${path}`);
+    if (existsSync(path)) {
       publicPath = path;
-      logger.log(`✅ Found app-panel public directory at: ${path}`);
+      logger.log(`✅ Found public directory at: ${path}`);
       break;
     }
   }
   
   if (publicPath) {
-    // Serve assets at root level for font/icon requests
-    app.use('/assets', express.static(join(publicPath, 'assets'), {
-      maxAge: '1y',
-      immutable: true,
-    }));
-    app.use('/_expo', express.static(join(publicPath, '_expo'), {
-      maxAge: '1y',
-      immutable: true,
-    }));
-    logger.log('✅ Static asset middleware configured at root level (/assets, /_expo)');
+    try {
+      // Serve assets at root level for font/icon requests
+      app.use('/assets', express.static(join(publicPath, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      }));
+      app.use('/_expo', express.static(join(publicPath, '_expo'), {
+        maxAge: '1y',
+        immutable: true,
+      }));
+      logger.log('✅ Static asset middleware configured at root level (/assets, /_expo)');
+    } catch (error) {
+      logger.error(`❌ Error configuring static middleware: ${error.message}`);
+    }
   } else {
-    logger.warn('⚠️ Could not find app-panel public directory for static assets');
+    logger.warn('⚠️ Could not find public directory for static assets');
+    logger.warn(`⚠️ Tried paths: ${possiblePaths.join(', ')}`);
   }
 
   // CRITICAL: Prevent browser caching of frontend JS bundles
