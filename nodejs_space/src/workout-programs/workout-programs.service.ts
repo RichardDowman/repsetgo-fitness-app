@@ -275,23 +275,99 @@ export class WorkoutProgramsService {
         if (assessmentData && exerciseName !== 'Unknown Exercise') {
           const exerciseNameLower = exerciseName.toLowerCase();
           
-          if (exerciseNameLower.includes('row') || exerciseNameLower.includes('pulldown') || exerciseNameLower.includes('lat')) {
-            targetWeight = Math.round(assessmentData.deadlift_max * 0.5);
-          } else if (exerciseNameLower.includes('goblet') || exerciseNameLower.includes('leg curl') || exerciseNameLower.includes('leg extension')) {
-            targetWeight = Math.round(assessmentData.squat_max * 0.4);
-          } else if (exerciseNameLower.includes('dumbbell bench')) {
-            targetWeight = Math.round(assessmentData.bench_max * 0.35); // Per dumbbell
-          } else if (exerciseNameLower.includes('face pull') || exerciseNameLower.includes('lateral raise')) {
-            targetWeight = Math.round(assessmentData.ohp_max * 0.3);
-          } else if (exerciseNameLower.includes('curl')) {
-            targetWeight = Math.round(assessmentData.bench_max * 0.3);
-          } else if (exerciseNameLower.includes('tricep') || exerciseNameLower.includes('extension')) {
+          // CHEST EXERCISES
+          if (exerciseNameLower.includes('bench press') && exerciseNameLower.includes('barbell')) {
+            // Barbell bench variations
+            if (exerciseNameLower.includes('incline')) {
+              targetWeight = Math.round(assessmentData.bench_max * 0.75);
+            } else if (exerciseNameLower.includes('decline')) {
+              targetWeight = Math.round(assessmentData.bench_max * 0.85);
+            } else if (exerciseNameLower.includes('close grip')) {
+              targetWeight = Math.round(assessmentData.bench_max * 0.70);
+            } else {
+              targetWeight = Math.round(assessmentData.bench_max * 0.80);
+            }
+          } else if (exerciseNameLower.includes('dumbbell press') || exerciseNameLower.includes('dumbbell bench')) {
+            // Dumbbell press variations (per dumbbell)
+            if (exerciseNameLower.includes('incline')) {
+              targetWeight = Math.round(assessmentData.bench_max * 0.30);
+            } else {
+              targetWeight = Math.round(assessmentData.bench_max * 0.35);
+            }
+          } else if (exerciseNameLower.includes('flye') || exerciseNameLower.includes('fly')) {
+            targetWeight = Math.round(assessmentData.bench_max * 0.25);
+          } else if (exerciseNameLower.includes('cable crossover') || exerciseNameLower.includes('pec deck')) {
+            targetWeight = Math.round(assessmentData.bench_max * 0.30);
+          }
+          // BACK EXERCISES
+          else if (exerciseNameLower.includes('deadlift') && exerciseNameLower.includes('barbell')) {
+            targetWeight = Math.round(assessmentData.deadlift_max * 0.80);
+          } else if (exerciseNameLower.includes('row') && exerciseNameLower.includes('barbell')) {
+            targetWeight = Math.round(assessmentData.deadlift_max * 0.55);
+          } else if (exerciseNameLower.includes('row') && exerciseNameLower.includes('dumbbell')) {
+            targetWeight = Math.round(assessmentData.deadlift_max * 0.25);
+          } else if (exerciseNameLower.includes('row') || exerciseNameLower.includes('pulldown') || exerciseNameLower.includes('lat')) {
+            targetWeight = Math.round(assessmentData.deadlift_max * 0.50);
+          } else if (exerciseNameLower.includes('pull up') || exerciseNameLower.includes('pullup') || exerciseNameLower.includes('chin up')) {
+            targetWeight = 0; // Bodyweight
+          }
+          // SHOULDER EXERCISES
+          else if (exerciseNameLower.includes('overhead press') && exerciseNameLower.includes('barbell')) {
+            targetWeight = Math.round(assessmentData.ohp_max * 0.80);
+          } else if (exerciseNameLower.includes('overhead press') || exerciseNameLower.includes('shoulder press')) {
+            targetWeight = Math.round(assessmentData.ohp_max * 0.35);
+          } else if (exerciseNameLower.includes('lateral raise') || exerciseNameLower.includes('side raise')) {
+            targetWeight = Math.round(assessmentData.ohp_max * 0.20);
+          } else if (exerciseNameLower.includes('front raise')) {
+            targetWeight = Math.round(assessmentData.ohp_max * 0.25);
+          } else if (exerciseNameLower.includes('rear delt') || exerciseNameLower.includes('reverse fly')) {
+            targetWeight = Math.round(assessmentData.ohp_max * 0.20);
+          } else if (exerciseNameLower.includes('face pull')) {
+            targetWeight = Math.round(assessmentData.ohp_max * 0.25);
+          }
+          // ARM EXERCISES
+          else if (exerciseNameLower.includes('curl') && !exerciseNameLower.includes('leg')) {
+            targetWeight = Math.round(assessmentData.bench_max * 0.25);
+          } else if (exerciseNameLower.includes('tricep') || (exerciseNameLower.includes('extension') && !exerciseNameLower.includes('leg'))) {
+            targetWeight = Math.round(assessmentData.bench_max * 0.30);
+          } else if (exerciseNameLower.includes('pushdown') || exerciseNameLower.includes('press down')) {
             targetWeight = Math.round(assessmentData.bench_max * 0.35);
-          } else if (exerciseNameLower.includes('plank')) {
+          } else if (exerciseNameLower.includes('skull crusher')) {
+            targetWeight = Math.round(assessmentData.bench_max * 0.30);
+          } else if (exerciseNameLower.includes('dip') && !exerciseNameLower.includes('dumbbell')) {
+            targetWeight = 0; // Bodyweight
+          }
+          // LEG EXERCISES
+          else if (exerciseNameLower.includes('squat') && exerciseNameLower.includes('barbell') && !exerciseNameLower.includes('goblet')) {
+            if (exerciseNameLower.includes('front')) {
+              targetWeight = Math.round(assessmentData.squat_max * 0.70);
+            } else {
+              targetWeight = Math.round(assessmentData.squat_max * 0.80);
+            }
+          } else if (exerciseNameLower.includes('goblet squat')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.35);
+          } else if (exerciseNameLower.includes('leg press')) {
+            targetWeight = Math.round(assessmentData.squat_max * 1.5);
+          } else if (exerciseNameLower.includes('leg extension')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.40);
+          } else if (exerciseNameLower.includes('leg curl') || exerciseNameLower.includes('hamstring curl')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.35);
+          } else if (exerciseNameLower.includes('lunge')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.40);
+          } else if (exerciseNameLower.includes('calf raise')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.60);
+          } else if (exerciseNameLower.includes('hip thrust') || exerciseNameLower.includes('glute bridge')) {
+            targetWeight = Math.round(assessmentData.squat_max * 0.80);
+          }
+          // CORE EXERCISES
+          else if (exerciseNameLower.includes('plank')) {
             targetWeight = 0; // Bodyweight
             targetReps = ex.reps || 30; // Time in seconds
+          } else if (exerciseNameLower.includes('crunch') || exerciseNameLower.includes('sit up') || exerciseNameLower.includes('ab')) {
+            targetWeight = 0; // Usually bodyweight
           } else {
-            targetWeight = ex.weight || 0; // Use provided weight or 0
+            // No match - use provided weight or 0
+            targetWeight = ex.weight || 0;
           }
         } else {
           targetWeight = ex.weight || 0;
