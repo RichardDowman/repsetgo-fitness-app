@@ -60,6 +60,18 @@ async function bootstrap() {
     next();
   });
 
+  // CRITICAL: Prevent browser caching of frontend JS bundles
+  // This fixes the issue where browsers cache old JavaScript with old API URLs
+  app.use('/app', (req: Request, res: Response, next: NextFunction) => {
+    // Aggressive cache prevention for all frontend assets
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
+    next();
+  });
+  logger.log('✅ Cache-busting headers configured for /app frontend');
+
   SwaggerModule.setup(swaggerPath, app, document, {
     customSiteTitle: 'RepSetGo API Documentation',
     customCss: `
