@@ -107,6 +107,44 @@ async function bootstrap() {
     logger.warn(`⚠️ Tried paths: ${possiblePaths.join(', ')}`);
   }
 
+  // CRITICAL: Serve uploaded videos from /uploads directory
+  const uploadsPaths = [
+    join('/run/root/app/.build/standalone/app/uploads'), // Production path
+    join(process.cwd(), 'uploads'), // Development path
+    join(process.cwd(), 'dist', 'uploads'), // Fallback
+  ];
+  
+  logger.log('🔍 Searching for uploads directory...');
+  let uploadsPath: string | null = null;
+  for (const path of uploadsPaths) {
+    logger.log(`🔍 Checking uploads: ${path}`);
+    if (existsSync(path)) {
+      uploadsPath = path;
+      logger.log(`✅ Found uploads directory at: ${path}`);
+      break;
+    }
+  }
+  
+  if (uploadsPath) {
+    try {
+      app.use('/uploads', express.static(uploadsPath, {
+        maxAge: '1d',
+        setHeaders: (res, path) => {
+          if (path.endsWith('.mp4') || path.endsWith('.webm') || path.endsWith('.mov')) {
+            res.setHeader('Content-Type', 'video/mp4');
+            res.setHeader('Accept-Ranges', 'bytes');
+          }
+        },
+      }));
+      logger.log('✅ Video uploads middleware configured at /uploads');
+    } catch (error) {
+      logger.error(`❌ Error configuring uploads middleware: ${error.message}`);
+    }
+  } else {
+    logger.warn('⚠️ Could not find uploads directory for videos');
+    logger.warn(`⚠️ Tried paths: ${uploadsPaths.join(', ')}`);
+  }
+
   // CRITICAL: Prevent browser caching of frontend JS bundles
   // This fixes the issue where browsers cache old JavaScript with old API URLs
   app.use('/app', (req: Request, res: Response, next: NextFunction) => {
