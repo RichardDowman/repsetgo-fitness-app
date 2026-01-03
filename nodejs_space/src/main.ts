@@ -109,18 +109,24 @@ async function bootstrap() {
 
   // CRITICAL: Serve uploaded videos from /uploads directory
   const uploadsPaths = [
-    join('/run/root/app/.build/standalone/app/uploads'), // Production path
+    join('/run/root/app/.build/standalone/uploads'), // Production path 1
+    join('/run/root/app/.build/standalone/app/uploads'), // Production path 2
+    join(__dirname, '..', '..', 'uploads'), // Relative to dist/src
     join(process.cwd(), 'uploads'), // Development path
     join(process.cwd(), 'dist', 'uploads'), // Fallback
   ];
   
   logger.log('🔍 Searching for uploads directory...');
+  logger.log(`🔍 __dirname: ${__dirname}`);
+  logger.log(`🔍 process.cwd(): ${process.cwd()}`);
+  
   let uploadsPath: string | null = null;
   for (const path of uploadsPaths) {
     logger.log(`🔍 Checking uploads: ${path}`);
     if (existsSync(path)) {
+      const files = require('fs').readdirSync(path).filter((f: string) => f.endsWith('.mp4'));
       uploadsPath = path;
-      logger.log(`✅ Found uploads directory at: ${path}`);
+      logger.log(`✅ Found uploads directory at: ${path} (${files.length} MP4 files)`);
       break;
     }
   }
