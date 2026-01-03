@@ -154,7 +154,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       headerRight: () => (
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <IconButton
-            icon="content-save-outline"
+            icon="bookmark-outline"
             iconColor={COLORS.white}
             size={24}
             onPress={() => setSaveTemplateDialogVisible(true)}
