@@ -39,12 +39,14 @@ interface SupersetPair {
 }
 
 interface Set {
-  weight: string; // Also used for duration (cardio/stretching)
-  reps: string; // Also used for distance (cardio) or hold time (stretching)
+  weight: string; // For resistance exercises
+  reps: string; // For resistance exercises
+  duration?: string; // For cardio/stretching exercises (seconds)
+  distance?: string; // For cardio exercises
   speed?: string; // For cardio exercises
   resistance_or_incline?: string; // For cardio exercises (treadmill incline, bike resistance, etc.)
   notes: string;
-  setType: SetType;
+  setType?: SetType;
   supersetPair?: SupersetPair; // For superset sets
   dropsetGroupId?: string; // For grouping consecutive dropset sets
   supersetGroupId?: string; // For grouping consecutive superset sets
@@ -252,8 +254,22 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     if (actualTemplate) {
       console.log('[NewWorkoutScreen] Loading template:', actualTemplate.name);
       console.log('[NewWorkoutScreen] Template exercises:', actualTemplate.exercises);
+      console.log('[NewWorkoutScreen] User preferences:', actualTemplate.user_preferences);
+      
       setWorkoutName(actualTemplate.name || '');
       setDuration(actualTemplate.duration_min?.toString() || '');
+      
+      // Set user preferences if provided
+      if (actualTemplate.user_preferences) {
+        if (actualTemplate.user_preferences.distance_unit) {
+          console.log('[NewWorkoutScreen] Setting distance unit to:', actualTemplate.user_preferences.distance_unit);
+          setDistanceUnit(actualTemplate.user_preferences.distance_unit);
+        }
+        if (actualTemplate.user_preferences.weight_unit) {
+          console.log('[NewWorkoutScreen] Setting weight unit to:', actualTemplate.user_preferences.weight_unit);
+          setWeightUnit(actualTemplate.user_preferences.weight_unit);
+        }
+      }
       
       if (!actualTemplate.exercises || actualTemplate.exercises.length === 0) {
         console.error('[NewWorkoutScreen] Template has no exercises!');
@@ -393,14 +409,39 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
   const addSet = (exerciseIndex: number, setType: SetType = 'standard') => {
     const updated = [...exercises];
-    updated[exerciseIndex].sets.push({ 
-      weight: '', 
-      reps: '', 
-      speed: '', 
-      resistance_or_incline: '', 
-      notes: '', 
-      setType 
-    });
+    const exercise = updated[exerciseIndex];
+    const exerciseType = exercise.exerciseType || 'RESISTANCE';
+    
+    // Create appropriate blank set based on exercise type
+    let newSet: Set;
+    if (exerciseType === 'CARDIO') {
+      newSet = { 
+        duration: '', 
+        distance: '', 
+        speed: '', 
+        resistance_or_incline: '', 
+        notes: '',
+        weight: '',
+        reps: '',
+      };
+    } else if (exerciseType === 'STRETCHING') {
+      newSet = { 
+        duration: '', 
+        notes: '',
+        weight: '',
+        reps: '',
+      };
+    } else {
+      // RESISTANCE
+      newSet = { 
+        weight: '', 
+        reps: '', 
+        notes: '', 
+        setType 
+      };
+    }
+    
+    updated[exerciseIndex].sets.push(newSet);
     setExercises(updated);
   };
 
@@ -413,7 +454,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const updateSet = (
     exerciseIndex: number,
     setIndex: number,
-    field: 'weight' | 'reps' | 'speed' | 'resistance_or_incline' | 'notes',
+    field: 'weight' | 'reps' | 'duration' | 'distance' | 'speed' | 'resistance_or_incline' | 'notes',
     value: string
   ) => {
     const updated = [...exercises];
@@ -430,6 +471,9 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       const distanceLabel = distanceUnit === 'km' ? 'Distance (km)' : 'Distance (mi)';
       const speedLabel = distanceUnit === 'km' ? 'Speed (km/h)' : 'Speed (mph)';
       
+      // Convert duration from seconds to minutes for display
+      const durationInMinutes = set.duration ? (parseFloat(set.duration) / 60).toFixed(1) : '';
+      
       return (
         <View style={styles.cardioInputsContainer}>
           {/* Row 1: Duration and Distance */}
@@ -437,8 +481,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             <View style={styles.cardioInputHalf}>
               <Text style={styles.setLabel}>Duration (min)</Text>
               <RNTextInput
-                value={set.weight} // Reuse weight field for duration
-                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
+                value={durationInMinutes}
+                onChangeText={(text) => {
+                  // Convert minutes back to seconds for storage
+                  const seconds = text ? String(Math.round(parseFloat(text) * 60)) : '';
+                  updateSet(exerciseIndex, setIndex, 'duration', seconds);
+                }}
                 style={styles.setInput}
                 keyboardType="decimal-pad"
                 placeholder="0"
@@ -448,8 +496,8 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             <View style={styles.cardioInputHalf}>
               <Text style={styles.setLabel}>{distanceLabel}</Text>
               <RNTextInput
-                value={set.reps} // Reuse reps field for distance
-                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+                value={set.distance || ''}
+                onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'distance', text)}
                 style={styles.setInput}
                 keyboardType="decimal-pad"
                 placeholder="0"
@@ -487,26 +535,15 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       );
     }
 
-    // STRETCHING exercises: Duration (seconds), Hold Time
+    // STRETCHING exercises: Duration (seconds)
     if (exerciseType === 'STRETCHING') {
       return (
         <>
           <View style={styles.setInputGroup}>
             <Text style={styles.setLabel}>Duration (sec)</Text>
             <RNTextInput
-              value={set.weight} // Reuse weight field for duration
-              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
-              style={styles.setInput}
-              keyboardType="number-pad"
-              placeholder="0"
-              placeholderTextColor={COLORS.textLight}
-            />
-          </View>
-          <View style={styles.setInputGroup}>
-            <Text style={styles.setLabel}>Hold (sec)</Text>
-            <RNTextInput
-              value={set.reps} // Reuse reps field for hold time
-              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'reps', text)}
+              value={set.duration || ''}
+              onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'duration', text)}
               style={styles.setInput}
               keyboardType="number-pad"
               placeholder="0"
@@ -797,30 +834,44 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
         notes: '',
         exercises: exercises.map((exercise) => ({
           exerciseName: exercise.name,
+          exerciseType: exercise.exerciseType || 'RESISTANCE',
           sets: exercise.sets.map((set) => {
             const baseSet: any = {
-              weight: set.weight ? parseFloat(set.weight) : 0,
-              reps: set.reps ? parseInt(set.reps) : 0,
-              setType: set.setType || 'standard',
               notes: set.notes || '',
             };
-
-            // Add dropset fields if applicable
-            if (set.setType === 'dropset' && set.dropsetGroupId) {
-              baseSet.dropsetGroupId = set.dropsetGroupId;
-            }
-
-            // Add superset fields if applicable
-            if (set.setType === 'superset') {
-              if (set.supersetGroupId) {
-                baseSet.supersetGroupId = set.supersetGroupId;
+            
+            // Add fields based on exercise type
+            const exerciseType = exercise.exerciseType || 'RESISTANCE';
+            if (exerciseType === 'CARDIO') {
+              baseSet.duration = set.duration ? parseInt(set.duration) : 0;
+              baseSet.distance = set.distance ? parseFloat(set.distance) : 0;
+              baseSet.speed = set.speed ? parseFloat(set.speed) : 0;
+              baseSet.resistance_or_incline = set.resistance_or_incline ? parseFloat(set.resistance_or_incline) : 0;
+            } else if (exerciseType === 'STRETCHING') {
+              baseSet.duration = set.duration ? parseInt(set.duration) : 0;
+            } else {
+              // RESISTANCE
+              baseSet.weight = set.weight ? parseFloat(set.weight) : 0;
+              baseSet.reps = set.reps ? parseInt(set.reps) : 0;
+              baseSet.setType = set.setType || 'standard';
+              
+              // Add dropset fields if applicable
+              if (set.setType === 'dropset' && set.dropsetGroupId) {
+                baseSet.dropsetGroupId = set.dropsetGroupId;
               }
-              if (set.supersetPair) {
-                baseSet.supersetPair = {
-                  exerciseName: set.supersetPair.exerciseName,
-                  weight: set.supersetPair.weight ? parseFloat(set.supersetPair.weight) : 0,
-                  reps: set.supersetPair.reps ? parseInt(set.supersetPair.reps) : 0,
-                };
+
+              // Add superset fields if applicable
+              if (set.setType === 'superset') {
+                if (set.supersetGroupId) {
+                  baseSet.supersetGroupId = set.supersetGroupId;
+                }
+                if (set.supersetPair) {
+                  baseSet.supersetPair = {
+                    exerciseName: set.supersetPair.exerciseName,
+                    weight: set.supersetPair.weight ? parseFloat(set.supersetPair.weight) : 0,
+                    reps: set.supersetPair.reps ? parseInt(set.supersetPair.reps) : 0,
+                  };
+                }
               }
             }
 

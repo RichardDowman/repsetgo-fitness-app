@@ -80,6 +80,10 @@ export const ProgramsScreen: React.FC = () => {
     const workoutData = {
       name: todaysWorkout.name,
       duration_min: estimatedDuration,
+      user_preferences: todaysWorkout.user_preferences || {
+        weight_unit: 'kg',
+        distance_unit: 'km',
+      },
       exercises: (todaysWorkout.exercises || []).map((ex: any) => {
         const exerciseType = ex.type || 'RESISTANCE';
         
@@ -94,6 +98,7 @@ export const ProgramsScreen: React.FC = () => {
                     duration: String(set.duration || 0),
                     distance: String(set.distance || 0),
                     speed: String(set.speed || 0),
+                    resistance_or_incline: String(set.resistance_or_incline || 0),
                     notes: '',
                   };
                 } else if (exerciseType === 'STRETCHING') {
@@ -117,6 +122,8 @@ export const ProgramsScreen: React.FC = () => {
     };
 
     console.log('🏋️ Navigating with workout data (duration:', estimatedDuration, 'min):', workoutData);
+    console.log('🏋️ User preferences:', workoutData.user_preferences);
+    console.log('🏋️ First exercise:', workoutData.exercises[0]);
     navigation.navigate('NewWorkout', { template: workoutData });
   };
 
