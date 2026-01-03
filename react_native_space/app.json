@@ -27,8 +27,7 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro",
-      "publicPath": "/app/"
+      "bundler": "metro"
     },
     "plugins": [
       "expo-secure-store",

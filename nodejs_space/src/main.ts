@@ -60,18 +60,42 @@ async function bootstrap() {
     next();
   });
 
-  // CRITICAL: Redirect asset requests to /app/ prefix
-  // This fixes React Native web assets being requested at /assets/* instead of /app/assets/*
-  app.use((req: Request, res: Response, next: NextFunction) => {
-    // Redirect root-level asset requests to /app/
-    if (req.path.startsWith('/assets/') || req.path.startsWith('/_expo/')) {
-      const newPath = '/app' + req.path;
-      logger.log(`Redirecting asset: ${req.path} → ${newPath}`);
-      return res.redirect(301, newPath);
+  // CRITICAL: Serve React Native web assets at root level AND /app/ level
+  // This fixes icon font loading issues where CSS requests /assets/* instead of /app/assets/*
+  const express = require('express');
+  const { join } = require('path');
+  
+  // Try to find the app-panel public directory
+  const possiblePaths = [
+    join('/run/root/app/.build/standalone/app/app-panel/public'),
+    join('/run/root/app/.build/standalone', 'app-panel', 'public'),
+    join(process.cwd(), 'dist', 'app-panel', 'public'),
+    join(process.cwd(), 'src', 'app-panel', 'public'),
+  ];
+  
+  let publicPath: string | null = null;
+  for (const path of possiblePaths) {
+    if (require('fs').existsSync(path)) {
+      publicPath = path;
+      logger.log(`✅ Found app-panel public directory at: ${path}`);
+      break;
     }
-    next();
-  });
-  logger.log('✅ Asset path redirect middleware configured');
+  }
+  
+  if (publicPath) {
+    // Serve assets at root level for font/icon requests
+    app.use('/assets', express.static(join(publicPath, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+    }));
+    app.use('/_expo', express.static(join(publicPath, '_expo'), {
+      maxAge: '1y',
+      immutable: true,
+    }));
+    logger.log('✅ Static asset middleware configured at root level (/assets, /_expo)');
+  } else {
+    logger.warn('⚠️ Could not find app-panel public directory for static assets');
+  }
 
   // CRITICAL: Prevent browser caching of frontend JS bundles
   // This fixes the issue where browsers cache old JavaScript with old API URLs
