@@ -17,6 +17,7 @@ import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
+import { Request as ExpressRequest } from 'express';
 import { PtAdminService } from './pt-admin.service';
 import { CreateVideoDto } from './dto/create-video.dto';
 import { UpdateVideoDto } from './dto/update-video.dto';
@@ -44,7 +45,7 @@ export class PtAdminController {
       {
         storage: diskStorage({
           destination: './uploads',
-          filename: (req, file, cb) => {
+          filename: (req: ExpressRequest, file: Express.Multer.File, cb: (error: Error | null, filename: string) => void) => {
             const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
             cb(null, `${file.fieldname}-${uniqueSuffix}${extname(file.originalname)}`);
           },
@@ -79,7 +80,7 @@ export class PtAdminController {
     FileFieldsInterceptor([{ name: 'thumbnail', maxCount: 1 }], {
       storage: diskStorage({
         destination: './uploads',
-        filename: (req, file, cb) => {
+        filename: (req: ExpressRequest, file: Express.Multer.File, cb: (error: Error | null, filename: string) => void) => {
           const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
           cb(null, `${file.fieldname}-${uniqueSuffix}${extname(file.originalname)}`);
         },
@@ -165,7 +166,7 @@ export class PtAdminController {
     FileFieldsInterceptor([{ name: 'file', maxCount: 1 }], {
       storage: diskStorage({
         destination: './uploads',
-        filename: (req, file, cb) => {
+        filename: (req: ExpressRequest, file: Express.Multer.File, cb: (error: Error | null, filename: string) => void) => {
           const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
           cb(null, `bulk-import-${uniqueSuffix}.csv`);
         },

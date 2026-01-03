@@ -33,13 +33,13 @@ export interface Workout {
  */
 const WARM_UP_EXERCISES: Exercise[] = [
   {
-    name: 'Treadmill Jog',
+    name: 'Treadmill',
     sets: 1,
     duration: 300,  // 5 minutes
     distance: 0,
     type: 'CARDIO',
     category: 'cardio',
-    notes: 'Light pace to increase heart rate and warm muscles',
+    notes: '5 min light jog - 60-65% max HR to increase heart rate and warm muscles',
   },
   {
     name: 'Arm Circles',
@@ -66,13 +66,13 @@ const WARM_UP_EXERCISES: Exercise[] = [
  */
 const COOL_DOWN_EXERCISES: Exercise[] = [
   {
-    name: 'Treadmill Walk',
+    name: 'Treadmill',
     sets: 1,
     duration: 180,  // 3 minutes
     distance: 0,
     type: 'CARDIO',
     category: 'cardio',
-    notes: 'Slow walk to gradually lower heart rate',
+    notes: '3 min slow walk - 2-3 mph to gradually lower heart rate',
   },
   {
     name: 'Quad Stretch',
