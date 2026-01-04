@@ -26,6 +26,8 @@ import { StreaksModule } from './streaks/streaks.module';
 import { NutritionModule } from './nutrition/nutrition.module';
 import { ExercisesModule } from './exercises/exercises.module';
 import { SharingModule } from './sharing/sharing.module';
+// Phase 4A - Subscriptions
+import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 
 @Module({
   imports: [
@@ -68,6 +70,8 @@ import { SharingModule } from './sharing/sharing.module';
     // Exercise Library
     ExercisesModule,
     SharingModule,
+    // Phase 4A - Subscriptions
+    SubscriptionsModule,
   ],
 })
 export class AppModule {}

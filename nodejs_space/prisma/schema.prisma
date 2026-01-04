@@ -42,6 +42,21 @@ model users {
   last_streak_check_date   DateTime?             // Last time weekly streak was checked (prevents double-counting)
   notifications_enabled    Boolean               @default(true)
   
+  // Phase 4A - Subscription System
+  subscription_status      String                @default("free_trial") // free_trial, free, premium, cancelled
+  subscription_platform    String?               // stripe, apple, google
+  subscription_tier        String                @default("free") // free, premium
+  stripe_customer_id       String?
+  stripe_subscription_id   String?
+  subscription_start_date  DateTime?
+  subscription_end_date    DateTime?
+  subscription_cancel_at_period_end Boolean      @default(false)
+  trial_start_date         DateTime?
+  trial_end_date           DateTime?
+  ai_generations_used      Int                   @default(0) // Monthly AI recipe generations
+  ai_generations_reset_date DateTime?
+  recipes_saved_count      Int                   @default(0) // Current saved recipes count
+  
   created_at            DateTime              @default(now())
   workouts            workouts[]
   progress            progress[]
@@ -60,6 +75,7 @@ model users {
   recent_foods        recent_foods[]
   favorite_exercises  favorite_exercises[]
   user_shares         user_shares[]
+  recipe_generations  recipe_generation_history[]
 }
 
 model workouts {
@@ -513,4 +529,20 @@ model user_shares {
   @@index([platform])
   @@index([is_social])
   @@index([created_at])
+}
+
+// Recipe Generation History (Phase 4A - Subscription)
+// Tracks all AI recipe generations to prevent gaming free tier limits
+model recipe_generation_history {
+  id             String   @id @default(uuid())
+  user_id        String
+  generated_at   DateTime @default(now())
+  recipe_name    String?
+  recipe_data    Json?
+  created_at     DateTime @default(now())
+  
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  @@index([user_id])
+  @@index([generated_at])
 }

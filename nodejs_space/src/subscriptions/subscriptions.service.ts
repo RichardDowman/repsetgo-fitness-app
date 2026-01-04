@@ -1,0 +1,398 @@
+import { Injectable, Logger, ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { StripeService } from './stripe.service';
+
+export interface SubscriptionStatus {
+  tier: 'free' | 'premium';
+  status: 'free_trial' | 'free' | 'premium' | 'cancelled' | 'expired';
+  trialEndsAt?: Date;
+  subscriptionEndsAt?: Date;
+  cancelAtPeriodEnd: boolean;
+  platform?: 'stripe' | 'apple' | 'google';
+}
+
+export interface FreeTierLimits {
+  aiGenerationsRemaining: number;
+  aiGenerationsTotal: number;
+  recipesSaved: number;
+  recipesSlotsAvailable: number;
+  canGenerateRecipe: boolean;
+  canSaveRecipe: boolean;
+}
+
+@Injectable()
+export class SubscriptionsService {
+  private readonly logger = new Logger(SubscriptionsService.name);
+  private readonly FREE_AI_GENERATIONS_PER_MONTH = 5;
+  private readonly FREE_RECIPE_SLOTS = 1;
+  private readonly TRIAL_DAYS = 14;
+
+  constructor(
+    private prisma: PrismaService,
+    private stripeService: StripeService,
+  ) {}
+
+  /**
+   * Get user's subscription status
+   */
+  async getSubscriptionStatus(userId: string): Promise<SubscriptionStatus> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        subscription_status: true,
+        subscription_tier: true,
+        subscription_platform: true,
+        subscription_end_date: true,
+        subscription_cancel_at_period_end: true,
+        trial_end_date: true,
+      },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Check if trial or subscription has expired
+    const now = new Date();
+    let status = user.subscription_status as any;
+    let tier = user.subscription_tier as 'free' | 'premium';
+
+    if (status === 'free_trial' && user.trial_end_date && user.trial_end_date < now) {
+      // Trial expired - update to free
+      status = 'free';
+      tier = 'free';
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          subscription_status: 'free',
+          subscription_tier: 'free',
+        },
+      });
+    } else if (status === 'premium' && user.subscription_end_date && user.subscription_end_date < now) {
+      // Subscription expired
+      status = 'expired';
+      tier = 'free';
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          subscription_status: 'free',
+          subscription_tier: 'free',
+        },
+      });
+    }
+
+    return {
+      tier,
+      status,
+      trialEndsAt: user.trial_end_date || undefined,
+      subscriptionEndsAt: user.subscription_end_date || undefined,
+      cancelAtPeriodEnd: user.subscription_cancel_at_period_end || false,
+      platform: user.subscription_platform as any,
+    };
+  }
+
+  /**
+   * Check if user has premium access
+   */
+  async hasPremiumAccess(userId: string): Promise<boolean> {
+    const status = await this.getSubscriptionStatus(userId);
+    return status.tier === 'premium' || status.status === 'free_trial';
+  }
+
+  /**
+   * Get free tier limits and usage
+   */
+  async getFreeTierLimits(userId: string): Promise<FreeTierLimits> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        ai_generations_used: true,
+        ai_generations_reset_date: true,
+        recipes_saved_count: true,
+      },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Check if we need to reset monthly generations
+    const now = new Date();
+    const resetDate = user.ai_generations_reset_date;
+    let generationsUsed = user.ai_generations_used;
+
+    if (!resetDate || this.isNewMonth(resetDate, now)) {
+      // Reset generations for new month
+      generationsUsed = 0;
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          ai_generations_used: 0,
+          ai_generations_reset_date: now,
+        },
+      });
+    }
+
+    const generationsRemaining = Math.max(0, this.FREE_AI_GENERATIONS_PER_MONTH - generationsUsed);
+    const recipesSaved = user.recipes_saved_count;
+    const recipeSlotsAvailable = Math.max(0, this.FREE_RECIPE_SLOTS - recipesSaved);
+
+    return {
+      aiGenerationsRemaining: generationsRemaining,
+      aiGenerationsTotal: this.FREE_AI_GENERATIONS_PER_MONTH,
+      recipesSaved,
+      recipesSlotsAvailable: recipeSlotsAvailable,
+      canGenerateRecipe: generationsRemaining > 0,
+      canSaveRecipe: recipeSlotsAvailable > 0,
+    };
+  }
+
+  /**
+   * Check if user can generate an AI recipe
+   */
+  async canGenerateRecipe(userId: string): Promise<boolean> {
+    const hasPremium = await this.hasPremiumAccess(userId);
+    if (hasPremium) {
+      return true;
+    }
+
+    const limits = await this.getFreeTierLimits(userId);
+    return limits.canGenerateRecipe;
+  }
+
+  /**
+   * Check if user can save a recipe
+   */
+  async canSaveRecipe(userId: string): Promise<boolean> {
+    const hasPremium = await this.hasPremiumAccess(userId);
+    if (hasPremium) {
+      return true;
+    }
+
+    const limits = await this.getFreeTierLimits(userId);
+    return limits.canSaveRecipe;
+  }
+
+  /**
+   * Increment AI generation count
+   */
+  async incrementGenerationCount(userId: string, recipeData?: any): Promise<void> {
+    const hasPremium = await this.hasPremiumAccess(userId);
+    if (hasPremium) {
+      // Premium users don't have limits, but still log for analytics
+      await this.prisma.recipe_generation_history.create({
+        data: {
+          user_id: userId,
+          recipe_name: recipeData?.name,
+          recipe_data: recipeData,
+        },
+      });
+      return;
+    }
+
+    // Check if can generate
+    if (!(await this.canGenerateRecipe(userId))) {
+      throw new ForbiddenException(
+        `You've used all ${this.FREE_AI_GENERATIONS_PER_MONTH} free recipe generations this month. Upgrade to Premium for unlimited generations!`,
+      );
+    }
+
+    // Increment count and log generation
+    await this.prisma.$transaction([
+      this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          ai_generations_used: {
+            increment: 1,
+          },
+        },
+      }),
+      this.prisma.recipe_generation_history.create({
+        data: {
+          user_id: userId,
+          recipe_name: recipeData?.name,
+          recipe_data: recipeData,
+        },
+      }),
+    ]);
+
+    this.logger.log(`User ${userId} generated recipe (free tier)`);
+  }
+
+  /**
+   * Increment recipe saved count
+   */
+  async incrementRecipeSavedCount(userId: string): Promise<void> {
+    const hasPremium = await this.hasPremiumAccess(userId);
+    if (hasPremium) {
+      // Premium users have unlimited slots
+      return;
+    }
+
+    // Check if can save
+    if (!(await this.canSaveRecipe(userId))) {
+      throw new ForbiddenException(
+        `You've reached the limit of ${this.FREE_RECIPE_SLOTS} saved recipe. Delete an existing recipe or upgrade to Premium for unlimited storage!`,
+      );
+    }
+
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: {
+        recipes_saved_count: {
+          increment: 1,
+        },
+      },
+    });
+
+    this.logger.log(`User ${userId} saved recipe (free tier)`);
+  }
+
+  /**
+   * Decrement recipe saved count (when user deletes a recipe)
+   */
+  async decrementRecipeSavedCount(userId: string): Promise<void> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: { recipes_saved_count: true },
+    });
+
+    if (user && user.recipes_saved_count > 0) {
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          recipes_saved_count: {
+            decrement: 1,
+          },
+        },
+      });
+
+      this.logger.log(`User ${userId} deleted recipe (free tier slot freed)`);
+    }
+  }
+
+  /**
+   * Start free trial for new user
+   */
+  async startFreeTrial(userId: string): Promise<void> {
+    const now = new Date();
+    const trialEndDate = new Date(now);
+    trialEndDate.setDate(trialEndDate.getDate() + this.TRIAL_DAYS);
+
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: {
+        subscription_status: 'free_trial',
+        subscription_tier: 'premium', // Trial gives premium access
+        trial_start_date: now,
+        trial_end_date: trialEndDate,
+        ai_generations_reset_date: now,
+      },
+    });
+
+    this.logger.log(`Started ${this.TRIAL_DAYS}-day free trial for user ${userId}`);
+  }
+
+  /**
+   * Create Stripe checkout session
+   */
+  async createCheckoutSession(
+    userId: string,
+    priceId: string,
+    successUrl: string,
+    cancelUrl: string,
+  ): Promise<string> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: { email: true, stripe_customer_id: true },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Create Stripe customer if doesn't exist
+    let customerId = user.stripe_customer_id;
+    if (!customerId) {
+      customerId = await this.stripeService.createCustomer(user.email, userId);
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: { stripe_customer_id: customerId },
+      });
+    }
+
+    return await this.stripeService.createCheckoutSession(
+      userId,
+      priceId,
+      successUrl,
+      cancelUrl,
+    );
+  }
+
+  /**
+   * Activate premium subscription (called by webhook or IAP validation)
+   */
+  async activatePremiumSubscription(
+    userId: string,
+    platform: 'stripe' | 'apple' | 'google',
+    subscriptionId: string,
+    endDate?: Date,
+  ): Promise<void> {
+    const now = new Date();
+    
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: {
+        subscription_status: 'premium',
+        subscription_tier: 'premium',
+        subscription_platform: platform,
+        subscription_start_date: now,
+        subscription_end_date: endDate,
+        stripe_subscription_id: platform === 'stripe' ? subscriptionId : undefined,
+        trial_end_date: null, // Clear trial date
+      },
+    });
+
+    this.logger.log(`Activated premium subscription for user ${userId} via ${platform}`);
+  }
+
+  /**
+   * Cancel subscription
+   */
+  async cancelSubscription(userId: string): Promise<void> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        stripe_subscription_id: true,
+        subscription_platform: true,
+      },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    if (user.subscription_platform === 'stripe' && user.stripe_subscription_id) {
+      await this.stripeService.cancelSubscription(user.stripe_subscription_id);
+      
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          subscription_cancel_at_period_end: true,
+        },
+      });
+
+      this.logger.log(`Cancelled subscription for user ${userId}`);
+    }
+  }
+
+  /**
+   * Helper: Check if it's a new month
+   */
+  private isNewMonth(lastDate: Date, currentDate: Date): boolean {
+    return (
+      lastDate.getMonth() !== currentDate.getMonth() ||
+      lastDate.getFullYear() !== currentDate.getFullYear()
+    );
+  }
+}
