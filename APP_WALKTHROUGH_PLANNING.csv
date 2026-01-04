@@ -1,0 +1,36 @@
+Screen Name,Feature/Element,Should Highlight?,Highlight Type,Title Text,Description Text,Priority (1-5),Notes
+Home Screen,Quick Actions Grid,Yes,Tooltip,"Quick Start","Tap these shortcuts to quickly log workouts, meals, or check progress",1,First thing users see
+Home Screen,Current Streak Card,Yes,Tooltip,"Build Your Streak","Complete workouts daily to build your fitness streak!",2,Gamification element
+Home Screen,Last Workout Card,Yes,Modal,"Track Everything","Every workout is saved here - tap to see details or start a new one",1,Core functionality
+Home Screen,Privacy Policy Link,No,None,,,5,Just needs to be there legally
+Workouts Tab,Programs Button,Yes,Tooltip,"Professional Programs","Choose from 5 expert-designed programs for specific goals",1,Premium feature
+Workouts Tab,RepSetGo Button,Yes,Tooltip,"Signature Workouts","Try our unique dropset and superset workouts",2,Brand differentiation
+Workouts Tab,Blank Workout Button,Yes,Tooltip,"Custom Workouts","Create your own workout from scratch",3,Flexibility option
+Workouts Screen (Active),Exercise Picker,Yes,Modal,"Exercise Library","Access 109+ exercises across resistance, cardio, and stretching",1,Core feature
+Workouts Screen (Active),Add Set Button,Yes,Tooltip,"Log Your Sets","Tap + to add another set of this exercise",2,Basic functionality
+Workouts Screen (Active),Modifier Button,Yes,Tooltip,"Special Techniques","Add dropsets, supersets, or rest-pause sets",3,Advanced feature
+Workouts Screen (Active),Finish Workout Button,Yes,Modal,"Complete & Celebrate","Finish to save your workout and unlock potential badges!",1,Completion flow
+Nutrition Tab,AI Meal Generator,Yes,Modal,"AI Meal Ideas","Generate personalized recipes based on your preferences and goals",1,Killer feature
+Nutrition Tab,Meal Log Section,Yes,Tooltip,"Daily Nutrition","Log meals manually or add AI-generated recipes",2,Core tracking
+Nutrition Tab,Water Tracker,Yes,Tooltip,"Stay Hydrated","Track your daily water intake",3,Health reminder
+Nutrition Tab,Macro Summary,Yes,Tooltip,"Macro Tracking","See your daily protein, carbs, and fats at a glance",2,Nutrition metrics
+Progress Tab,Weight Graph,Yes,Tooltip,"Visualize Progress","Watch your weight trend over time",1,Motivation tool
+Progress Tab,Add Entry Button,Yes,Tooltip,"Quick Log","Add weight measurements anytime",2,Core action
+Progress Tab,Measurements Tab,Yes,Tooltip,"Body Measurements","Track chest, arms, waist, and more",3,Detailed tracking
+Goals Tab,Goal Categories,Yes,Modal,"Set Your Targets","Create goals for weight, lifts, or nutrition",1,Goal setting
+Goals Tab,Progress Indicators,Yes,Tooltip,"Track Progress","See how close you are to achieving each goal",2,Visual feedback
+Achievements Tab,Badge Categories,Yes,Tooltip,"79 Badges to Earn","Unlock achievements across workouts, strength, cardio, nutrition, and flexibility",1,Gamification showcase
+Achievements Tab,Progress Bars,Yes,Tooltip,"Almost There!","See your progress towards locked badges",2,Motivation
+Achievements Tab,Sort Button,Yes,Tooltip,"Find Your Next Goal","Sort by closest to unlock",3,User convenience
+Profile Tab,Subscription Status,Yes,Modal,"Unlock Premium","Upgrade to Pro for advanced features",1,Monetization
+Profile Tab,Unit Preferences,Yes,Tooltip,"Customize Units","Set your preferred weight and distance units",2,Personalization
+Profile Tab,Feedback Button,Yes,Tooltip,"We're Listening","Share ideas or report issues - we read everything!",1,User engagement
+Videos Tab,Exercise Videos,Yes,Modal,"Learn Perfect Form","Watch demonstration videos for proper technique",2,Educational content
+Programs Detail,Week Breakdown,Yes,Tooltip,"Your Training Plan","Follow the program week by week for best results",1,Program structure
+Programs Detail,Estimated Weights,Yes,Tooltip,"Smart Recommendations","We pre-fill weights based on your strength level",2,Personalization
+Recipe Detail,Servings Scaler,Yes,Tooltip,"Adjust Portions","Scale ingredients up or down automatically",3,User convenience
+Recipe Detail,Add to Log Button,Yes,Tooltip,"Quick Nutrition Log","Add this meal to today's nutrition with one tap",2,Convenience
+Grocery List,Category Groups,Yes,Tooltip,"Organized Shopping","Ingredients grouped by store section",3,UX enhancement
+Workout Completion,Stats Summary,Yes,Modal,"You Crushed It!","Review your performance and see potential PRs",1,Celebration moment
+Workout Completion,Share Button,Yes,Tooltip,"Share Your Victory","Post to social media or save as image",2,Social proof
+Badge Unlock,Confetti Animation,No,None,,,5,Already attention-grabbing
