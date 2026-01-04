@@ -18,7 +18,6 @@ import { RootStackParamList } from '../navigation/types';
 import { WorkoutSourceModal } from './Journal/WorkoutSourceModal';
 import { apiService } from '../services/api';
 import { BadgeCelebrationModal } from '../components/BadgeCelebrationModal';
-import { AnimatedStreakCard } from '../components/AnimatedStreakCard';
 import { BadgeIcon } from '../components/badges/BadgeIcon';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -264,16 +263,21 @@ export const HomeScreen: React.FC = () => {
         </View>
 
         <View style={styles.statsContainer}>
-          <AnimatedStreakCard
-            type="fire"
-            value={userProfile?.current_streak || 0}
-            label="Day Streak"
-          />
-          <AnimatedStreakCard
-            type="trophy"
-            value={userProfile?.longest_streak || 0}
-            label="Best Streak"
-          />
+          <Card style={styles.statCard}>
+            <Card.Content style={styles.statContent}>
+              <Icon source="fire" size={32} color={COLORS.accent} />
+              <Text style={styles.statNumber}>{userProfile?.current_streak || 0}</Text>
+              <Text style={styles.statLabel}>Day Streak</Text>
+            </Card.Content>
+          </Card>
+
+          <Card style={styles.statCard}>
+            <Card.Content style={styles.statContent}>
+              <Icon source="trophy" size={32} color={COLORS.warning} />
+              <Text style={styles.statNumber}>{userProfile?.longest_streak || 0}</Text>
+              <Text style={styles.statLabel}>Best Streak</Text>
+            </Card.Content>
+          </Card>
         </View>
 
         <Card style={styles.lastWorkoutCard}>
