@@ -14,7 +14,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { NavigationProp } from '@react-navigation/native';
 import { apiService } from '../../services/api';
 import { useSubscription } from '../../contexts/SubscriptionContext';
-import { COLORS } from '../../theme/colors';
+import { COLORS } from '../../constants/colors';
 
 interface Props {
   navigation: NavigationProp<any>;
