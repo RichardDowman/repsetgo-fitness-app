@@ -109,6 +109,68 @@ export class WorkoutProgramsService {
   }
 
   calculateWeight(lift: string, intensityPercent: number, assessmentData: any): number {
+    // Map full exercise names to lift codes
+    const exerciseToLiftCode: Record<string, string> = {
+      // Primary lifts
+      'Barbell Squat': 'squat',
+      'Barbell Bench Press': 'bench',
+      'Bench Press': 'bench',
+      'Deadlift': 'deadlift',
+      'Barbell Deadlift': 'deadlift',
+      'Overhead Press': 'ohp',
+      'OHP': 'ohp',
+      
+      // Squat variations
+      'Front Squat': 'squat',
+      'Goblet Squat': 'squat',
+      'Sumo Squat': 'squat',
+      'Hack Squat': 'squat',
+      'Bulgarian Split Squat': 'squat',
+      
+      // Deadlift variations
+      'Romanian Deadlift': 'deadlift',
+      'Sumo Deadlift': 'deadlift',
+      'Trap Bar Deadlift': 'deadlift',
+      
+      // Bench variations
+      'Incline Barbell Bench Press': 'bench',
+      'Incline Barbell Press': 'bench',
+      'Incline Bench Press': 'bench',
+      'Close Grip Bench Press': 'bench',
+      'Decline Bench Press': 'bench',
+      
+      // Row variations (based on deadlift strength)
+      'Barbell Row': 'deadlift',
+      'Bent Over Barbell Row': 'deadlift',
+      'One Arm Dumbbell Row': 'deadlift',
+      'Bent Over Dumbbell Row': 'deadlift',
+      'Chest Supported Row': 'deadlift',
+      'T-Bar Row': 'deadlift',
+      
+      // Pull-up variations (based on deadlift strength)
+      'Pull Ups': 'deadlift',
+      'Pull-Ups': 'deadlift',
+      'Wide Grip Pull Ups': 'deadlift',
+      'Neutral Grip Pull Ups': 'deadlift',
+      'Chin Ups': 'deadlift',
+      'Chin-Ups': 'deadlift',
+    };
+    
+    // Convert lift name to code (normalize to handle case variations)
+    let liftCode = lift;
+    if (exerciseToLiftCode[lift]) {
+      liftCode = exerciseToLiftCode[lift];
+    } else {
+      // Try case-insensitive match
+      const liftLower = lift.toLowerCase();
+      const matchedKey = Object.keys(exerciseToLiftCode).find(
+        key => key.toLowerCase() === liftLower
+      );
+      if (matchedKey) {
+        liftCode = exerciseToLiftCode[matchedKey];
+      }
+    }
+    
     const maxMap: Record<string, string> = {
       squat: 'squat_max',
       bench: 'bench_max',
@@ -116,7 +178,7 @@ export class WorkoutProgramsService {
       ohp: 'ohp_max',
     };
 
-    const maxField = maxMap[lift];
+    const maxField = maxMap[liftCode];
     if (!maxField || !assessmentData || !assessmentData[maxField]) {
       return 0; // No assessment data
     }

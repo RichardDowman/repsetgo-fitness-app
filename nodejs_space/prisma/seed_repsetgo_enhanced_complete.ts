@@ -26,7 +26,7 @@ async function seedEnhancedRepSetGoWorkouts() {
           ],
         },
         {
-          name: 'Bench Press',
+          name: 'Barbell Bench Press',
           sets: [
             { weight: 0, reps: 5, setType: 'standard', notes: '85% of 1RM' },
             { weight: 0, reps: 5, setType: 'standard', notes: '85% of 1RM' },
@@ -96,7 +96,7 @@ async function seedEnhancedRepSetGoWorkouts() {
           ],
         },
         {
-          name: 'Bench Press',
+          name: 'Barbell Bench Press',
           sets: [
             { weight: 0, reps: 3, setType: 'standard', notes: '90% of 1RM - 3 min rest' },
             { weight: 0, reps: 3, setType: 'standard', notes: '90% of 1RM - 3 min rest' },
@@ -170,7 +170,7 @@ async function seedEnhancedRepSetGoWorkouts() {
           ],
         },
         {
-          name: 'Bent Over Row',
+          name: 'Bent Over Dumbbell Row',
           sets: [
             { weight: 0, reps: 10, setType: 'superset', supersetGroupId: 'super1', supersetPair: { exerciseName: 'Dumbbell Flyes', weight: 0, reps: 12 }, notes: 'Superset with flyes' },
             { weight: 0, reps: 10, setType: 'superset', supersetGroupId: 'super1', supersetPair: { exerciseName: 'Dumbbell Flyes', weight: 0, reps: 12 }, notes: 'Superset with flyes' },
@@ -213,7 +213,7 @@ async function seedEnhancedRepSetGoWorkouts() {
           ],
         },
         {
-          name: 'Tricep Pushdowns',
+          name: 'Tricep Pushdown',
           sets: [
             { weight: 0, reps: 12, setType: 'standard', notes: '' },
             { weight: 0, reps: 12, setType: 'standard', notes: '' },
@@ -303,7 +303,7 @@ async function seedEnhancedRepSetGoWorkouts() {
           ],
         },
         {
-          name: 'Push-ups',
+          name: 'Push Ups',
           sets: [
             { weight: 0, reps: 10, setType: 'standard', notes: 'Modify on knees if needed' },
             { weight: 0, reps: 10, setType: 'standard', notes: 'Modify on knees if needed' },

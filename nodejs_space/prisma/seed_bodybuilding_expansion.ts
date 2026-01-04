@@ -666,7 +666,7 @@ async function seedBodybuildingExpansion() {
           },
           {
             day: 2,
-            name: 'HIIT Cardio + Core',
+            name: 'Burpees',
             exercises: [
               { name: 'Treadmill', sets: 1, reps: 20, weight: 0, notes: '20 min HIIT - 30s sprint, 30s walk' },
               { name: 'Plank', sets: 4, reps: 45, weight: 0, notes: 'Core circuit - 45 sec hold' },
@@ -690,7 +690,7 @@ async function seedBodybuildingExpansion() {
             day: 4,
             name: 'Rest / Active Recovery',
             exercises: [
-              { name: 'Walking', sets: 1, reps: 30, weight: 0, notes: 'Optional 30 min light walk' },
+              { name: 'Treadmill Walking', sets: 1, reps: 30, weight: 0, notes: 'Optional 30 min light walk' },
             ],
           },
           {
@@ -705,10 +705,10 @@ async function seedBodybuildingExpansion() {
           },
           {
             day: 6,
-            name: 'Steady State Cardio',
+            name: 'Treadmill Walking',
             exercises: [
               { name: 'Rower', sets: 1, reps: 45, weight: 0, notes: '45 min at 60-70% HR max' },
-              { name: 'Hamstring Stretches', sets: 1, reps: 5, weight: 0, notes: '5 min full body stretch' },
+              { name: 'Hamstring Stretch', sets: 1, reps: 5, weight: 0, notes: '5 min full body stretch' },
             ],
           },
           {

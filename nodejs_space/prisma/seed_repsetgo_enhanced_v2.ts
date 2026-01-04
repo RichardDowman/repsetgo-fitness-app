@@ -201,7 +201,7 @@ async function seedEnhancedRepSetGoWorkoutsV2() {
           ],
         },
         {
-          name: 'Wide Grip Pulldown',
+          name: 'Wide Grip Lat Pulldown',
           sets: [
             { weight: 0, reps: 12, setType: 'standard', notes: 'Full stretch' },
             { weight: 0, reps: 12, setType: 'standard', notes: 'Full stretch' },
@@ -343,7 +343,7 @@ async function seedEnhancedRepSetGoWorkoutsV2() {
           ],
         },
         {
-          name: 'Hang Clean',
+          name: 'Hang Power Clean',
           sets: [
             { weight: 0, reps: 6, setType: 'standard', notes: 'From mid-thigh' },
             { weight: 0, reps: 6, setType: 'standard', notes: 'From mid-thigh' },
@@ -503,7 +503,7 @@ async function seedEnhancedRepSetGoWorkoutsV2() {
           ],
         },
         {
-          name: 'Cable Curl',
+          name: 'Barbell Curl',
           sets: [
             { weight: 0, reps: 12, setType: 'dropset', dropsetGroupId: 'drop4', notes: 'Start moderate' },
             { weight: 0, reps: 15, setType: 'dropset', dropsetGroupId: 'drop4', notes: 'Drop 2 plates' },
