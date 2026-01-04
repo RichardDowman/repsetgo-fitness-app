@@ -588,10 +588,12 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
     }
 
     // RESISTANCE exercises (default): Weight, Reps
+    const weightLabel = weightUnit === 'kg' ? 'Weight (kg)' : 'Weight (lbs)';
+    
     return (
       <>
         <View style={styles.setInputGroup}>
-          <Text style={styles.setLabel}>Weight</Text>
+          <Text style={styles.setLabel}>{weightLabel}</Text>
           <RNTextInput
             value={set.weight}
             onChangeText={(text) => updateSet(exerciseIndex, setIndex, 'weight', text)}
@@ -1041,7 +1043,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
             
             <View style={styles.row}>
               <TextInput
-                label="Body Weight (kg)"
+                label={`Body Weight (${weightUnit})`}
                 value={bodyWeight}
                 onChangeText={setBodyWeight}
                 mode="outlined"
@@ -1270,7 +1272,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                                 </Text>
                                 <View style={styles.supersetInputRow}>
                                   <View style={styles.supersetInputWrapper}>
-                                    <Text style={styles.supersetInputLabel}>Weight</Text>
+                                    <Text style={styles.supersetInputLabel}>{weightUnit}</Text>
                                     <RNTextInput
                                       value={supersetSet.weight}
                                       onChangeText={(text) => updateSet(exerciseIndex, index, 'weight', text)}
@@ -1301,7 +1303,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
                                 </Text>
                                 <View style={styles.supersetInputRow}>
                                   <View style={styles.supersetInputWrapper}>
-                                    <Text style={styles.supersetInputLabel}>Weight</Text>
+                                    <Text style={styles.supersetInputLabel}>{weightUnit}</Text>
                                     <RNTextInput
                                       value={supersetPair.weight}
                                       onChangeText={(text) => updateSupersetPair(exerciseIndex, index, 'weight', text)}
