@@ -93,6 +93,8 @@ export class AuthService {
       weekly_workout_goal: user.weekly_workout_goal,
       rest_timer_default: user.rest_timer_default,
       notifications_enabled: user.notifications_enabled,
+      weight_unit: user.weight_unit,
+      distance_unit: user.distance_unit,
       current_streak: user.current_streak,
       longest_streak: user.longest_streak,
       last_workout_date: user.last_workout_date,
@@ -133,6 +135,12 @@ export class AuthService {
     if (updateProfileDto.onboarding_completed !== undefined) {
       updateData.onboarding_completed = updateProfileDto.onboarding_completed;
     }
+    if (updateProfileDto.weight_unit !== undefined) {
+      updateData.weight_unit = updateProfileDto.weight_unit;
+    }
+    if (updateProfileDto.distance_unit !== undefined) {
+      updateData.distance_unit = updateProfileDto.distance_unit;
+    }
 
     const user = await this.prisma.users.update({
       where: { id: userId },
@@ -152,6 +160,8 @@ export class AuthService {
       rest_timer_default: user.rest_timer_default,
       notifications_enabled: user.notifications_enabled,
       onboarding_completed: user.onboarding_completed,
+      weight_unit: user.weight_unit,
+      distance_unit: user.distance_unit,
       current_streak: user.current_streak,
       longest_streak: user.longest_streak,
       last_workout_date: user.last_workout_date,
