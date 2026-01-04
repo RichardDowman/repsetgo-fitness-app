@@ -736,15 +736,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   nutritionText: {
-    color: '#666',
+    color: '#424242',
+    fontWeight: '600',
   },
   nutritionDot: {
     marginHorizontal: 6,
-    color: '#CCC',
+    color: '#757575',
   },
   foodItem: {
-    color: '#666',
+    color: '#424242',
     marginTop: 4,
+    fontSize: 13,
   },
   emptyTitle: {
     fontWeight: 'bold',

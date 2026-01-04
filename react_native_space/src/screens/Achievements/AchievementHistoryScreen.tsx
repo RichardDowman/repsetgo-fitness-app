@@ -22,7 +22,7 @@ import { BadgeIcon } from '../../components/badges/BadgeIcon';
 
 interface TimelineEvent {
   id: string;
-  type: 'signup' | 'badge' | 'goal' | 'program' | 'subscription';
+  type: 'signup' | 'badge' | 'goal' | 'program' | 'subscription' | 'workout';
   title: string;
   description?: string;
   date: string;
@@ -44,11 +44,12 @@ export const AchievementHistoryScreen: React.FC = () => {
   const loadTimeline = async () => {
     try {
       setLoading(true);
-      const [userProfile, myBadges, completedGoals, completedPrograms] = await Promise.all([
+      const [userProfile, myBadges, completedGoals, completedPrograms, workouts] = await Promise.all([
         apiService.getUserProfile(),
         apiService.getMyBadges(),
         apiService.getGoals('completed'),
         apiService.getUserPrograms(),
+        apiService.getWorkouts(),
       ]);
 
       const events: TimelineEvent[] = [];
@@ -64,38 +65,35 @@ export const AchievementHistoryScreen: React.FC = () => {
         });
       }
 
-      // Add badge events (only major badges)
-      const majorBadges = myBadges.filter((mb: any) => 
-        mb.badge.tier === 'gold' || mb.badge.tier === 'platinum'
-      );
-      majorBadges.forEach((mb: any) => {
-        const iconString = mb.badge?.icon || 'trophy-bronze';
-        events.push({
-          id: `badge-${mb.id}`,
-          type: 'badge',
-          title: mb.badge.name,
-          description: mb.badge.description,
-          date: mb.earned_at,
-          badgeIcon: {
-            iconType: iconString.split('-')[0] || 'trophy',
-            tier: mb.badge.tier || 'bronze',
-          },
-        });
+      // Add ALL badge events (not just gold/platinum)
+      myBadges.forEach((mb: any) => {
+        if (mb.earned_at) {
+          const iconString = mb.badge?.icon || 'trophy-bronze';
+          events.push({
+            id: `badge-${mb.id}`,
+            type: 'badge',
+            title: mb.badge.name,
+            description: mb.badge.description,
+            date: mb.earned_at,
+            badgeIcon: {
+              iconType: iconString.split('-')[0] || 'trophy',
+              tier: mb.badge.tier || 'bronze',
+            },
+          });
+        }
       });
 
-      // Add completed goal events (major goals only)
-      const majorGoals = completedGoals.filter((goal: any) => 
-        ['strength_pr', 'weight_target', 'streak'].includes(goal.type) &&
-        goal.completed_at
-      );
-      majorGoals.forEach((goal: any) => {
-        events.push({
-          id: `goal-${goal.id}`,
-          type: 'goal',
-          title: goal.title,
-          description: `Achieved: ${goal.target_value} ${goal.unit}`,
-          date: goal.completed_at,
-        });
+      // Add ALL completed goal events
+      completedGoals.forEach((goal: any) => {
+        if (goal.completed_at) {
+          events.push({
+            id: `goal-${goal.id}`,
+            type: 'goal',
+            title: goal.title,
+            description: `Achieved: ${goal.target_value} ${goal.unit}`,
+            date: goal.completed_at,
+          });
+        }
       });
 
       // Add completed program events
@@ -107,6 +105,24 @@ export const AchievementHistoryScreen: React.FC = () => {
           title: `Completed ${program.program?.name}`,
           description: `${program.program?.duration_weeks} weeks`,
           date: program.completed_at,
+        });
+      });
+
+      // Add workout completion events (only completed workouts with date)
+      const completedWorkouts = workouts.filter((w: any) => 
+        w.completed_at || (w.status === 'completed' && w.date)
+      );
+      completedWorkouts.forEach((workout: any) => {
+        const workoutDate = workout.completed_at || workout.date;
+        const workoutName = workout.name || 'Workout';
+        const exerciseCount = workout.exercises?.length || 0;
+        
+        events.push({
+          id: `workout-${workout.id}`,
+          type: 'workout' as any,
+          title: `Completed ${workoutName}`,
+          description: `${exerciseCount} exercises`,
+          date: workoutDate,
         });
       });
 
@@ -156,6 +172,8 @@ export const AchievementHistoryScreen: React.FC = () => {
         return 'dumbbell';
       case 'subscription':
         return 'star';
+      case 'workout':
+        return 'weight-lifter';
       default:
         return 'check';
     }
@@ -173,6 +191,8 @@ export const AchievementHistoryScreen: React.FC = () => {
         return '#2196F3';
       case 'subscription':
         return '#9C27B0';
+      case 'workout':
+        return '#FF6B35';
       default:
         return COLORS.primary;
     }
