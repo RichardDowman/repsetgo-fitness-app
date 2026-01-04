@@ -173,19 +173,20 @@ const GroceryListScreen: React.FC = () => {
         </html>
       `;
 
-      const { uri } = await Print.printToFileAsync({ html });
-      
       if (Platform.OS === 'web') {
-        // For web, download the PDF
-        const link = document.createElement('a');
-        link.href = uri;
-        link.download = `RepSetGo_Grocery_List_${new Date().toISOString().split('T')[0]}.pdf`;
-        link.click();
-        
-        Alert.alert('Success', 'Grocery list downloaded successfully!');
+        // For web, open print dialog (user can save as PDF)
+        await Print.printAsync({ html });
+        setGeneratingPDF(false);
+        return;
       } else {
-        // For mobile, save to device
-        Alert.alert('Success', 'Grocery list PDF generated! Check your downloads folder.');
+        // For mobile, generate PDF file and save to device
+        const { uri } = await Print.printToFileAsync({ html });
+        
+        if (Platform.OS === 'web') {
+          window.alert('Grocery list ready to print! You can save it as PDF from the print dialog.');
+        } else {
+          Alert.alert('Success', 'Grocery list PDF generated! Check your downloads folder.');
+        }
       }
     } catch (error) {
       console.error('Error generating PDF:', error);

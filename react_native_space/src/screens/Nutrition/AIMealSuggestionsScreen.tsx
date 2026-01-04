@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -108,6 +108,27 @@ export const AIMealSuggestionsScreen = () => {
       };
     }
   }, [loading]);
+
+  // Add reload icon to header when showing results
+  useLayoutEffect(() => {
+    if (showResults) {
+      navigation.setOptions({
+        headerRight: () => (
+          <IconButton
+            icon="reload"
+            iconColor="white"
+            size={24}
+            onPress={() => setShowResults(false)}
+          />
+        ),
+      });
+    } else {
+      // Remove header button when not showing results
+      navigation.setOptions({
+        headerRight: () => null,
+      });
+    }
+  }, [navigation, showResults]);
 
   const loadSuggestions = async () => {
     try {
@@ -476,17 +497,6 @@ export const AIMealSuggestionsScreen = () => {
         {/* RESULTS SECTION */}
         {showResults && (
           <View style={styles.resultsContainer}>
-            {/* NEW SEARCH BUTTON */}
-            <Button
-              mode="outlined"
-              onPress={() => setShowResults(false)}
-              style={styles.newSearchButton}
-              icon="magnify"
-              labelStyle={styles.newSearchButtonLabel}
-            >
-              New Search
-            </Button>
-
             {/* REMAINING MACROS */}
             {remaining && (
               <Surface style={styles.remainingCard}>
@@ -813,19 +823,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 500,
     paddingHorizontal: 24,
-  },
-
-  // NEW SEARCH BUTTON
-  newSearchButton: {
-    marginBottom: 20,
-    borderRadius: 8,
-    borderColor: COLORS.primary,
-    borderWidth: 1.5,
-  },
-  newSearchButtonLabel: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: COLORS.primary,
   },
 
   // REMAINING MACROS

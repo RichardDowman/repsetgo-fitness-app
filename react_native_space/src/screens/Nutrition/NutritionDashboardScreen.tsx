@@ -322,7 +322,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         <Card style={styles.card}>
           <Card.Content>
             <Text variant="titleMedium" style={styles.cardTitle}>
-              Daily Calories
+              Today's Calories
             </Text>
             <View style={styles.calorieContainer}>
               <View style={styles.calorieCircle}>
@@ -351,7 +351,7 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         <Card style={styles.card}>
           <Card.Content>
             <Text variant="titleMedium" style={styles.cardTitle}>
-              Macros
+              Today's Macros
             </Text>
             <View style={styles.macrosContainer}>
               <View style={styles.macroItem}>
@@ -391,54 +391,60 @@ export default function NutritionDashboardScreen({ navigation }: any) {
           </Card.Content>
         </Card>
 
-        {/* AI Features Grid */}
-        <View style={styles.aiGrid}>
+        {/* AI Features - Horizontal Cards */}
+        <View style={styles.aiContainer}>
           <TouchableOpacity
-            style={[styles.aiCard, { backgroundColor: '#E3F2FD' }]}
+            style={[styles.aiCardHorizontal, { backgroundColor: '#E3F2FD' }]}
             onPress={() => navigation.navigate('AIMealSuggestions')}
             activeOpacity={0.7}
           >
-            <View style={[styles.aiCardIconContainer, { backgroundColor: '#1976D2' }]}>
-              <IconButton icon="lightbulb-on" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
+            <View style={[styles.aiCardIconContainerHorizontal, { backgroundColor: '#1976D2' }]}>
+              <IconButton icon="lightbulb-on" size={28} iconColor="#FFFFFF" style={{ margin: 0 }} />
             </View>
-            <Text variant="titleSmall" style={styles.aiCardTitle} numberOfLines={2} ellipsizeMode="tail">
-              RepSetGo Suggestions
-            </Text>
-            <Text variant="bodySmall" style={styles.aiCardSubtitle} numberOfLines={2} ellipsizeMode="tail">
-              Personalised meals
-            </Text>
+            <View style={styles.aiCardContent}>
+              <Text variant="titleMedium" style={styles.aiCardTitleHorizontal}>
+                RepSetGo Suggestions
+              </Text>
+              <Text variant="bodySmall" style={styles.aiCardSubtitleHorizontal}>
+                Personalised meal recommendations based on your goals
+              </Text>
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.aiCard, { backgroundColor: '#F1F8E9' }]}
+            style={[styles.aiCardHorizontal, { backgroundColor: '#F1F8E9' }]}
             onPress={() => navigation.navigate('MealPlanner')}
             activeOpacity={0.7}
           >
-            <View style={[styles.aiCardIconContainer, { backgroundColor: '#689F38' }]}>
-              <IconButton icon="calendar-month" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
+            <View style={[styles.aiCardIconContainerHorizontal, { backgroundColor: '#689F38' }]}>
+              <IconButton icon="calendar-month" size={28} iconColor="#FFFFFF" style={{ margin: 0 }} />
             </View>
-            <Text variant="titleSmall" style={styles.aiCardTitle} numberOfLines={2} ellipsizeMode="tail">
-              Meal Planner
-            </Text>
-            <Text variant="bodySmall" style={styles.aiCardSubtitle} numberOfLines={2} ellipsizeMode="tail">
-              7-day plan
-            </Text>
+            <View style={styles.aiCardContent}>
+              <Text variant="titleMedium" style={styles.aiCardTitleHorizontal}>
+                Meal Planner
+              </Text>
+              <Text variant="bodySmall" style={styles.aiCardSubtitleHorizontal}>
+                Smart 7-day meal plan with shopping list
+              </Text>
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.aiCard, { backgroundColor: '#FFF3E0' }]}
+            style={[styles.aiCardHorizontal, { backgroundColor: '#FFF3E0' }]}
             onPress={() => navigation.navigate('NutritionInsights')}
             activeOpacity={0.7}
           >
-            <View style={[styles.aiCardIconContainer, { backgroundColor: '#F57C00' }]}>
-              <IconButton icon="chart-line" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
+            <View style={[styles.aiCardIconContainerHorizontal, { backgroundColor: '#F57C00' }]}>
+              <IconButton icon="chart-line" size={28} iconColor="#FFFFFF" style={{ margin: 0 }} />
             </View>
-            <Text variant="titleSmall" style={styles.aiCardTitle} numberOfLines={2} ellipsizeMode="tail">
-              Insights
-            </Text>
-            <Text variant="bodySmall" style={styles.aiCardSubtitle} numberOfLines={2} ellipsizeMode="tail">
-              Progress analysis
-            </Text>
+            <View style={styles.aiCardContent}>
+              <Text variant="titleMedium" style={styles.aiCardTitleHorizontal}>
+                Insights
+              </Text>
+              <Text variant="bodySmall" style={styles.aiCardSubtitleHorizontal}>
+                Progress analysis and nutrition trends
+              </Text>
+            </View>
           </TouchableOpacity>
         </View>
 
@@ -643,53 +649,49 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 2,
   },
-  aiGrid: {
-    flexDirection: 'row',
+  aiContainer: {
     paddingHorizontal: 16,
-    gap: 10,
-    marginBottom: 32,
+    marginBottom: 24,
     marginTop: 16,
   },
-  aiCard: {
-    flex: 1,
-    borderRadius: 16,
+  aiCardHorizontal: {
+    flexDirection: 'row',
+    borderRadius: 12,
     padding: 16,
     alignItems: 'center',
-    justifyContent: 'flex-start',
-    minHeight: 135,
-    elevation: 3,
+    marginBottom: 12,
+    elevation: 2,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
   },
-  aiCardIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+  aiCardIconContainerHorizontal: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 10,
+    marginRight: 16,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 2,
   },
-  aiCardTitle: {
+  aiCardContent: {
+    flex: 1,
+  },
+  aiCardTitleHorizontal: {
     color: '#1A1A2E',
     fontWeight: '700',
-    textAlign: 'center',
-    fontSize: 13,
-    lineHeight: 16,
+    fontSize: 16,
     marginBottom: 4,
   },
-  aiCardSubtitle: {
+  aiCardSubtitleHorizontal: {
     color: '#666',
-    textAlign: 'center',
-    fontSize: 10,
-    lineHeight: 13,
-    opacity: 0.8,
+    fontSize: 13,
+    lineHeight: 18,
   },
   sectionTitle: {
     fontWeight: 'bold',

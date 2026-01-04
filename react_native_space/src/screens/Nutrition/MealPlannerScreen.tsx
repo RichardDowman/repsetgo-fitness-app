@@ -209,14 +209,7 @@ const MealPlannerScreen: React.FC = () => {
   if (!mealPlan) {
     return (
       <SafeAreaView style={styles.container}>
-        <ScrollView style={styles.scrollView}>
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.title}>RepSetGo 7-Day Prep Chef</Text>
-              <Text style={styles.subtitle}>Smart 7-day meal planning</Text>
-            </View>
-          </View>
-
+        <ScrollView style={styles.scrollView} contentContainerStyle={{ paddingTop: 16 }}>
           <Card style={styles.card}>
             <Card.Content>
               <Text style={styles.cardTitle}>Dietary Preferences:</Text>
