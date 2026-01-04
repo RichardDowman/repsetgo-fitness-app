@@ -39,9 +39,7 @@ export const AchievementHistoryScreen: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
     badges: true,
-    workouts: true,
     goals: true,
-    programs: true,
     bronze: true,
     silver: true,
     gold: true,
@@ -57,19 +55,15 @@ export const AchievementHistoryScreen: React.FC = () => {
   const loadTimeline = async () => {
     try {
       setLoading(true);
-      const [userProfile, myBadgesRaw, completedGoalsRaw, completedProgramsRaw, workoutsRaw] = await Promise.all([
+      const [userProfile, myBadgesRaw, completedGoalsRaw] = await Promise.all([
         apiService.getUserProfile(),
         apiService.getMyBadges(),
         apiService.getGoals('completed'),
-        apiService.getUserPrograms(),
-        apiService.getWorkouts(),
       ]);
 
       // Ensure all are arrays
       const myBadges = Array.isArray(myBadgesRaw) ? myBadgesRaw : [];
       const completedGoals = Array.isArray(completedGoalsRaw) ? completedGoalsRaw : [];
-      const completedPrograms = Array.isArray(completedProgramsRaw) ? completedProgramsRaw : [];
-      const workouts = Array.isArray(workoutsRaw) ? workoutsRaw : [];
 
       const events: TimelineEvent[] = [];
 
@@ -115,36 +109,6 @@ export const AchievementHistoryScreen: React.FC = () => {
         }
       });
 
-      // Add completed program events
-      const completed = completedPrograms.filter((p: any) => p.status === 'completed');
-      completed.forEach((program: any) => {
-        events.push({
-          id: `program-${program.id}`,
-          type: 'program',
-          title: `Completed ${program.program?.name}`,
-          description: `${program.program?.duration_weeks} weeks`,
-          date: program.completed_at,
-        });
-      });
-
-      // Add workout completion events (only completed workouts with date)
-      const completedWorkouts = workouts.filter((w: any) => 
-        w.completed_at || (w.status === 'completed' && w.date)
-      );
-      completedWorkouts.forEach((workout: any) => {
-        const workoutDate = workout.completed_at || workout.date;
-        const workoutName = workout.name || 'Workout';
-        const exerciseCount = workout.exercises?.length || 0;
-        
-        events.push({
-          id: `workout-${workout.id}`,
-          type: 'workout' as any,
-          title: `Completed ${workoutName}`,
-          description: `${exerciseCount} exercises`,
-          date: workoutDate,
-        });
-      });
-
       // Sort by date (newest first)
       events.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -164,9 +128,7 @@ export const AchievementHistoryScreen: React.FC = () => {
 
       // Check type filters
       if (event.type === 'badge' && !filters.badges) return false;
-      if (event.type === 'workout' && !filters.workouts) return false;
       if (event.type === 'goal' && !filters.goals) return false;
-      if (event.type === 'program' && !filters.programs) return false;
 
       // Check tier filters for badges
       if (event.type === 'badge' && event.badgeIcon) {
@@ -294,28 +256,12 @@ export const AchievementHistoryScreen: React.FC = () => {
                 Badges
               </Chip>
               <Chip
-                selected={filters.workouts}
-                onPress={() => toggleFilter('workouts')}
-                style={styles.filterChip}
-                mode={filters.workouts ? 'flat' : 'outlined'}
-              >
-                Workouts
-              </Chip>
-              <Chip
                 selected={filters.goals}
                 onPress={() => toggleFilter('goals')}
                 style={styles.filterChip}
                 mode={filters.goals ? 'flat' : 'outlined'}
               >
                 Goals
-              </Chip>
-              <Chip
-                selected={filters.programs}
-                onPress={() => toggleFilter('programs')}
-                style={styles.filterChip}
-                mode={filters.programs ? 'flat' : 'outlined'}
-              >
-                Programs
               </Chip>
             </View>
           </View>

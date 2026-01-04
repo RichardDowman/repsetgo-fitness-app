@@ -62,15 +62,6 @@ async function seedBadges() {
       criteria_value: 1000,
     },
     {
-      name: 'Cardio King',
-      description: 'Complete 50 cardio sessions',
-      icon: 'runner-gold',
-      category: 'cardio',
-      tier: 'gold',
-      criteria_type: 'cardio_count',
-      criteria_value: 50,
-    },
-    {
       name: 'Early Bird',
       description: 'Complete 20 morning workouts (before 9am)',
       icon: 'crown-silver',
@@ -130,17 +121,17 @@ async function seedBadges() {
   }
 
   console.log(`✅ Successfully seeded ${badges.length} achievement badges!`);
-  console.log('🏆 Original 10 Achievement Badges:');
+  console.log('🏆 Core Achievement Badges:');
   console.log('  1. First Workout - Complete your first workout');
   console.log('  2. Week Warrior - 7 day streak');
   console.log('  3. Month Master - 30 day streak');
   console.log('  4. Century Club - 100 workouts');
   console.log('  5. PR Crusher - 10 personal records');
   console.log('  6. Heavy Lifter - 1000kg in single workout');
-  console.log('  7. Cardio King - 50 cardio sessions');
-  console.log('  8. Early Bird - 20 morning workouts');
-  console.log('  9. Progress Tracker - 10 body measurements');
-  console.log('  10. Goal Getter - Complete 5 goals');
+  console.log('  7. Early Bird - 20 morning workouts');
+  console.log('  8. Progress Tracker - 10 body measurements');
+  console.log('  9. Goal Getter - Complete 5 goals');
+  console.log('  10. Consistency King - 12 weeks of 4+ workouts/week');
 }
 
 async function main() {
