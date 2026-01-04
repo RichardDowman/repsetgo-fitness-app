@@ -403,10 +403,10 @@ export default function NutritionDashboardScreen({ navigation }: any) {
             </View>
             <View style={styles.aiCardContent}>
               <Text variant="titleMedium" style={styles.aiCardTitleHorizontal}>
-                RepSetGo Suggestions
+                Meal Generator
               </Text>
               <Text variant="bodySmall" style={styles.aiCardSubtitleHorizontal}>
-                Personalised meal recommendations based on your goals
+                Personalised meal recommendations
               </Text>
             </View>
           </TouchableOpacity>
@@ -660,6 +660,7 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     marginBottom: 12,
+    minHeight: 88,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
