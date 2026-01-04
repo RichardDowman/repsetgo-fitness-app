@@ -6,7 +6,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
-import { AnimatedProgressBar } from '../../components/AnimatedProgressBar';
 
 type SortOption = 'default' | 'closest';
 
@@ -241,14 +240,9 @@ export const AchievementsScreen: React.FC = () => {
                     {/* Progress Bar for Locked Badges */}
                     {!unlocked && badge.progress > 0 && (
                       <View style={styles.progressContainer}>
-                        <AnimatedProgressBar
-                          progress={badge.progress / 100}
-                          height={6}
-                          color={COLORS.primary}
-                          backgroundColor="#E0E0E0"
-                          borderRadius={3}
-                          duration={1200}
-                        />
+                        <View style={styles.progressBarBackground}>
+                          <View style={[styles.progressBarFill, { width: `${badge.progress}%` }]} />
+                        </View>
                         <Text style={styles.progressText}>
                           {badge.progress}% {progressText ? `• ${progressText}` : ''}
                         </Text>

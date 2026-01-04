@@ -11,7 +11,6 @@ import { Text, Button, Card } from 'react-native-paper';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import { ShareButton } from './ShareButton';
 import { BadgeIcon } from './badges/BadgeIcon';
-import { BadgeShimmer } from './BadgeShimmer';
 import { COLORS } from '../constants/colors';
 import { apiService } from '../services/api';
 
@@ -165,13 +164,11 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
                   { transform: [{ rotate: rotation }] }
                 ]}
               >
-                <BadgeShimmer size={140}>
-                  <BadgeIcon
-                    iconType={iconType}
-                    tier={iconTier}
-                    size={140}
-                  />
-                </BadgeShimmer>
+                <BadgeIcon
+                  iconType={iconType}
+                  tier={iconTier}
+                  size={140}
+                />
               </Animated.View>
 
               <Text style={styles.badgeName}>{badgeName}</Text>

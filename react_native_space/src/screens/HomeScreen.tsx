@@ -19,9 +19,6 @@ import { WorkoutSourceModal } from './Journal/WorkoutSourceModal';
 import { apiService } from '../services/api';
 import { BadgeCelebrationModal } from '../components/BadgeCelebrationModal';
 import { BadgeIcon } from '../components/badges/BadgeIcon';
-import { AnimatedNumber } from '../components/AnimatedNumber';
-import { AnimatedButton } from '../components/AnimatedButton';
-import { ShimmerPlaceholder } from '../components/ShimmerPlaceholder';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -223,52 +220,9 @@ export const HomeScreen: React.FC = () => {
   if (loading) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          {/* Logo Skeleton */}
-          <View style={styles.logoContainer}>
-            <ShimmerPlaceholder width={180} height={50} borderRadius={8} />
-          </View>
-
-          {/* Welcome Text Skeleton */}
-          <View style={styles.welcomeContainer}>
-            <ShimmerPlaceholder width={140} height={20} borderRadius={4} style={{ marginBottom: 8 }} />
-            <ShimmerPlaceholder width={100} height={28} borderRadius={4} />
-          </View>
-
-          {/* Stats Cards Skeleton */}
-          <View style={styles.statsContainer}>
-            <Card style={styles.statCard}>
-              <Card.Content style={styles.statContent}>
-                <ShimmerPlaceholder width={32} height={32} borderRadius={16} style={{ marginBottom: 8 }} />
-                <ShimmerPlaceholder width={40} height={32} borderRadius={4} style={{ marginBottom: 4 }} />
-                <ShimmerPlaceholder width={70} height={14} borderRadius={4} />
-              </Card.Content>
-            </Card>
-            <Card style={styles.statCard}>
-              <Card.Content style={styles.statContent}>
-                <ShimmerPlaceholder width={32} height={32} borderRadius={16} style={{ marginBottom: 8 }} />
-                <ShimmerPlaceholder width={40} height={32} borderRadius={4} style={{ marginBottom: 4 }} />
-                <ShimmerPlaceholder width={70} height={14} borderRadius={4} />
-              </Card.Content>
-            </Card>
-          </View>
-
-          {/* Last Workout Card Skeleton */}
-          <Card style={styles.lastWorkoutCard}>
-            <Card.Content>
-              <ShimmerPlaceholder width={120} height={16} borderRadius={4} style={{ marginBottom: 12 }} />
-              <ShimmerPlaceholder width="100%" height={24} borderRadius={4} />
-            </Card.Content>
-          </Card>
-
-          {/* Quick Actions Skeleton */}
-          <ShimmerPlaceholder width={120} height={20} borderRadius={4} style={{ marginBottom: 12 }} />
-          <View style={styles.actionsGrid}>
-            {[1, 2, 3, 4].map((i) => (
-              <ShimmerPlaceholder key={i} width={(width - 48) / 2} height={100} borderRadius={12} />
-            ))}
-          </View>
-        </ScrollView>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
       </SafeAreaView>
     );
   }
@@ -312,11 +266,7 @@ export const HomeScreen: React.FC = () => {
           <Card style={styles.statCard}>
             <Card.Content style={styles.statContent}>
               <Icon source="fire" size={32} color={COLORS.accent} />
-              <AnimatedNumber 
-                value={userProfile?.current_streak || 0} 
-                style={styles.statNumber}
-                duration={1200}
-              />
+              <Text style={styles.statNumber}>{userProfile?.current_streak || 0}</Text>
               <Text style={styles.statLabel}>Day Streak</Text>
             </Card.Content>
           </Card>
@@ -324,11 +274,7 @@ export const HomeScreen: React.FC = () => {
           <Card style={styles.statCard}>
             <Card.Content style={styles.statContent}>
               <Icon source="trophy" size={32} color={COLORS.warning} />
-              <AnimatedNumber 
-                value={userProfile?.longest_streak || 0} 
-                style={styles.statNumber}
-                duration={1200}
-              />
+              <Text style={styles.statNumber}>{userProfile?.longest_streak || 0}</Text>
               <Text style={styles.statLabel}>Best Streak</Text>
             </Card.Content>
           </Card>
@@ -441,16 +387,17 @@ export const HomeScreen: React.FC = () => {
 
         <View style={styles.actionsGrid}>
           {quickActions.map((action, index) => (
-            <AnimatedButton
+            <TouchableOpacity
               key={index}
-              onPress={action.onPress}
               style={[styles.actionCard, { backgroundColor: action.color }]}
+              onPress={action.onPress}
+              activeOpacity={0.85}
             >
               <View style={styles.actionCardContent}>
                 <Icon source={action.icon} size={36} color="white" />
                 <Text style={styles.actionCardText}>{action.title}</Text>
               </View>
-            </AnimatedButton>
+            </TouchableOpacity>
           ))}
         </View>
       </ScrollView>
