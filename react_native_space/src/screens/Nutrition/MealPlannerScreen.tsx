@@ -212,30 +212,37 @@ const MealPlannerScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* BLUE HEADER WITH RELOAD ICON */}
+      <View style={styles.blueHeader}>
+        <Text style={styles.blueHeaderTitle}>7-Day Meal Plan</Text>
+        <Ionicons 
+          name="reload" 
+          size={24} 
+          color="#FFF" 
+          onPress={() => {
+            if (Platform.OS === 'web') {
+              if (window.confirm('Are you sure you want to refresh your weekly meal plan?')) {
+                setMealPlan(null);
+              }
+            } else {
+              Alert.alert(
+                'Refresh Meal Plan',
+                'Are you sure you want to refresh your weekly meal plan?',
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Refresh', onPress: () => setMealPlan(null) }
+                ]
+              );
+            }
+          }}
+        />
+      </View>
+      
       <ScrollView style={styles.scrollView}>
+        {/* GREEN HEADING SECTION */}
         <View style={styles.header}>
           <Text style={styles.title}>Your Meal Plan</Text>
-          <Ionicons 
-            name="reload" 
-            size={28} 
-            color="#FFF" 
-            onPress={() => {
-              if (Platform.OS === 'web') {
-                if (window.confirm('Are you sure you want to refresh your weekly meal plan?')) {
-                  setMealPlan(null);
-                }
-              } else {
-                Alert.alert(
-                  'Refresh Meal Plan',
-                  'Are you sure you want to refresh your weekly meal plan?',
-                  [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'Refresh', onPress: () => setMealPlan(null) }
-                  ]
-                );
-              }
-            }}
-          />
+          <Text style={styles.subtitle}>Tap any meal to view recipe</Text>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysScroll}>
@@ -319,7 +326,13 @@ const MealPlannerScreen: React.FC = () => {
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      <FAB icon="cart" style={styles.fab} onPress={handleGroceryList} label="Grocery List" />
+      <FAB 
+        icon="cart" 
+        style={styles.fab} 
+        onPress={handleGroceryList} 
+        label="Grocery List" 
+        color="#FFFFFF"
+      />
     </SafeAreaView>
   );
 };
@@ -330,9 +343,9 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
   loadingText: { marginTop: 16, fontSize: 16, color: '#666' },
   premiumLoadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32, backgroundColor: '#F5F5F5' },
-  loadingHeader: { alignItems: 'center', marginBottom: 40 },
-  loadingTitle: { fontSize: 28, fontWeight: 'bold', color: '#4CAF50', marginBottom: 8 },
-  loadingSubtitle: { fontSize: 16, color: '#666', fontWeight: '500' },
+  loadingHeader: { alignItems: 'center', marginBottom: 40, width: '100%' },
+  loadingTitle: { fontSize: 28, fontWeight: 'bold', color: '#4CAF50', marginBottom: 8, textAlign: 'center' },
+  loadingSubtitle: { fontSize: 16, color: '#666', fontWeight: '500', textAlign: 'center' },
   iconContainer: { marginBottom: 40, padding: 20, backgroundColor: '#fff', borderRadius: 60, ...Platform.select({ ios: { shadowColor: '#4CAF50', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 }, android: { elevation: 8 } }) },
   progressContainer: { width: '100%', maxWidth: 320, marginBottom: 32 },
   progressBar: { height: 8, borderRadius: 4, backgroundColor: '#E0E0E0' },
@@ -341,7 +354,24 @@ const styles = StyleSheet.create({
   loadingMessage: { fontSize: 16, color: '#333', fontWeight: '500', textAlign: 'center' },
   infoContainer: { maxWidth: 300, paddingHorizontal: 20 },
   infoText: { fontSize: 13, color: '#999', textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
-  header: { padding: 20, backgroundColor: '#4CAF50', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 }, android: { elevation: 4 } }) },
+  blueHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: COLORS.primary,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 },
+      android: { elevation: 4 }
+    })
+  },
+  blueHeaderTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#FFF',
+  },
+  header: { padding: 20, backgroundColor: '#4CAF50', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 }, android: { elevation: 4 } }) },
   title: { fontSize: 24, fontWeight: 'bold', color: '#FFF', marginBottom: 4 },
   subtitle: { fontSize: 14, color: '#E8F5E9' },
   card: { margin: 16, borderRadius: 12 },

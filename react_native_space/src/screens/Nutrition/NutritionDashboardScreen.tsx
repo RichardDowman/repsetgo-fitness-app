@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: 16,
     gap: 10,
-    marginBottom: 24,
+    marginBottom: 32,
     marginTop: 16,
   },
   aiCard: {

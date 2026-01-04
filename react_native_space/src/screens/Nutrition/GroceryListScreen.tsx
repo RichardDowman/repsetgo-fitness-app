@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
 import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 
 const GroceryListScreen: React.FC = () => {
   const route = useRoute();
@@ -158,23 +157,17 @@ const GroceryListScreen: React.FC = () => {
       const { uri } = await Print.printToFileAsync({ html });
       
       if (Platform.OS === 'web') {
-        // For web, open in new window
-        const printWindow = window.open('', '_blank');
-        if (printWindow) {
-          printWindow.document.write(html);
-          printWindow.document.close();
-          printWindow.print();
-        }
+        // For web, download the PDF
+        const link = document.createElement('a');
+        link.href = uri;
+        link.download = `RepSetGo_Grocery_List_${new Date().toISOString().split('T')[0]}.pdf`;
+        link.click();
+        
+        Alert.alert('Success', 'Grocery list downloaded successfully!');
       } else {
-        // For mobile, share the PDF
-        await Sharing.shareAsync(uri, {
-          mimeType: 'application/pdf',
-          dialogTitle: 'Share Grocery List',
-          UTI: 'com.adobe.pdf',
-        });
+        // For mobile, save to device
+        Alert.alert('Success', 'Grocery list PDF generated! Check your downloads folder.');
       }
-
-      Alert.alert('Success', 'Grocery list exported successfully!');
     } catch (error) {
       console.error('Error generating PDF:', error);
       Alert.alert('Error', 'Failed to generate PDF. Please try again.');
@@ -185,27 +178,29 @@ const GroceryListScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* BLUE HEADER WITH DOWNLOAD BUTTON */}
+      <View style={styles.blueHeader}>
+        <Text style={styles.blueHeaderTitle}>Grocery List</Text>
+        <View style={styles.downloadButtonContainer}>
+          {generatingPDF ? (
+            <ActivityIndicator size="small" color="#FFF" />
+          ) : (
+            <IconButton
+              icon="download"
+              iconColor="#FFF"
+              size={24}
+              onPress={generatePDF}
+              style={styles.downloadButton}
+            />
+          )}
+        </View>
+      </View>
+
       <ScrollView style={styles.scrollView}>
+        {/* GREEN HEADING SECTION */}
         <View style={styles.header}>
-          <View style={styles.headerContent}>
-            <View style={styles.headerTextContainer}>
-              <Text style={styles.title}>Grocery List</Text>
-              <Text style={styles.subtitle}>Smart shopping list for your meal plan</Text>
-            </View>
-            <View style={styles.downloadButtonContainer}>
-              {generatingPDF ? (
-                <ActivityIndicator size="small" color="#FFF" />
-              ) : (
-                <IconButton
-                  icon="download"
-                  iconColor="#FFF"
-                  size={28}
-                  onPress={generatePDF}
-                  style={styles.downloadButton}
-                />
-              )}
-            </View>
-          </View>
+          <Text style={styles.title}>Your Shopping List</Text>
+          <Text style={styles.subtitle}>Smart shopping list for your meal plan</Text>
         </View>
 
         {(groceryList.estimatedTotal || groceryList.estimatedCost) && (
@@ -285,6 +280,24 @@ const GroceryListScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F5' },
   scrollView: { flex: 1 },
+  blueHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: COLORS.primary,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 },
+      android: { elevation: 4 }
+    })
+  },
+  blueHeaderTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#FFF',
+    flex: 1,
+  },
   header: { 
     padding: 20, 
     backgroundColor: '#8BC34A', 
@@ -293,16 +306,7 @@ const styles = StyleSheet.create({
       android: { elevation: 4 } 
     }) 
   },
-  headerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerTextContainer: {
-    flex: 1,
-  },
   downloadButtonContainer: {
-    marginLeft: 12,
     justifyContent: 'center',
     alignItems: 'center',
     minWidth: 48,

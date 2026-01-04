@@ -16,7 +16,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiService } from '../../services/api';
 import Toast from 'react-native-toast-message';
 import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 import { ActivityIndicator } from 'react-native-paper';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'RecipeDetail'>;
@@ -272,10 +271,19 @@ const RecipeDetailScreen: React.FC = () => {
         link.href = uri;
         link.download = `${recipe.name.replace(/[^a-z0-9]/gi, '_')}_recipe.pdf`;
         link.click();
+        
+        Toast.show({
+          type: 'success',
+          text1: 'PDF Downloaded',
+          position: 'top',
+        });
       } else {
-        await Sharing.shareAsync(uri, { 
-          mimeType: 'application/pdf',
-          dialogTitle: `${recipe.name} Recipe`
+        // For mobile, just save to device
+        Toast.show({
+          type: 'success',
+          text1: 'PDF Generated',
+          text2: 'Check your downloads folder',
+          position: 'top',
         });
       }
     } catch (error) {

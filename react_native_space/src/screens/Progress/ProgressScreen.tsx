@@ -133,9 +133,13 @@ export const ProgressScreen: React.FC = () => {
     // Take last 10 entries for the chart
     const recentProgress = progress.slice(-10);
     return {
-      labels: recentProgress.map((p) =>
-        new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-      ),
+      labels: recentProgress.map((p) => {
+        const date = new Date(p.date);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = String(date.getFullYear()).slice(-2);
+        return `${day}/${month}/${year}`;
+      }),
       datasets: [
         {
           data: recentProgress.map((p) => p.weight),
@@ -262,6 +266,7 @@ export const ProgressScreen: React.FC = () => {
                     }}
                     bezier
                     style={styles.chart}
+                    horizontalLabelRotation={45}
                   />
                 </Card.Content>
               </Card>
