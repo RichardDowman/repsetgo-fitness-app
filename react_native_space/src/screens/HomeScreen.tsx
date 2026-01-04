@@ -237,7 +237,7 @@ export const HomeScreen: React.FC = () => {
         >
           <Icon source="information" size={18} color={COLORS.primary} />
           <Text style={styles.profileBannerText}>
-            Complete your profile to personalize your experience
+            Complete your profile to personalise your experience
           </Text>
           <Icon source="chevron-right" size={18} color={COLORS.primary} />
         </TouchableOpacity>

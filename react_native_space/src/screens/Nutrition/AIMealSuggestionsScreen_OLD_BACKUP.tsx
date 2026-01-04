@@ -172,7 +172,7 @@ const AIMealSuggestionsScreen: React.FC = () => {
       const isGoalsNotSet = error.response?.status === 404 || error.response?.status === 400;
       
       if (isGoalsNotSet) {
-        const message = 'Please set your nutrition goals first to get personalized meal suggestions.';
+        const message = 'Please set your nutrition goals first to get personalised meal suggestions.';
         if (Platform.OS === 'web') {
           window.alert(message);
           navigation.goBack();

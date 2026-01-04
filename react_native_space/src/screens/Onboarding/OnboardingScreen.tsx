@@ -207,7 +207,7 @@ export const OnboardingScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.title}>Welcome to RepSetGo!</Text>
         <Text style={styles.subtitle}>
-          Just a few more steps to personalize your experience
+          Just a few more steps to personalise your experience
         </Text>
 
         {/* Step 1: Skill Level */}

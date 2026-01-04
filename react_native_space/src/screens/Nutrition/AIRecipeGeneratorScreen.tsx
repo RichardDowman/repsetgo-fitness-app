@@ -67,7 +67,7 @@ const AIRecipeGeneratorScreen: React.FC = () => {
         <View style={styles.header}>
           <Text style={styles.title}>AI Recipe Generator</Text>
           <Text style={styles.subtitle}>
-            Choose your meal type and preferences to get personalized recipe suggestions
+            Choose your meal type and preferences to get personalised recipe suggestions
           </Text>
         </View>
 
