@@ -60,8 +60,15 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
     if (tab === 'templates') {
       setLoading(true);
       try {
+        // FIXED: Only load user's saved templates, not RepSetGo workouts
         const data = await apiService.getTemplates();
-        setTemplates(data);
+        // Filter out any RepSetGo workouts that might have been saved as templates
+        // Templates should have a workout_template_id or user_id field
+        const userTemplates = Array.isArray(data) ? data.filter((t: any) => {
+          // Ensure it's a user-created template, not a RepSetGo workout
+          return t.user_id || t.workout_template_id || !t.is_repsetgo;
+        }) : [];
+        setTemplates(userTemplates);
       } catch (error) {
         console.error('Error loading templates:', error);
       } finally {
@@ -215,7 +222,7 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
                   <Card.Content>
                     <Text style={styles.emptyText}>No templates found</Text>
                     <Text style={styles.emptySubtext}>
-                      Create a workout template from your workout history.
+                      Save a workout from your history to create a reusable template.
                     </Text>
                   </Card.Content>
                 </Card>

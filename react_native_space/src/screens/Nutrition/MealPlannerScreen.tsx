@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, ScrollView, Alert, Platform, Animated } from 'react-native';
-import { Text, Card, Button, ActivityIndicator, Chip, FAB, ProgressBar } from 'react-native-paper';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { View, StyleSheet, ScrollView, Alert, Platform, Animated, TouchableOpacity } from 'react-native';
+import { Text, Card, Button, ActivityIndicator, Chip, FAB, ProgressBar, IconButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
 import { useNavigation } from '@react-navigation/native';
@@ -30,6 +30,42 @@ const MealPlannerScreen: React.FC = () => {
     'Preparing dinner selections...',
     'Finalising your meal plan...',
   ];
+
+  // Set header button for reload when meal plan exists
+  useLayoutEffect(() => {
+    if (mealPlan) {
+      navigation.setOptions({
+        headerRight: () => (
+          <IconButton
+            icon="reload"
+            iconColor={COLORS.white}
+            size={24}
+            onPress={() => {
+              if (Platform.OS === 'web') {
+                if (window.confirm('Are you sure you want to refresh your weekly meal plan?')) {
+                  setMealPlan(null);
+                }
+              } else {
+                Alert.alert(
+                  'Refresh Meal Plan',
+                  'Are you sure you want to refresh your weekly meal plan?',
+                  [
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Refresh', onPress: () => setMealPlan(null) }
+                  ]
+                );
+              }
+            }}
+          />
+        ),
+      });
+    } else {
+      // Remove header button when no meal plan
+      navigation.setOptions({
+        headerRight: () => null,
+      });
+    }
+  }, [navigation, mealPlan]);
 
   useEffect(() => {
     if (loading) {
@@ -212,39 +248,7 @@ const MealPlannerScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* BLUE HEADER WITH RELOAD ICON */}
-      <View style={styles.blueHeader}>
-        <Text style={styles.blueHeaderTitle}>7-Day Meal Plan</Text>
-        <Ionicons 
-          name="reload" 
-          size={24} 
-          color="#FFF" 
-          onPress={() => {
-            if (Platform.OS === 'web') {
-              if (window.confirm('Are you sure you want to refresh your weekly meal plan?')) {
-                setMealPlan(null);
-              }
-            } else {
-              Alert.alert(
-                'Refresh Meal Plan',
-                'Are you sure you want to refresh your weekly meal plan?',
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  { text: 'Refresh', onPress: () => setMealPlan(null) }
-                ]
-              );
-            }
-          }}
-        />
-      </View>
-      
       <ScrollView style={styles.scrollView}>
-        {/* GREEN HEADING SECTION */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Your Meal Plan</Text>
-          <Text style={styles.subtitle}>Tap any meal to view recipe</Text>
-        </View>
-
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysScroll}>
           {days.map((day) => (
             <Chip key={day} selected={selectedDay === day} onPress={() => setSelectedDay(day)} style={styles.dayChip} mode={selectedDay === day ? 'flat' : 'outlined'} textStyle={selectedDay === day ? { color: '#FFF' } : {}}>
@@ -371,9 +375,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFF',
   },
-  header: { padding: 20, backgroundColor: '#4CAF50', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 }, android: { elevation: 4 } }) },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#FFF', marginBottom: 4 },
-  subtitle: { fontSize: 14, color: '#E8F5E9' },
+
   card: { margin: 16, borderRadius: 12 },
   cardTitle: { fontSize: 16, fontWeight: '600', color: '#333', marginBottom: 12 },
   chipsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

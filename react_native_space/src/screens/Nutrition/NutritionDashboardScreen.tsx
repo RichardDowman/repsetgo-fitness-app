@@ -401,10 +401,10 @@ export default function NutritionDashboardScreen({ navigation }: any) {
             <View style={[styles.aiCardIconContainer, { backgroundColor: '#1976D2' }]}>
               <IconButton icon="lightbulb-on" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
             </View>
-            <Text variant="titleSmall" style={styles.aiCardTitle}>
+            <Text variant="titleSmall" style={styles.aiCardTitle} numberOfLines={2} ellipsizeMode="tail">
               RepSetGo Suggestions
             </Text>
-            <Text variant="bodySmall" style={styles.aiCardSubtitle}>
+            <Text variant="bodySmall" style={styles.aiCardSubtitle} numberOfLines={2} ellipsizeMode="tail">
               Personalised meals
             </Text>
           </TouchableOpacity>
@@ -417,10 +417,10 @@ export default function NutritionDashboardScreen({ navigation }: any) {
             <View style={[styles.aiCardIconContainer, { backgroundColor: '#689F38' }]}>
               <IconButton icon="calendar-month" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
             </View>
-            <Text variant="titleSmall" style={styles.aiCardTitle}>
+            <Text variant="titleSmall" style={styles.aiCardTitle} numberOfLines={2} ellipsizeMode="tail">
               Meal Planner
             </Text>
-            <Text variant="bodySmall" style={styles.aiCardSubtitle}>
+            <Text variant="bodySmall" style={styles.aiCardSubtitle} numberOfLines={2} ellipsizeMode="tail">
               7-day plan
             </Text>
           </TouchableOpacity>
@@ -433,10 +433,10 @@ export default function NutritionDashboardScreen({ navigation }: any) {
             <View style={[styles.aiCardIconContainer, { backgroundColor: '#F57C00' }]}>
               <IconButton icon="chart-line" size={24} iconColor="#FFFFFF" style={{ margin: 0 }} />
             </View>
-            <Text variant="titleSmall" style={styles.aiCardTitle}>
+            <Text variant="titleSmall" style={styles.aiCardTitle} numberOfLines={2} ellipsizeMode="tail">
               Insights
             </Text>
-            <Text variant="bodySmall" style={styles.aiCardSubtitle}>
+            <Text variant="bodySmall" style={styles.aiCardSubtitle} numberOfLines={2} ellipsizeMode="tail">
               Progress analysis
             </Text>
           </TouchableOpacity>

@@ -146,45 +146,6 @@ const RecipeViewerScreen: React.FC = () => {
     }
   };
 
-  const handleShare = async () => {
-    try {
-      const message = `Check out this delicious ${recipe.difficulty} recipe: ${recipe.name}!\n\nNutrition (per serving):\nCalories: ${recipe.nutrition.calories}\nProtein: ${recipe.nutrition.protein}g\nCarbs: ${recipe.nutrition.carbs}g\nFats: ${recipe.nutrition.fats}g\n\nTotal time: ${recipe.prepTime + recipe.cookTime} min\n\nSaved on RepSetGo!`;
-      
-      if (Platform.OS === 'web') {
-        // Try clipboard first (more reliable on web)
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(message);
-            window.alert('Recipe details copied to clipboard!');
-          } else {
-            // Fallback for older browsers
-            const textArea = document.createElement('textarea');
-            textArea.value = message;
-            document.body.appendChild(textArea);
-            textArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            window.alert('Recipe details copied to clipboard!');
-          }
-        } catch (clipboardError) {
-          console.error('Clipboard failed:', clipboardError);
-          // Fallback: show alert with text (works in iframes)
-          window.alert(message);
-        }
-      } else {
-        // Mobile - use React Native Share
-        const RN = await import('react-native');
-        await RN.Share.share({
-          title: recipe.name,
-          message: message
-        });
-      }
-    } catch (error) {
-      console.error('Error sharing recipe:', error);
-      // Silent fail - already shown alert if clipboard worked
-    }
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.scrollView}>
@@ -196,12 +157,6 @@ const RecipeViewerScreen: React.FC = () => {
               style={styles.headerActionButton}
             >
               <Ionicons name="book-outline" size={24} color="#FFF" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handleShare}
-              style={styles.headerActionButton}
-            >
-              <Ionicons name="share-social" size={24} color="#FFF" />
             </TouchableOpacity>
           </View>
 

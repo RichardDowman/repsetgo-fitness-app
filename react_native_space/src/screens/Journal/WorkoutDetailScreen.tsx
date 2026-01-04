@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useLayoutEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -12,7 +12,6 @@ import { RootStackParamList } from '../../navigation/types';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
 import { Workout } from '../../types';
-import { ShareButton } from '../../components/ShareButton';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WorkoutDetail'>;
 
@@ -24,26 +23,6 @@ export const WorkoutDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   useEffect(() => {
     loadWorkout();
   }, [workoutId]);
-
-  useLayoutEffect(() => {
-    if (workout) {
-      navigation.setOptions({
-        headerRight: () => (
-          <ShareButton
-            type="workout"
-            data={{
-              id: workout.id,
-              workout_name: (workout as any).workoutName || workout.workout_name || 'Workout',
-              exercises: workout.exercises,
-              duration: 60,
-            }}
-            iconName="share-variant"
-            iconColor="white"
-          />
-        ),
-      });
-    }
-  }, [navigation, workout]);
 
   const loadWorkout = async () => {
     try {

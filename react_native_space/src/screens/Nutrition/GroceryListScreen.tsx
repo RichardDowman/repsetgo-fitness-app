@@ -1,16 +1,35 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { View, StyleSheet, ScrollView, Platform, Alert, TouchableOpacity } from 'react-native';
 import { Text, Card, Checkbox, Chip, Surface, IconButton, ActivityIndicator } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
 import * as Print from 'expo-print';
 
 const GroceryListScreen: React.FC = () => {
   const route = useRoute();
+  const navigation = useNavigation();
   const { groceryList } = route.params as { groceryList: any };
   const [checkedItems, setCheckedItems] = React.useState<Set<string>>(new Set());
   const [generatingPDF, setGeneratingPDF] = React.useState(false);
+
+  // Set header button for PDF download
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        generatingPDF ? (
+          <ActivityIndicator size="small" color={COLORS.white} style={{ marginRight: 16 }} />
+        ) : (
+          <IconButton
+            icon="download"
+            iconColor={COLORS.white}
+            size={24}
+            onPress={generatePDF}
+          />
+        )
+      ),
+    });
+  }, [navigation, generatingPDF]);
 
   const toggleItem = (itemKey: string) => {
     const newChecked = new Set(checkedItems);
@@ -178,31 +197,7 @@ const GroceryListScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* BLUE HEADER WITH DOWNLOAD BUTTON */}
-      <View style={styles.blueHeader}>
-        <Text style={styles.blueHeaderTitle}>Grocery List</Text>
-        <View style={styles.downloadButtonContainer}>
-          {generatingPDF ? (
-            <ActivityIndicator size="small" color="#FFF" />
-          ) : (
-            <IconButton
-              icon="download"
-              iconColor="#FFF"
-              size={24}
-              onPress={generatePDF}
-              style={styles.downloadButton}
-            />
-          )}
-        </View>
-      </View>
-
       <ScrollView style={styles.scrollView}>
-        {/* GREEN HEADING SECTION */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Your Shopping List</Text>
-          <Text style={styles.subtitle}>Smart shopping list for your meal plan</Text>
-        </View>
-
         {(groceryList.estimatedTotal || groceryList.estimatedCost) && (
           <Surface style={styles.costCard}>
             <Text style={styles.costLabel}>Estimated Total</Text>
@@ -298,25 +293,7 @@ const styles = StyleSheet.create({
     color: '#FFF',
     flex: 1,
   },
-  header: { 
-    padding: 20, 
-    backgroundColor: '#8BC34A', 
-    ...Platform.select({ 
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 }, 
-      android: { elevation: 4 } 
-    }) 
-  },
-  downloadButtonContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    minWidth: 48,
-    minHeight: 48,
-  },
-  downloadButton: {
-    margin: 0,
-  },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#FFF', marginBottom: 4 },
-  subtitle: { fontSize: 14, color: '#F1F8E9' },
+
   costCard: { margin: 16, padding: 16, borderRadius: 12, backgroundColor: '#FFF', alignItems: 'center', elevation: 2 },
   costLabel: { fontSize: 14, color: '#666', marginBottom: 4 },
   costValue: { fontSize: 32, fontWeight: 'bold', color: '#8BC34A', marginBottom: 4 },
