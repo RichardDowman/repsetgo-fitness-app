@@ -34,11 +34,12 @@ const GOAL_OPTIONS = ['strength', 'hypertrophy', 'endurance', 'weight_loss', 'ge
 const TAG_OPTIONS = ['powerlifting', 'bodybuilding', 'crossfit', 'calisthenics', 'running', 'sports'];
 
 export const ProfileScreen: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, isFirstTimeUser, markOnboardingComplete } = useAuth();
   const navigation = useNavigation<ProfileScreenNavigationProp>();
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isProfileComplete, setIsProfileComplete] = useState(false);
+  const [wasIncompleteOnLoad, setWasIncompleteOnLoad] = useState(false);
 
   const [name, setName] = useState('');
   const [skillLevel, setSkillLevel] = useState('');
@@ -83,6 +84,11 @@ export const ProfileScreen: React.FC = () => {
       
       console.log('Profile complete:', complete);
       
+      // Track if profile was incomplete on load (for detecting first-time completion)
+      if (!complete) {
+        setWasIncompleteOnLoad(true);
+      }
+      
       // Only auto-enable edit mode if profile is incomplete
       if (!complete) {
         console.log('Profile incomplete, enabling edit mode');
@@ -95,6 +101,7 @@ export const ProfileScreen: React.FC = () => {
       console.error('Failed to load profile:', error);
       // If profile doesn't exist, enable edit mode
       setIsEditing(true);
+      setWasIncompleteOnLoad(true);
     } finally {
       setLoading(false);
     }
@@ -127,8 +134,23 @@ export const ProfileScreen: React.FC = () => {
       });
       
       setIsEditing(false);
+      const wasFirstTimeCompletion = wasIncompleteOnLoad;
       setIsProfileComplete(true);
+      setWasIncompleteOnLoad(false);
+      
+      // Mark onboarding as complete in auth context
+      markOnboardingComplete();
+      
       Alert.alert('Success', 'Profile updated successfully!');
+      
+      // If this was the first time completing the profile, navigate to Home and show Paywall
+      if (wasFirstTimeCompletion) {
+        console.log('First time profile completion - navigating to Paywall');
+        // Small delay to let the success alert show
+        setTimeout(() => {
+          navigation.navigate('Paywall', { source: 'signup' });
+        }, 500);
+      }
     } catch (error) {
       console.error('Profile update error:', error);
       Alert.alert('Error', 'Failed to update profile');
@@ -206,163 +228,135 @@ export const ProfileScreen: React.FC = () => {
               style={styles.input}
             />
 
-            <Text style={styles.label}>Email</Text>
+            <Text style={styles.label}>Skill Level *</Text>
+            <RadioButton.Group
+              onValueChange={value => setSkillLevel(value)}
+              value={skillLevel}
+            >
+              {SKILL_LEVELS.map(level => (
+                <View key={level} style={styles.radioRow}>
+                  <RadioButton.Android
+                    value={level}
+                    color={COLORS.primary}
+                    disabled={!isEditing}
+                  />
+                  <Text style={styles.radioLabel}>{formatTag(level)}</Text>
+                </View>
+              ))}
+            </RadioButton.Group>
+
+            <Divider style={styles.divider} />
+
+            <Text style={styles.label}>Gender *</Text>
+            <RadioButton.Group
+              onValueChange={value => setGender(value)}
+              value={gender}
+            >
+              {GENDERS.map(g => (
+                <View key={g} style={styles.radioRow}>
+                  <RadioButton.Android
+                    value={g}
+                    color={COLORS.primary}
+                    disabled={!isEditing}
+                  />
+                  <Text style={styles.radioLabel}>{formatTag(g)}</Text>
+                </View>
+              ))}
+            </RadioButton.Group>
+
+            <Divider style={styles.divider} />
+
+            <Text style={styles.label}>Primary Sport (optional)</Text>
             <TextInput
-              value={user?.email || ''}
+              value={sport}
+              onChangeText={setSport}
               mode="outlined"
-              disabled
+              placeholder="e.g., Powerlifting, CrossFit, Running"
+              disabled={!isEditing}
               style={styles.input}
             />
 
-            {isEditing ? (
-              <>
-                <Divider style={styles.divider} />
-
-                <Text style={styles.sectionTitle}>Fitness Profile</Text>
-
-                <Text style={styles.label}>Skill Level *</Text>
-                <RadioButton.Group
-                  onValueChange={setSkillLevel}
-                  value={skillLevel}
+            <Text style={styles.label}>Training Goals * (select at least one)</Text>
+            <View style={styles.chipContainer}>
+              {GOAL_OPTIONS.map(goal => (
+                <Chip
+                  key={goal}
+                  selected={goals.includes(goal)}
+                  onPress={() => isEditing && toggleGoal(goal)}
+                  style={[styles.chip, goals.includes(goal) && styles.chipSelected]}
+                  disabled={!isEditing}
+                  textStyle={goals.includes(goal) && { color: COLORS.white }}
                 >
-                  {SKILL_LEVELS.map(level => (
-                    <View key={level} style={styles.radioRow}>
-                      <RadioButton.Android value={level} color={COLORS.primary} />
-                      <Text style={styles.radioLabel}>
-                        {level.charAt(0).toUpperCase() + level.slice(1)}
-                      </Text>
-                    </View>
-                  ))}
-                </RadioButton.Group>
+                  {formatTag(goal)}
+                </Chip>
+              ))}
+            </View>
 
-                <Text style={styles.label}>Gender *</Text>
-                <RadioButton.Group onValueChange={setGender} value={gender}>
-                  {GENDERS.map(g => (
-                    <View key={g} style={styles.radioRow}>
-                      <RadioButton.Android value={g} color={COLORS.primary} />
-                      <Text style={styles.radioLabel}>
-                        {g.charAt(0).toUpperCase() + g.slice(1)}
-                      </Text>
-                    </View>
-                  ))}
-                </RadioButton.Group>
+            <Text style={styles.label}>Interests (optional)</Text>
+            <View style={styles.chipContainer}>
+              {TAG_OPTIONS.map(tag => (
+                <Chip
+                  key={tag}
+                  selected={tags.includes(tag)}
+                  onPress={() => isEditing && toggleTag(tag)}
+                  style={[styles.chip, tags.includes(tag) && styles.chipSelected]}
+                  disabled={!isEditing}
+                  textStyle={tags.includes(tag) && { color: COLORS.white }}
+                >
+                  {formatTag(tag)}
+                </Chip>
+              ))}
+            </View>
 
-                <Text style={styles.label}>Primary Sport (Optional)</Text>
-                <TextInput
-                  value={sport}
-                  onChangeText={setSport}
-                  mode="outlined"
-                  placeholder="e.g., Powerlifting, Running"
-                  style={styles.input}
+            <Divider style={styles.divider} />
+
+            <Text style={styles.label}>Weight Unit</Text>
+            <RadioButton.Group
+              onValueChange={value => setWeightUnit(value)}
+              value={weightUnit}
+            >
+              <View style={styles.radioRow}>
+                <RadioButton.Android
+                  value="kg"
+                  color={COLORS.primary}
+                  disabled={!isEditing}
                 />
+                <Text style={styles.radioLabel}>Kilograms (kg)</Text>
+              </View>
+              <View style={styles.radioRow}>
+                <RadioButton.Android
+                  value="lbs"
+                  color={COLORS.primary}
+                  disabled={!isEditing}
+                />
+                <Text style={styles.radioLabel}>Pounds (lbs)</Text>
+              </View>
+            </RadioButton.Group>
 
-                <Text style={styles.label}>Training Goals *</Text>
-                <View style={styles.chipContainer}>
-                  {GOAL_OPTIONS.map(goal => (
-                    <Chip
-                      key={goal}
-                      selected={goals.includes(goal)}
-                      onPress={() => toggleGoal(goal)}
-                      style={styles.chip}
-                      selectedColor={COLORS.primary}
-                    >
-                      {formatTag(goal)}
-                    </Chip>
-                  ))}
-                </View>
+            <Divider style={styles.divider} />
 
-                <Text style={styles.label}>Training Style</Text>
-                <View style={styles.chipContainer}>
-                  {TAG_OPTIONS.map(tag => (
-                    <Chip
-                      key={tag}
-                      selected={tags.includes(tag)}
-                      onPress={() => toggleTag(tag)}
-                      style={styles.chip}
-                      selectedColor={COLORS.primary}
-                    >
-                      {formatTag(tag)}
-                    </Chip>
-                  ))}
-                </View>
-
-                <Divider style={styles.divider} />
-
-                <Text style={styles.sectionTitle}>Unit Preferences</Text>
-
-                <Text style={styles.label}>Weight Unit</Text>
-                <RadioButton.Group onValueChange={setWeightUnit} value={weightUnit}>
-                  <View style={styles.radioRow}>
-                    <RadioButton.Android value="kg" color={COLORS.primary} />
-                    <Text style={styles.radioLabel}>Kilograms (kg)</Text>
-                  </View>
-                  <View style={styles.radioRow}>
-                    <RadioButton.Android value="lbs" color={COLORS.primary} />
-                    <Text style={styles.radioLabel}>Pounds (lbs)</Text>
-                  </View>
-                </RadioButton.Group>
-
-                <Text style={styles.label}>Distance Unit</Text>
-                <RadioButton.Group onValueChange={setDistanceUnit} value={distanceUnit}>
-                  <View style={styles.radioRow}>
-                    <RadioButton.Android value="km" color={COLORS.primary} />
-                    <Text style={styles.radioLabel}>Kilometers (km)</Text>
-                  </View>
-                  <View style={styles.radioRow}>
-                    <RadioButton.Android value="miles" color={COLORS.primary} />
-                    <Text style={styles.radioLabel}>Miles (mi)</Text>
-                  </View>
-                </RadioButton.Group>
-              </>
-            ) : (
-              <>
-                <Divider style={styles.divider} />
-                <Text style={styles.sectionTitle}>Fitness Profile</Text>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Skill Level:</Text>
-                  <Text style={styles.infoValue}>
-                    {skillLevel ? skillLevel.charAt(0).toUpperCase() + skillLevel.slice(1) : 'Not set'}
-                  </Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Gender:</Text>
-                  <Text style={styles.infoValue}>
-                    {gender ? gender.charAt(0).toUpperCase() + gender.slice(1) : 'Not set'}
-                  </Text>
-                </View>
-                {sport ? (
-                  <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Sport:</Text>
-                    <Text style={styles.infoValue}>{sport}</Text>
-                  </View>
-                ) : null}
-                {goals.length > 0 ? (
-                  <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Goals:</Text>
-                    <Text style={styles.infoValue}>
-                      {goals.map(g => formatTag(g)).join(', ')}
-                    </Text>
-                  </View>
-                ) : null}
-                {tags.length > 0 ? (
-                  <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Styles:</Text>
-                    <Text style={styles.infoValue}>{tags.map(t => formatTag(t)).join(', ')}</Text>
-                  </View>
-                ) : null}
-                
-                <Divider style={styles.divider} />
-                <Text style={styles.sectionTitle}>Unit Preferences</Text>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Weight:</Text>
-                  <Text style={styles.infoValue}>{weightUnit === 'kg' ? 'Kilograms (kg)' : 'Pounds (lbs)'}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Distance:</Text>
-                  <Text style={styles.infoValue}>{distanceUnit === 'km' ? 'Kilometers (km)' : 'Miles (mi)'}</Text>
-                </View>
-              </>
-            )}
+            <Text style={styles.label}>Distance Unit</Text>
+            <RadioButton.Group
+              onValueChange={value => setDistanceUnit(value)}
+              value={distanceUnit}
+            >
+              <View style={styles.radioRow}>
+                <RadioButton.Android
+                  value="km"
+                  color={COLORS.primary}
+                  disabled={!isEditing}
+                />
+                <Text style={styles.radioLabel}>Kilometers (km/km/h)</Text>
+              </View>
+              <View style={styles.radioRow}>
+                <RadioButton.Android
+                  value="miles"
+                  color={COLORS.primary}
+                  disabled={!isEditing}
+                />
+                <Text style={styles.radioLabel}>Miles (mi/mph)</Text>
+              </View>
+            </RadioButton.Group>
           </Card.Content>
         </Card>
 
@@ -374,7 +368,6 @@ export const ProfileScreen: React.FC = () => {
             disabled={loading}
             style={styles.saveButton}
             buttonColor={COLORS.primary}
-            textColor="white"
           >
             Save Profile
           </Button>
@@ -408,73 +401,53 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: COLORS.primary,
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: COLORS.text,
   },
   card: {
     marginBottom: 16,
-    elevation: 2,
+    backgroundColor: COLORS.white,
   },
   label: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: COLORS.text,
-    marginTop: 12,
+    marginTop: 16,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: 'white',
-  },
-  divider: {
-    marginVertical: 16,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.primary,
-    marginBottom: 12,
+    marginBottom: 8,
+    backgroundColor: COLORS.white,
   },
   radioRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 4,
+    paddingVertical: 4,
   },
   radioLabel: {
-    fontSize: 15,
+    fontSize: 16,
     color: COLORS.text,
     marginLeft: 8,
+  },
+  divider: {
+    marginVertical: 16,
   },
   chipContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
     marginTop: 8,
+    marginBottom: 8,
   },
   chip: {
-    marginBottom: 4,
+    marginRight: 8,
+    marginBottom: 8,
   },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  infoLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textLight,
-  },
-  infoValue: {
-    fontSize: 14,
-    color: COLORS.text,
-    textAlign: 'right',
-    flex: 1,
-    marginLeft: 16,
+  chipSelected: {
+    backgroundColor: COLORS.primary,
   },
   saveButton: {
-    marginVertical: 16,
+    marginBottom: 12,
   },
   logoutButton: {
     marginBottom: 32,

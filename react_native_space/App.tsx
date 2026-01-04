@@ -167,7 +167,7 @@ const AppTabsNavigator = () => {
 
 // Root Stack Navigator
 const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> }) => {
-  const { isAuthenticated, isLoading, user, needsOnboarding } = useAuth();
+  const { isAuthenticated, isLoading, user, needsOnboarding, isFirstTimeUser } = useAuth();
 
   // Log authentication state changes
   React.useEffect(() => {
@@ -175,11 +175,23 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
       isAuthenticated, 
       isLoading, 
       userEmail: user?.email || 'null',
-      needsOnboarding 
+      needsOnboarding,
+      isFirstTimeUser
     });
-  }, [isAuthenticated, isLoading, user, needsOnboarding]);
+  }, [isAuthenticated, isLoading, user, needsOnboarding, isFirstTimeUser]);
 
-  // Onboarding is now handled via banner on HomeScreen, not forced navigation
+  // Redirect new signups to Profile tab after auth
+  React.useEffect(() => {
+    if (isAuthenticated && isFirstTimeUser && !needsOnboarding && navigationRef.current) {
+      console.log('New user detected - navigating to Profile tab');
+      // Navigate to Profile tab for new signups
+      setTimeout(() => {
+        navigationRef.current?.navigate('App', { 
+          screen: 'Profile'
+        });
+      }, 100);
+    }
+  }, [isAuthenticated, isFirstTimeUser, needsOnboarding]);
 
   if (isLoading) {
     return (

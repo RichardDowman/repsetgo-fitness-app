@@ -12,11 +12,12 @@ import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../navigation/types';
+import { CommonActions } from '@react-navigation/native';
 
 type RegisterScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 
 interface Props {
-  navigation: RegisterScreenNavigationProp;
+  navigation: any; // Use any to allow navigation to other stacks
 }
 
 export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
@@ -63,11 +64,14 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     setLoading(true);
     try {
       await register(email, password, name);
-      const successMsg = 'Account created successfully!';
+      
+      // After successful signup, user will be redirected by App.tsx auth flow
+      // The AuthContext marks them as first-time user, and they'll go to Profile tab
+      const successMsg = 'Welcome! Please complete your profile to get started.';
       if (Platform.OS === 'web') {
         window.alert(successMsg);
       } else {
-        Alert.alert('Success', successMsg);
+        Alert.alert('Welcome!', 'Please complete your profile to get started.');
       }
     } catch (error: any) {
       console.error('Registration error:', error);
@@ -119,7 +123,6 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
               outlineColor={COLORS.border}
               activeOutlineColor={COLORS.primary}
-              textColor={COLORS.text}
             />
 
             <TextInput
@@ -132,7 +135,6 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
               outlineColor={COLORS.border}
               activeOutlineColor={COLORS.primary}
-              textColor={COLORS.text}
             />
 
             <TextInput
@@ -141,16 +143,15 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               onChangeText={setPassword}
               mode="outlined"
               secureTextEntry={secureTextEntry}
+              style={styles.input}
+              outlineColor={COLORS.border}
+              activeOutlineColor={COLORS.primary}
               right={
                 <TextInput.Icon
                   icon={secureTextEntry ? 'eye-off' : 'eye'}
                   onPress={() => setSecureTextEntry(!secureTextEntry)}
                 />
               }
-              style={styles.input}
-              outlineColor={COLORS.border}
-              activeOutlineColor={COLORS.primary}
-              textColor={COLORS.text}
             />
 
             <TextInput
@@ -159,36 +160,34 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               onChangeText={setConfirmPassword}
               mode="outlined"
               secureTextEntry={secureConfirmEntry}
+              style={styles.input}
+              outlineColor={COLORS.border}
+              activeOutlineColor={COLORS.primary}
               right={
                 <TextInput.Icon
                   icon={secureConfirmEntry ? 'eye-off' : 'eye'}
                   onPress={() => setSecureConfirmEntry(!secureConfirmEntry)}
                 />
               }
-              style={styles.input}
-              outlineColor={COLORS.border}
-              activeOutlineColor={COLORS.primary}
-              textColor={COLORS.text}
             />
 
             <Button
-              mode="contained" textColor="white"
+              mode="contained"
               onPress={handleRegister}
               loading={loading}
               disabled={loading}
               style={styles.button}
-              buttonColor={COLORS.accent} textColor="white"
-              labelStyle={styles.buttonLabel}
+              buttonColor={COLORS.primary}
             >
-              Register
+              Sign Up
             </Button>
 
             <Button
               mode="text"
               onPress={() => navigation.navigate('Login')}
+              disabled={loading}
               style={styles.linkButton}
               textColor={COLORS.primary}
-              labelStyle={styles.linkLabel}
             >
               Already have an account? Login
             </Button>
@@ -206,22 +205,19 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
-    padding: 24,
   },
   content: {
-    width: '100%',
-    maxWidth: 500,
-    alignSelf: 'center',
+    flex: 1,
+    padding: 24,
+    justifyContent: 'center',
   },
   header: {
     marginBottom: 32,
-    alignItems: 'center',
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: COLORS.primary,
+    color: COLORS.text,
     marginBottom: 8,
   },
   subtitle: {
@@ -237,17 +233,9 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: 8,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  buttonLabel: {
-    fontSize: 16,
-    fontWeight: '600',
+    paddingVertical: 6,
   },
   linkButton: {
-    marginTop: 16,
-  },
-  linkLabel: {
-    fontSize: 14,
+    marginTop: 12,
   },
 });
