@@ -163,25 +163,18 @@ export class BadgesService {
 
   // OPTIMIZED: Calculate progress for each badge with pre-fetched data
   async getBadgesWithProgress(userId: string) {
-    // PRE-FETCH ALL DATA ONCE (10 queries instead of 200+)
-    const [
-      allBadges,
-      userBadges,
-      user,
-      workoutCount,
-      prCount,
-      prs,
-      workouts,
-      cardioExercises,
-      stretchingExercises,
-      allExercises
-    ] = await Promise.all([
+    // BATCH 1: Basic user data (reduce parallel connections)
+    const [allBadges, userBadges, user] = await Promise.all([
       this.getAllBadges(),
       this.getUserBadges(userId),
       this.prisma.users.findUnique({
         where: { id: userId },
         select: { longest_streak: true },
       }),
+    ]);
+
+    // BATCH 2: Workout and PR data
+    const [workoutCount, prCount, prs, workouts] = await Promise.all([
       this.prisma.workouts.count({ where: { user_id: userId } }),
       this.prisma.personal_records.count({ where: { user_id: userId } }),
       this.prisma.personal_records.findMany({
@@ -193,6 +186,10 @@ export class BadgesService {
         select: { date: true },
         orderBy: { date: 'asc' },
       }),
+    ]);
+
+    // BATCH 3: Exercise library and user exercises
+    const [cardioExercises, stretchingExercises, allExercises] = await Promise.all([
       this.prisma.exercise_library.findMany({
         where: { type: 'CARDIO' },
         select: { name: true },
