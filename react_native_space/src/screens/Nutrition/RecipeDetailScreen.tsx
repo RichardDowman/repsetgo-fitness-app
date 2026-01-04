@@ -12,9 +12,12 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
 import { COLORS } from '../../constants/colors';
 import { Ionicons } from '@expo/vector-icons';
-import { ShareButton } from '../../components/ShareButton';
+
 import { apiService } from '../../services/api';
 import Toast from 'react-native-toast-message';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { ActivityIndicator } from 'react-native-paper';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'RecipeDetail'>;
 
@@ -27,6 +30,7 @@ const RecipeDetailScreen: React.FC = () => {
   const [servings, setServings] = useState(routeRecipe.servings || 1);
   const [isFavorite, setIsFavorite] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [generatingPDF, setGeneratingPDF] = useState(false);
 
   useEffect(() => {
     checkFavoriteStatus();
@@ -85,6 +89,211 @@ const RecipeDetailScreen: React.FC = () => {
     setServings(newServings);
   };
 
+  const generatePDF = async () => {
+    try {
+      setGeneratingPDF(true);
+
+      const currentDate = new Date().toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+
+      const ingredients = getAdjustedIngredients();
+      const nutrition = getAdjustedNutrition();
+
+      let ingredientsHTML = '';
+      ingredients.forEach((ingredient: string) => {
+        ingredientsHTML += `
+          <div style="margin-bottom: 8px; padding: 8px; background: #f9f9f9; border-radius: 4px;">
+            ${ingredient}
+          </div>
+        `;
+      });
+
+      let instructionsHTML = '';
+      if (recipe.instructions && Array.isArray(recipe.instructions)) {
+        recipe.instructions.forEach((instruction: string, index: number) => {
+          instructionsHTML += `
+            <div style="margin-bottom: 16px;">
+              <div style="display: flex; align-items: flex-start;">
+                <div style="background: ${COLORS.primary}; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0; font-weight: bold;">
+                  ${index + 1}
+                </div>
+                <div style="flex: 1; padding-top: 4px;">
+                  ${instruction}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      const html = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="utf-8">
+            <style>
+              body { 
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                margin: 0;
+                padding: 20px;
+                color: #333;
+              }
+              .header {
+                background: ${COLORS.primary};
+                color: white;
+                padding: 24px;
+                border-radius: 12px;
+                margin-bottom: 24px;
+                text-align: center;
+              }
+              .logo {
+                font-size: 32px;
+                font-weight: bold;
+                margin-bottom: 8px;
+              }
+              .recipe-name {
+                font-size: 24px;
+                font-weight: bold;
+                margin-top: 12px;
+              }
+              .meta {
+                display: flex;
+                justify-content: space-around;
+                margin-top: 12px;
+                font-size: 14px;
+                opacity: 0.9;
+              }
+              .section {
+                margin-bottom: 32px;
+              }
+              .section-title {
+                color: ${COLORS.primary};
+                font-size: 20px;
+                font-weight: bold;
+                margin-bottom: 16px;
+                border-bottom: 3px solid ${COLORS.primary};
+                padding-bottom: 8px;
+              }
+              .nutrition-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+                margin-top: 16px;
+              }
+              .nutrition-item {
+                text-align: center;
+                padding: 16px;
+                background: #f0f0f0;
+                border-radius: 8px;
+              }
+              .nutrition-value {
+                font-size: 24px;
+                font-weight: bold;
+                color: ${COLORS.primary};
+              }
+              .nutrition-label {
+                font-size: 12px;
+                color: #666;
+                margin-top: 4px;
+              }
+              .footer {
+                margin-top: 40px;
+                padding-top: 20px;
+                border-top: 2px solid #e0e0e0;
+                text-align: center;
+                color: #999;
+                font-size: 12px;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <div class="logo">RepSetGo</div>
+              <div style="font-size: 14px; opacity: 0.9;">Nutrition & Fitness</div>
+              <div class="recipe-name">${recipe.name}</div>
+              <div class="meta">
+                <div>🍽️ ${servings} serving${servings > 1 ? 's' : ''}</div>
+                ${recipe.prepTime ? `<div>⏱️ ${recipe.prepTime} min prep</div>` : ''}
+                ${recipe.cookTime ? `<div>👨‍🍳 ${recipe.cookTime} min cook</div>` : ''}
+              </div>
+            </div>
+
+            ${nutrition ? `
+            <div class="section">
+              <div class="section-title">Nutrition (per serving)</div>
+              <div class="nutrition-grid">
+                <div class="nutrition-item">
+                  <div class="nutrition-value">${nutrition.calories || 0}</div>
+                  <div class="nutrition-label">Calories</div>
+                </div>
+                <div class="nutrition-item">
+                  <div class="nutrition-value">${nutrition.protein || 0}g</div>
+                  <div class="nutrition-label">Protein</div>
+                </div>
+                <div class="nutrition-item">
+                  <div class="nutrition-value">${nutrition.carbs || 0}g</div>
+                  <div class="nutrition-label">Carbs</div>
+                </div>
+                <div class="nutrition-item">
+                  <div class="nutrition-value">${nutrition.fat || 0}g</div>
+                  <div class="nutrition-label">Fats</div>
+                </div>
+              </div>
+            </div>
+            ` : ''}
+
+            <div class="section">
+              <div class="section-title">Ingredients</div>
+              ${ingredientsHTML}
+            </div>
+
+            ${instructionsHTML ? `
+            <div class="section">
+              <div class="section-title">Instructions</div>
+              ${instructionsHTML}
+            </div>
+            ` : ''}
+
+            <div class="footer">
+              Generated by RepSetGo on ${currentDate}<br>
+              Your complete fitness and nutrition platform
+            </div>
+          </body>
+        </html>
+      `;
+
+      const { uri } = await Print.printToFileAsync({ html });
+      
+      if (Platform.OS === 'web') {
+        const link = document.createElement('a');
+        link.href = uri;
+        link.download = `${recipe.name.replace(/[^a-z0-9]/gi, '_')}_recipe.pdf`;
+        link.click();
+      } else {
+        await Sharing.shareAsync(uri, { 
+          mimeType: 'application/pdf',
+          dialogTitle: `${recipe.name} Recipe`
+        });
+      }
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      if (Platform.OS === 'web') {
+        window.alert('Failed to generate PDF. Please try again.');
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to generate PDF',
+          position: 'top',
+        });
+      }
+    } finally {
+      setGeneratingPDF(false);
+    }
+  };
+
   const getAdjustedIngredients = () => {
     if (!recipe.ingredients) return [];
     const multiplier = servings / (recipe.servings || 1);
@@ -130,6 +339,7 @@ const RecipeDetailScreen: React.FC = () => {
           <IconButton
             icon="arrow-left"
             size={20}
+            iconColor="white"
             onPress={() => navigation.goBack()}
             style={styles.backButton}
           />
@@ -139,21 +349,28 @@ const RecipeDetailScreen: React.FC = () => {
           <IconButton
             icon={isFavorite ? 'heart' : 'heart-outline'}
             size={20}
-            iconColor={isFavorite ? '#FF6B6B' : COLORS.text}
+            iconColor={isFavorite ? '#FFB6C1' : 'white'}
             onPress={toggleFavorite}
             disabled={loading}
             style={styles.iconButton}
           />
-          <ShareButton
-            type="recipe"
-            data={recipe}
-            iconName="share-variant"
-            iconColor={COLORS.primary}
-          />
+          {generatingPDF ? (
+            <View style={{ width: 48, alignItems: 'center', justifyContent: 'center' }}>
+              <ActivityIndicator size="small" color="white" />
+            </View>
+          ) : (
+            <IconButton
+              icon="download"
+              size={20}
+              iconColor="white"
+              onPress={generatePDF}
+              style={styles.iconButton}
+            />
+          )}
           <IconButton
-            icon="book-open-variant"
+            icon="book-variant"
             size={20}
-            iconColor={COLORS.primary}
+            iconColor="white"
             onPress={() => navigation.navigate('FavoriteRecipes')}
             style={styles.iconButton}
           />
@@ -299,11 +516,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
   },
   header: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.primary,
     paddingVertical: 8,
     paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -328,7 +543,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
+    color: 'white',
     flex: 1,
     flexWrap: 'wrap',
   },

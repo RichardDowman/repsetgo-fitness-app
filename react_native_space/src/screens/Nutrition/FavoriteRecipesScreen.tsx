@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -21,7 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
-import { ShareButton } from '../../components/ShareButton';
+
 
 interface Recipe {
   id: string;
@@ -52,28 +52,7 @@ const FavoriteRecipesScreen: React.FC = () => {
     }, [])
   );
 
-  useLayoutEffect(() => {
-    if (recipes.length > 0) {
-      navigation.setOptions({
-        headerRight: () => (
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 8 }}>
-            <IconButton
-              icon="download"
-              iconColor="white"
-              size={20}
-              onPress={handleExportAll}
-            />
-            <ShareButton
-              type="cookbook"
-              data={{ recipes }}
-              iconName="share-variant"
-              iconColor="white"
-            />
-          </View>
-        ),
-      });
-    }
-  }, [navigation, recipes]);
+
 
   const loadRecipes = async () => {
     try {
@@ -135,31 +114,7 @@ const FavoriteRecipesScreen: React.FC = () => {
     navigation.navigate('RecipeViewer' as never, { recipe } as never);
   };
 
-  const handleShareRecipe = async (recipe: Recipe) => {
-    try {
-      const message = `Check out this delicious recipe: ${recipe.name}!\n\nNutrition (per serving):\nCalories: ${recipe.calories} | Protein: ${recipe.protein}g | Carbs: ${recipe.carbs}g | Fats: ${recipe.fats}g\n\nTotal time: ${recipe.prepTime + recipe.cookTime} min\n\nSaved on RepSetGo!`;
-      
-      if (Platform.OS === 'web') {
-        if (navigator.share) {
-          await navigator.share({
-            title: recipe.name,
-            text: message
-          });
-        } else {
-          await navigator.clipboard.writeText(message);
-          window.alert('Recipe details copied to clipboard!');
-        }
-      } else {
-        const RN = await import('react-native');
-        await RN.Share.share({
-          title: recipe.name,
-          message: message
-        });
-      }
-    } catch (error) {
-      console.error('Error sharing recipe:', error);
-    }
-  };
+
 
   const handleAddToToday = async (recipe: Recipe) => {
     // Show confirmation popup
@@ -379,15 +334,6 @@ const FavoriteRecipesScreen: React.FC = () => {
                     compact
                   >
                     View
-                  </Button>
-                  <Button
-                    mode="outlined"
-                    onPress={() => handleShareRecipe(recipe)}
-                    style={styles.thirdButton}
-                    icon="share-variant"
-                    compact
-                  >
-                    Share
                   </Button>
                   <Button
                     mode="contained"
