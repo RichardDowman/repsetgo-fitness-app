@@ -34,6 +34,18 @@ export const AchievementHistoryScreen: React.FC = () => {
   const navigation = useNavigation();
   const [loading, setLoading] = useState(true);
   const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
+  const [filteredTimeline, setFilteredTimeline] = useState<TimelineEvent[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({
+    badges: true,
+    workouts: true,
+    goals: true,
+    programs: true,
+    bronze: true,
+    silver: true,
+    gold: true,
+    platinum: true,
+  });
 
   useFocusEffect(
     useCallback(() => {
@@ -136,12 +148,50 @@ export const AchievementHistoryScreen: React.FC = () => {
       events.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
       setTimeline(events);
+      applyFilters(events);
     } catch (error) {
       console.error('Failed to load achievement history:', error);
     } finally {
       setLoading(false);
     }
   };
+
+  const applyFilters = (events: TimelineEvent[]) => {
+    const filtered = events.filter((event) => {
+      // Always show signup
+      if (event.type === 'signup') return true;
+
+      // Check type filters
+      if (event.type === 'badge' && !filters.badges) return false;
+      if (event.type === 'workout' && !filters.workouts) return false;
+      if (event.type === 'goal' && !filters.goals) return false;
+      if (event.type === 'program' && !filters.programs) return false;
+
+      // Check tier filters for badges
+      if (event.type === 'badge' && event.badgeIcon) {
+        const tier = event.badgeIcon.tier;
+        if (tier === 'bronze' && !filters.bronze) return false;
+        if (tier === 'silver' && !filters.silver) return false;
+        if (tier === 'gold' && !filters.gold) return false;
+        if (tier === 'platinum' && !filters.platinum) return false;
+      }
+
+      return true;
+    });
+
+    setFilteredTimeline(filtered);
+  };
+
+  const toggleFilter = (key: keyof typeof filters) => {
+    const newFilters = { ...filters, [key]: !filters[key] };
+    setFilters(newFilters);
+    applyFilters(timeline);
+  };
+
+  // Apply filters whenever filters change
+  React.useEffect(() => {
+    applyFilters(timeline);
+  }, [filters]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -216,56 +266,157 @@ export const AchievementHistoryScreen: React.FC = () => {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.headerContainer}>
         <Text style={styles.subtitle}>See your fitness progress since joining RepSetGo</Text>
+        <Button
+          mode="outlined"
+          icon="filter-variant"
+          onPress={() => setShowFilters(!showFilters)}
+          style={styles.filterButton}
+          compact
+        >
+          Filters
+        </Button>
       </View>
 
+      {/* Filter Panel */}
+      {showFilters && (
+        <Surface style={styles.filterPanel}>
+          <Text style={styles.filterTitle}>Show:</Text>
+          <View style={styles.filterSection}>
+            <Text style={styles.filterSectionLabel}>Types</Text>
+            <View style={styles.filterRow}>
+              <Chip
+                selected={filters.badges}
+                onPress={() => toggleFilter('badges')}
+                style={styles.filterChip}
+                mode={filters.badges ? 'flat' : 'outlined'}
+              >
+                Badges
+              </Chip>
+              <Chip
+                selected={filters.workouts}
+                onPress={() => toggleFilter('workouts')}
+                style={styles.filterChip}
+                mode={filters.workouts ? 'flat' : 'outlined'}
+              >
+                Workouts
+              </Chip>
+              <Chip
+                selected={filters.goals}
+                onPress={() => toggleFilter('goals')}
+                style={styles.filterChip}
+                mode={filters.goals ? 'flat' : 'outlined'}
+              >
+                Goals
+              </Chip>
+              <Chip
+                selected={filters.programs}
+                onPress={() => toggleFilter('programs')}
+                style={styles.filterChip}
+                mode={filters.programs ? 'flat' : 'outlined'}
+              >
+                Programs
+              </Chip>
+            </View>
+          </View>
+          
+          {filters.badges && (
+            <View style={styles.filterSection}>
+              <Text style={styles.filterSectionLabel}>Badge Tiers</Text>
+              <View style={styles.filterRow}>
+                <Chip
+                  selected={filters.bronze}
+                  onPress={() => toggleFilter('bronze')}
+                  style={[styles.filterChip, { backgroundColor: filters.bronze ? '#CD7F32' : undefined }]}
+                  mode={filters.bronze ? 'flat' : 'outlined'}
+                  textStyle={{ color: filters.bronze ? 'white' : undefined }}
+                >
+                  Bronze
+                </Chip>
+                <Chip
+                  selected={filters.silver}
+                  onPress={() => toggleFilter('silver')}
+                  style={[styles.filterChip, { backgroundColor: filters.silver ? '#C0C0C0' : undefined }]}
+                  mode={filters.silver ? 'flat' : 'outlined'}
+                  textStyle={{ color: filters.silver ? '#333' : undefined }}
+                >
+                  Silver
+                </Chip>
+                <Chip
+                  selected={filters.gold}
+                  onPress={() => toggleFilter('gold')}
+                  style={[styles.filterChip, { backgroundColor: filters.gold ? '#FFD700' : undefined }]}
+                  mode={filters.gold ? 'flat' : 'outlined'}
+                  textStyle={{ color: filters.gold ? '#333' : undefined }}
+                >
+                  Gold
+                </Chip>
+                <Chip
+                  selected={filters.platinum}
+                  onPress={() => toggleFilter('platinum')}
+                  style={[styles.filterChip, { backgroundColor: filters.platinum ? '#E5E4E2' : undefined }]}
+                  mode={filters.platinum ? 'flat' : 'outlined'}
+                  textStyle={{ color: filters.platinum ? '#333' : undefined }}
+                >
+                  Platinum
+                </Chip>
+              </View>
+            </View>
+          )}
+        </Surface>
+      )}
+
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {timeline.length === 0 ? (
+        {filteredTimeline.length === 0 ? (
           <Card style={styles.emptyCard}>
             <Card.Content style={styles.emptyCardContent}>
               <Icon source="trophy-outline" size={64} color={COLORS.textLight} />
-              <Text style={styles.emptyTitle}>Start Your Journey</Text>
-              <Text style={styles.emptyText}>
-                Complete workouts, achieve goals, and earn badges to see your milestones appear here
+              <Text style={styles.emptyTitle}>
+                {timeline.length === 0 ? 'Start Your Journey' : 'No Results'}
               </Text>
-              <Button 
-                mode="contained" 
-                onPress={() => navigation.navigate('Goals' as any)}
-                style={styles.emptyButton}
-              >
-                Set Your First Goal
-              </Button>
+              <Text style={styles.emptyText}>
+                {timeline.length === 0
+                  ? 'Complete workouts, achieve goals, and earn badges to see your milestones appear here'
+                  : 'Try adjusting your filters to see more timeline events'}
+              </Text>
+              {timeline.length === 0 && (
+                <Button 
+                  mode="contained" 
+                  onPress={() => navigation.navigate('Goals' as any)}
+                  style={styles.emptyButton}
+                >
+                  Set Your First Goal
+                </Button>
+              )}
             </Card.Content>
           </Card>
         ) : (
           <View style={styles.timeline}>
-            {timeline.map((event, index) => (
+            {filteredTimeline.map((event, index) => (
               <View key={event.id} style={styles.timelineItem}>
-                {/* Timeline Line */}
-                {index < timeline.length - 1 && (
-                  <View style={[styles.timelineLine, { backgroundColor: getEventColor(event.type) }]} />
+                {/* Timeline Line - Red */}
+                {index < filteredTimeline.length - 1 && (
+                  <View style={styles.timelineLine} />
                 )}
 
-                {/* Timeline Dot */}
-                <View style={[styles.timelineDot, { backgroundColor: getEventColor(event.type) }]}>
+                {/* Timeline Dot - White with Red Outline */}
+                <View style={styles.timelineDot}>
                   {event.badgeIcon ? (
                     <BadgeIcon 
                       iconType={event.badgeIcon.iconType} 
                       tier={event.badgeIcon.tier} 
-                      size={18} 
+                      size={20} 
                     />
                   ) : (
-                    <Icon source={getEventIcon(event.type)} size={16} color="white" />
+                    <Icon source={getEventIcon(event.type)} size={18} color="#C62828" />
                   )}
                 </View>
 
                 {/* Event Card */}
                 <Card style={styles.eventCard}>
                   <Card.Content style={styles.eventCardContent}>
-                    <View style={styles.eventHeader}>
-                      <View style={styles.eventTitleRow}>
-                        <Text style={styles.eventTitle}>{event.title}</Text>
-                      </View>
-                      <Text style={styles.eventFullDate}>{formatFullDate(event.date)}</Text>
+                    <View style={styles.eventTitleRow}>
+                      <Text style={styles.eventTitle}>{event.title}</Text>
+                      <Text style={styles.eventDate}>{formatFullDate(event.date)}</Text>
                     </View>
                     {event.description && (
                       <Text style={styles.eventDescription}>{event.description}</Text>
@@ -295,6 +446,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  filterButton: {
+    marginLeft: 8,
   },
   title: {
     fontSize: 36,
@@ -307,9 +464,38 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     color: COLORS.textLight,
-    textAlign: 'center',
+    flex: 1,
     fontWeight: '400',
     lineHeight: 20,
+  },
+  filterPanel: {
+    padding: 16,
+    elevation: 2,
+    backgroundColor: COLORS.white,
+  },
+  filterTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 12,
+  },
+  filterSection: {
+    marginBottom: 12,
+  },
+  filterSectionLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.textLight,
+    marginBottom: 8,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  filterChip: {
+    marginRight: 4,
+    marginBottom: 4,
   },
   scrollContent: {
     padding: 12,
@@ -354,8 +540,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 15,
     top: 32,
-    width: 2,
+    width: 3,
     height: '100%',
+    backgroundColor: '#C62828',
     zIndex: 0,
   },
   timelineDot: {
@@ -365,6 +552,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 3,
+    borderColor: '#C62828',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
@@ -383,15 +573,12 @@ const styles = StyleSheet.create({
   eventCard: {
     elevation: 2,
     borderLeftWidth: 3,
-    borderLeftColor: COLORS.primary,
+    borderLeftColor: '#C62828',
     marginBottom: 2,
   },
   eventCardContent: {
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 12,
-  },
-  eventHeader: {
-    marginBottom: 4,
   },
   eventTitleRow: {
     flexDirection: 'row',
@@ -404,25 +591,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.text,
     flex: 1,
-    marginRight: 8,
-  },
-  typeChip: {
-    height: 20,
-  },
-  typeChipText: {
-    fontSize: 9,
-    color: 'white',
-    fontWeight: '600',
+    marginRight: 12,
   },
   eventDate: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: COLORS.primary,
-    marginBottom: 1,
-  },
-  eventFullDate: {
     fontSize: 11,
     color: COLORS.textLight,
+    fontWeight: '500',
   },
   eventDescription: {
     fontSize: 13,
