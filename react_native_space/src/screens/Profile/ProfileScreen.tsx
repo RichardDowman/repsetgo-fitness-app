@@ -34,7 +34,7 @@ const GOAL_OPTIONS = ['strength', 'hypertrophy', 'endurance', 'weight_loss', 'ge
 const TAG_OPTIONS = ['powerlifting', 'bodybuilding', 'crossfit', 'calisthenics', 'running', 'sports'];
 
 export const ProfileScreen: React.FC = () => {
-  const { user, logout, isFirstTimeUser, markOnboardingComplete } = useAuth();
+  const { user, logout, isFirstTimeUser, hasSeenPaywall, markOnboardingComplete, markPaywallSeen } = useAuth();
   const navigation = useNavigation<ProfileScreenNavigationProp>();
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -55,6 +55,25 @@ export const ProfileScreen: React.FC = () => {
       loadProfile();
     }, [])
   );
+
+  // Intercept navigation for first-time users to show paywall
+  React.useEffect(() => {
+    if (!isFirstTimeUser || hasSeenPaywall) return;
+
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      // Don't block if user is logging out
+      if (e.data.action.type === 'POP_TO_TOP') return;
+
+      // Prevent default navigation
+      e.preventDefault();
+
+      // Navigate to Paywall instead
+      console.log('First-time user leaving Profile - showing Paywall');
+      navigation.navigate('Paywall', { source: 'signup' });
+    });
+
+    return unsubscribe;
+  }, [navigation, isFirstTimeUser, hasSeenPaywall]);
 
   const loadProfile = async () => {
     try {
@@ -134,7 +153,6 @@ export const ProfileScreen: React.FC = () => {
       });
       
       setIsEditing(false);
-      const wasFirstTimeCompletion = wasIncompleteOnLoad;
       setIsProfileComplete(true);
       setWasIncompleteOnLoad(false);
       
@@ -143,9 +161,9 @@ export const ProfileScreen: React.FC = () => {
       
       Alert.alert('Success', 'Profile updated successfully!');
       
-      // If this was the first time completing the profile, navigate to Home and show Paywall
-      if (wasFirstTimeCompletion) {
-        console.log('First time profile completion - navigating to Paywall');
+      // If first-time user who hasn't seen paywall, show it now
+      if (isFirstTimeUser && !hasSeenPaywall) {
+        console.log('First-time user completed profile - navigating to Paywall');
         // Small delay to let the success alert show
         setTimeout(() => {
           navigation.navigate('Paywall', { source: 'signup' });

@@ -14,6 +14,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { NavigationProp } from '@react-navigation/native';
 import { apiService } from '../../services/api';
 import { useSubscription } from '../../contexts/SubscriptionContext';
+import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 
 interface Props {
@@ -60,6 +61,7 @@ const PREMIUM_FEATURES = [
 
 export default function PaywallScreen({ navigation, route }: Props) {
   const { refreshStatus, refreshLimits } = useSubscription();
+  const { markPaywallSeen } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
   const [loading, setLoading] = useState(false);
   const source = route?.params?.source || 'unknown';
@@ -71,11 +73,14 @@ export default function PaywallScreen({ navigation, route }: Props) {
       await refreshStatus();
       await refreshLimits();
       
+      // Mark paywall as seen for first-time users
+      markPaywallSeen();
+      
       // Navigate to home after starting trial
       if (source === 'signup') {
         navigation.reset({
           index: 0,
-          routes: [{ name: 'Main' }],
+          routes: [{ name: 'App' }],
         });
       } else {
         navigation.goBack();
@@ -94,10 +99,13 @@ export default function PaywallScreen({ navigation, route }: Props) {
   };
 
   const handleContinueWithFree = () => {
+    // Mark paywall as seen for first-time users
+    markPaywallSeen();
+    
     if (source === 'signup') {
       navigation.reset({
         index: 0,
-        routes: [{ name: 'Main' }],
+        routes: [{ name: 'App' }],
       });
     } else {
       navigation.goBack();

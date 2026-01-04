@@ -9,12 +9,14 @@ interface AuthContextType {
   isAuthenticated: boolean;
   needsOnboarding: boolean;
   isFirstTimeUser: boolean;
+  hasSeenPaywall: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (name: string) => Promise<void>;
   refreshUser: () => Promise<void>;
   markOnboardingComplete: () => void;
+  markPaywallSeen: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -23,6 +25,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFirstTimeUser, setIsFirstTimeUser] = useState(false);
+  const [hasSeenPaywall, setHasSeenPaywall] = useState(false);
 
   useEffect(() => {
     loadUser();
@@ -32,6 +35,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const needsOnboarding = !!user && !user.skillLevel;
 
   const markOnboardingComplete = () => {
+    setIsFirstTimeUser(false);
+  };
+
+  const markPaywallSeen = () => {
+    setHasSeenPaywall(true);
     setIsFirstTimeUser(false);
   };
 
@@ -127,12 +135,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         isAuthenticated: !!user,
         needsOnboarding,
         isFirstTimeUser,
+        hasSeenPaywall,
         login,
         register,
         logout,
         updateUser,
         refreshUser,
         markOnboardingComplete,
+        markPaywallSeen,
       }}
     >
       {children}
