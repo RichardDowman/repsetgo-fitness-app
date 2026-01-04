@@ -35,13 +35,7 @@ export class AuthService {
       },
     });
 
-    // Auto-start 14-day free trial for new users
-    try {
-      await this.subscriptionsService.startFreeTrial(user.id);
-    } catch (error) {
-      // Log but don't fail registration if trial start fails
-      console.error('Failed to start trial for new user:', error);
-    }
+    // Trial will be started when user taps "Start 7-Day Free Trial" on paywall screen
 
     const token = this.jwtService.sign({ sub: user.id, email: user.email, type: 'user' });
 

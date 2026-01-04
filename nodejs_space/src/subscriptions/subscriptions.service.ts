@@ -25,7 +25,7 @@ export class SubscriptionsService {
   private readonly logger = new Logger(SubscriptionsService.name);
   private readonly FREE_AI_GENERATIONS_PER_MONTH = 5;
   private readonly FREE_RECIPE_SLOTS = 1;
-  private readonly TRIAL_DAYS = 14;
+  private readonly TRIAL_DAYS = 7;
 
   constructor(
     private prisma: PrismaService,

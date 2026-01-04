@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { BadgeProvider } from './src/context/BadgeContext';
+import { SubscriptionProvider } from './src/contexts/SubscriptionContext';
 import { GlobalBadgeCelebration } from './src/components/GlobalBadgeCelebration';
 import { COLORS } from './src/constants/colors';
 import { View, ActivityIndicator, Platform, TouchableOpacity } from 'react-native';
@@ -65,6 +66,7 @@ import RecipeDetailScreen from './src/screens/Nutrition/RecipeDetailScreen';
 import { EnhancedGoalsScreen } from './src/screens/Goals/EnhancedGoalsScreen';
 import { AchievementHistoryScreen } from './src/screens/Achievements/AchievementHistoryScreen';
 import WorkoutCompletionScreen from './src/screens/Journal/WorkoutCompletionScreen';
+import PaywallScreen from './src/screens/Subscription/PaywallScreen';
 
 import { AuthStackParamList, AppTabsParamList, RootStackParamList } from './src/navigation/types';
 
@@ -228,6 +230,13 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
               headerStyle: { backgroundColor: COLORS.primary },
               headerTintColor: COLORS.white,
               headerTitleStyle: { fontWeight: 'bold' },
+            }}
+          />
+          <RootStack.Screen
+            name="Paywall"
+            component={PaywallScreen}
+            options={{
+              headerShown: false,
             }}
           />
           <RootStack.Screen
@@ -485,13 +494,15 @@ export default function App() {
       <SafeAreaProvider>
         <PaperProvider theme={theme}>
           <AuthProvider>
-            <BadgeProvider>
-              <NavigationContainer ref={navigationRef}>
-                <RootNavigator navigationRef={navigationRef} />
-                <StatusBar style="light" />
-              </NavigationContainer>
-              <GlobalBadgeCelebration />
-            </BadgeProvider>
+            <SubscriptionProvider>
+              <BadgeProvider>
+                <NavigationContainer ref={navigationRef}>
+                  <RootNavigator navigationRef={navigationRef} />
+                  <StatusBar style="light" />
+                </NavigationContainer>
+                <GlobalBadgeCelebration />
+              </BadgeProvider>
+            </SubscriptionProvider>
           </AuthProvider>
         </PaperProvider>
       </SafeAreaProvider>

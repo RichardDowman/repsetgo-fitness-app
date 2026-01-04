@@ -152,31 +152,13 @@ export const OnboardingScreen: React.FC = () => {
       
       console.log('OnboardingScreen: Profile completed, showing success message and navigating');
       
-      // Show success alert with navigation
-      if (Platform.OS === 'web') {
-        // Navigate immediately, then show alert
-        setTimeout(() => {
-          console.log('OnboardingScreen: Calling navigation.replace(App)');
-          navigation.replace('App' as any);
-          
-          // Show success message after navigation
-          setTimeout(() => {
-            window.alert('🎉 Profile completed successfully! Welcome to RepSetGo!');
-            // Mark onboarding complete AFTER user sees welcome message
-            setTimeout(() => {
-              markOnboardingComplete();
-            }, 100);
-          }, 500);
-        }, 100);
-      } else {
-        // On mobile, navigate immediately
-        navigation.replace('App' as any);
-        Alert.alert('Success', 'Profile completed successfully! Welcome to RepSetGo!');
-        // Mark onboarding complete after a delay
-        setTimeout(() => {
-          markOnboardingComplete();
-        }, 2000);
-      }
+      // Navigate to paywall screen
+      markOnboardingComplete();
+      
+      setTimeout(() => {
+        console.log('OnboardingScreen: Navigating to Paywall');
+        navigation.navigate('Paywall' as any, { source: 'signup' });
+      }, 100);
       
       console.log('OnboardingScreen: Navigation triggered');
     } catch (error) {
