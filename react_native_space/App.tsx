@@ -182,9 +182,9 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
 
   // Redirect new signups to Profile tab after auth
   React.useEffect(() => {
-    if (isAuthenticated && isFirstTimeUser && !needsOnboarding && navigationRef.current) {
-      console.log('New user detected - navigating to Profile tab');
-      // Navigate to Profile tab for new signups
+    if (isAuthenticated && isFirstTimeUser && needsOnboarding && navigationRef.current) {
+      console.log('New user detected - navigating to Profile tab for onboarding');
+      // Navigate to Profile tab for new signups to complete onboarding
       setTimeout(() => {
         navigationRef.current?.navigate('App', { 
           screen: 'Profile'

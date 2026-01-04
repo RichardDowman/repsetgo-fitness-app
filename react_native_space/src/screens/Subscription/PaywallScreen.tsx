@@ -90,23 +90,14 @@ export default function PaywallScreen({ navigation, route }: Props) {
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const bounceAnim = useRef(new Animated.Value(0.8)).current;
 
   useEffect(() => {
-    // Parallel fade + bounce animation
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 600,
-        useNativeDriver: true,
-      }),
-      Animated.spring(bounceAnim, {
-        toValue: 1,
-        tension: 50,
-        friction: 7,
-        useNativeDriver: true,
-      }),
-    ]).start();
+    // Smooth fade-in animation for entire screen
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 1200,
+      useNativeDriver: true,
+    }).start();
   }, []);
 
   const handleStartTrial = async () => {
@@ -157,21 +148,15 @@ export default function PaywallScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Animated.View
-          style={{
-            opacity: fadeAnim,
-            transform: [{ scale: bounceAnim }],
-          }}
-        >
-          {/* Header with Logo */}
+      <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Header with Premium Logo */}
           <View style={styles.header}>
             <Image
-              source={require('../../../assets/logo-full.png')}
-              style={styles.logo}
+              source={require('../../../assets/logo-premium.png')}
+              style={styles.premiumLogo}
               resizeMode="contain"
             />
-            <Text style={styles.premiumText}>Premium</Text>
             <Text style={styles.subtitle}>
               Unlock your full potential with unlimited access
             </Text>
@@ -182,7 +167,6 @@ export default function PaywallScreen({ navigation, route }: Props) {
             <Icon name="star-circle" size={24} color={COLORS.primary} />
             <Text style={styles.trialBadgeText}>7-Day Free Trial Included</Text>
           </View>
-        </Animated.View>
 
         {/* Features List */}
         <View style={styles.featuresContainer}>
@@ -283,7 +267,8 @@ export default function PaywallScreen({ navigation, route }: Props) {
           <Text style={styles.freeLimitsText}>• Exercise form videos</Text>
           <Text style={styles.freeLimitsText}>• Basic body weight tracking</Text>
         </View>
-      </ScrollView>
+        </ScrollView>
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -300,17 +285,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
-  logo: {
-    width: 180,
-    height: 60,
-    marginBottom: 8,
-  },
-  premiumText: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    marginBottom: 8,
-    letterSpacing: 1,
+  premiumLogo: {
+    width: '100%',
+    height: 100,
+    marginBottom: 16,
   },
   subtitle: {
     fontSize: 16,

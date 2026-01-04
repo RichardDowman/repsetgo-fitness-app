@@ -235,6 +235,16 @@ export const ProfileScreen: React.FC = () => {
           )}
         </View>
 
+        {/* Onboarding Banner - Only show for first-time users */}
+        {isFirstTimeUser && !isProfileComplete && (
+          <View style={styles.onboardingBanner}>
+            <Icon source="information" size={20} color={COLORS.primary} />
+            <Text style={styles.onboardingText}>
+              Just a few more steps to personalize your experience
+            </Text>
+          </View>
+        )}
+
         <Card style={styles.card}>
           <Card.Content>
             <Text style={styles.label}>Name</Text>
@@ -422,6 +432,21 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     color: COLORS.text,
+  },
+  onboardingBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E3F2FD',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+    gap: 8,
+  },
+  onboardingText: {
+    flex: 1,
+    fontSize: 14,
+    color: COLORS.primary,
+    fontWeight: '500',
   },
   card: {
     marginBottom: 16,
