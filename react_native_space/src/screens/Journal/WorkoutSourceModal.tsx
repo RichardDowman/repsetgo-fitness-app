@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, Alert, Platform } from 'react-native';
-import { Text, Button, Card, ActivityIndicator, Chip, SegmentedButtons } from 'react-native-paper';
+import { Text, Button, Card, ActivityIndicator, Chip, SegmentedButtons, IconButton } from 'react-native-paper';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
@@ -60,15 +60,10 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
     if (tab === 'templates') {
       setLoading(true);
       try {
-        // FIXED: Only load user's saved templates, not RepSetGo workouts
+        // Load user's saved workout templates
+        // Note: Backend already filters by user_id, so these are YOUR templates
         const data = await apiService.getTemplates();
-        // Filter out any RepSetGo workouts that might have been saved as templates
-        // Templates should have a workout_template_id or user_id field
-        const userTemplates = Array.isArray(data) ? data.filter((t: any) => {
-          // Ensure it's a user-created template, not a RepSetGo workout
-          return t.user_id || t.workout_template_id || !t.is_repsetgo;
-        }) : [];
-        setTemplates(userTemplates);
+        setTemplates(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error('Error loading templates:', error);
       } finally {
@@ -153,6 +148,31 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
     onSelectWorkout(payload);
   };
 
+  const handleDeleteTemplate = async (templateId: string) => {
+    Alert.alert(
+      'Delete Template',
+      'Are you sure you want to delete this template?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await apiService.deleteTemplate(templateId);
+              // Reload templates
+              loadData();
+              Alert.alert('Success', 'Template deleted successfully');
+            } catch (error) {
+              console.error('Error deleting template:', error);
+              Alert.alert('Error', 'Failed to delete template');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleSelectRepSetGo = (workout: any) => {
     console.log('[WorkoutSourceModal] RepSetGo selected:', JSON.stringify(workout, null, 2));
     onClose();
@@ -230,9 +250,18 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
                 templates.map((template) => (
                   <Card key={template.id} style={styles.card}>
                     <Card.Content>
-                      <Text variant="titleMedium" style={styles.workoutName}>
-                        {template.name}
-                      </Text>
+                      <View style={styles.templateHeader}>
+                        <Text variant="titleMedium" style={styles.workoutName}>
+                          {template.name}
+                        </Text>
+                        <IconButton
+                          icon="delete"
+                          size={20}
+                          iconColor={COLORS.error}
+                          onPress={() => handleDeleteTemplate(template.id)}
+                          style={styles.deleteButton}
+                        />
+                      </View>
                       {template.description && (
                         <Text variant="bodySmall" style={styles.description}>
                           {template.description}
@@ -455,5 +484,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 14,
     color: COLORS.textLight,
+  },
+  templateHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  deleteButton: {
+    margin: 0,
   },
 });
