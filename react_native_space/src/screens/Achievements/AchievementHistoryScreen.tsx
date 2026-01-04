@@ -44,13 +44,19 @@ export const AchievementHistoryScreen: React.FC = () => {
   const loadTimeline = async () => {
     try {
       setLoading(true);
-      const [userProfile, myBadges, completedGoals, completedPrograms, workouts] = await Promise.all([
+      const [userProfile, myBadgesRaw, completedGoalsRaw, completedProgramsRaw, workoutsRaw] = await Promise.all([
         apiService.getUserProfile(),
         apiService.getMyBadges(),
         apiService.getGoals('completed'),
         apiService.getUserPrograms(),
         apiService.getWorkouts(),
       ]);
+
+      // Ensure all are arrays
+      const myBadges = Array.isArray(myBadgesRaw) ? myBadgesRaw : [];
+      const completedGoals = Array.isArray(completedGoalsRaw) ? completedGoalsRaw : [];
+      const completedPrograms = Array.isArray(completedProgramsRaw) ? completedProgramsRaw : [];
+      const workouts = Array.isArray(workoutsRaw) ? workoutsRaw : [];
 
       const events: TimelineEvent[] = [];
 
