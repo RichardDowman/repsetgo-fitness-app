@@ -562,6 +562,32 @@ class ApiService {
     const response = await this.api.get('/streaks/weekly');
     return response.data;
   }
+
+  // Subscriptions
+  async getSubscriptionStatus(): Promise<any> {
+    const response = await this.api.get('/subscriptions/status');
+    return response.data;
+  }
+
+  async getSubscriptionLimits(): Promise<any> {
+    const response = await this.api.get('/subscriptions/limits');
+    return response.data;
+  }
+
+  async startFreeTrial(): Promise<any> {
+    const response = await this.api.post('/subscriptions/start-trial', {});
+    return response.data;
+  }
+
+  async createCheckoutSession(data: { priceId: string }): Promise<any> {
+    const response = await this.api.post('/subscriptions/checkout', data);
+    return response.data;
+  }
+
+  async cancelSubscription(): Promise<any> {
+    const response = await this.api.post('/subscriptions/cancel', {});
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

@@ -49,7 +49,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     }
 
     try {
-      const response = await apiService.get<SubscriptionStatus>('/subscriptions/status');
+      const response = await apiService.getSubscriptionStatus();
       setStatus(response);
     } catch (error) {
       console.error('Failed to fetch subscription status:', error);
@@ -63,7 +63,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     }
 
     try {
-      const response = await apiService.get<SubscriptionLimits>('/subscriptions/limits');
+      const response = await apiService.getSubscriptionLimits();
       setLimits(response);
     } catch (error) {
       console.error('Failed to fetch subscription limits:', error);

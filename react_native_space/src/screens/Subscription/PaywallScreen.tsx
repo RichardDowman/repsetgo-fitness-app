@@ -67,7 +67,7 @@ export default function PaywallScreen({ navigation, route }: Props) {
   const handleStartTrial = async () => {
     setLoading(true);
     try {
-      await apiService.post('/subscriptions/start-trial', {});
+      await apiService.startFreeTrial();
       await refreshStatus();
       await refreshLimits();
       
