@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Platform,
+  Animated,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from 'react-native-paper';
@@ -35,12 +37,32 @@ const PREMIUM_FEATURES = [
   {
     icon: 'calendar-star',
     title: '5 Professional Programs',
-    description: '6-8 week periodized training plans with auto-calculated weights',
+    description: '6-8 week periodized training plans with auto-calculated weights and progressive overload',
+  },
+  {
+    icon: 'target',
+    title: 'AI Smart Goals',
+    description: 'Intelligent goal setting and tracking powered by AI analysis',
+  },
+  {
+    icon: 'chart-line-variant',
+    title: 'Advanced Progress Analytics',
+    description: 'Visual graphs for body measurements, weight tracking, and exercise progression',
   },
   {
     icon: 'robot',
     title: 'Unlimited AI Recipes',
-    description: 'Generate custom recipes tailored to your macros and preferences',
+    description: 'Generate custom recipes tailored to your macros and dietary preferences',
+  },
+  {
+    icon: 'chef-hat',
+    title: '7-Day Meal Prep Chef',
+    description: 'Complete weekly meal plans with prep instructions and nutrition breakdown',
+  },
+  {
+    icon: 'cart',
+    title: 'Smart Grocery Lists',
+    description: 'Interactive shopping lists with price estimates and ingredient substitutions',
   },
   {
     icon: 'bookmark-multiple',
@@ -53,9 +75,9 @@ const PREMIUM_FEATURES = [
     description: 'Unlock exclusive achievements and track your progress',
   },
   {
-    icon: 'chart-line',
-    title: 'Advanced Analytics',
-    description: 'Deep insights into your training and nutrition progress',
+    icon: 'video',
+    title: 'Exercise Form Videos',
+    description: 'Professional video demonstrations for perfect technique',
   },
 ];
 
@@ -65,6 +87,27 @@ export default function PaywallScreen({ navigation, route }: Props) {
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
   const [loading, setLoading] = useState(false);
   const source = route?.params?.source || 'unknown';
+
+  // Animation values
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const bounceAnim = useRef(new Animated.Value(0.8)).current;
+
+  useEffect(() => {
+    // Parallel fade + bounce animation
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.spring(bounceAnim, {
+        toValue: 1,
+        tension: 50,
+        friction: 7,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
   const handleStartTrial = async () => {
     setLoading(true);
@@ -115,19 +158,31 @@ export default function PaywallScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>RepSetGo Premium</Text>
-          <Text style={styles.subtitle}>
-            Unlock your full potential with unlimited access
-          </Text>
-        </View>
+        <Animated.View
+          style={{
+            opacity: fadeAnim,
+            transform: [{ scale: bounceAnim }],
+          }}
+        >
+          {/* Header with Logo */}
+          <View style={styles.header}>
+            <Image
+              source={require('../../../assets/logo-full.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+            <Text style={styles.premiumText}>Premium</Text>
+            <Text style={styles.subtitle}>
+              Unlock your full potential with unlimited access
+            </Text>
+          </View>
 
-        {/* Trial Badge */}
-        <View style={styles.trialBadge}>
-          <Icon name="star-circle" size={24} color={COLORS.primary} />
-          <Text style={styles.trialBadgeText}>7-Day Free Trial Included</Text>
-        </View>
+          {/* Trial Badge */}
+          <View style={styles.trialBadge}>
+            <Icon name="star-circle" size={24} color={COLORS.primary} />
+            <Text style={styles.trialBadgeText}>7-Day Free Trial Included</Text>
+          </View>
+        </Animated.View>
 
         {/* Features List */}
         <View style={styles.featuresContainer}>
@@ -225,6 +280,8 @@ export default function PaywallScreen({ navigation, route }: Props) {
           <Text style={styles.freeLimitsText}>• 1 saved recipe slot</Text>
           <Text style={styles.freeLimitsText}>• Basic workout tracking</Text>
           <Text style={styles.freeLimitsText}>• Nutrition logging</Text>
+          <Text style={styles.freeLimitsText}>• Exercise form videos</Text>
+          <Text style={styles.freeLimitsText}>• Basic body weight tracking</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -243,16 +300,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
-  title: {
-    fontSize: 32,
+  logo: {
+    width: 180,
+    height: 60,
+    marginBottom: 8,
+  },
+  premiumText: {
+    fontSize: 28,
     fontWeight: 'bold',
     color: COLORS.primary,
     marginBottom: 8,
+    letterSpacing: 1,
   },
   subtitle: {
     fontSize: 16,
     color: '#666',
     textAlign: 'center',
+    paddingHorizontal: 20,
   },
   trialBadge: {
     flexDirection: 'row',
