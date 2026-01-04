@@ -173,21 +173,30 @@ const GroceryListScreen: React.FC = () => {
         </html>
       `;
 
-      // Generate PDF file for all platforms
-      const { uri } = await Print.printToFileAsync({ html });
-      
+      // Generate PDF file
       if (Platform.OS === 'web') {
-        // For web, create a download link
+        // For web, use printToFileAsync and then download the blob
+        const { uri } = await Print.printToFileAsync({ html });
+        
+        // Fetch the blob and download it
+        const response = await fetch(uri);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        
         const link = document.createElement('a');
-        link.href = uri;
+        link.href = blobUrl;
         link.download = `RepSetGo_Grocery_List_${new Date().toISOString().split('T')[0]}.pdf`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         
+        // Clean up
+        URL.revokeObjectURL(blobUrl);
+        
         Alert.alert('Success', 'Grocery list PDF downloaded successfully!');
       } else {
         // For mobile, file is saved automatically
+        const { uri } = await Print.printToFileAsync({ html });
         Alert.alert('Success', 'Grocery list PDF generated! Check your downloads folder.');
       }
     } catch (error) {
