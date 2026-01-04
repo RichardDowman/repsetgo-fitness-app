@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { apiService } from '../services/api';
-import { useAuth } from './AuthContext';
+import { useAuth } from '../context/AuthContext';
 
 interface SubscriptionLimits {
   ai_generations_used: number;
