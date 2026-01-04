@@ -1,10 +1,11 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAdminStrategy } from './strategies/jwt-admin.strategy';
+import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { JwtAdminStrategy } from './strategies/jwt-admin.strategy';
       secret: process.env.JWT_SECRET || 'repspt-secret-key-change-in-production',
       signOptions: { expiresIn: '30d' },
     }),
+    forwardRef(() => SubscriptionsModule),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, JwtAdminStrategy],

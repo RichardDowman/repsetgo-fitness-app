@@ -20,13 +20,17 @@ import { AiRecipeDto } from './dto/ai-recipe.dto';
 import { GenerateMealPlanDto, GenerateGroceryListDto } from './dto/meal-plan.dto';
 import { AddMealFromSuggestionDto } from './dto/add-meal-from-suggestion.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { SubscriptionsService } from '../subscriptions/subscriptions.service';
 
 @ApiTags('nutrition')
 @Controller('nutrition')
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class NutritionController {
-  constructor(private readonly nutritionService: NutritionService) {}
+  constructor(
+    private readonly nutritionService: NutritionService,
+    private readonly subscriptionsService: SubscriptionsService,
+  ) {}
 
   @Post('goals')
   @ApiOperation({ summary: 'Set or update nutrition goals' })
@@ -149,12 +153,20 @@ export class NutritionController {
   @ApiOperation({ summary: 'Generate AI-powered custom recipe' })
   @ApiResponse({ status: 200, description: 'Returns a detailed recipe with nutrition info' })
   async generateAiRecipe(@Request() req: any, @Body() dto: AiRecipeDto) {
-    return this.nutritionService.generateAiRecipe(
-      req.user.userId,
+    const userId = req.user.userId;
+    
+    // Generate the recipe
+    const recipe = await this.nutritionService.generateAiRecipe(
+      userId,
       dto.targetNutrition,
       dto.dietaryPreferences,
       dto.ingredients,
     );
+    
+    // Increment generation count (handles free tier limits automatically)
+    await this.subscriptionsService.incrementGenerationCount(userId, recipe);
+    
+    return recipe;
   }
 
   @Post('ai/meal-plan')
@@ -204,7 +216,12 @@ export class NutritionController {
   @ApiOperation({ summary: 'Save recipe to favorites' })
   @ApiResponse({ status: 201, description: 'Recipe saved to favorites' })
   async saveFavoriteRecipe(@Request() req: any, @Body() recipe: any) {
-    return this.nutritionService.saveFavoriteRecipe(req.user.userId, recipe);
+    const userId = req.user.userId;
+    
+    // Check if user can save recipe (handles free tier limits)
+    await this.subscriptionsService.incrementRecipeSavedCount(userId);
+    
+    return this.nutritionService.saveFavoriteRecipe(userId, recipe);
   }
 
   @Get('recipes/favorites')
@@ -218,7 +235,15 @@ export class NutritionController {
   @ApiOperation({ summary: 'Delete favorite recipe' })
   @ApiResponse({ status: 200, description: 'Recipe deleted from favorites' })
   async deleteFavoriteRecipe(@Request() req: any, @Param('id') recipeId: string) {
-    return this.nutritionService.deleteFavoriteRecipe(req.user.userId, recipeId);
+    const userId = req.user.userId;
+    
+    // Delete the recipe
+    const result = await this.nutritionService.deleteFavoriteRecipe(userId, recipeId);
+    
+    // Decrement saved count to free up slot (only for free users)
+    await this.subscriptionsService.decrementRecipeSavedCount(userId);
+    
+    return result;
   }
 
   @Post('recipes/export-pdf')
