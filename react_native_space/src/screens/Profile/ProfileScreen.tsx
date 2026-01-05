@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -49,6 +49,19 @@ export const ProfileScreen: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [weightUnit, setWeightUnit] = useState('kg');
   const [distanceUnit, setDistanceUnit] = useState('km');
+  
+  // Error tracking and refs for validation
+  const [fieldErrors, setFieldErrors] = useState({
+    name: false,
+    skillLevel: false,
+    gender: false,
+    goals: false,
+  });
+  const scrollViewRef = useRef<ScrollView>(null);
+  const nameRef = useRef<View>(null);
+  const skillLevelRef = useRef<View>(null);
+  const genderRef = useRef<View>(null);
+  const goalsRef = useRef<View>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -127,14 +140,69 @@ export const ProfileScreen: React.FC = () => {
   };
 
   const handleSaveProfile = async () => {
+    // Reset errors
+    const errors = {
+      name: false,
+      skillLevel: false,
+      gender: false,
+      goals: false,
+    };
+    
+    const missingFields: string[] = [];
+    let firstErrorRef: React.RefObject<View> | null = null;
+    
+    // Validate each field
     if (!name.trim()) {
-      Alert.alert('Error', 'Name is required');
-      return;
+      errors.name = true;
+      missingFields.push('Name');
+      if (!firstErrorRef) firstErrorRef = nameRef;
     }
-
-    // Validate required fields
-    if (!skillLevel || !gender || goals.length === 0) {
-      Alert.alert('Error', 'Please complete all required fields: Skill Level, Gender, and at least one Training Goal');
+    
+    if (!skillLevel) {
+      errors.skillLevel = true;
+      missingFields.push('Skill Level');
+      if (!firstErrorRef) firstErrorRef = skillLevelRef;
+    }
+    
+    if (!gender) {
+      errors.gender = true;
+      missingFields.push('Gender');
+      if (!firstErrorRef) firstErrorRef = genderRef;
+    }
+    
+    if (goals.length === 0) {
+      errors.goals = true;
+      missingFields.push('Training Goals (at least one)');
+      if (!firstErrorRef) firstErrorRef = goalsRef;
+    }
+    
+    // Update error states
+    setFieldErrors(errors);
+    
+    // If there are errors, show alert and scroll to first error
+    if (missingFields.length > 0) {
+      const errorMessage = `Please complete the following required fields:\n\n${missingFields.map(f => `• ${f}`).join('\n')}`;
+      
+      if (Platform.OS === 'web') {
+        window.alert(errorMessage);
+      } else {
+        Alert.alert('Required Fields Missing', errorMessage);
+      }
+      
+      // Scroll to first error field
+      if (firstErrorRef?.current) {
+        firstErrorRef.current.measureLayout(
+          scrollViewRef.current as any,
+          (x, y) => {
+            scrollViewRef.current?.scrollTo({ y: y - 20, animated: true });
+          },
+          () => {
+            // Fallback if measureLayout fails
+            console.log('Could not measure layout for scroll');
+          }
+        );
+      }
+      
       return;
     }
 
@@ -156,10 +224,22 @@ export const ProfileScreen: React.FC = () => {
       setIsProfileComplete(true);
       setWasIncompleteOnLoad(false);
       
+      // Clear errors on successful save
+      setFieldErrors({
+        name: false,
+        skillLevel: false,
+        gender: false,
+        goals: false,
+      });
+      
       // Mark onboarding as complete in auth context
       markOnboardingComplete();
       
-      Alert.alert('Success', 'Profile updated successfully!');
+      if (Platform.OS === 'web') {
+        window.alert('Profile updated successfully!');
+      } else {
+        Alert.alert('Success', 'Profile updated successfully!');
+      }
       
       // If first-time user who hasn't seen paywall, show it now
       if (isFirstTimeUser && !hasSeenPaywall) {
@@ -171,7 +251,11 @@ export const ProfileScreen: React.FC = () => {
       }
     } catch (error) {
       console.error('Profile update error:', error);
-      Alert.alert('Error', 'Failed to update profile');
+      if (Platform.OS === 'web') {
+        window.alert('Failed to update profile. Please try again.');
+      } else {
+        Alert.alert('Error', 'Failed to update profile. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -221,7 +305,7 @@ export const ProfileScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView ref={scrollViewRef} contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <Text style={styles.title}>My Fitness Profile</Text>
           {isProfileComplete && (
@@ -247,50 +331,83 @@ export const ProfileScreen: React.FC = () => {
 
         <Card style={styles.card}>
           <Card.Content>
-            <Text style={styles.label}>Name</Text>
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              mode="outlined"
-              disabled={!isEditing}
-              style={styles.input}
-            />
+            <View ref={nameRef} collapsable={false}>
+              <Text style={[styles.label, fieldErrors.name && styles.errorLabel]}>
+                Name {fieldErrors.name && <Text style={styles.errorText}>(Required)</Text>}
+              </Text>
+              <TextInput
+                value={name}
+                onChangeText={(text) => {
+                  setName(text);
+                  if (fieldErrors.name && text.trim()) {
+                    setFieldErrors(prev => ({ ...prev, name: false }));
+                  }
+                }}
+                mode="outlined"
+                disabled={!isEditing}
+                style={styles.input}
+                error={fieldErrors.name}
+                outlineColor={fieldErrors.name ? COLORS.error : undefined}
+              />
+            </View>
 
-            <Text style={styles.label}>Skill Level *</Text>
-            <RadioButton.Group
-              onValueChange={value => setSkillLevel(value)}
-              value={skillLevel}
-            >
-              {SKILL_LEVELS.map(level => (
-                <View key={level} style={styles.radioRow}>
-                  <RadioButton.Android
-                    value={level}
-                    color={COLORS.primary}
-                    disabled={!isEditing}
-                  />
-                  <Text style={styles.radioLabel}>{formatTag(level)}</Text>
-                </View>
-              ))}
-            </RadioButton.Group>
+            <View ref={skillLevelRef} collapsable={false}>
+              <Text style={[styles.label, fieldErrors.skillLevel && styles.errorLabel]}>
+                Skill Level * {fieldErrors.skillLevel && <Text style={styles.errorText}>(Required)</Text>}
+              </Text>
+              <View style={[fieldErrors.skillLevel && styles.errorBox]}>
+                <RadioButton.Group
+                  onValueChange={(value) => {
+                    setSkillLevel(value);
+                    if (fieldErrors.skillLevel) {
+                      setFieldErrors(prev => ({ ...prev, skillLevel: false }));
+                    }
+                  }}
+                  value={skillLevel}
+                >
+                  {SKILL_LEVELS.map(level => (
+                    <View key={level} style={styles.radioRow}>
+                      <RadioButton.Android
+                        value={level}
+                        color={COLORS.primary}
+                        disabled={!isEditing}
+                      />
+                      <Text style={styles.radioLabel}>{formatTag(level)}</Text>
+                    </View>
+                  ))}
+                </RadioButton.Group>
+              </View>
+            </View>
 
             <Divider style={styles.divider} />
 
-            <Text style={styles.label}>Gender *</Text>
-            <RadioButton.Group
-              onValueChange={value => setGender(value)}
-              value={gender}
-            >
-              {GENDERS.map(g => (
-                <View key={g} style={styles.radioRow}>
-                  <RadioButton.Android
-                    value={g}
-                    color={COLORS.primary}
-                    disabled={!isEditing}
-                  />
-                  <Text style={styles.radioLabel}>{formatTag(g)}</Text>
-                </View>
-              ))}
-            </RadioButton.Group>
+            <View ref={genderRef} collapsable={false}>
+              <Text style={[styles.label, fieldErrors.gender && styles.errorLabel]}>
+                Gender * {fieldErrors.gender && <Text style={styles.errorText}>(Required)</Text>}
+              </Text>
+              <View style={[fieldErrors.gender && styles.errorBox]}>
+                <RadioButton.Group
+                  onValueChange={(value) => {
+                    setGender(value);
+                    if (fieldErrors.gender) {
+                      setFieldErrors(prev => ({ ...prev, gender: false }));
+                    }
+                  }}
+                  value={gender}
+                >
+                  {GENDERS.map(g => (
+                    <View key={g} style={styles.radioRow}>
+                      <RadioButton.Android
+                        value={g}
+                        color={COLORS.primary}
+                        disabled={!isEditing}
+                      />
+                      <Text style={styles.radioLabel}>{formatTag(g)}</Text>
+                    </View>
+                  ))}
+                </RadioButton.Group>
+              </View>
+            </View>
 
             <Divider style={styles.divider} />
 
@@ -304,20 +421,32 @@ export const ProfileScreen: React.FC = () => {
               style={styles.input}
             />
 
-            <Text style={styles.label}>Training Goals * (select at least one)</Text>
-            <View style={styles.chipContainer}>
-              {GOAL_OPTIONS.map(goal => (
-                <Chip
-                  key={goal}
-                  selected={goals.includes(goal)}
-                  onPress={() => isEditing && toggleGoal(goal)}
-                  style={[styles.chip, goals.includes(goal) && styles.chipSelected]}
-                  disabled={!isEditing}
-                  textStyle={goals.includes(goal) && { color: COLORS.white }}
-                >
-                  {formatTag(goal)}
-                </Chip>
-              ))}
+            <View ref={goalsRef} collapsable={false}>
+              <Text style={[styles.label, fieldErrors.goals && styles.errorLabel]}>
+                Training Goals * (select at least one) {fieldErrors.goals && <Text style={styles.errorText}>(Required)</Text>}
+              </Text>
+              <View style={[styles.chipContainer, fieldErrors.goals && styles.errorBox]}>
+                {GOAL_OPTIONS.map(goal => (
+                  <Chip
+                    key={goal}
+                    selected={goals.includes(goal)}
+                    onPress={() => {
+                      if (isEditing) {
+                        toggleGoal(goal);
+                        // Clear error when a goal is selected
+                        if (fieldErrors.goals && !goals.includes(goal)) {
+                          setFieldErrors(prev => ({ ...prev, goals: false }));
+                        }
+                      }
+                    }}
+                    style={[styles.chip, goals.includes(goal) && styles.chipSelected]}
+                    disabled={!isEditing}
+                    textStyle={goals.includes(goal) && { color: COLORS.white }}
+                  >
+                    {formatTag(goal)}
+                  </Chip>
+                ))}
+              </View>
             </View>
 
             <Text style={styles.label}>Interests (optional)</Text>
@@ -495,5 +624,20 @@ const styles = StyleSheet.create({
   logoutButton: {
     marginBottom: 32,
     borderColor: COLORS.error,
+  },
+  errorLabel: {
+    color: COLORS.error,
+  },
+  errorText: {
+    color: COLORS.error,
+    fontSize: 14,
+    fontStyle: 'italic',
+  },
+  errorBox: {
+    borderWidth: 2,
+    borderColor: COLORS.error,
+    borderRadius: 8,
+    padding: 8,
+    backgroundColor: 'rgba(239, 68, 68, 0.05)',
   },
 });

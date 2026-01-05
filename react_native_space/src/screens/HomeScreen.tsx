@@ -405,10 +405,9 @@ export const HomeScreen: React.FC = () => {
               <LinearGradient
                 colors={['#3B72B8', '#09428A', '#08366F']}
                 start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+                end={{ x: 0, y: 1 }}
                 style={styles.actionGradient}
               >
-                <View style={styles.glossOverlay} />
                 <View style={styles.actionCardContent}>
                   <Icon source={action.icon} size={36} color="white" />
                   <Text style={styles.actionCardText}>{action.title}</Text>
@@ -582,16 +581,6 @@ const styles = StyleSheet.create({
   actionGradient: {
     flex: 1,
     borderRadius: 14,
-  },
-  glossOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '50%',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderTopLeftRadius: 14,
-    borderTopRightRadius: 14,
   },
   actionCardContent: {
     flex: 1,
