@@ -125,16 +125,16 @@ export class SubscriptionsController {
     return {
       monthly: {
         priceId: process.env.STRIPE_PRICE_MONTHLY,
-        price: '£14.99',
+        price: '£12.99',
         interval: 'month',
         description: 'RepSetGo Premium Monthly',
       },
       annual: {
         priceId: process.env.STRIPE_PRICE_ANNUAL,
-        price: '£149.99',
+        price: '£129.99',
         interval: 'year',
         description: 'RepSetGo Premium Annual (17% savings)',
-        savings: '£29.89',
+        savings: '£25.89',
       },
       publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
       trialDays: 7,

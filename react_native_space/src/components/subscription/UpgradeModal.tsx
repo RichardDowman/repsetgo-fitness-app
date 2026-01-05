@@ -85,7 +85,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
             {/* Pricing Badge */}
             <View style={styles.pricingBadge}>
-              <Text style={styles.pricingText}>£14.99/month or £149.99/year</Text>
+              <Text style={styles.pricingText}>£12.99/month or £129.99/year</Text>
               <Text style={styles.pricingSubtext}>7-day free trial included</Text>
             </View>
 
