@@ -42,7 +42,7 @@ export const UPGRADE_MESSAGES: Record<string, UpgradeConfig> = {
   programs: {
     title: 'Train Like a Pro',
     message:
-      'Access multi-week periodized programs with auto-calculated weights and progressive overload.',
+      'Access multi-week periodised programs with auto-calculated weights and progressive overload.',
     features: [
       {
         icon: 'calendar-star',
@@ -63,9 +63,9 @@ export const UPGRADE_MESSAGES: Record<string, UpgradeConfig> = {
   },
 
   goal_suggestions: {
-    title: 'Get Personalized Recommendations',
+    title: 'Get Personalised Recommendations',
     message:
-      'Our AI analyzes your workout history and suggests goals tailored to your progress and potential.',
+      'Our AI analyses your workout history and suggests goals tailored to your progress and potential.',
     features: [
       {
         icon: 'lightbulb',
@@ -80,7 +80,7 @@ export const UPGRADE_MESSAGES: Record<string, UpgradeConfig> = {
       {
         icon: 'rocket-launch',
         title: 'Stay Motivated',
-        description: 'Achieve more with personalized, achievable goals',
+        description: 'Achieve more with personalised, achievable goals',
       },
     ],
   },
@@ -143,7 +143,7 @@ export const UPGRADE_MESSAGES: Record<string, UpgradeConfig> = {
       },
       {
         icon: 'food-variant',
-        title: 'Macro-Optimized',
+        title: 'Macro-Optimised',
         description: 'Every recipe tailored to your calorie and macro goals',
       },
       {

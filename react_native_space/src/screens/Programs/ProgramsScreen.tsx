@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl, TouchableOpacity, Alert, Platform } from 'react-native';
 import { Text, Card, ActivityIndicator, Chip, Button } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -201,16 +202,13 @@ export const ProgramsScreen: React.FC = () => {
             <Ionicons name="lock-closed" size={64} color={COLORS.primary} style={styles.gateIcon} />
             <Text style={styles.gateTitle}>Professional Programs</Text>
             <Text style={styles.gateMessage}>
-              Access multi-week periodized programs with auto-calculated weights and progressive overload.
+              Access multi-week periodised programs with auto-calculated weights and progressive overload.
             </Text>
-            <Button
-              mode="contained"
+            <GradientButton
               onPress={() => setUpgradeModalVisible(true)}
+              title="Upgrade to Premium"
               style={styles.gateButton}
-              labelStyle={styles.gateButtonLabel}
-            >
-              Upgrade to Premium
-            </Button>
+            />
           </View>
           
           {/* Upgrade Modal */}

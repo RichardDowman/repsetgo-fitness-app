@@ -17,6 +17,7 @@ import {
   ActivityIndicator,
   Snackbar,
 } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
@@ -227,9 +228,9 @@ export default function SetGoalsScreen({ navigation }: any) {
         visibilityTime: 3000,
       });
       
-      // Navigate back immediately
+      // Navigate to Nutrition Dashboard
       setTimeout(() => {
-        navigation.goBack();
+        navigation.navigate('NutritionDashboard');
       }, 500);
     } catch (error: any) {
       console.error('Error saving goals:', error);
@@ -366,15 +367,13 @@ export default function SetGoalsScreen({ navigation }: any) {
           </Card>
 
           {/* Save Button */}
-          <Button
-            mode="contained"
+          <GradientButton
             onPress={handleSave}
+            title="Save Goals"
             loading={saving}
             disabled={saving}
             style={styles.saveButton}
-          >
-            Save Goals
-          </Button>
+          />
         </ScrollView>
       </KeyboardAvoidingView>
       

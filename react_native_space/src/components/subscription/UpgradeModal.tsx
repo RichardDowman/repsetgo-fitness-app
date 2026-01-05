@@ -12,6 +12,7 @@ import { Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../../constants/colors';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { GradientButton } from '../common/GradientButton';
 
 interface Feature {
   icon: string;
@@ -89,15 +90,11 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
             </View>
 
             {/* CTA Buttons */}
-            <Button
-              mode="contained"
+            <GradientButton
               onPress={handleUpgrade}
+              title="Upgrade to Premium"
               style={styles.upgradeButton}
-              contentStyle={styles.upgradeButtonContent}
-              labelStyle={styles.upgradeButtonLabel}
-            >
-              Upgrade to Premium
-            </Button>
+            />
 
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Text style={styles.closeButtonText}>Maybe Later</Text>

@@ -198,8 +198,7 @@ export const TDEEScreen: React.FC = () => {
                   </View>
 
                   {/* Save to Nutrition Goals Button */}
-                  <Button
-                    mode="contained"
+                  <GradientButton
                     onPress={() => {
                       // Navigate to SetGoals with calculated values
                       navigation.navigate('SetGoals', {
@@ -213,11 +212,9 @@ export const TDEEScreen: React.FC = () => {
                         }
                       });
                     }}
+                    title="Save to Nutrition Goals"
                     style={styles.saveButton}
-                    icon="content-save"
-                  >
-                    Save to Nutrition Goals
-                  </Button>
+                  />
                 </>
               )}
             </Card.Content>

@@ -23,6 +23,7 @@ import {
   Divider,
   Icon
 } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -554,15 +555,13 @@ export const EnhancedGoalsScreen: React.FC = () => {
               <Text style={styles.upgradeTitle}>Unlock AI Smart Suggestions</Text>
             </View>
             <Text style={styles.upgradeDescription}>
-              Get personalized goal recommendations based on your workout history and progress.
+              Get personalised goal recommendations based on your workout history and progress.
             </Text>
-            <Button
-              mode="contained"
+            <GradientButton
               onPress={() => setUpgradeModalVisible(true)}
+              title="Upgrade to Premium"
               style={styles.upgradeButton}
-            >
-              Upgrade to Premium
-            </Button>
+            />
           </Card.Content>
         </Card>
       )}
