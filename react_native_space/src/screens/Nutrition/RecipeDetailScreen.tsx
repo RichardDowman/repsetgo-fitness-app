@@ -5,7 +5,7 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import { Text, Card, Button, Divider, Chip, IconButton } from 'react-native-paper';
+import { Text, Card, Button, Divider, Chip, IconButton, FAB } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -30,9 +30,11 @@ const RecipeDetailScreen: React.FC = () => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [loading, setLoading] = useState(false);
   const [generatingPDF, setGeneratingPDF] = useState(false);
+  const [isInCookbook, setIsInCookbook] = useState(false);
 
   useEffect(() => {
     checkFavoriteStatus();
+    checkCookbookStatus();
   }, []);
 
   const checkFavoriteStatus = async () => {
@@ -44,6 +46,18 @@ const RecipeDetailScreen: React.FC = () => {
       setIsFavorite(isFav);
     } catch (error) {
       console.log('Failed to check favorite status:', error);
+    }
+  };
+
+  const checkCookbookStatus = async () => {
+    try {
+      const favorites = await apiService.getFavoriteRecipes();
+      const inCookbook = favorites.some(fav => 
+        fav.recipe_name === recipe.name && fav.recipe_type === recipe.type
+      );
+      setIsInCookbook(inCookbook);
+    } catch (error) {
+      console.log('Failed to check cookbook status:', error);
     }
   };
 
@@ -76,6 +90,44 @@ const RecipeDetailScreen: React.FC = () => {
       Toast.show({
         type: 'error',
         text1: 'Failed to update favorites',
+        position: 'top',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleCookbook = async () => {
+    setLoading(true);
+    try {
+      if (isInCookbook) {
+        await apiService.removeFavoriteRecipe(recipe.name, recipe.type);
+        setIsInCookbook(false);
+        Toast.show({
+          type: 'success',
+          text1: 'Removed from Cookbook',
+          position: 'top',
+        });
+      } else {
+        await apiService.addFavoriteRecipe({
+          recipe_name: recipe.name,
+          recipe_type: recipe.type,
+          recipe_data: recipe,
+        });
+        setIsInCookbook(true);
+        Toast.show({
+          type: 'success',
+          text1: 'Added to Cookbook',
+          position: 'top',
+        });
+      }
+      // Also sync favorite status
+      setIsFavorite(isInCookbook ? false : true);
+    } catch (error) {
+      console.error('Failed to toggle cookbook:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to update cookbook',
         position: 'top',
       });
     } finally {
@@ -512,8 +564,17 @@ const RecipeDetailScreen: React.FC = () => {
           </Card.Content>
         </Card>
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: 80 }} />
       </ScrollView>
+
+      {/* Floating Action Button for Add to Cookbook */}
+      <FAB
+        icon={isInCookbook ? "book" : "book-plus"}
+        style={[styles.fab, isInCookbook && styles.fabActive]}
+        onPress={toggleCookbook}
+        disabled={loading}
+        color={isInCookbook ? COLORS.primary : "white"}
+      />
     </SafeAreaView>
   );
 };
@@ -684,6 +745,27 @@ const styles = StyleSheet.create({
   },
   difficultyChip: {
     borderWidth: 1,
+  },
+  fab: {
+    position: 'absolute',
+    margin: 16,
+    right: 0,
+    bottom: 0,
+    backgroundColor: COLORS.primary,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
+  },
+  fabActive: {
+    backgroundColor: '#4CAF50',
   },
 });
 

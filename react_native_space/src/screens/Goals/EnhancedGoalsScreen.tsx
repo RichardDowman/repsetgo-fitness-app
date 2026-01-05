@@ -550,18 +550,25 @@ export const EnhancedGoalsScreen: React.FC = () => {
       {!canAccessGoalSuggestions && (
         <Card style={[styles.notificationCard, styles.upgradeCard]}>
           <Card.Content>
-            <View style={styles.upgradeHeader}>
-              <Icon source="lightbulb-outline" size={32} color={COLORS.primary} />
-              <Text style={styles.upgradeTitle}>Unlock AI Smart Suggestions</Text>
-            </View>
-            <Text style={styles.upgradeDescription}>
-              Get personalised goal recommendations based on your workout history and progress.
-            </Text>
-            <GradientButton
+            <TouchableOpacity
               onPress={() => setUpgradeModalVisible(true)}
-              title="Upgrade to Premium"
-              style={styles.upgradeButton}
-            />
+              style={styles.upgradePrompt}
+              activeOpacity={0.7}
+            >
+              <View style={styles.upgradeHeader}>
+                <Icon source="lightbulb-outline" size={32} color={COLORS.primary} />
+                <Text style={styles.upgradeTitle}>Unlock AI Smart Suggestions</Text>
+                <IconButton
+                  icon="lock-outline"
+                  size={20}
+                  iconColor={COLORS.primary}
+                  style={styles.lockIcon}
+                />
+              </View>
+              <Text style={styles.upgradeDescription}>
+                Get personalised goal recommendations based on your workout history and progress. Tap to learn more.
+              </Text>
+            </TouchableOpacity>
           </Card.Content>
         </Card>
       )}
@@ -1506,6 +1513,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: `${COLORS.primary}30`,
   },
+  upgradePrompt: {
+    width: '100%',
+  },
   upgradeHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1522,9 +1532,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.textLight,
     lineHeight: 20,
-    marginBottom: 16,
   },
-  upgradeButton: {
-    borderRadius: 8,
+  lockIcon: {
+    margin: 0,
   },
 });
