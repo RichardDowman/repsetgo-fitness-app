@@ -599,8 +599,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   exitButton: {
-    borderColor: '#ef4444',
-    borderWidth: 2,
+    borderWidth: 0,
   },
   exitButtonText: {
     fontSize: 16,

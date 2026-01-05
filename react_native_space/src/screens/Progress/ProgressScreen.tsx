@@ -530,8 +530,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginBottom: 12,
     overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderWidth: 0,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
@@ -543,6 +542,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 0,
   },
   actionButtonText: {
     color: COLORS.white,

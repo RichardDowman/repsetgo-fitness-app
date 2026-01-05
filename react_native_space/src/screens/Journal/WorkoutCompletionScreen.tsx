@@ -409,9 +409,8 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   viewProgressButton: {
-    borderColor: COLORS.primary,
-    borderWidth: 2,
     borderRadius: 8,
+    borderWidth: 0,
   },
   viewProgressButtonLabel: {
     color: COLORS.primary,
