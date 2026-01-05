@@ -20,6 +20,7 @@ import {
   Menu,
   FAB,
 } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -482,15 +483,12 @@ export const AIMealSuggestionsScreen = () => {
             </Surface>
 
             {/* GENERATE BUTTON */}
-            <Button
-              mode="contained"
+            <GradientButton
               onPress={loadSuggestions}
-              style={styles.generateButton}
-              labelStyle={styles.generateButtonLabel}
+              title={`Generate ${getMealTypeLabel(selectedMealType)} Suggestions`}
               icon="auto-fix"
-            >
-              Generate {getMealTypeLabel(selectedMealType)} Suggestions
-            </Button>
+              style={styles.generateButton}
+            />
           </>
         )}
 

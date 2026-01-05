@@ -443,6 +443,8 @@ export const ProfileScreen: React.FC = () => {
                     style={[styles.chip, goals.includes(goal) && styles.chipSelected]}
                     disabled={!isEditing}
                     textStyle={goals.includes(goal) && { color: COLORS.white }}
+                    selectedColor={COLORS.white}
+                    showSelectedCheck={true}
                   >
                     {formatTag(goal)}
                   </Chip>
@@ -460,6 +462,8 @@ export const ProfileScreen: React.FC = () => {
                   style={[styles.chip, tags.includes(tag) && styles.chipSelected]}
                   disabled={!isEditing}
                   textStyle={tags.includes(tag) && { color: COLORS.white }}
+                  selectedColor={COLORS.white}
+                  showSelectedCheck={true}
                 >
                   {formatTag(tag)}
                 </Chip>

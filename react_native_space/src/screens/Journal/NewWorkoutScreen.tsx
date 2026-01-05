@@ -1487,13 +1487,18 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
         {/* Save Button */}
         <View style={styles.footer}>
-          <GradientButton
+          <Button
+            mode="contained"
             onPress={handleSave}
-            title={saving ? 'Completing...' : 'Complete Workout'}
             loading={saving}
             disabled={saving}
             style={styles.saveButton}
-          />
+            buttonColor={COLORS.accent}
+            textColor="#FFFFFF"
+            labelStyle={styles.saveButtonLabel}
+          >
+            {saving ? 'Completing...' : 'Complete Workout'}
+          </Button>
         </View>
       </KeyboardAvoidingView>
 

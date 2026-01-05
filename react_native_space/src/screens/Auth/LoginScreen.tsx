@@ -99,13 +99,18 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               textColor={COLORS.text}
             />
 
-            <GradientButton
+            <Button
+              mode="contained"
               onPress={handleLogin}
-              title="Login"
               loading={loading}
               disabled={loading}
               style={styles.button}
-            />
+              buttonColor={COLORS.accent}
+              textColor="#FFFFFF"
+              labelStyle={styles.buttonLabel}
+            >
+              Login
+            </Button>
 
             <Button
               mode="text"

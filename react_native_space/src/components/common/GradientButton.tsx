@@ -2,13 +2,14 @@ import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../../constants/colors';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 interface GradientButtonProps {
   onPress: () => void;
   title: string;
   disabled?: boolean;
   loading?: boolean;
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | string;
   style?: ViewStyle;
   textStyle?: TextStyle;
   gradientColors?: string[];
@@ -38,7 +39,15 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
         style={[styles.gradient, disabled && styles.disabled]}
       >
         <View style={styles.content}>
-          {icon && <View style={styles.iconWrapper}>{icon}</View>}
+          {icon && (
+            <View style={styles.iconWrapper}>
+              {typeof icon === 'string' ? (
+                <Icon name={icon} size={20} color={COLORS.white} />
+              ) : (
+                icon
+              )}
+            </View>
+          )}
           <Text style={[styles.text, textStyle, disabled && styles.disabledText]}>
             {loading ? 'Loading...' : title}
           </Text>
@@ -52,8 +61,6 @@ const styles = StyleSheet.create({
   button: {
     borderRadius: 14,
     overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
@@ -66,6 +73,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.15)',
   },
   content: {
     flexDirection: 'row',
