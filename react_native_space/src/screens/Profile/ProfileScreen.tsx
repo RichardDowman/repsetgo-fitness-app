@@ -240,7 +240,7 @@ export const ProfileScreen: React.FC = () => {
           <View style={styles.onboardingBanner}>
             <Icon source="information" size={20} color={COLORS.primary} />
             <Text style={styles.onboardingText}>
-              Just a few more steps to personalize your experience
+              Just a few more steps to personalise your experience
             </Text>
           </View>
         )}
