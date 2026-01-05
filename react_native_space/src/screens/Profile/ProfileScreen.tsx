@@ -532,14 +532,12 @@ export const ProfileScreen: React.FC = () => {
           />
         )}
 
-        <Button
-          mode="outlined"
+        <GradientButton
           onPress={handleLogout}
+          title="Logout"
+          gradientColors={['#F44336', '#ED1C24', '#C62828']}
           style={styles.logoutButton}
-          textColor={COLORS.error}
-        >
-          Logout
-        </Button>
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -616,16 +614,19 @@ const styles = StyleSheet.create({
   chip: {
     marginRight: 8,
     marginBottom: 8,
+    backgroundColor: '#F5F5F5',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
   },
   chipSelected: {
     backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
   saveButton: {
     marginBottom: 12,
   },
   logoutButton: {
     marginBottom: 32,
-    borderColor: COLORS.error,
   },
   errorLabel: {
     color: COLORS.error,

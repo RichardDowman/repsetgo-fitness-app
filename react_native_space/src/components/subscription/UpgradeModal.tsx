@@ -41,7 +41,12 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
   const handleUpgrade = () => {
     onClose();
-    navigation.navigate('PremiumUpgrade' as never);
+    // Navigate to Paywall for web (has startFreeTrial), PremiumUpgrade for mobile (has Stripe)
+    if (Platform.OS === 'web') {
+      navigation.navigate('Paywall' as never, { source: 'upgrade' } as never);
+    } else {
+      navigation.navigate('PremiumUpgrade' as never);
+    }
   };
 
   return (
@@ -92,7 +97,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
             {/* CTA Buttons */}
             <GradientButton
               onPress={handleUpgrade}
-              title="Upgrade to Premium"
+              title="Start Free Trial"
               style={styles.upgradeButton}
             />
 
@@ -212,13 +217,6 @@ const styles = StyleSheet.create({
   upgradeButton: {
     borderRadius: 12,
     marginBottom: 12,
-  },
-  upgradeButtonContent: {
-    height: 56,
-  },
-  upgradeButtonLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
   },
   closeButton: {
     padding: 12,

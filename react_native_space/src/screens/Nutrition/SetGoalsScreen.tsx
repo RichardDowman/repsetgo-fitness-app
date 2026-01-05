@@ -138,6 +138,46 @@ export default function SetGoalsScreen({ navigation }: any) {
     }
   };
 
+  const autoCalculateMacros = () => {
+    const calories = parseInt(dailyCalories);
+    if (isNaN(calories) || calories <= 0) {
+      Alert.alert('Invalid Input', 'Please enter a valid calorie amount first');
+      return;
+    }
+
+    // Calculate macros based on goal type and standard ratios
+    let protein, carbs, fats;
+    
+    if (goalType === 'cutting') {
+      // Cutting: High protein (35%), Moderate carbs (35%), Low fat (30%)
+      protein = Math.round((calories * 0.35) / 4);  // 4 cal/g protein
+      carbs = Math.round((calories * 0.35) / 4);    // 4 cal/g carbs
+      fats = Math.round((calories * 0.30) / 9);     // 9 cal/g fat
+    } else if (goalType === 'bulking') {
+      // Bulking: High protein (25%), High carbs (50%), Moderate fat (25%)
+      protein = Math.round((calories * 0.25) / 4);
+      carbs = Math.round((calories * 0.50) / 4);
+      fats = Math.round((calories * 0.25) / 9);
+    } else {
+      // Maintain: Balanced (30% protein, 40% carbs, 30% fat)
+      protein = Math.round((calories * 0.30) / 4);
+      carbs = Math.round((calories * 0.40) / 4);
+      fats = Math.round((calories * 0.30) / 9);
+    }
+
+    setDailyProtein(protein.toString());
+    setDailyCarbs(carbs.toString());
+    setDailyFats(fats.toString());
+
+    Toast.show({
+      type: 'success',
+      text1: 'Macros Calculated!',
+      text2: `Based on your ${goalType} goal`,
+      position: 'bottom',
+      visibilityTime: 2000,
+    });
+  };
+
   const handleSave = async () => {
     console.log('handleSave called');
     console.log('Current values:', { dailyCalories, dailyProtein, dailyCarbs, dailyFats });
@@ -316,6 +356,17 @@ export default function SetGoalsScreen({ navigation }: any) {
                 right={<TextInput.Affix text="cal" />}
                 style={styles.input}
               />
+              <Button
+                mode="outlined"
+                onPress={autoCalculateMacros}
+                style={styles.calculateButton}
+                icon="calculator"
+              >
+                Auto-Calculate Macros
+              </Button>
+              <Text variant="bodySmall" style={styles.helperText}>
+                We'll calculate your protein, carbs, and fats based on your goal type
+              </Text>
             </Card.Content>
           </Card>
 
@@ -323,7 +374,7 @@ export default function SetGoalsScreen({ navigation }: any) {
           <Card style={styles.card}>
             <Card.Content>
               <Text variant="titleMedium" style={styles.cardTitle}>
-                Daily Macros
+                Daily Macros (or customize below)
               </Text>
               <TextInput
                 mode="outlined"
@@ -460,5 +511,14 @@ const styles = StyleSheet.create({
   saveButton: {
     marginTop: 8,
     paddingVertical: 6,
+  },
+  calculateButton: {
+    marginTop: 12,
+    borderColor: COLORS.primary,
+  },
+  helperText: {
+    marginTop: 8,
+    color: '#666',
+    fontStyle: 'italic',
   },
 });
