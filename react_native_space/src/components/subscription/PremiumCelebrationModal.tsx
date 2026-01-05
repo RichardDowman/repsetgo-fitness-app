@@ -1,0 +1,290 @@
+import React, { useEffect, useRef } from 'react';
+import {
+  View,
+  StyleSheet,
+  Modal,
+  Animated,
+  Easing,
+} from 'react-native';
+import { Text, Button } from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { COLORS } from '../../constants/colors';
+import { GradientButton } from '../common/GradientButton';
+
+interface PremiumCelebrationModalProps {
+  visible: boolean;
+  onDismiss: () => void;
+}
+
+export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = ({
+  visible,
+  onDismiss,
+}) => {
+  const scaleAnim = useRef(new Animated.Value(0)).current;
+  const unlockAnim = useRef(new Animated.Value(0)).current;
+  const shakeAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      // Reset animations
+      scaleAnim.setValue(0);
+      unlockAnim.setValue(0);
+      shakeAnim.setValue(0);
+      fadeAnim.setValue(0);
+
+      // Sequence: Fade in → Shake lock → Unlock → Scale up content
+      Animated.sequence([
+        // Fade in container
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+        // Shake lock (locked state)
+        Animated.sequence([
+          Animated.timing(shakeAnim, {
+            toValue: 10,
+            duration: 100,
+            useNativeDriver: true,
+          }),
+          Animated.timing(shakeAnim, {
+            toValue: -10,
+            duration: 100,
+            useNativeDriver: true,
+          }),
+          Animated.timing(shakeAnim, {
+            toValue: 10,
+            duration: 100,
+            useNativeDriver: true,
+          }),
+          Animated.timing(shakeAnim, {
+            toValue: 0,
+            duration: 100,
+            useNativeDriver: true,
+          }),
+        ]),
+        // Unlock animation
+        Animated.timing(unlockAnim, {
+          toValue: 1,
+          duration: 600,
+          easing: Easing.elastic(1.2),
+          useNativeDriver: true,
+        }),
+        // Scale up content
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          friction: 8,
+          tension: 40,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [visible]);
+
+  // Lock shank moves up when unlocking
+  const lockShankTranslate = unlockAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -30],
+  });
+
+  // Lock body rotates slightly when unlocking
+  const lockBodyRotate = unlockAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '15deg'],
+  });
+
+  // Shake transform
+  const shakeTransform = {
+    transform: [{ translateX: shakeAnim }],
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      onRequestClose={onDismiss}
+    >
+      <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
+        <View style={styles.modalContainer}>
+          {/* Animated Lock Icon */}
+          <Animated.View style={[styles.lockContainer, shakeTransform]}>
+            {/* Lock Shank (moves up when unlocking) */}
+            <Animated.View
+              style={[
+                styles.lockShank,
+                { transform: [{ translateY: lockShankTranslate }] },
+              ]}
+            >
+              <View style={styles.shankLeft} />
+              <View style={styles.shankRight} />
+            </Animated.View>
+
+            {/* Lock Body (rotates when unlocking) */}
+            <Animated.View
+              style={[
+                styles.lockBody,
+                { transform: [{ rotate: lockBodyRotate }] },
+              ]}
+            >
+              <Icon name="lock" size={80} color={COLORS.primary} />
+            </Animated.View>
+          </Animated.View>
+
+          {/* Content (scales up after unlock) */}
+          <Animated.View
+            style={[
+              styles.content,
+              {
+                opacity: scaleAnim,
+                transform: [{ scale: scaleAnim }],
+              },
+            ]}
+          >
+            <View style={styles.crownContainer}>
+              <Icon name="crown" size={48} color="#FFD700" />
+            </View>
+
+            <Text style={styles.title}>Welcome to Premium!</Text>
+            <Text style={styles.subtitle}>
+              Your 7-day free trial has started
+            </Text>
+
+            <View style={styles.featuresList}>
+              <View style={styles.featureRow}>
+                <Icon name="check-circle" size={20} color="#4CAF50" />
+                <Text style={styles.featureText}>Unlimited AI Recipe Generation</Text>
+              </View>
+              <View style={styles.featureRow}>
+                <Icon name="check-circle" size={20} color="#4CAF50" />
+                <Text style={styles.featureText}>Save Unlimited Recipes</Text>
+              </View>
+              <View style={styles.featureRow}>
+                <Icon name="check-circle" size={20} color="#4CAF50" />
+                <Text style={styles.featureText}>Advanced Analytics & Insights</Text>
+              </View>
+              <View style={styles.featureRow}>
+                <Icon name="check-circle" size={20} color="#4CAF50" />
+                <Text style={styles.featureText}>Full Program Library</Text>
+              </View>
+            </View>
+
+            <Text style={styles.disclaimer}>
+              You won't be charged until your trial ends.
+              Cancel anytime.
+            </Text>
+
+            <GradientButton
+              onPress={onDismiss}
+              title="Start Training!"
+              style={styles.button}
+            />
+          </Animated.View>
+        </View>
+      </Animated.View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContainer: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 32,
+    maxWidth: 400,
+    width: '100%',
+    alignItems: 'center',
+  },
+  lockContainer: {
+    width: 120,
+    height: 120,
+    marginBottom: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lockShank: {
+    position: 'absolute',
+    top: 0,
+    width: 50,
+    height: 40,
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+  },
+  shankLeft: {
+    width: 6,
+    height: 40,
+    backgroundColor: COLORS.primary,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  shankRight: {
+    width: 6,
+    height: 40,
+    backgroundColor: COLORS.primary,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  lockBody: {
+    marginTop: 20,
+  },
+  content: {
+    alignItems: 'center',
+    width: '100%',
+  },
+  crownContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: `${COLORS.primary}15`,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#1A1A2E',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  featuresList: {
+    width: '100%',
+    marginBottom: 24,
+  },
+  featureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    paddingLeft: 16,
+  },
+  featureText: {
+    fontSize: 15,
+    color: '#333',
+    marginLeft: 12,
+    flex: 1,
+  },
+  disclaimer: {
+    fontSize: 13,
+    color: '#999',
+    textAlign: 'center',
+    marginBottom: 24,
+    fontStyle: 'italic',
+  },
+  button: {
+    width: '100%',
+  },
+});

@@ -33,6 +33,7 @@ const theme = {
     error: COLORS.error,
     onSurface: COLORS.text, // Text color on surfaces
     onSurfaceVariant: COLORS.text, // Input text color
+    outline: 'transparent', // Remove borders from outlined buttons
   },
 };
 import { HomeIcon, JournalIcon, ProgressIcon, ProfileIcon, NutritionIcon, ProgramsIcon } from './src/components/TabIcons';

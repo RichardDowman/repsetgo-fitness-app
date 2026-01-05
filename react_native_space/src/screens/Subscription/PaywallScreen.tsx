@@ -18,6 +18,7 @@ import { apiService } from '../../services/api';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
+import { PremiumCelebrationModal } from '../../components/subscription/PremiumCelebrationModal';
 
 interface Props {
   navigation: NavigationProp<any>;
@@ -81,6 +82,7 @@ export default function PaywallScreen({ navigation, route }: Props) {
   const { markPaywallSeen } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
   const [loading, setLoading] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
   const source = route?.params?.source || 'unknown';
 
   // Animation values
@@ -98,32 +100,46 @@ export default function PaywallScreen({ navigation, route }: Props) {
   const handleStartTrial = async () => {
     setLoading(true);
     try {
+      console.log('Starting free trial...');
       await apiService.startFreeTrial();
+      console.log('Trial started successfully');
+      
       await refreshStatus();
       await refreshLimits();
+      console.log('Status and limits refreshed');
       
       // Mark paywall as seen for first-time users
       markPaywallSeen();
       
-      // Navigate to home after starting trial
-      if (source === 'signup') {
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'App' }],
-        });
-      } else {
-        navigation.goBack();
-      }
+      // Show celebration modal instead of navigating away
+      setShowCelebration(true);
     } catch (error: any) {
+      console.error('Failed to start trial:', error);
       const message = error.response?.data?.message || 'Failed to start trial';
       if (Platform.OS === 'web') {
-        window.alert(message);
+        window.alert('Error: ' + message);
       } else {
-        // For mobile, you might want to use a toast/snackbar
         console.error(message);
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCelebrationDismiss = () => {
+    setShowCelebration(false);
+    
+    // Navigate after celebration
+    if (source === 'signup') {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'App' }],
+      });
+    } else {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'App' }],
+      });
     }
   };
 
@@ -266,6 +282,12 @@ export default function PaywallScreen({ navigation, route }: Props) {
         </View>
         </ScrollView>
       </Animated.View>
+
+      {/* Premium Celebration Modal */}
+      <PremiumCelebrationModal
+        visible={showCelebration}
+        onDismiss={handleCelebrationDismiss}
+      />
     </SafeAreaView>
   );
 }
