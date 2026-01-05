@@ -12,6 +12,7 @@ import { Text, Card, ActivityIndicator, Chip, Icon } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../constants/colors';
 import { RootStackParamList } from '../navigation/types';
@@ -265,7 +266,11 @@ export const HomeScreen: React.FC = () => {
         <View style={styles.statsContainer}>
           <Card style={styles.statCard}>
             <Card.Content style={styles.statContent}>
-              <Icon source="fire" size={32} color={COLORS.accent} />
+              <Image 
+                source={require('../../assets/fire-icon.png')} 
+                style={styles.streakIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.statNumber}>{userProfile?.current_streak || 0}</Text>
               <Text style={styles.statLabel}>Day Streak</Text>
             </Card.Content>
@@ -273,7 +278,11 @@ export const HomeScreen: React.FC = () => {
 
           <Card style={styles.statCard}>
             <Card.Content style={styles.statContent}>
-              <Icon source="trophy" size={32} color={COLORS.warning} />
+              <Image 
+                source={require('../../assets/trophy-icon.png')} 
+                style={styles.streakIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.statNumber}>{userProfile?.longest_streak || 0}</Text>
               <Text style={styles.statLabel}>Best Streak</Text>
             </Card.Content>
@@ -389,14 +398,22 @@ export const HomeScreen: React.FC = () => {
           {quickActions.map((action, index) => (
             <TouchableOpacity
               key={index}
-              style={[styles.actionCard, { backgroundColor: action.color }]}
+              style={styles.actionCard}
               onPress={action.onPress}
               activeOpacity={0.85}
             >
-              <View style={styles.actionCardContent}>
-                <Icon source={action.icon} size={36} color="white" />
-                <Text style={styles.actionCardText}>{action.title}</Text>
-              </View>
+              <LinearGradient
+                colors={['#3B72B8', '#09428A', '#08366F']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.actionGradient}
+              >
+                <View style={styles.glossOverlay} />
+                <View style={styles.actionCardContent}>
+                  <Icon source={action.icon} size={36} color="white" />
+                  <Text style={styles.actionCardText}>{action.title}</Text>
+                </View>
+              </LinearGradient>
             </TouchableOpacity>
           ))}
         </View>
@@ -558,8 +575,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 12,
+    overflow: 'hidden',
     borderWidth: 2,
-    borderColor: '#0B4FA1',
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  actionGradient: {
+    flex: 1,
+    borderRadius: 14,
+  },
+  glossOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '50%',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
   },
   actionCardContent: {
     flex: 1,
@@ -574,6 +606,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     letterSpacing: 0.3,
+  },
+  streakIcon: {
+    width: 40,
+    height: 40,
   },
   streaksCard: {
     backgroundColor: 'white',
