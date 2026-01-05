@@ -8,6 +8,9 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
 import { WorkoutAdviceModal } from '../../components/WorkoutAdviceModal';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { UpgradeModal } from '../../components/subscription/UpgradeModal';
+import { UPGRADE_MESSAGES } from '../../constants/upgradeMessages';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -23,6 +26,7 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
   onSelectWorkout,
 }) => {
   const navigation = useNavigation<NavigationProp>();
+  const { canAccessRepSetGo } = useSubscription();
   const [tab, setTab] = useState<'blank' | 'templates' | 'repsetgo'>('blank');
   const [templates, setTemplates] = useState<any[]>([]);
   const [repsetgoWorkouts, setRepsetgoWorkouts] = useState<any[]>([]);
@@ -31,6 +35,7 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
   const [userProfile, setUserProfile] = useState<any>(null);
   const [workoutAdviceVisible, setWorkoutAdviceVisible] = useState(false);
   const [selectedWorkoutForAdvice, setSelectedWorkoutForAdvice] = useState<string>('');
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
 
   useEffect(() => {
     if (visible) {
@@ -203,11 +208,22 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
 
         <SegmentedButtons
           value={tab}
-          onValueChange={(value) => setTab(value as 'blank' | 'templates' | 'repsetgo')}
+          onValueChange={(value) => {
+            // Gate check for RepSetGo tab
+            if (value === 'repsetgo' && !canAccessRepSetGo) {
+              setUpgradeModalVisible(true);
+              return;
+            }
+            setTab(value as 'blank' | 'templates' | 'repsetgo');
+          }}
           buttons={[
             { value: 'blank', label: 'Blank' },
             { value: 'templates', label: 'Templates' },
-            { value: 'repsetgo', label: 'RepSetGo' },
+            { 
+              value: 'repsetgo', 
+              label: 'RepSetGo',
+              icon: !canAccessRepSetGo ? 'lock' : undefined,
+            },
           ]}
           style={styles.tabs}
         />
@@ -370,6 +386,16 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
           visible={workoutAdviceVisible}
           onDismiss={() => setWorkoutAdviceVisible(false)}
           workoutName={selectedWorkoutForAdvice}
+        />
+
+        {/* Upgrade Modal for RepSetGo */}
+        <UpgradeModal
+          visible={upgradeModalVisible}
+          onClose={() => setUpgradeModalVisible(false)}
+          title={UPGRADE_MESSAGES.repsetgo_workouts.title}
+          message={UPGRADE_MESSAGES.repsetgo_workouts.message}
+          features={UPGRADE_MESSAGES.repsetgo_workouts.features}
+          source="repsetgo_workouts"
         />
       </View>
     </Modal>

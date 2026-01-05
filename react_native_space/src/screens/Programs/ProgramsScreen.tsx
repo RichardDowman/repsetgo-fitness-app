@@ -9,17 +9,22 @@ import { COLORS } from '../../constants/colors';
 import { RootStackParamList } from '../../navigation/types';
 import { Ionicons } from '@expo/vector-icons';
 import { formatTag } from '../../utils/formatters';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { UpgradeModal } from '../../components/subscription/UpgradeModal';
+import { UPGRADE_MESSAGES } from '../../constants/upgradeMessages';
 
 type ProgramsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const ProgramsScreen: React.FC = () => {
   const navigation = useNavigation<ProgramsScreenNavigationProp>();
+  const { canAccessPrograms } = useSubscription();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [programs, setPrograms] = useState<any[]>([]);
   const [userPrograms, setUserPrograms] = useState<any[]>([]);
   const [todaysWorkout, setTodaysWorkout] = useState<any>(null);
   const [todayWorkoutLoading, setTodayWorkoutLoading] = useState(true);
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -184,6 +189,41 @@ export const ProgramsScreen: React.FC = () => {
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
+    );
+  }
+
+  // Gate check for premium access
+  if (!canAccessPrograms) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.gateContainer}>
+          <View style={styles.gateContent}>
+            <Ionicons name="lock-closed" size={64} color={COLORS.primary} style={styles.gateIcon} />
+            <Text style={styles.gateTitle}>Professional Programs</Text>
+            <Text style={styles.gateMessage}>
+              Access multi-week periodized programs with auto-calculated weights and progressive overload.
+            </Text>
+            <Button
+              mode="contained"
+              onPress={() => setUpgradeModalVisible(true)}
+              style={styles.gateButton}
+              labelStyle={styles.gateButtonLabel}
+            >
+              Upgrade to Premium
+            </Button>
+          </View>
+          
+          {/* Upgrade Modal */}
+          <UpgradeModal
+            visible={upgradeModalVisible}
+            onClose={() => setUpgradeModalVisible(false)}
+            title={UPGRADE_MESSAGES.programs.title}
+            message={UPGRADE_MESSAGES.programs.message}
+            features={UPGRADE_MESSAGES.programs.features}
+            source="programs"
+          />
+        </View>
+      </SafeAreaView>
     );
   }
 
@@ -567,5 +607,41 @@ const styles = StyleSheet.create({
   exitButtonText: {
     fontSize: 16,
     fontWeight: '600',
+  },
+  // Gate screen styles
+  gateContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  gateContent: {
+    alignItems: 'center',
+    maxWidth: 400,
+  },
+  gateIcon: {
+    marginBottom: 24,
+  },
+  gateTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  gateMessage: {
+    fontSize: 16,
+    color: COLORS.textLight,
+    textAlign: 'center',
+    lineHeight: 24,
+    marginBottom: 32,
+  },
+  gateButton: {
+    minWidth: 200,
+    borderRadius: 12,
+  },
+  gateButtonLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });

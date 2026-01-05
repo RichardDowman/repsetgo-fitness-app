@@ -32,37 +32,32 @@ const PREMIUM_FEATURES = [
   {
     icon: 'dumbbell',
     title: 'RepSetGo Workouts',
-    description: 'Access all 11 elite training protocols with dropsets, supersets, and rest timers',
+    description: 'Elite training protocols with dropsets, supersets, and rest-pause techniques',
   },
   {
     icon: 'calendar-star',
-    title: '5 Professional Programs',
-    description: '6-8 week periodized training plans with auto-calculated weights and progressive overload',
+    title: 'Professional Programs',
+    description: 'Multi-week periodized training plans with auto-calculated weights and progressive overload',
   },
   {
     icon: 'target',
-    title: 'AI Smart Goals',
-    description: 'Intelligent goal setting and tracking powered by AI analysis',
+    title: 'AI Smart Goal Suggestions',
+    description: 'Intelligent goal recommendations powered by AI analysis of your training',
   },
   {
     icon: 'chart-line-variant',
-    title: 'Advanced Progress Analytics',
-    description: 'Visual graphs for body measurements, weight tracking, and exercise progression',
+    title: 'Exercise Progression Tracking',
+    description: 'Track PRs and progression over time for each exercise',
   },
   {
     icon: 'robot',
-    title: 'Unlimited AI Recipes',
-    description: 'Generate custom recipes tailored to your macros and dietary preferences',
+    title: 'Unlimited Prep Chef Meals',
+    description: 'Generate unlimited custom recipes tailored to your macros',
   },
   {
     icon: 'chef-hat',
-    title: '7-Day Meal Prep Chef',
-    description: 'Complete weekly meal plans with prep instructions and nutrition breakdown',
-  },
-  {
-    icon: 'cart',
-    title: 'Smart Grocery Lists',
-    description: 'Interactive shopping lists with price estimates and ingredient substitutions',
+    title: '7-Day Meal Planner',
+    description: 'Complete weekly meal plans with grocery lists and nutrition breakdown',
   },
   {
     icon: 'bookmark-multiple',
@@ -70,14 +65,14 @@ const PREMIUM_FEATURES = [
     description: 'Save your entire cookbook without limits',
   },
   {
-    icon: 'trophy',
-    title: 'Premium Badges',
-    description: 'Unlock exclusive achievements and track your progress',
+    icon: 'content-save-all',
+    title: 'Unlimited Workout Templates',
+    description: 'Save as many workout templates as you want',
   },
   {
-    icon: 'video',
-    title: 'Exercise Form Videos',
-    description: 'Professional video demonstrations for perfect technique',
+    icon: 'calendar-range',
+    title: 'Unlimited History',
+    description: 'Access your complete training and nutrition history from day one',
   },
 ];
 

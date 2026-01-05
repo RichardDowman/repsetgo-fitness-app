@@ -23,16 +23,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { apiService } from '../../services/api';
 import { COLORS } from '../../constants/colors';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { UpgradeModal } from '../../components/subscription/UpgradeModal';
+import { UPGRADE_MESSAGES } from '../../constants/upgradeMessages';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const { width } = Dimensions.get('window');
 
 export default function NutritionDashboardScreen({ navigation }: any) {
+  const { canAccessMealPlanner } = useSubscription();
   const [summary, setSummary] = useState<any>(null);
   const [todayMeals, setTodayMeals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [hasGoals, setHasGoals] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -413,16 +419,27 @@ export default function NutritionDashboardScreen({ navigation }: any) {
 
           <TouchableOpacity
             style={[styles.aiCardHorizontal, { backgroundColor: '#F1F8E9' }]}
-            onPress={() => navigation.navigate('MealPlanner')}
+            onPress={() => {
+              if (canAccessMealPlanner) {
+                navigation.navigate('MealPlanner');
+              } else {
+                setUpgradeModalVisible(true);
+              }
+            }}
             activeOpacity={0.7}
           >
             <View style={[styles.aiCardIconContainerHorizontal, { backgroundColor: '#689F38' }]}>
               <IconButton icon="calendar-month" size={28} iconColor="#FFFFFF" style={{ margin: 0 }} />
             </View>
             <View style={styles.aiCardContent}>
-              <Text variant="titleMedium" style={styles.aiCardTitleHorizontal}>
-                Meal Planner
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text variant="titleMedium" style={styles.aiCardTitleHorizontal}>
+                  Meal Planner
+                </Text>
+                {!canAccessMealPlanner && (
+                  <Icon name="lock" size={16} color={COLORS.textLight} />
+                )}
+              </View>
               <Text variant="bodySmall" style={styles.aiCardSubtitleHorizontal}>
                 Smart 7-day meal plan with shopping list
               </Text>
@@ -545,6 +562,16 @@ export default function NutritionDashboardScreen({ navigation }: any) {
         style={styles.fab}
         fabStyle={{ backgroundColor: '#C62828' }}
         color="#FFFFFF"
+      />
+
+      {/* Upgrade Modal for Meal Planner */}
+      <UpgradeModal
+        visible={upgradeModalVisible}
+        onClose={() => setUpgradeModalVisible(false)}
+        title={UPGRADE_MESSAGES.meal_planner.title}
+        message={UPGRADE_MESSAGES.meal_planner.message}
+        features={UPGRADE_MESSAGES.meal_planner.features}
+        source="meal_planner"
       />
     </SafeAreaView>
   );

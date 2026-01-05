@@ -31,6 +31,9 @@ import { apiService } from '../../services/api';
 import { formatTag } from '../../utils/formatters';
 import { BadgeIcon } from '../../components/badges/BadgeIcon';
 import { RootStackParamList } from '../../navigation/types';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { UpgradeModal } from '../../components/subscription/UpgradeModal';
+import { UPGRADE_MESSAGES } from '../../constants/upgradeMessages';
 
 type GoalsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Goals'>;
 
@@ -161,6 +164,7 @@ const detectGoalType = (title: string): { type: string; unit?: string } => {
 
 export const EnhancedGoalsScreen: React.FC = () => {
   const navigation = useNavigation<GoalsScreenNavigationProp>();
+  const { canAccessGoalSuggestions } = useSubscription();
   const route = useRoute<RouteProp<RootStackParamList, 'Goals'>>();
   const initialTab = route.params?.initialTab || 'goals';
   
@@ -172,6 +176,7 @@ export const EnhancedGoalsScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [templatesMenuVisible, setTemplatesMenuVisible] = useState(false);
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState<'goals' | 'badges' | 'streaks'>(initialTab);
   const [templates, setTemplates] = useState<any[]>([]);
   const [suggestions, setSuggestions] = useState<any[]>([]);
@@ -504,8 +509,8 @@ export const EnhancedGoalsScreen: React.FC = () => {
         </Card>
       )}
 
-      {/* Smart Suggestions Banner */}
-      {suggestions.length > 0 && (
+      {/* Smart Suggestions Banner (Premium Feature) */}
+      {canAccessGoalSuggestions && suggestions.length > 0 && (
         <Card style={[styles.notificationCard, styles.suggestionCard]}>
           <Card.Content>
             <View style={styles.notificationHeader}>
@@ -536,6 +541,28 @@ export const EnhancedGoalsScreen: React.FC = () => {
                 ))}
               </View>
             )}
+          </Card.Content>
+        </Card>
+      )}
+
+      {/* Upgrade Prompt for AI Goal Suggestions (Free users) */}
+      {!canAccessGoalSuggestions && (
+        <Card style={[styles.notificationCard, styles.upgradeCard]}>
+          <Card.Content>
+            <View style={styles.upgradeHeader}>
+              <Icon source="lightbulb-outline" size={32} color={COLORS.primary} />
+              <Text style={styles.upgradeTitle}>Unlock AI Smart Suggestions</Text>
+            </View>
+            <Text style={styles.upgradeDescription}>
+              Get personalized goal recommendations based on your workout history and progress.
+            </Text>
+            <Button
+              mode="contained"
+              onPress={() => setUpgradeModalVisible(true)}
+              style={styles.upgradeButton}
+            >
+              Upgrade to Premium
+            </Button>
           </Card.Content>
         </Card>
       )}
@@ -1037,6 +1064,16 @@ export const EnhancedGoalsScreen: React.FC = () => {
           )}
         </Modal>
       </Portal>
+
+      {/* Upgrade Modal for Goal Suggestions */}
+      <UpgradeModal
+        visible={upgradeModalVisible}
+        onClose={() => setUpgradeModalVisible(false)}
+        title={UPGRADE_MESSAGES.goal_suggestions.title}
+        message={UPGRADE_MESSAGES.goal_suggestions.message}
+        features={UPGRADE_MESSAGES.goal_suggestions.features}
+        source="goal_suggestions"
+      />
     </SafeAreaView>
   );
 };
@@ -1462,6 +1499,33 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     padding: 12,
     backgroundColor: '#F5F5F5',
+    borderRadius: 8,
+  },
+  // Upgrade card styles
+  upgradeCard: {
+    backgroundColor: `${COLORS.primary}05`,
+    borderWidth: 2,
+    borderColor: `${COLORS.primary}30`,
+  },
+  upgradeHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 12,
+  },
+  upgradeTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    flex: 1,
+  },
+  upgradeDescription: {
+    fontSize: 14,
+    color: COLORS.textLight,
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  upgradeButton: {
     borderRadius: 8,
   },
 });

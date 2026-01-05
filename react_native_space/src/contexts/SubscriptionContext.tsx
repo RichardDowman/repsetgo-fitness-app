@@ -32,6 +32,14 @@ interface SubscriptionContextType {
   canGenerateRecipes: boolean;
   canSaveRecipes: boolean;
   trialDaysRemaining: number | null;
+  // Feature access flags
+  hasPremiumAccess: boolean; // isPremium OR isTrial
+  canAccessRepSetGo: boolean;
+  canAccessPrograms: boolean;
+  canAccessGoalSuggestions: boolean;
+  canAccessExerciseProgression: boolean;
+  canAccessMealPlanner: boolean;
+  canAccessUnlimitedHistory: boolean;
 }
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
@@ -93,6 +101,15 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const canSaveRecipes = limits?.can_save_more ?? true;
   const trialDaysRemaining = status?.trial_days_remaining ?? null;
 
+  // Premium features access (available to both premium and trial users)
+  const hasPremiumAccess = isPremium || isTrial;
+  const canAccessRepSetGo = hasPremiumAccess;
+  const canAccessPrograms = hasPremiumAccess;
+  const canAccessGoalSuggestions = hasPremiumAccess;
+  const canAccessExerciseProgression = hasPremiumAccess;
+  const canAccessMealPlanner = hasPremiumAccess;
+  const canAccessUnlimitedHistory = hasPremiumAccess;
+
   return (
     <SubscriptionContext.Provider
       value={{
@@ -107,6 +124,13 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
         canGenerateRecipes,
         canSaveRecipes,
         trialDaysRemaining,
+        hasPremiumAccess,
+        canAccessRepSetGo,
+        canAccessPrograms,
+        canAccessGoalSuggestions,
+        canAccessExerciseProgression,
+        canAccessMealPlanner,
+        canAccessUnlimitedHistory,
       }}
     >
       {children}

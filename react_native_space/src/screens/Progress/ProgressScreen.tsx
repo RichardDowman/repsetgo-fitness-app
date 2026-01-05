@@ -27,6 +27,10 @@ import { ProgressEntry } from '../../types';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { UpgradeModal } from '../../components/subscription/UpgradeModal';
+import { UPGRADE_MESSAGES } from '../../constants/upgradeMessages';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 type ProgressScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -34,6 +38,7 @@ const screenWidth = Dimensions.get('window').width;
 
 export const ProgressScreen: React.FC = () => {
   const navigation = useNavigation<ProgressScreenNavigationProp>();
+  const { canAccessExerciseProgression } = useSubscription();
   const [progress, setProgress] = useState<ProgressEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -42,6 +47,7 @@ export const ProgressScreen: React.FC = () => {
   const [newDate, setNewDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -191,9 +197,20 @@ export const ProgressScreen: React.FC = () => {
 
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: COLORS.primary }]}
-            onPress={() => navigation.navigate('ExerciseProgression')}
+            onPress={() => {
+              if (canAccessExerciseProgression) {
+                navigation.navigate('ExerciseProgression');
+              } else {
+                setUpgradeModalVisible(true);
+              }
+            }}
           >
-            <Text style={styles.actionButtonText}>Exercise Progression</Text>
+            <View style={styles.actionButtonContent}>
+              <Text style={styles.actionButtonText}>Exercise Progression</Text>
+              {!canAccessExerciseProgression && (
+                <Icon name="lock" size={16} color="#FFF" style={styles.lockIcon} />
+              )}
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -359,6 +376,16 @@ export const ProgressScreen: React.FC = () => {
           </View>
         </Modal>
       </Portal>
+
+      {/* Upgrade Modal for Exercise Progression */}
+      <UpgradeModal
+        visible={upgradeModalVisible}
+        onClose={() => setUpgradeModalVisible(false)}
+        title={UPGRADE_MESSAGES.exercise_progression.title}
+        message={UPGRADE_MESSAGES.exercise_progression.message}
+        features={UPGRADE_MESSAGES.exercise_progression.features}
+        source="exercise_progression"
+      />
     </SafeAreaView>
   );
 };
@@ -523,5 +550,14 @@ const styles = StyleSheet.create({
   },
   modalActionButton: {
     flex: 1,
+  },
+  actionButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  lockIcon: {
+    marginLeft: 4,
   },
 });
