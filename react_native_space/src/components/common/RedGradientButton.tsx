@@ -56,6 +56,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 6,
+    borderWidth: 0,
   },
   gradient: {
     paddingVertical: 16,

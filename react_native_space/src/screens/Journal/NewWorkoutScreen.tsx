@@ -1985,6 +1985,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 12,
     backgroundColor: `${COLORS.primary}10`,
+    borderWidth: 0,
   },
   addExerciseText: {
     fontSize: 16,
