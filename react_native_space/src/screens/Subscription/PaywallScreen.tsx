@@ -37,7 +37,7 @@ const PREMIUM_FEATURES = [
   {
     icon: 'calendar-star',
     title: 'Professional Programs',
-    description: 'Multi-week periodized training plans with auto-calculated weights and progressive overload',
+    description: 'Multi-week periodised training plans with auto-calculated weights and progressive overload',
   },
   {
     icon: 'target',
@@ -240,7 +240,7 @@ export default function PaywallScreen({ navigation, route }: Props) {
         </Button>
 
         <Text style={styles.disclaimer}>
-          No payment required now. Cancel anytime during trial.
+          No payment required now. Cancel anytime.
         </Text>
 
         {/* Continue with Free */}
@@ -255,12 +255,14 @@ export default function PaywallScreen({ navigation, route }: Props) {
         {/* Free Tier Limits */}
         <View style={styles.freeLimitsContainer}>
           <Text style={styles.freeLimitsTitle}>Free Version Includes:</Text>
-          <Text style={styles.freeLimitsText}>• 5 AI recipe generations per month</Text>
-          <Text style={styles.freeLimitsText}>• 1 saved recipe slot</Text>
-          <Text style={styles.freeLimitsText}>• Basic workout tracking</Text>
-          <Text style={styles.freeLimitsText}>• Nutrition logging</Text>
-          <Text style={styles.freeLimitsText}>• Exercise form videos</Text>
-          <Text style={styles.freeLimitsText}>• Basic body weight tracking</Text>
+          <View style={styles.freeLimitsList}>
+            <Text style={styles.freeLimitsText}>• 5 AI recipe generations per month</Text>
+            <Text style={styles.freeLimitsText}>• 1 saved recipe slot</Text>
+            <Text style={styles.freeLimitsText}>• Basic workout tracking</Text>
+            <Text style={styles.freeLimitsText}>• Nutrition logging</Text>
+            <Text style={styles.freeLimitsText}>• Exercise form videos</Text>
+            <Text style={styles.freeLimitsText}>• Basic bodyweight tracking</Text>
+          </View>
         </View>
         </ScrollView>
       </Animated.View>
@@ -312,25 +314,29 @@ const styles = StyleSheet.create({
   },
   featureRow: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     marginBottom: 20,
   },
   featureIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#E3F2FD',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
+    flexShrink: 0,
   },
   featureTextContainer: {
     flex: 1,
+    paddingTop: 2,
   },
   featureTitle: {
     fontSize: 16,
     fontWeight: '600',
     color: '#333',
     marginBottom: 4,
+    lineHeight: 22,
   },
   featureDescription: {
     fontSize: 14,
@@ -423,10 +429,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   disclaimer: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#666',
     textAlign: 'center',
     marginBottom: 24,
+    lineHeight: 18,
   },
   freeButton: {
     paddingVertical: 12,
@@ -440,18 +447,22 @@ const styles = StyleSheet.create({
   },
   freeLimitsContainer: {
     backgroundColor: '#F5F5F5',
-    padding: 16,
-    borderRadius: 8,
+    padding: 18,
+    borderRadius: 12,
+    marginBottom: 20,
   },
   freeLimitsTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: '#333',
-    marginBottom: 8,
+    marginBottom: 12,
+  },
+  freeLimitsList: {
+    gap: 6,
   },
   freeLimitsText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#666',
-    marginBottom: 4,
+    lineHeight: 20,
   },
 });

@@ -329,7 +329,7 @@ export const OnboardingScreen: React.FC = () => {
                 <View style={styles.radioRow}>
                   <View style={styles.radioOption}>
                     <RadioButton.Android value="km" color={COLORS.primary} />
-                    <Text style={styles.radioLabel}>Kilometers (km/km/h)</Text>
+                    <Text style={styles.radioLabel}>Kilometres (km/km/h)</Text>
                   </View>
                   <View style={styles.radioOption}>
                     <RadioButton.Android value="miles" color={COLORS.primary} />
