@@ -202,8 +202,8 @@ export default function PaywallScreen({ navigation, route }: Props) {
                 </View>
               </View>
             </View>
-            <Text style={styles.planPrice}>£149.99/year</Text>
-            <Text style={styles.planPriceDetail}>£12.50 per month</Text>
+            <Text style={styles.planPrice}>£129.99/year</Text>
+            <Text style={styles.planPriceDetail}>£10.83 per month</Text>
           </TouchableOpacity>
 
           {/* Monthly Plan */}
@@ -221,7 +221,7 @@ export default function PaywallScreen({ navigation, route }: Props) {
               </View>
               <Text style={styles.planTitle}>Monthly</Text>
             </View>
-            <Text style={styles.planPrice}>£14.99/month</Text>
+            <Text style={styles.planPrice}>£12.99/month</Text>
             <Text style={styles.planPriceDetail}>Billed monthly</Text>
           </TouchableOpacity>
         </View>
