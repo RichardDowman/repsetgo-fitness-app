@@ -7,6 +7,7 @@ import {
   Platform,
 } from 'react-native';
 import { TextInput, Button, Text, Card, SegmentedButtons } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Picker } from '@react-native-picker/picker';
 import { COLORS } from '../../constants/colors';
@@ -87,14 +88,11 @@ export const ProteinScreen: React.FC = () => {
                 </Picker>
               </View>
 
-              <Button
-                mode="contained" textColor="white"
+              <GradientButton
                 onPress={calculate}
+                title="Calculate"
                 style={styles.button}
-                buttonColor={COLORS.accent} textColor="white"
-              >
-                Calculate
-              </Button>
+              />
 
               {result !== null && (
                 <View style={styles.resultContainer}>

@@ -8,6 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import { TextInput, Button, Text } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -171,16 +172,13 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               }
             />
 
-            <Button
-              mode="contained"
+            <GradientButton
               onPress={handleRegister}
+              title="Sign Up"
               loading={loading}
               disabled={loading}
               style={styles.button}
-              buttonColor={COLORS.primary}
-            >
-              Sign Up
-            </Button>
+            />
 
             <Button
               mode="text"

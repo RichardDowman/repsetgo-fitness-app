@@ -93,7 +93,7 @@ export const UPGRADE_MESSAGES: Record<string, UpgradeConfig> = {
       {
         icon: 'chart-line-variant',
         title: 'Exercise-Specific Graphs',
-        description: 'Visualize progress for every exercise in your training',
+        description: 'Visualise progress for every exercise in your training',
       },
       {
         icon: 'trophy',

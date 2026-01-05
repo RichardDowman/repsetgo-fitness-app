@@ -9,6 +9,7 @@ import {
   Image,
 } from 'react-native';
 import { TextInput, Button, Text } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -98,17 +99,13 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               textColor={COLORS.text}
             />
 
-            <Button
-              mode="contained" textColor="white"
+            <GradientButton
               onPress={handleLogin}
+              title="Login"
               loading={loading}
               disabled={loading}
               style={styles.button}
-              buttonColor={COLORS.accent} textColor="white"
-              labelStyle={styles.buttonLabel}
-            >
-              Login
-            </Button>
+            />
 
             <Button
               mode="text"

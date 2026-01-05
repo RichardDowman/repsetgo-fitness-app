@@ -7,6 +7,7 @@ import {
   Platform,
 } from 'react-native';
 import { TextInput, Button, Text, Card } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../../constants/colors';
 
@@ -64,14 +65,11 @@ export const OneRepMaxScreen: React.FC = () => {
                 activeOutlineColor={COLORS.primary}
               />
 
-              <Button
-                mode="contained" textColor="white"
+              <GradientButton
                 onPress={calculate}
+                title="Calculate"
                 style={styles.button}
-                buttonColor={COLORS.accent} textColor="white"
-              >
-                Calculate
-              </Button>
+              />
 
               {result !== null && (
                 <View style={styles.resultContainer}>

@@ -17,6 +17,7 @@ import {
   Divider,
   Icon,
 } from 'react-native-paper';
+import { GradientButton } from '../../components/common/GradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -518,16 +519,13 @@ export const ProfileScreen: React.FC = () => {
         </Card>
 
         {isEditing && (
-          <Button
-            mode="contained"
+          <GradientButton
             onPress={handleSaveProfile}
+            title="Save Profile"
             loading={loading}
             disabled={loading}
             style={styles.saveButton}
-            buttonColor={COLORS.primary}
-          >
-            Save Profile
-          </Button>
+          />
         )}
 
         <Button

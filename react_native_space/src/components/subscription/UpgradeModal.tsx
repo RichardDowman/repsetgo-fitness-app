@@ -205,10 +205,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: COLORS.primary,
     marginBottom: 4,
+    textAlign: 'center',
   },
   pricingSubtext: {
     fontSize: 14,
     color: '#666',
+    textAlign: 'center',
   },
   upgradeButton: {
     borderRadius: 12,

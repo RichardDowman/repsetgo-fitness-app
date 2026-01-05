@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Modal,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Text,
   Card,
@@ -189,14 +190,22 @@ export const ProgressScreen: React.FC = () => {
 
         <View style={styles.quickActions}>
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: '#8b5cf6' }]}
+            style={styles.actionButton}
             onPress={() => navigation.navigate('BodyMeasurements')}
+            activeOpacity={0.85}
           >
-            <Text style={styles.actionButtonText}>Body Measurements</Text>
+            <LinearGradient
+              colors={['#3B72B8', '#09428A', '#08366F']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={styles.actionGradient}
+            >
+              <Text style={styles.actionButtonText}>Body Measurements</Text>
+            </LinearGradient>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: COLORS.primary }]}
+            style={styles.actionButton}
             onPress={() => {
               if (canAccessExerciseProgression) {
                 navigation.navigate('ExerciseProgression');
@@ -204,27 +213,51 @@ export const ProgressScreen: React.FC = () => {
                 setUpgradeModalVisible(true);
               }
             }}
+            activeOpacity={0.85}
           >
-            <View style={styles.actionButtonContent}>
-              <Text style={styles.actionButtonText}>Exercise Progression</Text>
-              {!canAccessExerciseProgression && (
-                <Icon name="lock" size={16} color="#FFF" style={styles.lockIcon} />
-              )}
-            </View>
+            <LinearGradient
+              colors={['#3B72B8', '#09428A', '#08366F']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={styles.actionGradient}
+            >
+              <View style={styles.actionButtonContent}>
+                <Text style={styles.actionButtonText}>Exercise Progression</Text>
+                {!canAccessExerciseProgression && (
+                  <Icon name="lock" size={16} color="#FFF" style={styles.lockIcon} />
+                )}
+              </View>
+            </LinearGradient>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: '#f59e0b' }]}
+            style={styles.actionButton}
             onPress={() => navigation.navigate('Goals')}
+            activeOpacity={0.85}
           >
-            <Text style={styles.actionButtonText}>Goals & Streaks</Text>
+            <LinearGradient
+              colors={['#3B72B8', '#09428A', '#08366F']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={styles.actionGradient}
+            >
+              <Text style={styles.actionButtonText}>Goals & Streaks</Text>
+            </LinearGradient>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: '#10b981' }]}
+            style={styles.actionButton}
             onPress={() => navigation.navigate('AchievementHistory')}
+            activeOpacity={0.85}
           >
-            <Text style={styles.actionButtonText}>Timeline</Text>
+            <LinearGradient
+              colors={['#3B72B8', '#09428A', '#08366F']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={styles.actionGradient}
+            >
+              <Text style={styles.actionButtonText}>Timeline</Text>
+            </LinearGradient>
           </TouchableOpacity>
         </View>
 
@@ -494,10 +527,22 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   actionButton: {
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 8,
+    borderRadius: 14,
+    marginBottom: 12,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  actionGradient: {
+    paddingVertical: 16,
+    borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   actionButtonText: {
     color: COLORS.white,
