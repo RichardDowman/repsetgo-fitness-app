@@ -151,17 +151,67 @@ async function bootstrap() {
     logger.warn(`⚠️ Tried paths: ${uploadsPaths.join(', ')}`);
   }
 
-  // CRITICAL: Prevent browser caching of frontend JS bundles
-  // This fixes the issue where browsers cache old JavaScript with old API URLs
-  app.use('/app', (req: Request, res: Response, next: NextFunction) => {
-    // Aggressive cache prevention for all frontend assets
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-    res.setHeader('Surrogate-Control', 'no-store');
-    next();
-  });
-  logger.log('✅ Cache-busting headers configured for /app frontend');
+  // CRITICAL: Serve React Native web app at /app
+  const reactNativePaths = [
+    join('/run/root/app/.build/standalone/app/public'), // Production path
+    join(process.cwd(), 'public'), // Development path
+    join(__dirname, '..', '..', 'public'), // Relative to dist/src
+  ];
+  
+  logger.log('🔍 Searching for React Native web build...');
+  let reactNativePath: string | null = null;
+  for (const path of reactNativePaths) {
+    logger.log(`🔍 Checking React Native: ${path}`);
+    if (existsSync(path) && existsSync(join(path, 'index.html'))) {
+      reactNativePath = path;
+      logger.log(`✅ Found React Native web build at: ${path}`);
+      break;
+    }
+  }
+  
+  if (reactNativePath) {
+    try {
+      // Serve static assets with cache busting for JS/CSS
+      const staticOptions = {
+        maxAge: 0,
+        setHeaders: (res: Response, path: string) => {
+          // Aggressive cache prevention for HTML/JS/CSS
+          if (path.endsWith('.html') || path.endsWith('.js') || path.endsWith('.css')) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+            res.setHeader('Surrogate-Control', 'no-store');
+          }
+        },
+      };
+      
+      // Get the underlying Express instance
+      const expressApp = httpAdapter.getInstance();
+      
+      // Serve static files
+      expressApp.use('/app', express.static(reactNativePath, staticOptions));
+      
+      // SPA fallback - serve index.html for all /app routes that don't match a static file
+      const indexPath = join(reactNativePath, 'index.html');
+      expressApp.get('/app', (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        res.sendFile(indexPath);
+      });
+      
+      // Catch all other /app/* routes for client-side routing
+      expressApp.get('/app/*', (req: Request, res: Response) => {
+        res.setHeader('Cache-Control', 'no-store');
+        res.sendFile(indexPath);
+      });
+      
+      logger.log('✅ React Native web app configured at /app with SPA fallback');
+    } catch (error) {
+      logger.error(`❌ Error configuring React Native web app: ${error.message}`);
+    }
+  } else {
+    logger.warn('⚠️ Could not find React Native web build');
+    logger.warn(`⚠️ Tried paths: ${reactNativePaths.join(', ')}`);
+  }
 
   SwaggerModule.setup(swaggerPath, app, document, {
     customSiteTitle: 'RepSetGo API Documentation',
