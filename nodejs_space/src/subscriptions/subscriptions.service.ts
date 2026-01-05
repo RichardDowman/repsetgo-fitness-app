@@ -294,6 +294,87 @@ export class SubscriptionsService {
   }
 
   /**
+   * Create SetupIntent for collecting payment method without charging
+   */
+  async createSetupIntent(userId: string): Promise<string> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: { email: true, stripe_customer_id: true },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Create Stripe customer if doesn't exist
+    let customerId = user.stripe_customer_id;
+    if (!customerId) {
+      customerId = await this.stripeService.createCustomer(user.email, userId);
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: { stripe_customer_id: customerId },
+      });
+    }
+
+    const clientSecret = await this.stripeService.createSetupIntent(customerId);
+    this.logger.log(`Created SetupIntent for user ${userId}`);
+    return clientSecret;
+  }
+
+  /**
+   * Create subscription with 7-day trial after payment method collected
+   */
+  async createSubscriptionWithTrial(
+    userId: string,
+    paymentMethodId: string,
+    priceId: string,
+  ): Promise<any> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: { email: true, stripe_customer_id: true },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    if (!user.stripe_customer_id) {
+      throw new Error('Stripe customer not found');
+    }
+
+    // Create subscription with trial
+    const subscription = await this.stripeService.createSubscriptionWithTrial(
+      user.stripe_customer_id,
+      paymentMethodId,
+      priceId,
+    );
+
+    // Calculate trial end date
+    const now = new Date();
+    const trialEndDate = new Date(now);
+    trialEndDate.setDate(trialEndDate.getDate() + this.TRIAL_DAYS);
+
+    // Update user with subscription details
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: {
+        subscription_status: 'free_trial',
+        subscription_tier: 'premium',
+        subscription_platform: 'stripe',
+        stripe_subscription_id: subscription.id,
+        trial_start_date: now,
+        trial_end_date: trialEndDate,
+        ai_generations_reset_date: now,
+      },
+    });
+
+    this.logger.log(
+      `Created subscription with trial for user ${userId}: ${subscription.id}`,
+    );
+    return subscription;
+  }
+
+  /**
    * Create Stripe checkout session
    */
   async createCheckoutSession(

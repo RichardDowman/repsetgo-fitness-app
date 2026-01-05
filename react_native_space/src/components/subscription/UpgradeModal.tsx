@@ -41,7 +41,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
   const handleUpgrade = () => {
     onClose();
-    navigation.navigate('Paywall', { source });
+    navigation.navigate('PremiumUpgrade' as never);
   };
 
   return (

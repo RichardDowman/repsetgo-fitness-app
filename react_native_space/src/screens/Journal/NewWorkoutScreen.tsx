@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Text, TextInput, Button, IconButton, Card, Chip, Icon, Dialog, Portal } from 'react-native-paper';
 import Toast from 'react-native-toast-message';
-import { GradientButton } from '../../components/common/GradientButton';
+import { RedGradientButton } from '../../components/common/RedGradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -1487,18 +1487,13 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
 
         {/* Save Button */}
         <View style={styles.footer}>
-          <Button
-            mode="contained"
+          <RedGradientButton
             onPress={handleSave}
+            title={saving ? 'Completing...' : 'Complete Workout'}
             loading={saving}
             disabled={saving}
             style={styles.saveButton}
-            buttonColor={COLORS.accent}
-            textColor="#FFFFFF"
-            labelStyle={styles.saveButtonLabel}
-          >
-            {saving ? 'Completing...' : 'Complete Workout'}
-          </Button>
+          />
         </View>
       </KeyboardAvoidingView>
 

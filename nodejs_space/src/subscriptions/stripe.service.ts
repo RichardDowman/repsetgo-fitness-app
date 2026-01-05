@@ -19,6 +19,66 @@ export class StripeService {
   }
 
   /**
+   * Create a Setup Intent for collecting payment method without charging
+   * Used for free trial signup
+   */
+  async createSetupIntent(customerId: string): Promise<string> {
+    try {
+      const setupIntent = await this.stripe.setupIntents.create({
+        customer: customerId,
+        payment_method_types: ['card'],
+        usage: 'off_session', // Allow charging later without customer present
+      });
+
+      this.logger.log(`Created setup intent for customer ${customerId}: ${setupIntent.id}`);
+      return setupIntent.client_secret!;
+    } catch (error) {
+      this.logger.error(`Failed to create setup intent: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Create a subscription with 7-day trial period
+   */
+  async createSubscriptionWithTrial(
+    customerId: string,
+    paymentMethodId: string,
+    priceId: string,
+  ): Promise<Stripe.Subscription> {
+    try {
+      // Attach payment method to customer
+      await this.stripe.paymentMethods.attach(paymentMethodId, {
+        customer: customerId,
+      });
+
+      // Set as default payment method
+      await this.stripe.customers.update(customerId, {
+        invoice_settings: {
+          default_payment_method: paymentMethodId,
+        },
+      });
+
+      // Create subscription with 7-day trial
+      const subscription = await this.stripe.subscriptions.create({
+        customer: customerId,
+        items: [{ price: priceId }],
+        trial_period_days: 7,
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      this.logger.log(
+        `Created subscription with trial for customer ${customerId}: ${subscription.id}`,
+      );
+      return subscription;
+    } catch (error) {
+      this.logger.error(`Failed to create subscription with trial: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
    * Create a Stripe checkout session for subscription
    */
   async createCheckoutSession(
@@ -40,6 +100,9 @@ export class StripeService {
         success_url: successUrl,
         cancel_url: cancelUrl,
         client_reference_id: userId,
+        subscription_data: {
+          trial_period_days: 7,
+        },
         metadata: {
           userId,
         },

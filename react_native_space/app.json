@@ -33,7 +33,14 @@
       "expo-secure-store",
       "@react-native-community/datetimepicker",
       "expo-font",
-      "expo-barcode-scanner"
+      "expo-barcode-scanner",
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.repsetgo",
+          "enableGooglePay": true
+        }
+      ]
     ]
   }
 }

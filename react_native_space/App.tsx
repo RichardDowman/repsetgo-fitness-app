@@ -47,6 +47,7 @@ import { NewWorkoutScreen } from './src/screens/Journal/NewWorkoutScreen';
 import { WorkoutDetailScreen } from './src/screens/Journal/WorkoutDetailScreen';
 import { ProgressScreen } from './src/screens/Progress/ProgressScreen';
 import { ProfileScreen } from './src/screens/Profile/ProfileScreen';
+import { PremiumUpgradeScreen } from './src/screens/Subscription/PremiumUpgradeScreen';
 import { CalculatorsScreen } from './src/screens/Calculators/CalculatorsScreen';
 import { OneRepMaxScreen } from './src/screens/Calculators/OneRepMaxScreen';
 import { TDEEScreen } from './src/screens/Calculators/TDEEScreen';
@@ -491,34 +492,56 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
               headerShown: true,
             }}
           />
+          <RootStack.Screen
+            name="PremiumUpgrade"
+            component={PremiumUpgradeScreen}
+            options={{
+              title: 'Upgrade to Premium',
+              headerShown: true,
+            }}
+          />
         </>
       )}
     </RootStack.Navigator>
   );
 };
 
+// Conditional Stripe import (not available on web)
+let StripeProvider: any = ({ children }: any) => <>{children}</>;
+if (Platform.OS !== 'web') {
+  const stripe = require('@stripe/stripe-react-native');
+  StripeProvider = stripe.StripeProvider;
+}
+
 // Main App Component
 export default function App() {
   const navigationRef = React.useRef<any>(null);
 
+  const stripeConfig = Platform.OS !== 'web' ? {
+    publishableKey: "pk_test_51OaPUCLJjPsWYjSDBWTMJIcqNsvYyRDXsFdpjpvMcGzCVFPdPZVsvjY8TWHxNu9JuYIwkw27rhaSzGE0V90dStWU00DA93l0xA",
+    merchantIdentifier: "merchant.com.repsetgo"
+  } : {};
+
   return (
     <ErrorBoundary>
-      <SafeAreaProvider>
-        <PaperProvider theme={theme}>
-          <AuthProvider>
-            <SubscriptionProvider>
-              <BadgeProvider>
-                <NavigationContainer ref={navigationRef}>
-                  <RootNavigator navigationRef={navigationRef} />
-                  <StatusBar style="light" />
-                </NavigationContainer>
-                <GlobalBadgeCelebration />
-              </BadgeProvider>
-            </SubscriptionProvider>
-          </AuthProvider>
-        </PaperProvider>
-      </SafeAreaProvider>
-      <Toast />
+      <StripeProvider {...stripeConfig}>
+        <SafeAreaProvider>
+          <PaperProvider theme={theme}>
+            <AuthProvider>
+              <SubscriptionProvider>
+                <BadgeProvider>
+                  <NavigationContainer ref={navigationRef}>
+                    <RootNavigator navigationRef={navigationRef} />
+                    <StatusBar style="light" />
+                  </NavigationContainer>
+                  <GlobalBadgeCelebration />
+                </BadgeProvider>
+              </SubscriptionProvider>
+            </AuthProvider>
+          </PaperProvider>
+        </SafeAreaProvider>
+        <Toast />
+      </StripeProvider>
     </ErrorBoundary>
   );
 }

@@ -70,6 +70,42 @@ export class SubscriptionsController {
     return { message: 'Subscription cancelled successfully' };
   }
 
+  @Post('setup-intent')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create SetupIntent for collecting payment method' })
+  @ApiResponse({ status: 200, description: 'Returns SetupIntent client secret' })
+  @HttpCode(HttpStatus.OK)
+  async createSetupIntent(@Request() req: any) {
+    const userId = req.user.userId;
+    const clientSecret = await this.subscriptionsService.createSetupIntent(userId);
+    return { clientSecret };
+  }
+
+  @Post('create-with-trial')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create subscription with 7-day trial' })
+  @ApiResponse({ status: 200, description: 'Subscription created with trial' })
+  @HttpCode(HttpStatus.OK)
+  async createSubscriptionWithTrial(
+    @Request() req: any,
+    @Body() body: { paymentMethodId: string; priceId: string },
+  ) {
+    const userId = req.user.userId;
+    const subscription = await this.subscriptionsService.createSubscriptionWithTrial(
+      userId,
+      body.paymentMethodId,
+      body.priceId,
+    );
+    return {
+      subscriptionId: subscription.id,
+      status: subscription.status,
+      trialEnd: subscription.trial_end,
+      message: 'Subscription created successfully with 7-day trial',
+    };
+  }
+
   @Post('start-trial')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -89,18 +125,19 @@ export class SubscriptionsController {
     return {
       monthly: {
         priceId: process.env.STRIPE_PRICE_MONTHLY,
-        price: '£12.99',
+        price: '£14.99',
         interval: 'month',
         description: 'RepSetGo Premium Monthly',
       },
       annual: {
         priceId: process.env.STRIPE_PRICE_ANNUAL,
-        price: '£129.99',
+        price: '£149.99',
         interval: 'year',
         description: 'RepSetGo Premium Annual (17% savings)',
-        savings: '£25.89',
+        savings: '£29.89',
       },
       publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
+      trialDays: 7,
     };
   }
 

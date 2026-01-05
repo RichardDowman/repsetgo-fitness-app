@@ -588,6 +588,27 @@ class ApiService {
     const response = await this.api.post('/subscriptions/cancel', {});
     return response.data;
   }
+
+  async getSubscriptionPricing(): Promise<any> {
+    const response = await this.api.get('/subscriptions/pricing');
+    return response.data;
+  }
+
+  async createSetupIntent(): Promise<{ clientSecret: string }> {
+    const response = await this.api.post('/subscriptions/setup-intent', {});
+    return response.data;
+  }
+
+  async createSubscriptionWithTrial(
+    paymentMethodId: string,
+    priceId: string,
+  ): Promise<any> {
+    const response = await this.api.post('/subscriptions/create-with-trial', {
+      paymentMethodId,
+      priceId,
+    });
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

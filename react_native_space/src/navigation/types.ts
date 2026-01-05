@@ -36,6 +36,9 @@ export type RootStackParamList = {
   Settings: undefined;
   EditProfile: undefined;
 
+  // Subscription
+  PremiumUpgrade: undefined;
+
   // Videos
   VideoDetail: { videoId: string };
 
