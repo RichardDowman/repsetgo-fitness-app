@@ -1990,6 +1990,7 @@ const styles = StyleSheet.create({
       outlineStyle: 'none',
       outlineWidth: 0,
       borderStyle: 'none',
+      borderImageWidth: 0,
     }),
   },
   addExerciseText: {
