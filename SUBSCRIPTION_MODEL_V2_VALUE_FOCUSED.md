@@ -5,7 +5,7 @@
 ### **💪 Dynamic Workout Journaling**
 ✅ **Unlimited Custom Workouts**
 - Create any workout from scratch
-- Access all 109 exercises (67 resistance, 15 cardio, 27 stretching)
+- Access hundreds of exercises (resistance, cardio, stretching)
 - **Inclusive form videos** for every exercise in the library
 - Tap the **'i' button** in workout header for:
   - Correct form guidance
@@ -21,7 +21,6 @@
 - Calorie Calculator
 - Macro Calculator
 - BMI Calculator
-- Body Fat Calculator
 - All accessible from quick actions
 
 ### **🍽️ Smart Nutrition Tracking**
@@ -35,7 +34,7 @@
 - **Log meals** from 2+ million foods database
 - **QR code scanner** for instant food logging
 - Track daily intake and macros
-- 5 AI-generated recipes per month
+- 5 Prep Chef Meal generations per month
 - Save 1 favorite recipe
 - 30 days of nutrition history
 
@@ -43,7 +42,7 @@
 ✅ **Comprehensive Tracking System**
 - **Weight tracking** with graphs (30 days visible)
 - **Body measurements** tracking (chest, arms, waist, etc.)
-- **Earn all badges** - 79 achievements across workouts, strength, cardio, nutrition, flexibility
+- **Earn badges** - Achievements across workouts, strength, cardio, nutrition, flexibility
 - **Set RepSetGo goals** - Quick goal templates
 - **Create custom goals** - Weight, lift PRs, nutrition targets
 - **Track progress** with visual indicators
@@ -51,7 +50,7 @@
 
 ### **🏆 Achievements & Community**
 ✅ **Full Badge System**
-- Unlock all 79 badges
+- Unlock achievements across all categories
 - Track progress towards locked badges
 - Share achievements on social media
 - Export workout summaries as images
@@ -99,7 +98,7 @@
 | Feature | Free Tier | Premium |
 |---------|-----------|----------|
 | **Custom Workouts** | ✅ Unlimited | ✅ Unlimited |
-| **Exercise Library** | ✅ 109 exercises with videos | ✅ 109 exercises with videos |
+| **Exercise Library** | ✅ Hundreds of exercises with videos | ✅ Hundreds of exercises with videos |
 | **Form Videos** | ✅ All exercises | ✅ All exercises |
 | **Rest Timer** | ✅ Yes | ✅ Yes |
 | **Exercise Mods** | ✅ Dropsets & Supersets | ✅ Dropsets & Supersets |
@@ -111,7 +110,7 @@
 | **Macro Tracking** | ✅ Yes | ✅ Yes |
 | **Food Database** | ✅ 2M+ foods | ✅ 2M+ foods |
 | **QR Scanner** | ✅ Yes | ✅ Yes |
-| **AI Meal Generation** | ⚠️ 5/month | ✅ Unlimited |
+| **Prep Chef Meals** | ⚠️ 5/month | ✅ Unlimited |
 | **Recipe Storage** | ⚠️ 1 recipe | ✅ Unlimited |
 | **7-Day Meal Planner** | ❌ No | ✅ Yes |
 | **Nutrition History** | ⚠️ 30 days | ✅ All time |
@@ -120,7 +119,7 @@
 | **Progress Graphs** | ⚠️ 30 days | ✅ All time |
 | **Exercise Progression** | ❌ No | ✅ Yes |
 | **AI Goal Suggestions** | ❌ No | ✅ Yes |
-| **Badges** | ✅ All 79 | ✅ All 79 |
+| **Badges** | ✅ All badges | ✅ All badges |
 | **Custom Goals** | ✅ Unlimited | ✅ Unlimited |
 | **Streak Tracking** | ✅ Yes | ✅ Yes |
 
@@ -136,13 +135,13 @@
 > 
 > **Included:**
 > - Unlimited custom workout logging
-> - 109 exercises with form videos
+> - Hundreds of exercises with form videos
 > - Smart nutrition calculator & macro tracking
 > - 2M+ food database with QR scanner
 > - Body measurements & weight graphs
-> - 79 badges to unlock
+> - Achievement badges to unlock
 > - Custom goal setting
-> - 5 AI recipes per month
+> - 5 Prep Chef Meal generations per month
 
 ### **Upgrade Prompts (When User Hits Gates):**
 
@@ -207,7 +206,7 @@
 
 ### **Already Working:**
 
-1. ✅ AI meal generation limit (5/month) enforced
+1. ✅ Prep Chef Meal generation limit (5/month) enforced
 2. ✅ Recipe storage limit (1 recipe) enforced
 3. ✅ Form videos accessible to all
 4. ✅ Exercise library accessible to all
@@ -248,7 +247,7 @@ Add subscription checks + lock icons + paywall modals:
 ## 📝 **KEY MESSAGING PRINCIPLES**
 
 1. **Lead with value, not limitations**
-   - ✅ "Get 109 exercises with form videos"
+   - ✅ "Get hundreds of exercises with form videos"
    - ❌ "Limited to 3 templates"
 
 2. **Frame Premium as unlocking potential**
@@ -260,8 +259,10 @@ Add subscription checks + lock icons + paywall modals:
    - Premium is for serious athletes
 
 4. **Never mention specific numbers that change**
-   - ✅ "All RepSetGo Workouts"
-   - ❌ "11 RepSetGo Workouts"
+   - ✅ "All RepSetGo Workouts" (not "11 workouts")
+   - ✅ "All Programs" (not "5 programs")
+   - ✅ "Hundreds of exercises" (not "109 exercises")
+   - ✅ "Achievement badges" (not "79 badges")
 
 5. **Emphasize growth and expansion**
    - "New workouts added regularly"
