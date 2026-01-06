@@ -56,4 +56,18 @@ export class AuthController {
   async ptLogin(@Body() loginDto: LoginDto) {
     return this.authService.ptLogin(loginDto);
   }
+
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Change user password' })
+  @ApiResponse({ status: 200, description: 'Password changed successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid current password' })
+  async changePassword(
+    @Request() req: any,
+    @Body() body: { currentPassword: string; newPassword: string },
+  ) {
+    await this.authService.changePassword(req.user.userId, body.currentPassword, body.newPassword);
+    return { message: 'Password changed successfully' };
+  }
 }

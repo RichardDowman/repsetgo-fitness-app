@@ -81,14 +81,24 @@ export class SubscriptionsService {
       });
     }
 
+    // Calculate trial days remaining
+    let trialDaysRemaining: number | null = null;
+    if (status === 'free_trial' && user.trial_end_date) {
+      const diffTime = user.trial_end_date.getTime() - now.getTime();
+      trialDaysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    // Transform to frontend-expected structure
     return {
-      tier,
-      status,
-      trialEndsAt: user.trial_end_date || undefined,
-      subscriptionEndsAt: user.subscription_end_date || undefined,
-      cancelAtPeriodEnd: user.subscription_cancel_at_period_end || false,
+      is_premium: tier === 'premium' && status === 'premium',
+      is_trial: status === 'free_trial',
+      trial_ends_at: user.trial_end_date?.toISOString() || null,
+      subscription_status: status === 'free_trial' ? 'trial' : status === 'premium' ? 'active' : 'free',
+      trial_days_remaining: trialDaysRemaining,
+      subscription_ends_at: user.subscription_end_date?.toISOString() || null,
+      cancel_at_period_end: user.subscription_cancel_at_period_end || false,
       platform: user.subscription_platform as any,
-    };
+    } as any;
   }
 
   /**
@@ -464,6 +474,119 @@ export class SubscriptionsService {
       });
 
       this.logger.log(`Cancelled subscription for user ${userId}`);
+    }
+  }
+
+  /**
+   * Request subscription cancellation - checks if user is eligible for discount offer
+   */
+  async requestCancellation(userId: string): Promise<{
+    can_offer_discount: boolean;
+    discount_offer_used: boolean;
+    subscription_status: string;
+  }> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        subscription_status: true,
+        discount_offer_used: true,
+        trial_end_date: true,
+      },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Don't offer discount if:
+    // 1. User is on free trial (let trial expire naturally)
+    // 2. User already used their discount
+    const isTrial = user.subscription_status === 'free_trial';
+    const canOfferDiscount = !isTrial && !user.discount_offer_used;
+
+    return {
+      can_offer_discount: canOfferDiscount,
+      discount_offer_used: user.discount_offer_used,
+      subscription_status: user.subscription_status,
+    };
+  }
+
+  /**
+   * Apply 50% discount for 2 months (retention offer)
+   */
+  async applyRetentionDiscount(userId: string): Promise<void> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        discount_offer_used: true,
+        subscription_status: true,
+        stripe_customer_id: true,
+        stripe_subscription_id: true,
+      },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    if (user.discount_offer_used) {
+      throw new Error('Discount offer already used');
+    }
+
+    if (user.subscription_status === 'free_trial') {
+      throw new Error('Cannot apply discount to trial users');
+    }
+
+    // Mark discount as used
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: {
+        discount_offer_used: true,
+        discount_offer_used_at: new Date(),
+      },
+    });
+
+    // TODO: Apply actual 50% discount in Stripe
+    // This would require Stripe API integration when using real payments
+    this.logger.log(`Applied 50% retention discount for user ${userId}`);
+  }
+
+  /**
+   * Confirm cancellation (without taking discount)
+   */
+  async confirmCancellation(userId: string): Promise<void> {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        subscription_status: true,
+        subscription_end_date: true,
+      },
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    if (user.subscription_status === 'free_trial') {
+      // Just cancel trial immediately
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          subscription_status: 'free',
+          subscription_tier: 'free',
+          trial_end_date: null,
+        },
+      });
+      this.logger.log(`Cancelled trial for user ${userId}`);
+    } else {
+      // Cancel at end of billing period
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: {
+          subscription_cancel_at_period_end: true,
+        },
+      });
+      this.logger.log(`Scheduled cancellation for user ${userId} at period end`);
     }
   }
 

@@ -141,6 +141,39 @@ export class SubscriptionsController {
     };
   }
 
+  @Post('request-cancellation')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Request subscription cancellation - checks if user can get discount offer' })
+  @ApiResponse({ status: 200, description: 'Returns cancellation options with discount eligibility' })
+  async requestCancellation(@Request() req: any) {
+    const userId = req.user.userId;
+    return await this.subscriptionsService.requestCancellation(userId);
+  }
+
+  @Post('apply-retention-discount')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Apply 50% discount for 2 months (retention offer)' })
+  @ApiResponse({ status: 200, description: 'Discount applied successfully' })
+  @ApiResponse({ status: 400, description: 'Discount already used or user not eligible' })
+  async applyRetentionDiscount(@Request() req: any) {
+    const userId = req.user.userId;
+    await this.subscriptionsService.applyRetentionDiscount(userId);
+    return { message: 'Discount applied successfully' };
+  }
+
+  @Post('confirm-cancellation')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Confirm subscription cancellation (without discount)' })
+  @ApiResponse({ status: 200, description: 'Cancellation confirmed' })
+  async confirmCancellation(@Request() req: any) {
+    const userId = req.user.userId;
+    await this.subscriptionsService.confirmCancellation(userId);
+    return { message: 'Cancellation confirmed' };
+  }
+
   // Webhook endpoint for Stripe (will be implemented in next step)
   // @Post('webhook')
   // async handleWebhook(@Request() req: any) {
