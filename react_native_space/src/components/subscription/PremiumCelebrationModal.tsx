@@ -118,17 +118,7 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
       onRequestClose={onDismiss}
     >
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <ConfettiCannon
-          ref={confettiRef}
-          count={200}
-          origin={{ x: -10, y: 0 }}
-          autoStart={false}
-          fadeOut={true}
-        />
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
+        <View style={styles.centeredContainer}>
           <View style={styles.modalContainer}>
             {/* Animated Lock Icon */}
             <Animated.View style={[styles.lockContainer, shakeTransform]}>
@@ -166,6 +156,15 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
           >
             <View style={styles.crownContainer}>
               <Icon name="crown" size={48} color="#FFD700" />
+              <ConfettiCannon
+                ref={confettiRef}
+                count={200}
+                origin={{ x: 0, y: 0 }}
+                autoStart={false}
+                fadeOut={true}
+                explosionSpeed={350}
+                fallSpeed={3000}
+              />
             </View>
 
             <Text style={styles.title}>Welcome to Premium!</Text>
@@ -216,7 +215,7 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
             />
           </Animated.View>
           </View>
-        </ScrollView>
+        </View>
       </Animated.View>
     </Modal>
   );
@@ -229,22 +228,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  scrollContent: {
-    flexGrow: 1,
+  centeredContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 40,
-    paddingHorizontal: 20,
-    minHeight: SCREEN_HEIGHT,
+    maxWidth: 400,
+    width: '90%',
   },
   modalContainer: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     padding: 32,
-    maxWidth: 400,
     width: '100%',
     alignItems: 'center',
-    maxHeight: SCREEN_HEIGHT * 0.85,
   },
   lockContainer: {
     width: 120,

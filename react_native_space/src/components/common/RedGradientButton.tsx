@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, View, ActivityIndicator, Platform } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../../constants/colors';
 
@@ -33,15 +33,13 @@ export const RedGradientButton: React.FC<RedGradientButtonProps> = ({
         end={{ x: 0, y: 1 }}
         style={[styles.gradient, disabled && styles.disabled]}
       >
-        <View style={styles.content}>
-          {loading ? (
-            <ActivityIndicator size="small" color={COLORS.white} />
-          ) : (
-            <Text style={[styles.text, textStyle, disabled && styles.disabledText]}>
-              {title}
-            </Text>
-          )}
-        </View>
+        {loading ? (
+          <ActivityIndicator size="small" color={COLORS.white} />
+        ) : (
+          <Text style={[styles.text, textStyle, disabled && styles.disabledText]}>
+            {title}
+          </Text>
+        )}
       </LinearGradient>
     </TouchableOpacity>
   );
@@ -51,31 +49,12 @@ const styles = StyleSheet.create({
   button: {
     borderRadius: 14,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-    borderWidth: 0,
-    ...(Platform.OS === 'web' && {
-      outlineStyle: 'none',
-      outlineWidth: 0,
-      borderStyle: 'none',
-      borderImageWidth: 0,
-    }),
   },
   gradient: {
     paddingVertical: 16,
     paddingHorizontal: 24,
-    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 20,
   },
   text: {
     color: COLORS.white,
