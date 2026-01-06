@@ -332,9 +332,9 @@ export default function SetGoalsScreen({ navigation }: any) {
                 value={goalType}
                 onValueChange={(value) => handlePreset(value)}
                 buttons={[
-                  { value: 'cutting', label: 'Cutting' },
-                  { value: 'maintain', label: 'Maintain' },
-                  { value: 'bulking', label: 'Bulking' },
+                  { value: 'cutting', label: 'Cutting', style: styles.segmentButton },
+                  { value: 'maintain', label: 'Maintain', style: styles.segmentButton },
+                  { value: 'bulking', label: 'Bulking', style: styles.segmentButton },
                 ]}
                 style={styles.segmentedButtons}
               />
@@ -474,6 +474,10 @@ const styles = StyleSheet.create({
   },
   segmentedButtons: {
     marginTop: 8,
+  },
+  segmentButton: {
+    minWidth: 95,
+    paddingHorizontal: 8,
   },
   input: {
     marginBottom: 12,

@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   ActivityIndicator,
+  IconButton,
 } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -129,16 +130,19 @@ export const FeedbackScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}
-        >
-          <Icon name="arrow-left" size={24} color={COLORS.text} />
-        </TouchableOpacity>
-        <Text style={styles.title}>Feedback</Text>
-        <View style={styles.placeholder} />
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      {/* Blue header with back button */}
+      <View style={styles.blueHeader}>
+        <View style={styles.headerTitleRow}>
+          <IconButton
+            icon="arrow-left"
+            size={20}
+            iconColor="white"
+            onPress={() => navigation.goBack()}
+            style={styles.backButtonBlue}
+          />
+          <Text style={styles.headerTitleBlue}>Feedback</Text>
+        </View>
       </View>
 
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
@@ -247,26 +251,39 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
+  blueHeader: {
+    backgroundColor: COLORS.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: COLORS.white,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
   },
-  backButton: {
-    padding: 4,
+  headerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
   },
-  title: {
-    fontSize: 20,
+  backButtonBlue: {
+    margin: 0,
+    marginRight: 4,
+  },
+  headerTitleBlue: {
+    fontSize: 18,
     fontWeight: '700',
-    color: COLORS.text,
-  },
-  placeholder: {
-    width: 32,
+    color: 'white',
+    flex: 1,
   },
   scrollView: {
     flex: 1,

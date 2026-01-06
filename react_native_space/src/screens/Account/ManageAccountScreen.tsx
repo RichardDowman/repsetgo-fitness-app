@@ -6,7 +6,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
+import { IconButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { NavigationProp } from '@react-navigation/native';
@@ -49,16 +51,19 @@ export default function ManageAccountScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Icon name="arrow-left" size={24} color={COLORS.text} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Account</Text>
-        <View style={styles.backButton} />
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      {/* Blue header with back button */}
+      <View style={styles.blueHeader}>
+        <View style={styles.headerTitleRow}>
+          <IconButton
+            icon="arrow-left"
+            size={20}
+            iconColor="white"
+            onPress={() => navigation.goBack()}
+            style={styles.backButtonBlue}
+          />
+          <Text style={styles.headerTitleBlue}>My Account</Text>
+        </View>
       </View>
 
       <ScrollView style={styles.scrollView}>
@@ -164,26 +169,39 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
+  blueHeader: {
+    backgroundColor: COLORS.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: COLORS.white,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
   },
-  backButton: {
-    width: 40,
-    height: 40,
+  headerTitleRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    flex: 1,
   },
-  headerTitle: {
+  backButtonBlue: {
+    margin: 0,
+    marginRight: 4,
+  },
+  headerTitleBlue: {
     fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.text,
+    fontWeight: '700',
+    color: 'white',
+    flex: 1,
   },
   scrollView: {
     flex: 1,
