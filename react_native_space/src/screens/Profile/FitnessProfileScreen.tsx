@@ -36,7 +36,7 @@ const GOAL_OPTIONS = ['strength', 'hypertrophy', 'endurance', 'weight_loss', 'ge
 const TAG_OPTIONS = ['powerlifting', 'bodybuilding', 'crossfit', 'calisthenics', 'running', 'sports'];
 
 export default function FitnessProfileScreen() {
-  const { user, logout, isFirstTimeUser, hasSeenPaywall, markOnboardingComplete, markPaywallSeen } = useAuth();
+  const { user, isFirstTimeUser, hasSeenPaywall, markOnboardingComplete, markPaywallSeen } = useAuth();
   const navigation = useNavigation<ProfileScreenNavigationProp>();
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -277,34 +277,6 @@ export default function FitnessProfileScreen() {
 
 
 
-  const handleLogout = async () => {
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm('Are you sure you want to logout?');
-      if (confirmed) {
-        try {
-          await logout();
-        } catch (error) {
-          window.alert('Failed to logout. Please try again.');
-        }
-      }
-    } else {
-      Alert.alert('Logout', 'Are you sure you want to logout?', [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Logout',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await logout();
-            } catch (error) {
-              Alert.alert('Error', 'Failed to logout. Please try again.');
-            }
-          },
-        },
-      ]);
-    }
-  };
-
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       {/* Blue header with back button */}
@@ -455,8 +427,7 @@ export default function FitnessProfileScreen() {
                     style={[styles.chip, goals.includes(goal) && styles.chipSelected]}
                     disabled={!isEditing}
                     textStyle={goals.includes(goal) ? { color: COLORS.white } : { color: COLORS.text }}
-                    selectedColor={COLORS.white}
-                    showSelectedCheck={true}
+                    icon={goals.includes(goal) ? () => <Icon source="check" size={18} color={COLORS.white} /> : undefined}
                   >
                     {formatTag(goal)}
                   </Chip>
@@ -474,8 +445,7 @@ export default function FitnessProfileScreen() {
                   style={[styles.chip, tags.includes(tag) && styles.chipSelected]}
                   disabled={!isEditing}
                   textStyle={tags.includes(tag) ? { color: COLORS.white } : { color: COLORS.text }}
-                  selectedColor={COLORS.white}
-                  showSelectedCheck={true}
+                  icon={tags.includes(tag) ? () => <Icon source="check" size={18} color={COLORS.white} /> : undefined}
                 >
                   {formatTag(tag)}
                 </Chip>
@@ -544,12 +514,18 @@ export default function FitnessProfileScreen() {
           />
         )}
 
-        <GradientButton
-          onPress={handleLogout}
-          title="Logout"
-          gradientColors={['#F44336', '#ED1C24', '#C62828']}
-          style={styles.logoutButton}
-        />
+        {/* Show "Finish Later" button ONLY on first onboarding visit */}
+        {!isEditing && isFirstTimeUser && !hasSeenPaywall && (
+          <GradientButton
+            onPress={() => {
+              console.log('Finish Later pressed - showing paywall');
+              navigation.navigate('Paywall', { source: 'signup' });
+            }}
+            title="Finish Later"
+            gradientColors={['#757575', '#9E9E9E', '#BDBDBD']}
+            style={styles.finishLaterButton}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -663,7 +639,7 @@ const styles = StyleSheet.create({
   saveButton: {
     marginBottom: 12,
   },
-  logoutButton: {
+  finishLaterButton: {
     marginBottom: 32,
   },
   errorLabel: {
