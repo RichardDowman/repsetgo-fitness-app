@@ -191,6 +191,11 @@ class ApiService {
     return response.data;
   }
 
+  // Alias for consistency
+  async addBodyMeasurement(data: any): Promise<any> {
+    return this.createBodyMeasurement(data);
+  }
+
   async updateBodyMeasurement(id: string, data: any): Promise<any> {
     const response = await this.api.patch(`/body-measurements/${id}`, data);
     return response.data;
