@@ -14,7 +14,7 @@ import ConfettiCannon from 'react-native-confetti-cannon';
 import { COLORS } from '../../constants/colors';
 import { GradientButton } from '../common/GradientButton';
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface PremiumCelebrationModalProps {
   visible: boolean;
@@ -29,8 +29,6 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
   const unlockAnim = useRef(new Animated.Value(0)).current;
   const shakeAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const crownScaleAnim = useRef(new Animated.Value(0)).current;
-  const crownRotateAnim = useRef(new Animated.Value(0)).current;
   const confettiRef = useRef<any>(null);
 
   useEffect(() => {
@@ -40,10 +38,8 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
       unlockAnim.setValue(0);
       shakeAnim.setValue(0);
       fadeAnim.setValue(0);
-      crownScaleAnim.setValue(0);
-      crownRotateAnim.setValue(0);
 
-      // Sequence: Fade in → Shake lock → Unlock → Crown animation + Confetti → Scale up content
+      // Sequence: Fade in → Shake lock → Unlock → Scale up content → Confetti
       Animated.sequence([
         // Fade in container
         Animated.timing(fadeAnim, {
@@ -81,23 +77,6 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
           easing: Easing.elastic(1.2),
           useNativeDriver: true,
         }),
-        // Crown animation (spin + scale with wobble)
-        Animated.parallel([
-          // Rotate 720 degrees (2 full spins)
-          Animated.timing(crownRotateAnim, {
-            toValue: 1,
-            duration: 800,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          }),
-          // Scale from 0 to 1 with elastic wobble
-          Animated.spring(crownScaleAnim, {
-            toValue: 1,
-            friction: 3,
-            tension: 40,
-            useNativeDriver: true,
-          }),
-        ]),
         // Scale up content
         Animated.spring(scaleAnim, {
           toValue: 1,
@@ -106,7 +85,7 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
           useNativeDriver: true,
         }),
       ]).start(() => {
-        // Trigger confetti after crown animation
+        // Trigger confetti after content scales up
         if (confettiRef.current) {
           confettiRef.current.start();
         }
@@ -130,12 +109,6 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
   const shakeTransform = {
     transform: [{ translateX: shakeAnim }],
   };
-
-  // Crown rotation (720 degrees)
-  const crownRotate = crownRotateAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '720deg'],
-  });
 
   return (
     <Modal
@@ -187,16 +160,7 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
             ]}
           >
             <View style={styles.crownContainer}>
-              <Animated.View
-                style={{
-                  transform: [
-                    { scale: crownScaleAnim },
-                    { rotate: crownRotate },
-                  ],
-                }}
-              >
-                <Icon name="crown" size={48} color="#FFD700" />
-              </Animated.View>
+              <Icon name="crown" size={48} color="#FFD700" />
             </View>
 
             <Text style={styles.title}>Welcome to Premium!</Text>
@@ -246,15 +210,15 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
           </ScrollView>
         </View>
         
-        {/* Full screen confetti */}
+        {/* Full screen confetti - pops from bottom upwards */}
         <ConfettiCannon
           ref={confettiRef}
-          count={250}
-          origin={{ x: SCREEN_HEIGHT / 2, y: SCREEN_HEIGHT * 0.35 }}
+          count={300}
+          origin={{ x: SCREEN_WIDTH / 2, y: SCREEN_HEIGHT }}
           autoStart={false}
           fadeOut={true}
-          explosionSpeed={400}
-          fallSpeed={2500}
+          explosionSpeed={800}
+          fallSpeed={2000}
         />
       </Animated.View>
     </Modal>

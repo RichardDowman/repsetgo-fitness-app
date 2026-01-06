@@ -79,7 +79,7 @@ const PREMIUM_FEATURES = [
 
 export default function PaywallScreen({ navigation, route }: Props) {
   const { refreshStatus, refreshLimits } = useSubscription();
-  const { markPaywallSeen } = useAuth();
+  const { markPaywallSeen, refreshUser } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
   const [loading, setLoading] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
@@ -104,9 +104,13 @@ export default function PaywallScreen({ navigation, route }: Props) {
       await apiService.startFreeTrial();
       console.log('Trial started successfully');
       
-      await refreshStatus();
-      await refreshLimits();
-      console.log('Status and limits refreshed');
+      // Refresh all data including user profile
+      await Promise.all([
+        refreshStatus(),
+        refreshLimits(),
+        refreshUser(),
+      ]);
+      console.log('Status, limits, and user profile refreshed');
       
       // Mark paywall as seen for first-time users
       markPaywallSeen();
