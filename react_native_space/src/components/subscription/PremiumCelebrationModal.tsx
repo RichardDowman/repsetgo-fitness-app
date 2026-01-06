@@ -5,11 +5,16 @@ import {
   Modal,
   Animated,
   Easing,
+  ScrollView,
+  Dimensions,
 } from 'react-native';
 import { Text, Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import ConfettiCannon from 'react-native-confetti-cannon';
 import { COLORS } from '../../constants/colors';
 import { GradientButton } from '../common/GradientButton';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface PremiumCelebrationModalProps {
   visible: boolean;
@@ -24,6 +29,7 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
   const unlockAnim = useRef(new Animated.Value(0)).current;
   const shakeAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const confettiRef = useRef<any>(null);
 
   useEffect(() => {
     if (visible) {
@@ -78,7 +84,12 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
           tension: 40,
           useNativeDriver: true,
         }),
-      ]).start();
+      ]).start(() => {
+        // Trigger confetti after unlock animation completes
+        if (confettiRef.current) {
+          confettiRef.current.start();
+        }
+      });
     }
   }, [visible]);
 
@@ -107,9 +118,20 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
       onRequestClose={onDismiss}
     >
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <View style={styles.modalContainer}>
-          {/* Animated Lock Icon */}
-          <Animated.View style={[styles.lockContainer, shakeTransform]}>
+        <ConfettiCannon
+          ref={confettiRef}
+          count={200}
+          origin={{ x: -10, y: 0 }}
+          autoStart={false}
+          fadeOut={true}
+        />
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.modalContainer}>
+            {/* Animated Lock Icon */}
+            <Animated.View style={[styles.lockContainer, shakeTransform]}>
             {/* Lock Shank (moves up when unlocking) */}
             <Animated.View
               style={[
@@ -154,6 +176,18 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
             <View style={styles.featuresList}>
               <View style={styles.featureRow}>
                 <Icon name="check-circle" size={20} color="#4CAF50" />
+                <Text style={styles.featureText}>RepSetGo Smart Workouts</Text>
+              </View>
+              <View style={styles.featureRow}>
+                <Icon name="check-circle" size={20} color="#4CAF50" />
+                <Text style={styles.featureText}>Full Program Library (5 Programs)</Text>
+              </View>
+              <View style={styles.featureRow}>
+                <Icon name="check-circle" size={20} color="#4CAF50" />
+                <Text style={styles.featureText}>AI Smart Goals & Tracking</Text>
+              </View>
+              <View style={styles.featureRow}>
+                <Icon name="check-circle" size={20} color="#4CAF50" />
                 <Text style={styles.featureText}>Unlimited AI Recipe Generation</Text>
               </View>
               <View style={styles.featureRow}>
@@ -166,7 +200,7 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
               </View>
               <View style={styles.featureRow}>
                 <Icon name="check-circle" size={20} color="#4CAF50" />
-                <Text style={styles.featureText}>Full Program Library</Text>
+                <Text style={styles.featureText}>Complete Badge Collection</Text>
               </View>
             </View>
 
@@ -181,7 +215,8 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
               style={styles.button}
             />
           </Animated.View>
-        </View>
+          </View>
+        </ScrollView>
       </Animated.View>
     </Modal>
   );
@@ -193,7 +228,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+    paddingHorizontal: 20,
+    minHeight: SCREEN_HEIGHT,
   },
   modalContainer: {
     backgroundColor: '#FFFFFF',
@@ -202,6 +244,7 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     width: '100%',
     alignItems: 'center',
+    maxHeight: SCREEN_HEIGHT * 0.85,
   },
   lockContainer: {
     width: 120,
