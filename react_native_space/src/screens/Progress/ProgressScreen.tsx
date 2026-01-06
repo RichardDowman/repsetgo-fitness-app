@@ -49,12 +49,23 @@ export const ProgressScreen: React.FC = () => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
+  const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
 
   useFocusEffect(
     React.useCallback(() => {
       loadProgress();
+      loadWeightUnit();
     }, [])
   );
+
+  const loadWeightUnit = async () => {
+    try {
+      const profile = await apiService.getUserProfile();
+      setWeightUnit(profile.weight_unit || 'kg');
+    } catch (error) {
+      console.error('Failed to load weight unit preference:', error);
+    }
+  };
 
   const loadProgress = async () => {
     try {
@@ -269,7 +280,7 @@ export const ProgressScreen: React.FC = () => {
               <Card.Content>
                 <Text style={styles.currentWeightLabel}>Current Weight</Text>
                 <Text style={styles.currentWeightValue}>
-                  {latestWeight.weight} kg
+                  {latestWeight.weight} {weightUnit}
                 </Text>
                 <Text style={styles.currentWeightDate}>
                   {new Date(latestWeight.date).toLocaleDateString()}
@@ -284,7 +295,7 @@ export const ProgressScreen: React.FC = () => {
                     ]}
                   >
                     {parseFloat(weightChange) > 0 ? '+' : ''}
-                    {weightChange} kg from last entry
+                    {weightChange} {weightUnit} from last entry
                   </Text>
                 )}
               </Card.Content>
@@ -356,7 +367,7 @@ export const ProgressScreen: React.FC = () => {
               <Text style={styles.modalTitle}>Add Weight Entry</Text>
 
               <TextInput
-                label="Weight (kg)"
+                label={`Weight (${weightUnit})`}
                 value={newWeight}
                 onChangeText={setNewWeight}
                 keyboardType="numeric"

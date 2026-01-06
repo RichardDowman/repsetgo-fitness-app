@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Modal,
@@ -30,6 +30,10 @@ interface MeasurementData {
   left_arm?: string;
   right_arm?: string;
   shoulders?: string;
+  left_thigh?: string;
+  right_thigh?: string;
+  left_calf?: string;
+  right_calf?: string;
   body_fat_percentage?: string;
   notes?: string;
 }
@@ -43,6 +47,25 @@ export const AddMeasurementModal: React.FC<Props> = ({
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<MeasurementData>({});
+  const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
+  const [lengthUnit, setLengthUnit] = useState<'cm' | 'in'>('cm');
+
+  useEffect(() => {
+    if (visible) {
+      loadUserPreferences();
+    }
+  }, [visible]);
+
+  const loadUserPreferences = async () => {
+    try {
+      const profile = await apiService.getUserProfile();
+      setWeightUnit(profile.weight_unit || 'kg');
+      // For now, default to cm but add toggle functionality
+      setLengthUnit('cm');
+    } catch (error) {
+      console.error('Failed to load preferences:', error);
+    }
+  };
 
   const handleSubmit = async () => {
     try {
@@ -61,6 +84,10 @@ export const AddMeasurementModal: React.FC<Props> = ({
       if (data.left_arm) payload.left_arm = parseFloat(data.left_arm);
       if (data.right_arm) payload.right_arm = parseFloat(data.right_arm);
       if (data.shoulders) payload.shoulders = parseFloat(data.shoulders);
+      if (data.left_thigh) payload.left_thigh = parseFloat(data.left_thigh);
+      if (data.right_thigh) payload.right_thigh = parseFloat(data.right_thigh);
+      if (data.left_calf) payload.left_calf = parseFloat(data.left_calf);
+      if (data.right_calf) payload.right_calf = parseFloat(data.right_calf);
       if (data.body_fat_percentage)
         payload.body_fat_percentage = parseFloat(data.body_fat_percentage);
       if (data.notes) payload.notes = data.notes;
@@ -129,7 +156,7 @@ export const AddMeasurementModal: React.FC<Props> = ({
             <View style={styles.row}>
               <View style={styles.halfInput}>
                 <TextInput
-                  label="Weight (kg)"
+                  label={`Weight (${weightUnit})`}
                   value={data.weight}
                   onChangeText={(text) => setData({ ...data, weight: text })}
                   keyboardType="numeric"
@@ -155,8 +182,19 @@ export const AddMeasurementModal: React.FC<Props> = ({
               </View>
             </View>
 
-            {/* Body */}
-            <Text style={styles.sectionTitle}>Body Measurements (cm)</Text>
+            {/* Body Measurements */}
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Body Measurements ({lengthUnit})</Text>
+              <TouchableOpacity
+                style={styles.unitToggle}
+                onPress={() => setLengthUnit(lengthUnit === 'cm' ? 'in' : 'cm')}
+              >
+                <Text style={styles.unitToggleText}>
+                  {lengthUnit === 'cm' ? 'cm' : 'in'}
+                </Text>
+                <Icon name="swap-horizontal" size={16} color={COLORS.primary} />
+              </TouchableOpacity>
+            </View>
             <View style={styles.row}>
               <View style={styles.halfInput}>
                 <TextInput
@@ -229,6 +267,60 @@ export const AddMeasurementModal: React.FC<Props> = ({
                   label="Right Arm"
                   value={data.right_arm}
                   onChangeText={(text) => setData({ ...data, right_arm: text })}
+                  keyboardType="numeric"
+                  mode="outlined"
+                  style={styles.input}
+                  outlineColor={COLORS.border}
+                  activeOutlineColor={COLORS.primary}
+                />
+              </View>
+            </View>
+
+            <View style={styles.row}>
+              <View style={styles.halfInput}>
+                <TextInput
+                  label="Left Thigh"
+                  value={data.left_thigh}
+                  onChangeText={(text) => setData({ ...data, left_thigh: text })}
+                  keyboardType="numeric"
+                  mode="outlined"
+                  style={styles.input}
+                  outlineColor={COLORS.border}
+                  activeOutlineColor={COLORS.primary}
+                />
+              </View>
+              <View style={styles.halfInput}>
+                <TextInput
+                  label="Right Thigh"
+                  value={data.right_thigh}
+                  onChangeText={(text) => setData({ ...data, right_thigh: text })}
+                  keyboardType="numeric"
+                  mode="outlined"
+                  style={styles.input}
+                  outlineColor={COLORS.border}
+                  activeOutlineColor={COLORS.primary}
+                />
+              </View>
+            </View>
+
+            <View style={styles.row}>
+              <View style={styles.halfInput}>
+                <TextInput
+                  label="Left Calf"
+                  value={data.left_calf}
+                  onChangeText={(text) => setData({ ...data, left_calf: text })}
+                  keyboardType="numeric"
+                  mode="outlined"
+                  style={styles.input}
+                  outlineColor={COLORS.border}
+                  activeOutlineColor={COLORS.primary}
+                />
+              </View>
+              <View style={styles.halfInput}>
+                <TextInput
+                  label="Right Calf"
+                  value={data.right_calf}
+                  onChangeText={(text) => setData({ ...data, right_calf: text })}
                   keyboardType="numeric"
                   mode="outlined"
                   style={styles.input}
@@ -328,6 +420,29 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     marginBottom: 12,
     marginTop: 8,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    marginTop: 8,
+  },
+  unitToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: COLORS.background,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    gap: 4,
+  },
+  unitToggleText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.primary,
   },
   row: {
     flexDirection: 'row',

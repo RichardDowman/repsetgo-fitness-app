@@ -26,6 +26,10 @@ interface Measurement {
   left_arm?: number;
   right_arm?: number;
   shoulders?: number;
+  left_thigh?: number;
+  right_thigh?: number;
+  left_calf?: number;
+  right_calf?: number;
   body_fat_percentage?: number;
   notes?: string;
   progress_photo_url?: string;
@@ -156,7 +160,7 @@ export const BodyMeasurementsScreen: React.FC = () => {
             )}
             {m.chest && (
               <View style={styles.measurementRow}>
-                <Icon name="arm-flex" size={20} color={COLORS.primary} />
+                <Icon name="human-male" size={20} color={COLORS.primary} />
                 <Text style={styles.measurementLabel}>Chest:</Text>
                 <Text style={styles.measurementValue}>{m.chest} cm</Text>
               </View>
@@ -194,6 +198,34 @@ export const BodyMeasurementsScreen: React.FC = () => {
                 <Icon name="arm-flex" size={20} color={COLORS.primary} />
                 <Text style={styles.measurementLabel}>Right Arm:</Text>
                 <Text style={styles.measurementValue}>{m.right_arm} cm</Text>
+              </View>
+            )}
+            {m.left_thigh && (
+              <View style={styles.measurementRow}>
+                <Icon name="human-male" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Left Thigh:</Text>
+                <Text style={styles.measurementValue}>{m.left_thigh} cm</Text>
+              </View>
+            )}
+            {m.right_thigh && (
+              <View style={styles.measurementRow}>
+                <Icon name="human-male" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Right Thigh:</Text>
+                <Text style={styles.measurementValue}>{m.right_thigh} cm</Text>
+              </View>
+            )}
+            {m.left_calf && (
+              <View style={styles.measurementRow}>
+                <Icon name="foot-print" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Left Calf:</Text>
+                <Text style={styles.measurementValue}>{m.left_calf} cm</Text>
+              </View>
+            )}
+            {m.right_calf && (
+              <View style={styles.measurementRow}>
+                <Icon name="foot-print" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Right Calf:</Text>
+                <Text style={styles.measurementValue}>{m.right_calf} cm</Text>
               </View>
             )}
             {m.notes && (
