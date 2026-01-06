@@ -6,97 +6,57 @@ import {
   Platform,
   ScrollView,
   Alert,
+  Image,
 } from 'react-native';
 import { TextInput, Button, Text } from 'react-native-paper';
-import { GradientButton } from '../../components/common/GradientButton';
+import { RedGradientButton } from '../../components/common/RedGradientButton';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../navigation/types';
-import { CommonActions } from '@react-navigation/native';
 
 type RegisterScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 
 interface Props {
-  navigation: any; // Use any to allow navigation to other stacks
+  navigation: RegisterScreenNavigationProp;
 }
 
 export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const { register } = useAuth();
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [secureTextEntry, setSecureTextEntry] = useState(true);
   const [secureConfirmEntry, setSecureConfirmEntry] = useState(true);
 
   const handleRegister = async () => {
-    if (!name || !email || !password || !confirmPassword) {
-      const message = 'Please fill in all fields';
-      if (Platform.OS === 'web') {
-        window.alert(message);
-      } else {
-        Alert.alert('Error', message);
-      }
+    if (!email || !password || !name) {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
+    }
+
+    if (password.length < 8) {
+      Alert.alert('Error', 'Password must be at least 8 characters');
       return;
     }
 
     if (password !== confirmPassword) {
-      const message = 'Passwords do not match';
-      if (Platform.OS === 'web') {
-        window.alert(message);
-      } else {
-        Alert.alert('Error', message);
-      }
+      Alert.alert('Error', 'Passwords do not match');
       return;
     }
 
-    if (password.length < 6) {
-      const message = 'Password must be at least 6 characters';
-      if (Platform.OS === 'web') {
-        window.alert(message);
-      } else {
-        Alert.alert('Error', message);
-      }
-      return;
-    }
-
-    setLoading(true);
     try {
+      setLoading(true);
       await register(email, password, name);
-      
-      // After successful signup, user will be redirected by App.tsx auth flow
-      // The AuthContext marks them as first-time user, and they'll go to Profile tab
-      const successMsg = 'Welcome! Please complete your profile to get started.';
-      if (Platform.OS === 'web') {
-        window.alert(successMsg);
-      } else {
-        Alert.alert('Welcome!', 'Please complete your profile to get started.');
-      }
+      // Navigation handled by AuthContext
     } catch (error: any) {
       console.error('Registration error:', error);
-      
-      // Extract error message
-      let errorMessage = 'Could not create account';
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
-      // Show user-friendly message for 409 Conflict
-      if (error.response?.status === 409) {
-        errorMessage = 'This email is already registered. Please use a different email or try logging in.';
-      }
-      
-      console.log('Showing error to user:', errorMessage);
-      
-      if (Platform.OS === 'web') {
-        window.alert('Registration Failed: ' + errorMessage);
-      } else {
-        Alert.alert('Registration Failed', errorMessage);
-      }
+      Alert.alert(
+        'Registration Failed',
+        error.response?.data?.message || 'Failed to create account. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -105,10 +65,19 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.content}>
+          <Image
+            source={require('../../../assets/logo-full.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+
           <View style={styles.header}>
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>Join RepSetGo today</Text>
@@ -124,6 +93,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
               outlineColor={COLORS.border}
               activeOutlineColor={COLORS.primary}
+              textColor={COLORS.text}
             />
 
             <TextInput
@@ -136,6 +106,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               style={styles.input}
               outlineColor={COLORS.border}
               activeOutlineColor={COLORS.primary}
+              textColor={COLORS.text}
             />
 
             <TextInput
@@ -144,15 +115,16 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               onChangeText={setPassword}
               mode="outlined"
               secureTextEntry={secureTextEntry}
-              style={styles.input}
-              outlineColor={COLORS.border}
-              activeOutlineColor={COLORS.primary}
               right={
                 <TextInput.Icon
                   icon={secureTextEntry ? 'eye-off' : 'eye'}
                   onPress={() => setSecureTextEntry(!secureTextEntry)}
                 />
               }
+              style={styles.input}
+              outlineColor={COLORS.border}
+              activeOutlineColor={COLORS.primary}
+              textColor={COLORS.text}
             />
 
             <TextInput
@@ -161,20 +133,21 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
               onChangeText={setConfirmPassword}
               mode="outlined"
               secureTextEntry={secureConfirmEntry}
-              style={styles.input}
-              outlineColor={COLORS.border}
-              activeOutlineColor={COLORS.primary}
               right={
                 <TextInput.Icon
                   icon={secureConfirmEntry ? 'eye-off' : 'eye'}
                   onPress={() => setSecureConfirmEntry(!secureConfirmEntry)}
                 />
               }
+              style={styles.input}
+              outlineColor={COLORS.border}
+              activeOutlineColor={COLORS.primary}
+              textColor={COLORS.text}
             />
 
-            <GradientButton
+            <RedGradientButton
               onPress={handleRegister}
-              title="Sign Up"
+              title="Create Account"
               loading={loading}
               disabled={loading}
               style={styles.button}
@@ -183,9 +156,9 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             <Button
               mode="text"
               onPress={() => navigation.navigate('Login')}
-              disabled={loading}
               style={styles.linkButton}
               textColor={COLORS.primary}
+              labelStyle={styles.linkLabel}
             >
               Already have an account? Login
             </Button>
@@ -199,23 +172,31 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
   },
   scrollContent: {
     flexGrow: 1,
+    justifyContent: 'center',
   },
   content: {
     flex: 1,
     padding: 24,
     justifyContent: 'center',
   },
+  logo: {
+    width: 300,
+    height: 80,
+    alignSelf: 'center',
+    marginBottom: 24,
+  },
   header: {
     marginBottom: 32,
+    alignItems: 'center',
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: COLORS.text,
+    color: COLORS.primary,
     marginBottom: 8,
   },
   subtitle: {
@@ -231,9 +212,11 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: 8,
-    paddingVertical: 6,
   },
   linkButton: {
-    marginTop: 12,
+    marginTop: 16,
+  },
+  linkLabel: {
+    fontSize: 14,
   },
 });

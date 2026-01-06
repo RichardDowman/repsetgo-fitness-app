@@ -234,22 +234,47 @@ export class AuthService {
    * Upload profile picture
    */
   async uploadProfilePicture(userId: string, file: Express.Multer.File): Promise<string> {
-    if (!file) {
-      throw new Error('No file provided');
+    try {
+      if (!file) {
+        throw new Error('No file provided');
+      }
+
+      console.log('uploadProfilePicture: Received file', {
+        originalname: file.originalname,
+        mimetype: file.mimetype,
+        size: file.size,
+      });
+
+      // Validate file type
+      if (!file.mimetype.startsWith('image/')) {
+        throw new Error('File must be an image');
+      }
+
+      // Validate file size (5MB max)
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('File size must be less than 5MB');
+      }
+
+      // Convert to base64 data URL for simple storage
+      const base64Data = file.buffer.toString('base64');
+      const mimeType = file.mimetype;
+      const dataUrl = `data:${mimeType};base64,${base64Data}`;
+
+      console.log('uploadProfilePicture: Data URL created, updating database');
+
+      // Update user profile
+      await this.prisma.users.update({
+        where: { id: userId },
+        data: { profile_picture_url: dataUrl },
+      });
+
+      console.log('uploadProfilePicture: Profile picture updated successfully');
+
+      return dataUrl;
+    } catch (error) {
+      console.error('uploadProfilePicture: Error', error);
+      throw error;
     }
-
-    // Convert to base64 data URL for simple storage
-    const base64Data = file.buffer.toString('base64');
-    const mimeType = file.mimetype;
-    const dataUrl = `data:${mimeType};base64,${base64Data}`;
-
-    // Update user profile
-    await this.prisma.users.update({
-      where: { id: userId },
-      data: { profile_picture_url: dataUrl },
-    });
-
-    return dataUrl;
   }
 
   /**

@@ -442,7 +442,7 @@ export default function FitnessProfileScreen() {
                     }}
                     style={[styles.chip, goals.includes(goal) && styles.chipSelected]}
                     disabled={!isEditing}
-                    textStyle={goals.includes(goal) && { color: COLORS.white }}
+                    textStyle={goals.includes(goal) ? { color: COLORS.white } : { color: COLORS.text }}
                     selectedColor={COLORS.white}
                     showSelectedCheck={true}
                   >
@@ -461,7 +461,7 @@ export default function FitnessProfileScreen() {
                   onPress={() => isEditing && toggleTag(tag)}
                   style={[styles.chip, tags.includes(tag) && styles.chipSelected]}
                   disabled={!isEditing}
-                  textStyle={tags.includes(tag) && { color: COLORS.white }}
+                  textStyle={tags.includes(tag) ? { color: COLORS.white } : { color: COLORS.text }}
                   selectedColor={COLORS.white}
                   showSelectedCheck={true}
                 >
@@ -523,13 +523,25 @@ export default function FitnessProfileScreen() {
         </Card>
 
         {isEditing && (
-          <GradientButton
-            onPress={handleSaveProfile}
-            title="Save Profile"
-            loading={loading}
-            disabled={loading}
-            style={styles.saveButton}
-          />
+          <>
+            <GradientButton
+              onPress={handleSaveProfile}
+              title="Save Profile"
+              loading={loading}
+              disabled={loading}
+              style={styles.saveButton}
+            />
+
+            <TouchableOpacity
+              onPress={() => {
+                // Navigate to Paywall (premium modal)
+                navigation.navigate('Paywall' as any, { source: 'fitness_profile' });
+              }}
+              style={styles.finishLaterButton}
+            >
+              <Text style={styles.finishLaterText}>Finish Later</Text>
+            </TouchableOpacity>
+          </>
         )}
 
         <GradientButton
@@ -624,6 +636,17 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     marginBottom: 12,
+  },
+  finishLaterButton: {
+    marginTop: 8,
+    marginBottom: 16,
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  finishLaterText: {
+    color: '#999999',
+    fontSize: 14,
+    textDecorationLine: 'underline',
   },
   logoutButton: {
     marginBottom: 32,
