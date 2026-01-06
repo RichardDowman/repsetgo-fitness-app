@@ -51,6 +51,7 @@ import ManageAccountScreen from './src/screens/Account/ManageAccountScreen';
 import FitnessProfileScreen from './src/screens/Profile/FitnessProfileScreen';
 import PrivacyScreen from './src/screens/Profile/PrivacyScreen';
 import TermsScreen from './src/screens/Profile/TermsScreen';
+import { FeedbackScreen } from './src/screens/FeedbackScreen';
 import { PremiumUpgradeScreen } from './src/screens/Subscription/PremiumUpgradeScreen';
 import { CalculatorsScreen } from './src/screens/Calculators/CalculatorsScreen';
 import { OneRepMaxScreen } from './src/screens/Calculators/OneRepMaxScreen';
@@ -529,6 +530,13 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
           <RootStack.Screen
             name="Terms"
             component={TermsScreen}
+            options={{
+              headerShown: false,
+            }}
+          />
+          <RootStack.Screen
+            name="Feedback"
+            component={FeedbackScreen}
             options={{
               headerShown: false,
             }}

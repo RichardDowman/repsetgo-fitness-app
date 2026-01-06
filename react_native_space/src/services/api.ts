@@ -672,6 +672,18 @@ class ApiService {
     const response = await this.api.get(`/progress/photos/${measurementId}`);
     return response.data;
   }
+
+  // Feedback
+  async submitFeedback(data: {
+    name: string;
+    email: string;
+    feedbackType: string;
+    rating: number;
+    message: string;
+  }): Promise<any> {
+    const response = await this.api.post('/feedback', data);
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

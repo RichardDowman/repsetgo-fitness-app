@@ -39,6 +39,7 @@ export type RootStackParamList = {
   FitnessProfile: undefined;
   Privacy: undefined;
   Terms: undefined;
+  Feedback: undefined;
 
   // Subscription
   PremiumUpgrade: undefined;

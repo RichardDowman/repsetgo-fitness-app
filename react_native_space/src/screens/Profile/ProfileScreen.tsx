@@ -65,7 +65,7 @@ export default function ProfileScreen({ navigation }: Props) {
       icon: 'comment-text',
       title: 'Feedback',
       subtitle: 'Share your thoughts & suggestions',
-      onPress: () => handleFeedback(),
+      onPress: () => navigation.navigate('Feedback'),
       color: '#4CAF50',
     },
     {

@@ -79,6 +79,7 @@ model users {
   favorite_exercises  favorite_exercises[]
   user_shares         user_shares[]
   recipe_generations  recipe_generation_history[]
+  feedback            feedback[]
 }
 
 model workouts {
@@ -552,4 +553,26 @@ model recipe_generation_history {
   
   @@index([user_id])
   @@index([generated_at])
+}
+
+// Feedback System
+model feedback {
+  id             String   @id @default(uuid())
+  user_id        String
+  name           String
+  email          String
+  feedback_type  String   // general, idea, bug, account, other
+  rating         Int      // 1-5 stars
+  message        String   @db.Text
+  status         String   @default("new") // new, in_progress, resolved
+  admin_notes    String?  @db.Text
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+  
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  @@index([user_id])
+  @@index([feedback_type])
+  @@index([status])
+  @@index([created_at])
 }

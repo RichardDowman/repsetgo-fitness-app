@@ -21,6 +21,7 @@ import { AchievementsModule } from './achievements/achievements.module';
 import { WorkoutProgramsModule } from './workout-programs/workout-programs.module';
 // Phase 3 - Gamification modules
 import { GoalsModule } from './goals/goals.module';
+import { FeedbackModule } from './feedback/feedback.module';
 import { BadgesModule } from './badges/badges.module';
 import { StreaksModule } from './streaks/streaks.module';
 import { NutritionModule } from './nutrition/nutrition.module';
@@ -64,6 +65,7 @@ import { SubscriptionsModule } from './subscriptions/subscriptions.module';
     WorkoutProgramsModule,
     // Phase 3 - Gamification
     GoalsModule,
+    FeedbackModule,
     BadgesModule,
     StreaksModule,
     NutritionModule,
