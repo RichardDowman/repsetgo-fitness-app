@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, View } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, View, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../../constants/colors';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -25,6 +25,40 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   textStyle,
   gradientColors = ['#3B72B8', '#09428A', '#08366F'],
 }) => {
+  // Use CSS gradient for web
+  if (Platform.OS === 'web') {
+    const webGradientStyle = {
+      // @ts-ignore - CSS gradient for web
+      backgroundImage: `linear-gradient(to bottom, ${gradientColors.join(', ')})`,
+    };
+
+    return (
+      <TouchableOpacity
+        style={[styles.button, style]}
+        onPress={onPress}
+        disabled={disabled || loading}
+        activeOpacity={0.85}
+      >
+        <View style={[styles.gradient, disabled && styles.disabled, webGradientStyle]}>
+          <View style={styles.content}>
+            {icon && (
+              <View style={styles.iconWrapper}>
+                {typeof icon === 'string' ? (
+                  <Icon name={icon} size={20} color={COLORS.white} />
+                ) : (
+                  icon
+                )}
+              </View>
+            )}
+            <Text style={[styles.text, textStyle, disabled && styles.disabledText]}>
+              {loading ? 'Loading...' : title}
+            </Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  }
+
   return (
     <TouchableOpacity
       style={[styles.button, style]}
@@ -63,7 +97,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   gradient: {
-    paddingVertical: 16,
+    paddingVertical: 12,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',

@@ -7,6 +7,7 @@ import {
   View,
   ViewStyle,
   TextStyle,
+  Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../../constants/colors';
@@ -28,6 +29,31 @@ export const RedGradientButton: React.FC<Props> = ({
   style,
   textStyle,
 }) => {
+  // Use CSS gradient for web, LinearGradient for native
+  if (Platform.OS === 'web') {
+    return (
+      <TouchableOpacity
+        onPress={onPress}
+        disabled={disabled || loading}
+        style={[
+          styles.container,
+          styles.webGradient,
+          disabled && styles.webGradientDisabled,
+          style,
+        ]}
+        activeOpacity={0.8}
+      >
+        <View style={styles.gradient}>
+          {loading ? (
+            <ActivityIndicator size="small" color={COLORS.white} />
+          ) : (
+            <Text style={[styles.text, textStyle]}>{title}</Text>
+          )}
+        </View>
+      </TouchableOpacity>
+    );
+  }
+
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -61,8 +87,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
   },
+  webGradient: {
+    // @ts-ignore - CSS gradient for web
+    backgroundImage: 'linear-gradient(to right, #F44336, #D32F2F)',
+  },
+  webGradientDisabled: {
+    // @ts-ignore - CSS gradient for web
+    backgroundImage: 'linear-gradient(to right, #CCCCCC, #999999)',
+  },
   gradient: {
-    paddingVertical: 16,
+    paddingVertical: 12,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
