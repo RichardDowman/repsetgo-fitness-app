@@ -1,7 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { AuthController } from './auth.controller';
+import { AuthController, ProfileController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAdminStrategy } from './strategies/jwt-admin.strategy';
@@ -16,7 +16,7 @@ import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
     }),
     forwardRef(() => SubscriptionsModule),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, ProfileController],
   providers: [AuthService, JwtStrategy, JwtAdminStrategy],
   exports: [AuthService],
 })

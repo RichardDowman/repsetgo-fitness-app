@@ -28,6 +28,7 @@ model users {
   weight_unit           String                @default("kg") // kg or lbs
   distance_unit         String                @default("km") // km or miles
   favorite_recipes      Json                  @default("[]") // Favorite nutrition recipes
+  profile_picture_url   String?               // Profile picture URL
   
   // Phase 2A - Workout Enhancement
   rest_timer_default    Int                   @default(90) // Default rest time in seconds
@@ -240,7 +241,7 @@ model personal_records {
 
 // Phase 2B - Body Measurements
 model body_measurements {
-  id                  String   @id @default(uuid())
+  id                  String            @id @default(uuid())
   user_id             String
   date                DateTime
   weight              Float?
@@ -258,8 +259,9 @@ model body_measurements {
   neck                Float?
   body_fat_percentage Float?
   notes               String?
-  created_at          DateTime @default(now())
-  user                users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  created_at          DateTime          @default(now())
+  user                users             @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  progress_photos     progress_photos[]
 
   @@index([user_id])
   @@index([date])
@@ -267,17 +269,20 @@ model body_measurements {
 
 // Phase 2B - Progress Photos
 model progress_photos {
-  id         String   @id @default(uuid())
-  user_id    String
-  photo_url  String
-  photo_type String   // front, back, side, custom
-  date       DateTime
-  notes      String?
-  created_at DateTime @default(now())
-  user       users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  id                  String              @id @default(uuid())
+  user_id             String
+  measurement_id      String?             // Link to body measurement
+  photo_url           String
+  photo_type          String              // front, back, side, custom
+  date                DateTime
+  notes               String?
+  created_at          DateTime            @default(now())
+  user                users               @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  body_measurement    body_measurements?  @relation(fields: [measurement_id], references: [id], onDelete: SetNull)
 
   @@index([user_id])
   @@index([date])
+  @@index([measurement_id])
 }
 
 // Phase 2C - Achievements

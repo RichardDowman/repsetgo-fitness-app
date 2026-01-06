@@ -636,6 +636,32 @@ class ApiService {
     });
     return response.data;
   }
+
+  async uploadProfilePicture(formData: FormData): Promise<{ profilePictureUrl: string }> {
+    const response = await this.api.post('/profile/upload-picture', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  }
+
+  async removeProfilePicture(): Promise<void> {
+    await this.api.delete('/profile/remove-picture');
+  }
+
+  async uploadProgressPhoto(formData: FormData): Promise<{ photoUrl: string; photoId: string }> {
+    const response = await this.api.post('/progress/upload-photo', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  }
+
+  async deleteProgressPhoto(photoId: string): Promise<void> {
+    await this.api.delete(`/progress/photos/${photoId}`);
+  }
 }
 
 export const apiService = new ApiService();

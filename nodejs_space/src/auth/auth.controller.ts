@@ -1,5 +1,6 @@
-import { Controller, Post, Get, Put, Patch, Body, UseGuards, Request } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Post, Get, Put, Patch, Delete, Body, UseGuards, Request, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -69,5 +70,31 @@ export class AuthController {
   ) {
     await this.authService.changePassword(req.user.userId, body.currentPassword, body.newPassword);
     return { message: 'Password changed successfully' };
+  }
+}
+
+@ApiTags('Profile')
+@Controller('profile')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
+export class ProfileController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Post('upload-picture')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload profile picture' })
+  @ApiResponse({ status: 200, description: 'Profile picture uploaded successfully' })
+  async uploadProfilePicture(@Request() req: any, @UploadedFile() file: Express.Multer.File) {
+    const profilePictureUrl = await this.authService.uploadProfilePicture(req.user.userId, file);
+    return { profilePictureUrl };
+  }
+
+  @Delete('remove-picture')
+  @ApiOperation({ summary: 'Remove profile picture' })
+  @ApiResponse({ status: 200, description: 'Profile picture removed successfully' })
+  async removeProfilePicture(@Request() req: any) {
+    await this.authService.removeProfilePicture(req.user.userId);
+    return { message: 'Profile picture removed successfully' };
   }
 }

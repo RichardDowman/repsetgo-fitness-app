@@ -100,6 +100,7 @@ export class AuthService {
       notifications_enabled: user.notifications_enabled,
       weight_unit: user.weight_unit,
       distance_unit: user.distance_unit,
+      profile_picture_url: user.profile_picture_url,
       current_streak: user.current_streak,
       longest_streak: user.longest_streak,
       last_workout_date: user.last_workout_date,
@@ -226,6 +227,38 @@ export class AuthService {
     await this.prisma.users.update({
       where: { id: userId },
       data: { password_hash: hashedPassword },
+    });
+  }
+
+  /**
+   * Upload profile picture
+   */
+  async uploadProfilePicture(userId: string, file: Express.Multer.File): Promise<string> {
+    if (!file) {
+      throw new Error('No file provided');
+    }
+
+    // Convert to base64 data URL for simple storage
+    const base64Data = file.buffer.toString('base64');
+    const mimeType = file.mimetype;
+    const dataUrl = `data:${mimeType};base64,${base64Data}`;
+
+    // Update user profile
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: { profile_picture_url: dataUrl },
+    });
+
+    return dataUrl;
+  }
+
+  /**
+   * Remove profile picture
+   */
+  async removeProfilePicture(userId: string): Promise<void> {
+    await this.prisma.users.update({
+      where: { id: userId },
+      data: { profile_picture_url: null },
     });
   }
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,11 +9,14 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { NavigationProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { COLORS } from '../../constants/colors';
+import { ProfilePictureUpload } from '../../components/common/ProfilePictureUpload';
+import { apiService } from '../../services/api';
 
 interface Props {
   navigation: NavigationProp<any>;
@@ -22,6 +25,26 @@ interface Props {
 export default function ProfileScreen({ navigation }: Props) {
   const { user, logout } = useAuth();
   const { isPremium, isTrial } = useSubscription();
+  const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadProfilePicture();
+    }, [])
+  );
+
+  const loadProfilePicture = async () => {
+    try {
+      const profile = await apiService.getUserProfile();
+      setProfilePictureUrl(profile.profile_picture_url || null);
+    } catch (error) {
+      console.error('Error loading profile picture:', error);
+    }
+  };
+
+  const handleImageUpdated = (imageUrl: string) => {
+    setProfilePictureUrl(imageUrl || null);
+  };
 
   const menuItems = [
     {
@@ -88,16 +111,14 @@ export default function ProfileScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Profile</Text>
-      </View>
-
       <ScrollView style={styles.scrollView}>
         {/* User Info Card */}
         <View style={styles.userCard}>
-          <View style={styles.avatarContainer}>
-            <Icon name="account-circle" size={64} color={COLORS.primary} />
-          </View>
+          <ProfilePictureUpload
+            currentImageUrl={profilePictureUrl}
+            onImageUpdated={handleImageUpdated}
+            size={100}
+          />
           <Text style={styles.userName}>{user?.name || 'User'}</Text>
           <Text style={styles.userEmail}>{user?.email}</Text>
           {(isPremium || isTrial) && (
@@ -151,18 +172,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: COLORS.white,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: COLORS.text,
-  },
   scrollView: {
     flex: 1,
   },
@@ -175,20 +184,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
   },
-  avatarContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: `${COLORS.primary}20`,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
   userName: {
     fontSize: 22,
     fontWeight: '700',
     color: COLORS.text,
     marginBottom: 4,
+    marginTop: 16,
   },
   userEmail: {
     fontSize: 14,
