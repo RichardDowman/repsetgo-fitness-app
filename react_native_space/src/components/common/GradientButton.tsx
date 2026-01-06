@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   gradient: {
-    paddingVertical: 12,
+    paddingVertical: 10,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',

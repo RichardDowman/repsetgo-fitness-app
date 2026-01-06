@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     backgroundImage: 'linear-gradient(to right, #CCCCCC, #999999)',
   },
   gradient: {
-    paddingVertical: 12,
+    paddingVertical: 10,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
