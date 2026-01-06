@@ -46,7 +46,11 @@ import { JournalScreen } from './src/screens/Journal/JournalScreen';
 import { NewWorkoutScreen } from './src/screens/Journal/NewWorkoutScreen';
 import { WorkoutDetailScreen } from './src/screens/Journal/WorkoutDetailScreen';
 import { ProgressScreen } from './src/screens/Progress/ProgressScreen';
-import { ProfileScreen } from './src/screens/Profile/ProfileScreen';
+import ProfileScreen from './src/screens/Profile/ProfileScreen';
+import ManageAccountScreen from './src/screens/Account/ManageAccountScreen';
+import FitnessProfileScreen from './src/screens/Profile/FitnessProfileScreen';
+import PrivacyScreen from './src/screens/Profile/PrivacyScreen';
+import TermsScreen from './src/screens/Profile/TermsScreen';
 import { PremiumUpgradeScreen } from './src/screens/Subscription/PremiumUpgradeScreen';
 import { CalculatorsScreen } from './src/screens/Calculators/CalculatorsScreen';
 import { OneRepMaxScreen } from './src/screens/Calculators/OneRepMaxScreen';
@@ -498,6 +502,35 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
             options={{
               title: 'Upgrade to Premium',
               headerShown: true,
+            }}
+          />
+          <RootStack.Screen
+            name="ManageAccount"
+            component={ManageAccountScreen}
+            options={{
+              headerShown: false,
+            }}
+          />
+          <RootStack.Screen
+            name="FitnessProfile"
+            component={FitnessProfileScreen}
+            options={{
+              title: 'Fitness Profile',
+              headerShown: false,
+            }}
+          />
+          <RootStack.Screen
+            name="Privacy"
+            component={PrivacyScreen}
+            options={{
+              headerShown: false,
+            }}
+          />
+          <RootStack.Screen
+            name="Terms"
+            component={TermsScreen}
+            options={{
+              headerShown: false,
             }}
           />
         </>

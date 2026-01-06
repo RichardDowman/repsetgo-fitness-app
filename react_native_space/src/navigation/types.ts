@@ -35,6 +35,10 @@ export type RootStackParamList = {
   // Profile
   Settings: undefined;
   EditProfile: undefined;
+  ManageAccount: undefined;
+  FitnessProfile: undefined;
+  Privacy: undefined;
+  Terms: undefined;
 
   // Subscription
   PremiumUpgrade: undefined;

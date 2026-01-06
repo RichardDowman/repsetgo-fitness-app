@@ -609,6 +609,33 @@ class ApiService {
     });
     return response.data;
   }
+
+  async requestCancellation(): Promise<{
+    can_offer_discount: boolean;
+    discount_offer_used: boolean;
+    subscription_status: string;
+  }> {
+    const response = await this.api.post('/subscriptions/request-cancellation', {});
+    return response.data;
+  }
+
+  async applyRetentionDiscount(): Promise<any> {
+    const response = await this.api.post('/subscriptions/apply-retention-discount', {});
+    return response.data;
+  }
+
+  async confirmCancellation(): Promise<any> {
+    const response = await this.api.post('/subscriptions/confirm-cancellation', {});
+    return response.data;
+  }
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<any> {
+    const response = await this.api.post('/auth/change-password', {
+      currentPassword,
+      newPassword,
+    });
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();
