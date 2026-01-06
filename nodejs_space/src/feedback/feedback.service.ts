@@ -60,6 +60,14 @@ export class FeedbackService {
         // Don't fail the request if sheets logging fails
       }
 
+      // Send WhatsApp notification (if configured)
+      try {
+        await this.sendWhatsAppNotification(feedback);
+      } catch (whatsappError) {
+        this.logger.error('Failed to send WhatsApp notification:', whatsappError);
+        // Don't fail the request if WhatsApp fails
+      }
+
       // Generate WhatsApp message URL
       const whatsappUrl = this.generateWhatsAppUrl(feedback);
 
@@ -163,6 +171,57 @@ export class FeedbackService {
     this.logger.log('Feedback logged to Google Sheets');
   }
 
+  private async sendWhatsAppNotification(feedback: any) {
+    const whatsappWebhookUrl = this.configService.get<string>('WHATSAPP_WEBHOOK_URL');
+    const whatsappNumber = this.configService.get<string>('WHATSAPP_NUMBER');
+    
+    if (!whatsappWebhookUrl || !whatsappNumber) {
+      this.logger.log('WhatsApp notifications not configured, skipping...');
+      return;
+    }
+
+    const feedbackTypeLabels: Record<string, string> = {
+      general: 'General Feedback',
+      idea: 'Development Idea',
+      bug: 'Bug Report',
+      account: 'Account Issue',
+      other: 'Other',
+    };
+
+    const message = `*RepSetGo Feedback*\n\n` +
+      `*From:* ${feedback.name}\n` +
+      `*Email:* ${feedback.email}\n` +
+      `*Type:* ${feedbackTypeLabels[feedback.feedback_type]}\n` +
+      `*Rating:* ${feedback.rating}/5 ★\n` +
+      `*Date:* ${new Date(feedback.created_at).toLocaleDateString('en-GB')}\n\n` +
+      `*Message:*\n${feedback.message}\n\n` +
+      `_Feedback ID: ${feedback.id}_`;
+
+    // Send to webhook (Make.com, Zapier, n8n, or custom WhatsApp API)
+    const response = await fetch(whatsappWebhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        phone: whatsappNumber,
+        message: message,
+        feedbackId: feedback.id,
+        name: feedback.name,
+        email: feedback.email,
+        feedbackType: feedbackTypeLabels[feedback.feedback_type],
+        rating: feedback.rating,
+        timestamp: new Date().toISOString(),
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`WhatsApp webhook returned ${response.status}`);
+    }
+
+    this.logger.log(`WhatsApp notification sent for feedback ${feedback.id}`);
+  }
+
   private generateWhatsAppUrl(feedback: any): string {
     // Get WhatsApp number from env (without exposing to client)
     const whatsappNumber = this.configService.get<string>('WHATSAPP_NUMBER');
@@ -191,9 +250,6 @@ export class FeedbackService {
     const url = `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodedMessage}`;
 
     this.logger.log(`WhatsApp notification URL generated for feedback ${feedback.id}`);
-    
-    // Optionally auto-send via WhatsApp Business API if configured
-    // For now, just log it - you can manually check this URL or set up automation
 
     return url;
   }

@@ -16,6 +16,7 @@ import {
   Chip,
   Divider,
   Icon,
+  IconButton,
 } from 'react-native-paper';
 import { GradientButton } from '../../components/common/GradientButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -305,20 +306,31 @@ export default function FitnessProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView ref={scrollViewRef} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <Text style={styles.title}>My Fitness Profile</Text>
-          {isProfileComplete && (
-            <TouchableOpacity onPress={() => setIsEditing(!isEditing)}>
-              <Icon
-                source={isEditing ? 'close' : 'pencil'}
-                size={24}
-                color={COLORS.primary}
-              />
-            </TouchableOpacity>
-          )}
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      {/* Blue header with back button */}
+      <View style={styles.blueHeader}>
+        <View style={styles.headerTitleRow}>
+          <IconButton
+            icon="arrow-left"
+            size={20}
+            iconColor="white"
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          />
+          <Text style={styles.headerTitle}>My Fitness Profile</Text>
         </View>
+        {isProfileComplete && (
+          <IconButton
+            icon={isEditing ? 'close' : 'pencil'}
+            size={20}
+            iconColor="white"
+            onPress={() => setIsEditing(!isEditing)}
+            style={styles.editButton}
+          />
+        )}
+      </View>
+
+      <ScrollView ref={scrollViewRef} contentContainerStyle={styles.scrollContent}>
 
         {/* Onboarding Banner - Only show for first-time users */}
         {isFirstTimeUser && !isProfileComplete && (
@@ -523,25 +535,13 @@ export default function FitnessProfileScreen() {
         </Card>
 
         {isEditing && (
-          <>
-            <GradientButton
-              onPress={handleSaveProfile}
-              title="Save Profile"
-              loading={loading}
-              disabled={loading}
-              style={styles.saveButton}
-            />
-
-            <TouchableOpacity
-              onPress={() => {
-                // Navigate to Paywall (premium modal)
-                navigation.navigate('Paywall' as any, { source: 'fitness_profile' });
-              }}
-              style={styles.finishLaterButton}
-            >
-              <Text style={styles.finishLaterText}>Finish Later</Text>
-            </TouchableOpacity>
-          </>
+          <GradientButton
+            onPress={handleSaveProfile}
+            title="Save Profile"
+            loading={loading}
+            disabled={loading}
+            style={styles.saveButton}
+          />
         )}
 
         <GradientButton
@@ -563,16 +563,42 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
   },
-  header: {
+  blueHeader: {
+    backgroundColor: COLORS.primary,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
   },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: COLORS.text,
+  headerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  backButton: {
+    margin: 0,
+    marginRight: 4,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: 'white',
+    flex: 1,
+  },
+  editButton: {
+    margin: 0,
   },
   onboardingBanner: {
     flexDirection: 'row',
@@ -636,17 +662,6 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     marginBottom: 12,
-  },
-  finishLaterButton: {
-    marginTop: 8,
-    marginBottom: 16,
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  finishLaterText: {
-    color: '#999999',
-    fontSize: 14,
-    textDecorationLine: 'underline',
   },
   logoutButton: {
     marginBottom: 32,

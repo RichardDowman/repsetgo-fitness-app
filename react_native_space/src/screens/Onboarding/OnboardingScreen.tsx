@@ -152,12 +152,12 @@ export const OnboardingScreen: React.FC = () => {
       
       console.log('OnboardingScreen: Profile completed, showing success message and navigating');
       
-      // Navigate to fitness profile screen to complete profile
+      // Navigate to paywall screen
       markOnboardingComplete();
       
       setTimeout(() => {
-        console.log('OnboardingScreen: Navigating to FitnessProfile');
-        navigation.navigate('FitnessProfile' as any);
+        console.log('OnboardingScreen: Navigating to Paywall');
+        navigation.navigate('Paywall' as any, { source: 'signup' });
       }, 100);
       
       console.log('OnboardingScreen: Navigation triggered');
