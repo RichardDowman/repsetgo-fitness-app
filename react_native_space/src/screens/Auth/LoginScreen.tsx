@@ -99,6 +99,16 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               textColor={COLORS.text}
             />
 
+            <Button
+              mode="text"
+              onPress={() => navigation.navigate('ForgotPassword')}
+              style={styles.forgotButton}
+              textColor={COLORS.primary}
+              labelStyle={styles.forgotLabel}
+            >
+              Forgot Password?
+            </Button>
+
             <RedGradientButton
               onPress={handleLogin}
               title="Login"
@@ -176,6 +186,14 @@ const styles = StyleSheet.create({
   buttonLabel: {
     fontSize: 16,
     fontWeight: '600',
+  },
+  forgotButton: {
+    alignSelf: 'flex-end',
+    marginTop: 4,
+    marginBottom: 8,
+  },
+  forgotLabel: {
+    fontSize: 14,
   },
   linkButton: {
     marginTop: 16,

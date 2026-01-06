@@ -53,10 +53,32 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
       // Navigation handled by AuthContext
     } catch (error: any) {
       console.error('Registration error:', error);
-      Alert.alert(
-        'Registration Failed',
-        error.response?.data?.message || 'Failed to create account. Please try again.'
-      );
+      
+      // Extract error message from response
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to create account. Please try again.';
+      
+      // Check for specific error types
+      let title = 'Registration Failed';
+      let message = errorMessage;
+      
+      if (errorMessage.toLowerCase().includes('already') || errorMessage.toLowerCase().includes('exists')) {
+        title = 'Email Already in Use';
+        message = 'An account with this email already exists. Please login instead or use a different email address.';
+      } else if (errorMessage.toLowerCase().includes('invalid email')) {
+        title = 'Invalid Email';
+        message = 'Please enter a valid email address.';
+      } else if (errorMessage.toLowerCase().includes('password')) {
+        title = 'Invalid Password';
+        message = errorMessage;
+      }
+      
+      Alert.alert(title, message, [
+        { text: 'OK', style: 'default' },
+        ...(title === 'Email Already in Use' 
+          ? [{ text: 'Go to Login', onPress: () => navigation.navigate('Login'), style: 'cancel' }]
+          : []
+        )
+      ]);
     } finally {
       setLoading(false);
     }

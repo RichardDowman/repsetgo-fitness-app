@@ -40,6 +40,7 @@ import { HomeIcon, JournalIcon, ProgressIcon, ProfileIcon, NutritionIcon, Progra
 // Import screens
 import { LoginScreen } from './src/screens/Auth/LoginScreen';
 import { RegisterScreen } from './src/screens/Auth/RegisterScreen';
+import { ForgotPasswordScreen } from './src/screens/Auth/ForgotPasswordScreen';
 import { OnboardingScreen } from './src/screens/Onboarding/OnboardingScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { JournalScreen } from './src/screens/Journal/JournalScreen';
@@ -90,6 +91,7 @@ const AuthNavigator = () => {
     >
       <AuthStack.Screen name="Login" component={LoginScreen} />
       <AuthStack.Screen name="Register" component={RegisterScreen} />
+      <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
     </AuthStack.Navigator>
   );
 };
