@@ -1,5 +1,6 @@
-import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Post, Get, Delete, Body, UseGuards, Request, Param, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ProgressService } from './progress.service';
 import { CreateProgressDto } from './dto/create-progress.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -26,5 +27,33 @@ export class ProgressController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getWeightProgress(@Request() req: any) {
     return this.progressService.getWeightProgress(req.user.userId);
+  }
+
+  @Post('upload-photo')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload progress photo' })
+  @ApiResponse({ status: 200, description: 'Progress photo uploaded successfully' })
+  async uploadProgressPhoto(
+    @Request() req: any,
+    @UploadedFile() file: Express.Multer.File,
+    @Body('measurementId') measurementId: string,
+  ) {
+    return this.progressService.uploadProgressPhoto(req.user.userId, measurementId, file);
+  }
+
+  @Get('photos/:measurementId')
+  @ApiOperation({ summary: 'Get progress photos for a measurement' })
+  @ApiResponse({ status: 200, description: 'Progress photos retrieved successfully' })
+  async getProgressPhotos(@Request() req: any, @Param('measurementId') measurementId: string) {
+    return this.progressService.getProgressPhotos(req.user.userId, measurementId);
+  }
+
+  @Delete('photos/:photoId')
+  @ApiOperation({ summary: 'Delete progress photo' })
+  @ApiResponse({ status: 200, description: 'Progress photo deleted successfully' })
+  async deleteProgressPhoto(@Request() req: any, @Param('photoId') photoId: string) {
+    await this.progressService.deleteProgressPhoto(req.user.userId, photoId);
+    return { message: 'Progress photo deleted successfully' };
   }
 }

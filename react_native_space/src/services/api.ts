@@ -662,6 +662,11 @@ class ApiService {
   async deleteProgressPhoto(photoId: string): Promise<void> {
     await this.api.delete(`/progress/photos/${photoId}`);
   }
+
+  async getProgressPhotos(measurementId: string): Promise<any[]> {
+    const response = await this.api.get(`/progress/photos/${measurementId}`);
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();

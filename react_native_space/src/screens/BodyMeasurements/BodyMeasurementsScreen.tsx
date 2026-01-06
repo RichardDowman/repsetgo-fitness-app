@@ -3,81 +3,39 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Alert,
+  TouchableOpacity,
   Platform,
-  Dimensions,
 } from 'react-native';
-import {
-  Text,
-  Card,
-  Button,
-  TextInput,
-  FAB,
-  Portal,
-  Modal,
-  IconButton,
-  Chip,
-  Menu,
-} from 'react-native-paper';
+import { Text, FAB } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
-import { LineChart } from 'react-native-chart-kit';
+import { ProgressPhotoUpload } from '../../components/progress/ProgressPhotoUpload';
+import { AddMeasurementModal } from '../../components/progress/AddMeasurementModal';
 
-type UnitType = 'metric' | 'imperial';
-
-interface MeasurementField {
-  key: string;
-  label: string;
-  type: 'weight' | 'length' | 'percentage';
-  hasUnitToggle: boolean;
-  specialInput?: 'feet-inches';
+interface Measurement {
+  id: string;
+  date: string;
+  weight?: number;
+  height?: number;
+  chest?: number;
+  waist?: number;
+  hips?: number;
+  left_arm?: number;
+  right_arm?: number;
+  shoulders?: number;
+  body_fat_percentage?: number;
+  notes?: string;
+  progress_photo_url?: string;
 }
 
-const MEASUREMENT_FIELDS: MeasurementField[] = [
-  { key: 'weight', label: 'Weight', type: 'weight', hasUnitToggle: true },
-  { key: 'height', label: 'Height', type: 'length', hasUnitToggle: true, specialInput: 'feet-inches' },
-  { key: 'chest', label: 'Chest', type: 'length', hasUnitToggle: true },
-  { key: 'waist', label: 'Waist', type: 'length', hasUnitToggle: true },
-  { key: 'hips', label: 'Hips', type: 'length', hasUnitToggle: true },
-  { key: 'left_arm', label: 'Left Arm', type: 'length', hasUnitToggle: true },
-  { key: 'right_arm', label: 'Right Arm', type: 'length', hasUnitToggle: true },
-  { key: 'shoulders', label: 'Shoulders', type: 'length', hasUnitToggle: true },
-  { key: 'left_thigh', label: 'Left Thigh', type: 'length', hasUnitToggle: true },
-  { key: 'right_thigh', label: 'Right Thigh', type: 'length', hasUnitToggle: true },
-  { key: 'left_calf', label: 'Left Calf', type: 'length', hasUnitToggle: true },
-  { key: 'right_calf', label: 'Right Calf', type: 'length', hasUnitToggle: true },
-  { key: 'neck', label: 'Neck', type: 'length', hasUnitToggle: true },
-  { key: 'body_fat_percentage', label: 'Body Fat', type: 'percentage', hasUnitToggle: false },
-];
-
-const GRAPH_OPTIONS = [
-  { key: 'weight', label: 'Weight' },
-  { key: 'body_fat_percentage', label: 'Body Fat %' },
-  { key: 'chest', label: 'Chest' },
-  { key: 'waist', label: 'Waist' },
-  { key: 'hips', label: 'Hips' },
-];
-
 export const BodyMeasurementsScreen: React.FC = () => {
-  const [measurements, setMeasurements] = useState<any[]>([]);
+  const [measurements, setMeasurements] = useState<Measurement[]>([]);
   const [loading, setLoading] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [graphVisible, setGraphVisible] = useState(false);
-  const [graphMenuVisible, setGraphMenuVisible] = useState(false);
-  const [selectedGraph, setSelectedGraph] = useState('weight');
-  
-  // Per-field unit preferences
-  const [fieldUnits, setFieldUnits] = useState<Record<string, UnitType>>({});
-  
-  // Form data for height (special case)
-  const [heightFeet, setHeightFeet] = useState('');
-  const [heightInches, setHeightInches] = useState('');
-  
-  const [formData, setFormData] = useState<Record<string, string>>({});
-  const [notes, setNotes] = useState('');
 
   useFocusEffect(
     useCallback(() => {
@@ -89,7 +47,21 @@ export const BodyMeasurementsScreen: React.FC = () => {
     try {
       setLoading(true);
       const data = await apiService.getBodyMeasurements();
-      setMeasurements(data);
+      // Attach progress photo to each measurement
+      const enrichedData = await Promise.all(
+        data.map(async (m: any) => {
+          try {
+            const photos = await apiService.getProgressPhotos(m.id);
+            return {
+              ...m,
+              progress_photo_url: photos.length > 0 ? photos[0].photo_url : null,
+            };
+          } catch {
+            return { ...m, progress_photo_url: null };
+          }
+        })
+      );
+      setMeasurements(enrichedData);
     } catch (error) {
       console.error('Failed to load measurements:', error);
     } finally {
@@ -97,469 +69,186 @@ export const BodyMeasurementsScreen: React.FC = () => {
     }
   };
 
-  const openAddModal = () => {
-    setEditingId(null);
-    setFormData({});
-    setNotes('');
-    setHeightFeet('');
-    setHeightInches('');
-    setModalVisible(true);
+  const handlePhotoUpdated = (measurementId: string, photoUrl: string) => {
+    setMeasurements((prev) =>
+      prev.map((m) =>
+        m.id === measurementId ? { ...m, progress_photo_url: photoUrl } : m
+      )
+    );
   };
 
-  const openEditModal = (measurement: any) => {
-    setEditingId(measurement.id);
-    
-    // Pre-fill form data
-    const newFormData: Record<string, string> = {};
-    MEASUREMENT_FIELDS.forEach(field => {
-      if (measurement[field.key]) {
-        newFormData[field.key] = measurement[field.key].toString();
-      }
-    });
-    setFormData(newFormData);
-    setNotes(measurement.notes || '');
-    
-    // Handle height special case
-    if (measurement.height && fieldUnits['height'] === 'imperial') {
-      const totalInches = measurement.height / 2.54; // Convert cm to inches
-      const feet = Math.floor(totalInches / 12);
-      const inches = Math.round(totalInches % 12);
-      setHeightFeet(feet.toString());
-      setHeightInches(inches.toString());
-    }
-    
-    setModalVisible(true);
+  const toggleExpand = (id: string) => {
+    setExpandedId(expandedId === id ? null : id);
   };
 
-  const handleSave = async () => {
-    try {
-      setLoading(true);
-      
-      const measurementData: any = {
-        date: new Date().toISOString(),
-      };
-
-      // Process each field
-      MEASUREMENT_FIELDS.forEach(field => {
-        const value = formData[field.key];
-        if (!value) return;
-
-        let numericValue = parseFloat(value);
-        
-        // Convert imperial to metric for storage
-        if (field.key === 'height' && fieldUnits['height'] === 'imperial') {
-          // Use feet/inches input
-          const feet = parseFloat(heightFeet) || 0;
-          const inches = parseFloat(heightInches) || 0;
-          const totalInches = (feet * 12) + inches;
-          numericValue = totalInches * 2.54; // Convert to cm
-        } else if (field.type === 'weight' && fieldUnits[field.key] === 'imperial') {
-          numericValue = numericValue * 0.453592; // lbs to kg
-        } else if (field.type === 'length' && fieldUnits[field.key] === 'imperial' && field.key !== 'height') {
-          numericValue = numericValue * 2.54; // inches to cm
-        }
-        
-        measurementData[field.key] = numericValue;
-      });
-
-      if (notes.trim()) {
-        measurementData.notes = notes;
-      }
-
-      if (editingId) {
-        await apiService.updateBodyMeasurement(editingId, measurementData);
-      } else {
-        await apiService.createBodyMeasurement(measurementData);
-      }
-      
-      const message = editingId ? 'Measurement updated successfully!' : 'Measurement saved successfully!';
-      if (Platform.OS === 'web') {
-        window.alert(message);
-      } else {
-        Alert.alert('Success', message);
-      }
-      
-      setModalVisible(false);
-      loadMeasurements();
-    } catch (error: any) {
-      console.error('Error saving measurement:', error);
-      const message = error.response?.data?.message || 'Failed to save measurement';
-      if (Platform.OS === 'web') {
-        window.alert('Error: ' + message);
-      } else {
-        Alert.alert('Error', message);
-      }
-    } finally {
-      setLoading(false);
-    }
+  const getPreviewText = (m: Measurement) => {
+    const parts: string[] = [];
+    if (m.weight) parts.push(`${m.weight}kg`);
+    if (m.body_fat_percentage) parts.push(`${m.body_fat_percentage}% BF`);
+    if (m.chest) parts.push(`Chest: ${m.chest}cm`);
+    return parts.length > 0 ? parts.join(' • ') : 'Tap to view details';
   };
 
-  const handleDelete = async (id: string) => {
-    const confirmDelete = Platform.OS === 'web'
-      ? window.confirm('Are you sure you want to delete this measurement?')
-      : await new Promise((resolve) => {
-          Alert.alert(
-            'Delete Measurement',
-            'Are you sure you want to delete this measurement?',
-            [
-              { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-              { text: 'Delete', style: 'destructive', onPress: () => resolve(true) },
-            ]
-          );
-        });
-
-    if (!confirmDelete) return;
-
-    try {
-      await apiService.deleteBodyMeasurement(id);
-      loadMeasurements();
-    } catch (error) {
-      const message = 'Failed to delete measurement';
-      if (Platform.OS === 'web') {
-        window.alert('Error: ' + message);
-      } else {
-        Alert.alert('Error', message);
-      }
-    }
-  };
-
-  const toggleFieldUnit = (fieldKey: string) => {
-    setFieldUnits(prev => ({
-      ...prev,
-      [fieldKey]: prev[fieldKey] === 'imperial' ? 'metric' : 'imperial',
-    }));
-  };
-
-  const getFieldUnit = (field: MeasurementField): string => {
-    const unit = fieldUnits[field.key] || 'metric';
-    if (field.type === 'weight') {
-      return unit === 'metric' ? 'kg' : 'lbs';
-    }
-    if (field.type === 'length') {
-      if (field.specialInput === 'feet-inches' && unit === 'imperial') {
-        return 'ft/in';
-      }
-      return unit === 'metric' ? 'cm' : 'in';
-    }
-    return '%';
-  };
-
-  const formatDisplayValue = (value: number, field: MeasurementField): string => {
-    const unit = fieldUnits[field.key] || 'metric';
-    let displayValue = value;
-
-    if (field.key === 'height' && unit === 'imperial') {
-      const totalInches = value / 2.54;
-      const feet = Math.floor(totalInches / 12);
-      const inches = Math.round(totalInches % 12);
-      return `${feet}ft ${inches}in`;
-    } else if (field.type === 'weight' && unit === 'imperial') {
-      displayValue = value / 0.453592;
-    } else if (field.type === 'length' && unit === 'imperial') {
-      displayValue = value / 2.54;
-    }
-
-    return displayValue.toFixed(1);
-  };
-
-  const calculateChange = (currentValue: number, fieldKey: string): { value: number; percentage: number } | null => {
-    if (measurements.length < 2) return null;
-    
-    const currentIndex = measurements.findIndex(m => m[fieldKey] === currentValue);
-    if (currentIndex === -1 || currentIndex === measurements.length - 1) return null;
-    
-    const previousMeasurement = measurements[currentIndex + 1];
-    if (!previousMeasurement || !previousMeasurement[fieldKey]) return null;
-    
-    const previousValue = previousMeasurement[fieldKey];
-    const change = currentValue - previousValue;
-    const percentage = (change / previousValue) * 100;
-    
-    return { value: change, percentage };
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', {
+  const renderMeasurementCard = (m: Measurement) => {
+    const isExpanded = expandedId === m.id;
+    const date = new Date(m.date).toLocaleDateString('en-GB', {
       day: '2-digit',
       month: '2-digit',
-      year: '2-digit',
+      year: 'numeric',
     });
-  };
-
-  const renderGraph = () => {
-    if (!graphVisible || measurements.length === 0) return null;
-
-    const graphData = measurements
-      .slice()
-      .reverse()
-      .filter(m => m[selectedGraph])
-      .slice(-10);
-
-    if (graphData.length === 0) {
-      return (
-        <Card style={styles.graphCard}>
-          <Card.Content>
-            <Text style={styles.noGraphData}>No data available for {GRAPH_OPTIONS.find(o => o.key === selectedGraph)?.label}</Text>
-          </Card.Content>
-        </Card>
-      );
-    }
-
-    const chartData = {
-      labels: graphData.map(m => formatDate(m.date)),
-      datasets: [{
-        data: graphData.map(m => parseFloat(m[selectedGraph])),
-      }],
-    };
 
     return (
-      <Card style={styles.graphCard}>
-        <Card.Content>
-          <View style={styles.graphHeader}>
-            <Text style={styles.graphTitle}>{GRAPH_OPTIONS.find(o => o.key === selectedGraph)?.label} Progress</Text>
-            <Menu
-              visible={graphMenuVisible}
-              onDismiss={() => setGraphMenuVisible(false)}
-              anchor={
-                <IconButton
-                  icon="chevron-down"
-                  size={20}
-                  onPress={() => setGraphMenuVisible(true)}
-                />
-              }
-            >
-              {GRAPH_OPTIONS.map(option => (
-                <Menu.Item
-                  key={option.key}
-                  onPress={() => {
-                    setSelectedGraph(option.key);
-                    setGraphMenuVisible(false);
-                  }}
-                  title={option.label}
-                />
-              ))}
-            </Menu>
+      <View key={m.id} style={styles.card}>
+        <TouchableOpacity
+          style={styles.cardHeader}
+          onPress={() => toggleExpand(m.id)}
+          activeOpacity={0.7}
+        >
+          {/* Progress Photo */}
+          <ProgressPhotoUpload
+            photoUrl={m.progress_photo_url}
+            measurementId={m.id}
+            onPhotoUpdated={(url) => handlePhotoUpdated(m.id, url)}
+            size={80}
+          />
+
+          {/* Collapsed Content */}
+          <View style={styles.cardContent}>
+            <View style={styles.cardTitleRow}>
+              <Text style={styles.cardDate}>{date}</Text>
+              <Icon
+                name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                size={24}
+                color={COLORS.textSecondary}
+              />
+            </View>
+            {!isExpanded && (
+              <Text style={styles.cardPreview} numberOfLines={1}>
+                {getPreviewText(m)}
+              </Text>
+            )}
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <LineChart
-              data={chartData}
-              width={Math.max(Dimensions.get('window').width - 80, graphData.length * 60)}
-              height={220}
-              chartConfig={{
-                // FIXED: Match Progress screen styling (white background, blue dots)
-                backgroundColor: '#FFFFFF',
-                backgroundGradientFrom: '#FFFFFF',
-                backgroundGradientTo: '#FFFFFF',
-                decimalPlaces: 1,
-                color: (opacity = 1) => `rgba(0, 31, 84, ${opacity})`,
-                labelColor: (opacity = 1) => `rgba(51, 51, 51, ${opacity})`,
-                style: {
-                  borderRadius: 16,
-                },
-                propsForDots: {
-                  r: '5',
-                  strokeWidth: '2',
-                  stroke: COLORS.accent,
-                },
-              }}
-              bezier
-              style={{
-                marginVertical: 8,
-                borderRadius: 16,
-              }}
-            />
-          </ScrollView>
-        </Card.Content>
-      </Card>
+        </TouchableOpacity>
+
+        {/* Expanded Content */}
+        {isExpanded && (
+          <View style={styles.expandedContent}>
+            {m.weight && (
+              <View style={styles.measurementRow}>
+                <Icon name="weight" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Weight:</Text>
+                <Text style={styles.measurementValue}>{m.weight} kg</Text>
+              </View>
+            )}
+            {m.height && (
+              <View style={styles.measurementRow}>
+                <Icon name="human-male-height" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Height:</Text>
+                <Text style={styles.measurementValue}>{m.height} cm</Text>
+              </View>
+            )}
+            {m.body_fat_percentage && (
+              <View style={styles.measurementRow}>
+                <Icon name="percent" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Body Fat:</Text>
+                <Text style={styles.measurementValue}>{m.body_fat_percentage}%</Text>
+              </View>
+            )}
+            {m.chest && (
+              <View style={styles.measurementRow}>
+                <Icon name="arm-flex" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Chest:</Text>
+                <Text style={styles.measurementValue}>{m.chest} cm</Text>
+              </View>
+            )}
+            {m.waist && (
+              <View style={styles.measurementRow}>
+                <Icon name="human" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Waist:</Text>
+                <Text style={styles.measurementValue}>{m.waist} cm</Text>
+              </View>
+            )}
+            {m.hips && (
+              <View style={styles.measurementRow}>
+                <Icon name="human" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Hips:</Text>
+                <Text style={styles.measurementValue}>{m.hips} cm</Text>
+              </View>
+            )}
+            {m.shoulders && (
+              <View style={styles.measurementRow}>
+                <Icon name="human-handsup" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Shoulders:</Text>
+                <Text style={styles.measurementValue}>{m.shoulders} cm</Text>
+              </View>
+            )}
+            {m.left_arm && (
+              <View style={styles.measurementRow}>
+                <Icon name="arm-flex" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Left Arm:</Text>
+                <Text style={styles.measurementValue}>{m.left_arm} cm</Text>
+              </View>
+            )}
+            {m.right_arm && (
+              <View style={styles.measurementRow}>
+                <Icon name="arm-flex" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Right Arm:</Text>
+                <Text style={styles.measurementValue}>{m.right_arm} cm</Text>
+              </View>
+            )}
+            {m.notes && (
+              <View style={[styles.measurementRow, styles.notesRow]}>
+                <Icon name="note-text" size={20} color={COLORS.primary} />
+                <Text style={styles.measurementLabel}>Notes:</Text>
+                <Text style={[styles.measurementValue, styles.notesText]}>
+                  {m.notes}
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
+      </View>
     );
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.subtitle}>Track your body measurements and progress</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Body Tracking</Text>
+        <Text style={styles.subtitle}>
+          Track your measurements and progress photos
+        </Text>
+      </View>
 
-        <View style={styles.graphToggle}>
-          <Button
-            mode={graphVisible ? 'contained' : 'outlined'}
-            onPress={() => setGraphVisible(!graphVisible)}
-            buttonColor={graphVisible ? COLORS.primary : 'transparent'}
-            textColor={graphVisible ? 'white' : COLORS.primary}
-            icon={graphVisible ? 'chart-line' : 'chart-line-variant'}
-          >
-            {graphVisible ? 'Hide Graph' : 'Show Graph'}
-          </Button>
-        </View>
-
-        {renderGraph()}
-
-        {measurements.length === 0 ? (
-          <Card style={styles.emptyCard}>
-            <Card.Content>
-              <Text style={styles.emptyText}>
-                No measurements recorded yet. Tap the + button to add your first measurement!
-              </Text>
-            </Card.Content>
-          </Card>
+      <ScrollView style={styles.scrollView}>
+        {measurements.length === 0 && !loading ? (
+          <View style={styles.emptyState}>
+            <Icon name="ruler" size={64} color={COLORS.textSecondary} />
+            <Text style={styles.emptyTitle}>No Measurements Yet</Text>
+            <Text style={styles.emptyText}>
+              Start tracking your body measurements and progress photos
+            </Text>
+          </View>
         ) : (
-          measurements.map((measurement) => (
-            <Card key={measurement.id} style={styles.measurementCard}>
-              <Card.Content>
-                <View style={styles.measurementHeader}>
-                  <Text style={styles.measurementDate}>
-                    {formatDate(measurement.date)}
-                  </Text>
-                  <View style={styles.measurementActions}>
-                    <IconButton
-                      icon="pencil"
-                      size={20}
-                      iconColor={COLORS.primary}
-                      onPress={() => openEditModal(measurement)}
-                    />
-                    <IconButton
-                      icon="delete"
-                      size={20}
-                      iconColor={COLORS.error}
-                      onPress={() => handleDelete(measurement.id)}
-                    />
-                  </View>
-                </View>
-                <View style={styles.measurementGrid}>
-                  {MEASUREMENT_FIELDS.map(field => {
-                    if (!measurement[field.key]) return null;
-                    
-                    const value = measurement[field.key];
-                    const change = calculateChange(value, field.key);
-                    const displayValue = formatDisplayValue(value, field);
-                    const unit = getFieldUnit(field);
-                    
-                    return (
-                      <View key={field.key} style={styles.measurementRow}>
-                        <Text style={styles.measurementItem}>
-                          {field.label}: {displayValue} {unit}
-                        </Text>
-                        {change && (
-                          <Text style={[
-                            styles.changeIndicator,
-                            { color: change.value >= 0 ? COLORS.success : COLORS.error }
-                          ]}>
-                            {change.value >= 0 ? '+' : ''}{change.value.toFixed(1)} ({change.percentage >= 0 ? '+' : ''}{change.percentage.toFixed(1)}%)
-                          </Text>
-                        )}
-                      </View>
-                    );
-                  })}
-                </View>
-                {measurement.notes && (
-                  <Text style={styles.notes}>Notes: {measurement.notes}</Text>
-                )}
-              </Card.Content>
-            </Card>
-          ))
+          measurements.map(renderMeasurementCard)
         )}
       </ScrollView>
 
       <FAB
         icon="plus"
         style={styles.fab}
-        color="#FFFFFF"
-        onPress={openAddModal}
+        color={COLORS.white}
+        onPress={() => setModalVisible(true)}
       />
 
-      <Portal>
-        <Modal
-          visible={modalVisible}
-          onDismiss={() => setModalVisible(false)}
-          contentContainerStyle={styles.modalContent}
-        >
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.modalTitle}>
-              {editingId ? 'Edit Measurement' : 'New Measurement'}
-            </Text>
-
-            {MEASUREMENT_FIELDS.map(field => (
-              <View key={field.key} style={styles.inputContainer}>
-                <View style={styles.inputHeader}>
-                  <Text style={styles.inputLabel}>{field.label}</Text>
-                  {field.hasUnitToggle && (
-                    <Chip
-                      mode="outlined"
-                      onPress={() => toggleFieldUnit(field.key)}
-                      style={styles.unitChip}
-                      textStyle={styles.unitChipText}
-                    >
-                      {getFieldUnit(field)}
-                    </Chip>
-                  )}
-                </View>
-                
-                {field.specialInput === 'feet-inches' && fieldUnits[field.key] === 'imperial' ? (
-                  <View style={styles.feetInchesContainer}>
-                    <TextInput
-                      label="Feet"
-                      value={heightFeet}
-                      onChangeText={setHeightFeet}
-                      keyboardType="number-pad"
-                      mode="outlined"
-                      style={styles.halfInput}
-                    />
-                    <TextInput
-                      label="Inches"
-                      value={heightInches}
-                      onChangeText={setHeightInches}
-                      keyboardType="number-pad"
-                      mode="outlined"
-                      style={styles.halfInput}
-                    />
-                  </View>
-                ) : (
-                  <TextInput
-                    value={formData[field.key] || ''}
-                    onChangeText={(text) => setFormData({ ...formData, [field.key]: text })}
-                    keyboardType="decimal-pad"
-                    mode="outlined"
-                    style={styles.input}
-                    placeholder={`Enter ${field.label.toLowerCase()}`}
-                  />
-                )}
-              </View>
-            ))}
-
-            <TextInput
-              label="Notes (optional)"
-              value={notes}
-              onChangeText={setNotes}
-              mode="outlined"
-              multiline
-              numberOfLines={3}
-              style={styles.input}
-            />
-
-            <View style={styles.modalButtons}>
-              <Button
-                mode="outlined"
-                onPress={() => setModalVisible(false)}
-                style={styles.modalButton}
-                textColor={COLORS.primary}
-              >
-                Cancel
-              </Button>
-              <Button
-                mode="contained"
-                onPress={handleSave}
-                loading={loading}
-                disabled={loading}
-                style={styles.modalButton}
-                buttonColor={COLORS.primary}
-                textColor="white"
-              >
-                {editingId ? 'Update' : 'Save'}
-              </Button>
-            </View>
-          </ScrollView>
-        </Modal>
-      </Portal>
+      <AddMeasurementModal
+        visible={modalVisible}
+        onDismiss={() => setModalVisible(false)}
+        onSuccess={() => {
+          setModalVisible(false);
+          loadMeasurements();
+        }}
+      />
     </SafeAreaView>
   );
 };
@@ -569,155 +258,119 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 80,
+  header: {
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
   },
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: COLORS.text,
     marginBottom: 4,
-    textAlign: 'center',
   },
   subtitle: {
     fontSize: 14,
-    color: COLORS.textLight,
-    marginBottom: 16,
-    textAlign: 'center',
+    color: COLORS.textSecondary,
   },
-  graphToggle: {
-    marginBottom: 16,
+  scrollView: {
+    flex: 1,
+    padding: 16,
+  },
+  card: {
+    backgroundColor: COLORS.white,
+    borderRadius: 12,
+    marginBottom: 12,
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  cardHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
+    padding: 16,
   },
-  graphCard: {
-    marginBottom: 16,
-    elevation: 3,
+  cardContent: {
+    flex: 1,
+    marginLeft: 12,
   },
-  graphHeader: {
+  cardTitleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 4,
   },
-  graphTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.primary,
-  },
-  noGraphData: {
-    textAlign: 'center',
-    color: COLORS.textLight,
-    fontSize: 14,
-    padding: 20,
-  },
-  emptyCard: {
-    marginTop: 20,
-    elevation: 2,
-  },
-  emptyText: {
-    textAlign: 'center',
-    color: COLORS.textLight,
-    fontSize: 14,
-  },
-  measurementCard: {
-    marginBottom: 12,
-    elevation: 2,
-  },
-  measurementHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  measurementDate: {
+  cardDate: {
     fontSize: 16,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: COLORS.text,
   },
-  measurementActions: {
-    flexDirection: 'row',
+  cardPreview: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
   },
-  measurementGrid: {
-    gap: 8,
+  expandedContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
   },
   measurementRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    paddingVertical: 8,
   },
-  measurementItem: {
+  measurementLabel: {
     fontSize: 14,
     color: COLORS.text,
+    marginLeft: 8,
+    flex: 1,
   },
-  changeIndicator: {
-    fontSize: 12,
+  measurementValue: {
+    fontSize: 14,
     fontWeight: '600',
+    color: COLORS.primary,
   },
-  notes: {
-    fontSize: 13,
-    color: COLORS.textLight,
-    fontStyle: 'italic',
-    marginTop: 8,
+  notesRow: {
+    alignItems: 'flex-start',
+  },
+  notesText: {
+    flex: 2,
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 64,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  emptyText: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    paddingHorizontal: 32,
   },
   fab: {
     position: 'absolute',
     right: 16,
     bottom: 16,
-    backgroundColor: '#C62828',
-  },
-  modalContent: {
-    backgroundColor: 'white',
-    margin: 20,
-    padding: 20,
-    borderRadius: 12,
-    maxHeight: '90%',
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: COLORS.primary,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  inputContainer: {
-    marginBottom: 16,
-  },
-  inputHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.text,
-  },
-  unitChip: {
-    height: 28,
-  },
-  unitChipText: {
-    fontSize: 12,
-    marginVertical: 0,
-  },
-  input: {
-    backgroundColor: 'white',
-  },
-  feetInchesContainer: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  halfInput: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
-  modalButtons: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 16,
-  },
-  modalButton: {
-    flex: 1,
+    backgroundColor: COLORS.accent,
   },
 });

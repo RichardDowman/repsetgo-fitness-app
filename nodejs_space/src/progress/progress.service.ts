@@ -69,4 +69,82 @@ export class ProgressService {
 
     return difference > 0 ? 'gaining' : 'losing';
   }
+
+  /**
+   * Upload progress photo
+   */
+  async uploadProgressPhoto(userId: string, measurementId: string, file: Express.Multer.File) {
+    if (!file) {
+      throw new Error('No file provided');
+    }
+
+    // Convert to base64 data URL for simple storage
+    const base64Data = file.buffer.toString('base64');
+    const mimeType = file.mimetype;
+    const dataUrl = `data:${mimeType};base64,${base64Data}`;
+
+    // Verify measurement belongs to user
+    const measurement = await this.prisma.body_measurements.findFirst({
+      where: { id: measurementId, user_id: userId },
+    });
+
+    if (!measurement) {
+      throw new Error('Measurement not found');
+    }
+
+    // Create progress photo entry
+    const photo = await this.prisma.progress_photos.create({
+      data: {
+        user_id: userId,
+        measurement_id: measurementId,
+        photo_url: dataUrl,
+        photo_type: 'custom',
+        date: measurement.date,
+      },
+    });
+
+    return {
+      photoUrl: photo.photo_url,
+      photoId: photo.id,
+    };
+  }
+
+  /**
+   * Get progress photos for a measurement
+   */
+  async getProgressPhotos(userId: string, measurementId: string) {
+    const photos = await this.prisma.progress_photos.findMany({
+      where: {
+        user_id: userId,
+        measurement_id: measurementId,
+      },
+      orderBy: { created_at: 'desc' },
+    });
+
+    return photos.map((photo) => ({
+      id: photo.id,
+      photo_url: photo.photo_url,
+      photo_type: photo.photo_type,
+      date: photo.date.toISOString(),
+      notes: photo.notes,
+    }));
+  }
+
+  /**
+   * Delete progress photo
+   */
+  async deleteProgressPhoto(userId: string, photoId: string) {
+    // Verify photo belongs to user
+    const photo = await this.prisma.progress_photos.findFirst({
+      where: { id: photoId, user_id: userId },
+    });
+
+    if (!photo) {
+      throw new Error('Photo not found');
+    }
+
+    await this.prisma.progress_photos.delete({
+      where: { id: photoId },
+    });
+  }
 }

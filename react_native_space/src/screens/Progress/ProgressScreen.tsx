@@ -200,7 +200,7 @@ export const ProgressScreen: React.FC = () => {
               end={{ x: 0, y: 1 }}
               style={styles.actionGradient}
             >
-              <Text style={styles.actionButtonText}>Body Measurements</Text>
+              <Text style={styles.actionButtonText}>Body Tracking</Text>
             </LinearGradient>
           </TouchableOpacity>
 
