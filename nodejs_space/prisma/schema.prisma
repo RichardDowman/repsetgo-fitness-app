@@ -18,6 +18,8 @@ model users {
   id                    String                @id @default(uuid())
   email                 String                @unique
   password_hash         String
+  reset_token           String?               // Password reset token
+  reset_token_expires   DateTime?             // Reset token expiration
   name                  String
   skill_level           String?               // beginner, intermediate, advanced
   gender                String?               // male, female, other, prefer_not_to_say

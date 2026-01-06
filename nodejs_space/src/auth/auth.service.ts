@@ -231,6 +231,95 @@ export class AuthService {
   }
 
   /**
+   * Request password reset
+   */
+  async forgotPassword(email: string): Promise<void> {
+    const user = await this.prisma.users.findUnique({
+      where: { email },
+    });
+
+    // For security, don't reveal if email exists
+    if (!user) {
+      console.log(`Password reset requested for non-existent email: ${email}`);
+      return;
+    }
+
+    // Generate reset token
+    const resetToken = this.jwtService.sign(
+      { sub: user.id, email: user.email, type: 'password-reset' },
+      { expiresIn: '1h' }
+    );
+
+    // Store reset token and expiry in database
+    await this.prisma.users.update({
+      where: { id: user.id },
+      data: {
+        reset_token: resetToken,
+        reset_token_expires: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
+      },
+    });
+
+    // TODO: Send email with reset link
+    // For now, log the reset token
+    console.log('='.repeat(80));
+    console.log('PASSWORD RESET REQUESTED');
+    console.log('Email:', email);
+    console.log('Reset Token:', resetToken);
+    console.log('Reset Link:', `https://repsetgo.app/reset-password?token=${resetToken}`);
+    console.log('Token expires in: 1 hour');
+    console.log('='.repeat(80));
+  }
+
+  /**
+   * Reset password using token
+   */
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    try {
+      // Verify token
+      const payload = this.jwtService.verify(token);
+      
+      if (payload.type !== 'password-reset') {
+        throw new UnauthorizedException('Invalid reset token');
+      }
+
+      // Find user with valid reset token
+      const user = await this.prisma.users.findFirst({
+        where: {
+          id: payload.sub,
+          reset_token: token,
+          reset_token_expires: {
+            gt: new Date(),
+          },
+        },
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('Invalid or expired reset token');
+      }
+
+      // Hash new password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      // Update password and clear reset token
+      await this.prisma.users.update({
+        where: { id: user.id },
+        data: {
+          password_hash: hashedPassword,
+          reset_token: null,
+          reset_token_expires: null,
+        },
+      });
+
+      console.log(`Password reset successful for user: ${user.email}`);
+    } catch (error) {
+      if (error.name === 'TokenExpiredError') {
+        throw new UnauthorizedException('Reset token has expired');
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Upload profile picture
    */
   async uploadProfilePicture(userId: string, file: Express.Multer.File): Promise<string> {

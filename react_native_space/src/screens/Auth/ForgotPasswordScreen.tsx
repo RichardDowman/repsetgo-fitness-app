@@ -13,6 +13,7 @@ import { RedGradientButton } from '../../components/common/RedGradientButton';
 import { COLORS } from '../../constants/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../navigation/types';
+import api from '../../services/api';
 
 type ForgotPasswordScreenNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'ForgotPassword'>;
 
@@ -40,13 +41,12 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
     try {
       setLoading(true);
       
-      // TODO: Implement backend password reset endpoint
-      // For now, show a message
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Call backend API
+      const response = await api.post('/auth/forgot-password', { email });
       
       Alert.alert(
         'Password Reset Request Sent',
-        'If an account exists with this email, you will receive password reset instructions shortly. Please check your email.',
+        response.data.message || 'If an account exists with this email, you will receive password reset instructions shortly. Please check your email.',
         [
           {
             text: 'OK',
@@ -58,7 +58,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
       console.error('Password reset error:', error);
       Alert.alert(
         'Error',
-        'Failed to send password reset email. Please try again or contact support.'
+        error.response?.data?.message || 'Failed to send password reset email. Please try again or contact support.'
       );
     } finally {
       setLoading(false);
