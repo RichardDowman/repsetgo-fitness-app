@@ -29,6 +29,8 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
   const unlockAnim = useRef(new Animated.Value(0)).current;
   const shakeAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const crownScaleAnim = useRef(new Animated.Value(0)).current;
+  const crownRotateAnim = useRef(new Animated.Value(0)).current;
   const confettiRef = useRef<any>(null);
 
   useEffect(() => {
@@ -38,8 +40,10 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
       unlockAnim.setValue(0);
       shakeAnim.setValue(0);
       fadeAnim.setValue(0);
+      crownScaleAnim.setValue(0);
+      crownRotateAnim.setValue(0);
 
-      // Sequence: Fade in → Shake lock → Unlock → Scale up content
+      // Sequence: Fade in → Shake lock → Unlock → Crown animation + Confetti → Scale up content
       Animated.sequence([
         // Fade in container
         Animated.timing(fadeAnim, {
@@ -77,6 +81,23 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
           easing: Easing.elastic(1.2),
           useNativeDriver: true,
         }),
+        // Crown animation (spin + scale with wobble)
+        Animated.parallel([
+          // Rotate 720 degrees (2 full spins)
+          Animated.timing(crownRotateAnim, {
+            toValue: 1,
+            duration: 800,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          // Scale from 0 to 1 with elastic wobble
+          Animated.spring(crownScaleAnim, {
+            toValue: 1,
+            friction: 3,
+            tension: 40,
+            useNativeDriver: true,
+          }),
+        ]),
         // Scale up content
         Animated.spring(scaleAnim, {
           toValue: 1,
@@ -85,7 +106,7 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
           useNativeDriver: true,
         }),
       ]).start(() => {
-        // Trigger confetti after unlock animation completes
+        // Trigger confetti after crown animation
         if (confettiRef.current) {
           confettiRef.current.start();
         }
@@ -110,6 +131,12 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
     transform: [{ translateX: shakeAnim }],
   };
 
+  // Crown rotation (720 degrees)
+  const crownRotate = crownRotateAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '720deg'],
+  });
+
   return (
     <Modal
       visible={visible}
@@ -119,7 +146,12 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
     >
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
         <View style={styles.centeredContainer}>
-          <View style={styles.modalContainer}>
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.modalContainer}>
             {/* Animated Lock Icon */}
             <Animated.View style={[styles.lockContainer, shakeTransform]}>
             {/* Lock Shank (moves up when unlocking) */}
@@ -155,16 +187,16 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
             ]}
           >
             <View style={styles.crownContainer}>
-              <Icon name="crown" size={48} color="#FFD700" />
-              <ConfettiCannon
-                ref={confettiRef}
-                count={200}
-                origin={{ x: 0, y: 0 }}
-                autoStart={false}
-                fadeOut={true}
-                explosionSpeed={350}
-                fallSpeed={3000}
-              />
+              <Animated.View
+                style={{
+                  transform: [
+                    { scale: crownScaleAnim },
+                    { rotate: crownRotate },
+                  ],
+                }}
+              >
+                <Icon name="crown" size={48} color="#FFD700" />
+              </Animated.View>
             </View>
 
             <Text style={styles.title}>Welcome to Premium!</Text>
@@ -197,10 +229,6 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
                 <Icon name="check-circle" size={20} color="#4CAF50" />
                 <Text style={styles.featureText}>Advanced Analytics & Insights</Text>
               </View>
-              <View style={styles.featureRow}>
-                <Icon name="check-circle" size={20} color="#4CAF50" />
-                <Text style={styles.featureText}>Complete Badge Collection</Text>
-              </View>
             </View>
 
             <Text style={styles.disclaimer}>
@@ -214,8 +242,20 @@ export const PremiumCelebrationModal: React.FC<PremiumCelebrationModalProps> = (
               style={styles.button}
             />
           </Animated.View>
-          </View>
+            </View>
+          </ScrollView>
         </View>
+        
+        {/* Full screen confetti */}
+        <ConfettiCannon
+          ref={confettiRef}
+          count={250}
+          origin={{ x: SCREEN_HEIGHT / 2, y: SCREEN_HEIGHT * 0.35 }}
+          autoStart={false}
+          fadeOut={true}
+          explosionSpeed={400}
+          fallSpeed={2500}
+        />
       </Animated.View>
     </Modal>
   );
@@ -229,10 +269,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   centeredContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
     maxWidth: 400,
     width: '90%',
+    maxHeight: SCREEN_HEIGHT * 0.85,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   modalContainer: {
     backgroundColor: '#FFFFFF',

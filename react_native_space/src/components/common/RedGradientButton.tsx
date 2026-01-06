@@ -47,7 +47,7 @@ export const RedGradientButton: React.FC<RedGradientButtonProps> = ({
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: 14,
+    borderRadius: 12,
     overflow: 'hidden',
   },
   gradient: {
@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 12,
   },
   text: {
     color: COLORS.white,
