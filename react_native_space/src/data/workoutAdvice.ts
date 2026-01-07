@@ -136,6 +136,199 @@ export const WORKOUT_ADVICE: WorkoutAdviceMap = {
     ],
   },
 
+  // ==================== 8 ADDITIONAL REPSETGO WORKOUTS ====================
+
+  'Essential Full Body': {
+    warmUp: [
+      '5-7 minutes light cardio (bike, rower, or brisk walk)',
+      'Dynamic stretches: leg swings, arm circles, torso twists',
+      'Activation exercises: bodyweight squats, arm swings',
+    ],
+    restPeriods: 'Compound movements: 90-120 seconds. Isolation exercises: 60 seconds. Core work: 45 seconds.',
+    coolDown: [
+      '5 minutes walking to bring heart rate down',
+      'Static stretches for all major muscle groups (quad, hamstring, chest, back, shoulders)',
+      'Focus on areas that feel tight - hold each stretch 30 seconds',
+    ],
+    tips: [
+      'Perfect your form first - weight is secondary for beginners',
+      'Full range of motion on every rep builds better movement patterns',
+      'Keep a workout journal to track progressive overload',
+      'Consistency beats intensity - show up 3x per week',
+    ],
+  },
+
+  'Upper Body Foundations': {
+    warmUp: [
+      '5 minutes light cardio to increase blood flow',
+      'Arm circles forward and backward (20 each direction)',
+      'Band pull-aparts and shoulder dislocations',
+      'Empty bar bench press × 15 reps for neural activation',
+    ],
+    restPeriods: 'Main lifts (bench, rows): 2-3 minutes. Accessory work (biceps, triceps): 60-90 seconds.',
+    coolDown: [
+      '3-5 minutes easy walking',
+      'Doorway chest stretch - 30 seconds each side',
+      'Behind-back shoulder stretch',
+      'Tricep overhead stretch',
+      'Lat stretch (hanging from bar or doorframe)',
+    ],
+    tips: [
+      'Retract shoulder blades on all pressing movements',
+      'Pull exercises should squeeze shoulder blades together',
+      'Breathe: exhale on exertion, inhale on the negative',
+      'If something hurts (not muscle burn), stop and reassess form',
+    ],
+  },
+
+  'Adaptive Upper Body Strength': {
+    warmUp: [
+      '5 minutes arm ergometer (hand cycle) or light shadowboxing',
+      'Shoulder circles and arm swings',
+      'Wrist mobility exercises',
+      'Light resistance band work for shoulders',
+    ],
+    restPeriods: '90-120 seconds between sets. Focus on quality over rushing.',
+    coolDown: [
+      '3 minutes light upper body movement',
+      'Seated shoulder stretches',
+      'Chest doorway stretch',
+      'Wrist and forearm stretches',
+      'Deep breathing exercises',
+    ],
+    tips: [
+      'Maintain core engagement and upright posture throughout',
+      'Use straps or adaptive grips if needed - no shame in modifications',
+      'Bilateral movements (both arms together) for better stability',
+      'Communicate with gym staff about accessible equipment setup',
+      'This workout is just as valid as any standing workout - own your training',
+    ],
+  },
+
+  'Recovery & Mobility': {
+    warmUp: [
+      '5 minutes very light walking or stationary bike',
+      'Gentle joint circles: ankles, knees, hips, shoulders, neck',
+      'Deep breathing exercises - 10 slow breaths',
+    ],
+    restPeriods: 'Minimal rest - this is active recovery. Move between exercises smoothly.',
+    coolDown: [
+      '5-10 minutes gentle stretching routine',
+      'Child's pose - 60 seconds',
+      'Pigeon pose (hip stretch) - 45 seconds each side',
+      'Hamstring stretch - 30 seconds each leg',
+      'Quad stretch - 30 seconds each leg',
+      'Shoulder and neck stretches',
+      'Finish with 5 minutes meditation or deep breathing',
+    ],
+    tips: [
+      'This workout is about movement quality, not intensity',
+      'Pain is not the goal - you should feel gentle stretching and activation',
+      'Perfect for rest days, injury recovery, or deload weeks',
+      'Focus on breathing and mind-muscle connection',
+      'Listen to your body - skip anything that aggravates an injury',
+    ],
+  },
+
+  'Classic Push Workout': {
+    warmUp: [
+      '5-7 minutes light cardio',
+      'Shoulder mobility: arm circles, band pull-aparts, wall slides',
+      'Push-up progression: wall push-ups × 10, incline push-ups × 5',
+      'Bench press pyramid: bar × 15, 40% × 10, 60% × 5',
+    ],
+    restPeriods: 'Main compound lifts: 2-3 minutes. Isolation work: 90 seconds. Finishers: 60 seconds.',
+    coolDown: [
+      '5 minutes walking',
+      'Doorway chest stretch - 45 seconds each side',
+      'Overhead tricep stretch',
+      'Cross-body shoulder stretch',
+      'Behind-back shoulder stretch',
+    ],
+    tips: [
+      'Full lockout on presses - don't short-change the top',
+      'Control the eccentric (lowering phase) - count to 2',
+      'Flare elbows on flyes, tuck on presses',
+      'Save the ego - perfect form builds better physiques than sloppy heavy weight',
+    ],
+  },
+
+  'Classic Pull Workout': {
+    warmUp: [
+      '5-7 minutes rowing machine or light cardio',
+      'Scapular pull-ups (hanging and squeezing shoulder blades)',
+      'Band pull-aparts - 20 reps',
+      'Dead hangs from pull-up bar - 2 × 20 seconds',
+      'Deadlift warm-up: bar × 10, 40% × 8, 60% × 5',
+    ],
+    restPeriods: 'Deadlifts: 3-4 minutes. Pull-ups/rows: 2-3 minutes. Curls and accessories: 90 seconds.',
+    coolDown: [
+      '5 minutes walking',
+      'Lat stretches - reach overhead and lean side to side',
+      'Doorway chest stretch (counteracts pulling)',
+      'Bicep stretch (arm extended, palm up against wall)',
+      'Cat-cow stretch for spine decompression',
+    ],
+    tips: [
+      'Deadlifts: push the floor away, keep bar close to shins',
+      'Every pull should initiate with shoulder blade retraction',
+      'Vertical pulls (pull-ups, lat pulldowns) for width',
+      'Horizontal pulls (rows) for thickness',
+      'Curls: no swinging - if you have to swing, the weight is too heavy',
+    ],
+  },
+
+  'Classic Leg Workout': {
+    warmUp: [
+      '5-10 minutes bike or brisk walking',
+      'Leg swings: forward/back and side-to-side (10 each leg)',
+      'Bodyweight squats - 15 reps, focus on depth',
+      'Walking lunges - 10 each leg',
+      'Squat warm-up sets: bar × 10, 40% × 8, 60% × 5',
+    ],
+    restPeriods: 'Squats and Romanian deadlifts: 3-4 minutes. Accessory work: 90-120 seconds. Calves: 60 seconds.',
+    coolDown: [
+      '5-7 minutes easy walking (do NOT sit immediately after leg day)',
+      'Standing quad stretch - 30 seconds each leg',
+      'Hamstring stretch (toe touch or lying) - 30 seconds each',
+      'Pigeon pose for hip flexors - 45 seconds each side',
+      'Figure-4 stretch (glutes) - 30 seconds each side',
+      'Calf stretch against wall - 30 seconds each leg',
+    ],
+    tips: [
+      'Squat depth: hip crease below knee (if mobility allows)',
+      'Romanian deadlifts: push hips back, slight knee bend, feel hamstring stretch',
+      'Leg press: feet shoulder-width, full ROM without butt lifting off pad',
+      'Walking lunges: long stride, knee shouldn't pass toes too much',
+      'You will be sore tomorrow - embrace it, it means growth',
+    ],
+  },
+
+  'Advanced Chest & Triceps Blast': {
+    warmUp: [
+      '7-10 minutes light cardio with gradual intensity increase',
+      'Rotator cuff activation: band external rotations',
+      'Push-ups - 2 sets of 10-15 reps',
+      'Extensive bench press warm-up: bar × 15, 40% × 12, 60% × 8, 70% × 5',
+    ],
+    restPeriods: 'Heavy bench press: 3-4 minutes. Hypertrophy work: 90-120 seconds. Dropsets: minimal (10-20 sec).',
+    coolDown: [
+      '5 minutes walking',
+      'Doorway chest stretch (deep stretch) - 60 seconds each side',
+      'Overhead tricep stretch - 45 seconds each arm',
+      'Cross-body shoulder stretch',
+      'Pec minor stretch (arm at 90° against doorframe)',
+    ],
+    tips: [
+      'Dropsets are brutal - have weights ready before starting',
+      'Rest-pause technique on final sets for maximum pump',
+      'Dips: lean forward for chest, upright for triceps',
+      'Close-grip bench: grip just inside shoulder width (not super narrow)',
+      'This is a volume workout - fueling and recovery are crucial',
+      'Track your dropset weights to ensure progressive overload',
+    ],
+  },
+
   // ==================== PROGRAM WORKOUTS ====================
   
   // Beginner Strength Builder
