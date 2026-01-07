@@ -20,15 +20,50 @@ class SupersetPairDto {
 }
 
 class SetDto {
-  @ApiProperty({ example: 10 })
+  // Resistance training fields (optional for CARDIO/STRETCHING)
+  @ApiPropertyOptional({ example: 10 })
   @IsNumber()
   @Min(0)
-  reps: number;
+  @IsOptional()
+  reps?: number;
 
-  @ApiProperty({ example: 50 })
+  @ApiPropertyOptional({ example: 50 })
   @IsNumber()
   @Min(0)
-  weight: number;
+  @IsOptional()
+  weight?: number;
+
+  // Cardio fields (optional for RESISTANCE)
+  @ApiPropertyOptional({ example: 300 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  duration?: number;
+
+  @ApiPropertyOptional({ example: 5.5 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  distance?: number;
+
+  @ApiPropertyOptional({ example: 10.5 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  speed?: number;
+
+  @ApiPropertyOptional({ example: 5.0 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  resistance_or_incline?: number;
+
+  // Stretching fields (optional for others)
+  @ApiPropertyOptional({ example: 30 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  hold_time?: number;
 
   @ApiPropertyOptional({ example: 'standard', enum: ['standard', 'dropset', 'superset'] })
   @IsString()
@@ -62,6 +97,11 @@ class ExerciseDto {
   @IsString()
   @IsNotEmpty()
   exerciseName: string;
+
+  @ApiPropertyOptional({ example: 'RESISTANCE', enum: ['RESISTANCE', 'CARDIO', 'STRETCHING'] })
+  @IsString()
+  @IsOptional()
+  exerciseType?: string;
 
   @ApiProperty({ type: [SetDto] })
   @IsArray()

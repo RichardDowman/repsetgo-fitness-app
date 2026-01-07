@@ -24,7 +24,7 @@ import { BadgeIcon } from '../components/badges/BadgeIcon';
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 48) / 2;
+const CARD_WIDTH = (width - 56) / 2; // 16px padding * 2 + 12px margin * 2
 
 export const HomeScreen: React.FC = () => {
   const { user } = useAuth();
