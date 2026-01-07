@@ -299,7 +299,7 @@ export const WORKOUT_ADVICE: WorkoutAdviceMap = {
       'Squat depth: hip crease below knee (if mobility allows)',
       'Romanian deadlifts: push hips back, slight knee bend, feel hamstring stretch',
       'Leg press: feet shoulder-width, full ROM without butt lifting off pad',
-      'Walking lunges: long stride, knee shouldn't pass toes too much',
+      'Walking lunges: long stride, knee shouldn\'t pass toes too much',
       'You will be sore tomorrow - embrace it, it means growth',
     ],
   },
