@@ -558,16 +558,12 @@ if (Platform.OS !== 'web') {
 
 // Main App Component
 export default function App() {
-  console.log('🚀 RepSetGo App initializing...');
-  
   const navigationRef = React.useRef<any>(null);
 
   const stripeConfig = Platform.OS !== 'web' ? {
     publishableKey: "pk_test_51OaPUCLJjPsWYjSDBWTMJIcqNsvYyRDXsFdpjpvMcGzCVFPdPZVsvjY8TWHxNu9JuYIwkw27rhaSzGE0V90dStWU00DA93l0xA",
     merchantIdentifier: "merchant.com.repsetgo"
   } : {};
-
-  console.log('✅ App component rendered, platform:', Platform.OS);
 
   return (
     <ErrorBoundary>
