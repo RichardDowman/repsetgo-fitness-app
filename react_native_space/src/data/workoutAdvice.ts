@@ -329,6 +329,36 @@ export const WORKOUT_ADVICE: WorkoutAdviceMap = {
     ],
   },
 
+  'Back & Biceps Builder': {
+    warmUp: [
+      '7-10 minutes rowing machine (perfect for back activation)',
+      'Cat-cow stretches for spinal mobility',
+      'Scapular pull-ups - hang and squeeze shoulder blades (2 sets of 10)',
+      'Band pull-aparts - 20 reps',
+      'Dead hangs from bar - 2 × 30 seconds',
+      'Deadlift warm-up pyramid: bar × 10, 40% × 8, 60% × 5',
+    ],
+    restPeriods: 'Deadlifts: 3-4 minutes. Compound pulls (rows, pull-ups): 2-3 minutes. Isolation work: 90 seconds. Bicep dropsets: 10-20 seconds.',
+    coolDown: [
+      '5-7 minutes easy walking',
+      'Lat stretches - reach overhead and lean side to side (45 seconds each)',
+      'Doorway chest stretch (counteracts all the pulling) - 30 seconds each side',
+      'Bicep stretch - arm extended against wall, palm up (30 seconds each)',
+      'Spinal decompression - hang from bar or child's pose (60 seconds)',
+      'Neck stretches - gentle side-to-side',
+    ],
+    tips: [
+      'Deadlifts first when you're fresh - perfect form is non-negotiable',
+      'Every pulling movement starts with shoulder blade retraction',
+      'Pull-ups: chin over bar, controlled descent (no dropping)',
+      'Rows: pull to lower chest/upper abs for maximum back thickness',
+      'Bicep work: if you're swinging, the weight is too heavy - ego check',
+      'Squeeze hard at peak contraction on all curls - mind-muscle connection',
+      'Dropsets at the end will destroy your biceps (in the best way)',
+      'Face pulls are mandatory - rear delts and posture health',
+    ],
+  },
+
   // ==================== PROGRAM WORKOUTS ====================
   
   // Beginner Strength Builder
