@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAdminStrategy } from './strategies/jwt-admin.strategy';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
+import { EmailModule } from '../email/email.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
       signOptions: { expiresIn: '30d' },
     }),
     forwardRef(() => SubscriptionsModule),
+    EmailModule,
   ],
   controllers: [AuthController, ProfileController],
   providers: [AuthService, JwtStrategy, JwtAdminStrategy],

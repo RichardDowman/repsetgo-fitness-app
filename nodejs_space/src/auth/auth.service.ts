@@ -6,6 +6,7 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service';
+import { EmailService } from '../email/email.service';
 
 @Injectable()
 export class AuthService {
@@ -14,6 +15,7 @@ export class AuthService {
     private jwtService: JwtService,
     @Inject(forwardRef(() => SubscriptionsService))
     private subscriptionsService: SubscriptionsService,
+    private emailService: EmailService,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -33,6 +35,11 @@ export class AuthService {
         password_hash: passwordHash,
         name: registerDto.name,
       },
+    });
+
+    // Send welcome email (non-blocking)
+    this.emailService.sendWelcomeEmail(user.email, user.name).catch((error) => {
+      console.error(`Failed to send welcome email to ${user.email}:`, error);
     });
 
     // Trial will be started when user taps "Start 7-Day Free Trial" on paywall screen
@@ -259,15 +266,23 @@ export class AuthService {
       },
     });
 
-    // TODO: Send email with reset link
-    // For now, log the reset token
-    console.log('='.repeat(80));
-    console.log('PASSWORD RESET REQUESTED');
-    console.log('Email:', email);
-    console.log('Reset Token:', resetToken);
-    console.log('Reset Link:', `https://repsetgo.app/reset-password?token=${resetToken}`);
-    console.log('Token expires in: 1 hour');
-    console.log('='.repeat(80));
+    // Send password reset email
+    console.log(`Sending password reset email to: ${email}`);
+    const emailSent = await this.emailService.sendPasswordResetEmail(email, resetToken);
+    
+    if (emailSent) {
+      console.log(`✅ Password reset email sent successfully to ${email}`);
+    } else {
+      console.error(`❌ Failed to send password reset email to ${email}`);
+      // Still log the token as fallback
+      console.log('='.repeat(80));
+      console.log('PASSWORD RESET TOKEN (Email failed to send)');
+      console.log('Email:', email);
+      console.log('Reset Token:', resetToken);
+      console.log('Reset Link:', `https://repsetgo.app/reset-password?token=${resetToken}`);
+      console.log('Token expires in: 1 hour');
+      console.log('='.repeat(80));
+    }
   }
 
   /**
