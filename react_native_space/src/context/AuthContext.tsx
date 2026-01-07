@@ -22,12 +22,15 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  console.log('🔐 AuthProvider initializing...');
+  
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFirstTimeUser, setIsFirstTimeUser] = useState(false);
   const [hasSeenPaywall, setHasSeenPaywall] = useState(false);
 
   useEffect(() => {
+    console.log('🔐 AuthProvider useEffect: calling loadUser()');
     loadUser();
   }, []);
 
@@ -44,16 +47,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const loadUser = async () => {
+    console.log('🔐 loadUser: Starting...');
     try {
       const token = await StorageService.getToken();
+      console.log('🔐 loadUser: Token retrieved:', token ? 'EXISTS' : 'NULL');
+      
       if (token) {
+        console.log('🔐 loadUser: Fetching user profile from API...');
         const userData = await apiService.getUserProfile();
+        console.log('🔐 loadUser: User profile received:', userData?.email);
         setUser(userData);
+      } else {
+        console.log('🔐 loadUser: No token, user not logged in');
       }
     } catch (error) {
-      console.error('Error loading user:', error);
+      console.error('❌ Error loading user:', error);
       await StorageService.clearAll();
     } finally {
+      console.log('🔐 loadUser: Setting isLoading = false');
       setIsLoading(false);
     }
   };
