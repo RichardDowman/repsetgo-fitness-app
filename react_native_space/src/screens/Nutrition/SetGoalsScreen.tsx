@@ -476,8 +476,10 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   segmentButton: {
-    minWidth: 95,
-    paddingHorizontal: 8,
+    flex: 1,
+    minWidth: 90,
+    maxWidth: 120,
+    paddingHorizontal: 4,
   },
   input: {
     marginBottom: 12,
