@@ -3,19 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>REPSPT Admin - Videos</title>
+    <title>RepSetGo Admin - Videos</title>
     <link rel="stylesheet" href="/admin/styles.css">
 </head>
 <body>
     <div class="sidebar">
         <div class="logo">
-            <h2>REPSPT</h2>
+            <h2>RepSetGo</h2>
             <p>Admin Panel</p>
         </div>
         <nav>
             <a href="/admin/dashboard.html">📊 Dashboard</a>
             <a href="/admin/videos.html" class="active">🎥 Videos</a>
-            <a href="/admin/exercise-videos.html">💪 Exercise Videos</a>
             <a href="/admin/users.html">👥 Users</a>
             <a href="#" id="logoutBtn">🚪 Logout</a>
         </nav>
@@ -24,10 +23,13 @@
     <div class="main-content">
         <div class="header">
             <h1>Video Library</h1>
-            <div style="display: flex; gap: 10px;">
+            <div style="display: flex; gap: 10px; align-items: center;">
                 <button class="btn btn-secondary" onclick="showBulkFileUploadModal()">📁 Bulk Upload Files</button>
                 <button class="btn btn-secondary" onclick="showBulkUploadModal()">🔗 Bulk Upload from URLs</button>
                 <button class="btn btn-primary" onclick="showUploadModal()">+ Upload Single Video</button>
+                <div style="flex: 1;"></div>
+                <button class="btn btn-secondary" onclick="toggleSelectAll()" id="selectAllBtn" style="display: none;">☑️ Select All</button>
+                <button class="btn" onclick="deleteSelected()" id="deleteSelectedBtn" style="display: none; background: #e53935; color: white;">🗑️ Delete Selected</button>
             </div>
         </div>
 
@@ -174,11 +176,25 @@ https://vimeo.com/123456, Squat Technique" style="width: 100%; padding: 10px; bo
                 }).then(res => res.json());
 
                 const videosList = document.getElementById('videosList');
+                const selectAllBtn = document.getElementById('selectAllBtn');
+                const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+                
                 if (data.videos.length === 0) {
                     videosList.innerHTML = '<p class="empty">No videos uploaded yet</p>';
+                    selectAllBtn.style.display = 'none';
+                    deleteSelectedBtn.style.display = 'none';
                 } else {
+                    // Show bulk action buttons
+                    selectAllBtn.style.display = 'inline-block';
+                    deleteSelectedBtn.style.display = 'inline-block';
+                    
                     videosList.innerHTML = data.videos.map(video => `
-                        <div class="video-card">
+                        <div class="video-card" data-video-id="${video.id}">
+                            <div style="position: absolute; top: 10px; left: 10px; z-index: 10;">
+                                <input type="checkbox" class="video-checkbox" data-video-id="${video.id}" 
+                                       style="width: 20px; height: 20px; cursor: pointer;"
+                                       onchange="updateBulkDeleteButton()">
+                            </div>
                             <img src="${video.thumbnailUrl}" alt="${video.title}">
                             <div class="video-info">
                                 <h3>${video.title}</h3>
@@ -193,6 +209,96 @@ https://vimeo.com/123456, Squat Technique" style="width: 100%; padding: 10px; bo
             } catch (error) {
                 showError('Failed to load videos');
             }
+        }
+        
+        let allSelected = false;
+        
+        function toggleSelectAll() {
+            allSelected = !allSelected;
+            const checkboxes = document.querySelectorAll('.video-checkbox');
+            checkboxes.forEach(cb => cb.checked = allSelected);
+            
+            const btn = document.getElementById('selectAllBtn');
+            btn.textContent = allSelected ? '☐ Deselect All' : '☑️ Select All';
+            
+            updateBulkDeleteButton();
+        }
+        
+        function updateBulkDeleteButton() {
+            const checkboxes = document.querySelectorAll('.video-checkbox:checked');
+            const deleteBtn = document.getElementById('deleteSelectedBtn');
+            const selectBtn = document.getElementById('selectAllBtn');
+            
+            if (checkboxes.length > 0) {
+                deleteBtn.textContent = `🗑️ Delete Selected (${checkboxes.length})`;
+                deleteBtn.style.display = 'inline-block';
+            } else {
+                deleteBtn.textContent = '🗑️ Delete Selected';
+            }
+            
+            // Update "Select All" button state
+            const totalCheckboxes = document.querySelectorAll('.video-checkbox').length;
+            if (checkboxes.length === totalCheckboxes && totalCheckboxes > 0) {
+                selectBtn.textContent = '☐ Deselect All';
+                allSelected = true;
+            } else {
+                selectBtn.textContent = '☑️ Select All';
+                allSelected = false;
+            }
+        }
+        
+        async function deleteSelected() {
+            const checkboxes = document.querySelectorAll('.video-checkbox:checked');
+            const count = checkboxes.length;
+            
+            if (count === 0) {
+                alert('Please select at least one video to delete');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to delete ${count} video(s)? This action cannot be undone.`)) {
+                return;
+            }
+            
+            const deleteBtn = document.getElementById('deleteSelectedBtn');
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = `Deleting ${count} video(s)...`;
+            
+            let successCount = 0;
+            let failCount = 0;
+            
+            for (const checkbox of checkboxes) {
+                const videoId = checkbox.dataset.videoId;
+                try {
+                    const response = await fetch(`/pt-admin/videos/${videoId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
+                        },
+                    });
+                    
+                    if (response.ok) {
+                        successCount++;
+                    } else {
+                        failCount++;
+                    }
+                } catch (error) {
+                    failCount++;
+                }
+            }
+            
+            // Reload videos
+            await loadVideos();
+            
+            if (successCount > 0) {
+                showSuccess(`Successfully deleted ${successCount} video(s)`);
+            }
+            if (failCount > 0) {
+                showError(`Failed to delete ${failCount} video(s)`);
+            }
+            
+            deleteBtn.disabled = false;
+            allSelected = false;
         }
 
         function showUploadModal() {
