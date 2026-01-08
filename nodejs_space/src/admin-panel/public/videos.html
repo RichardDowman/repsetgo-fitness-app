@@ -28,7 +28,6 @@
                 <button class="btn btn-secondary" onclick="showBulkUploadModal()">🔗 Bulk Upload from URLs</button>
                 <button class="btn btn-primary" onclick="showUploadModal()">+ Upload Single Video</button>
                 <div style="flex: 1;"></div>
-                <button class="btn btn-secondary" onclick="toggleSelectAll()" id="selectAllBtn" style="display: none;">☑️ Select All</button>
                 <button class="btn" onclick="deleteSelected()" id="deleteSelectedBtn" style="display: none; background: #e53935; color: white;">🗑️ Delete Selected</button>
             </div>
         </div>
@@ -176,16 +175,13 @@ https://vimeo.com/123456, Squat Technique" style="width: 100%; padding: 10px; bo
                 }).then(res => res.json());
 
                 const videosList = document.getElementById('videosList');
-                const selectAllBtn = document.getElementById('selectAllBtn');
                 const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
                 
                 if (data.videos.length === 0) {
                     videosList.innerHTML = '<p class="empty">No videos uploaded yet</p>';
-                    selectAllBtn.style.display = 'none';
                     deleteSelectedBtn.style.display = 'none';
                 } else {
-                    // Show bulk action buttons
-                    selectAllBtn.style.display = 'inline-block';
+                    // Show bulk delete button
                     deleteSelectedBtn.style.display = 'inline-block';
                     
                     videosList.innerHTML = data.videos.map(video => `
@@ -211,39 +207,16 @@ https://vimeo.com/123456, Squat Technique" style="width: 100%; padding: 10px; bo
             }
         }
         
-        let allSelected = false;
-        
-        function toggleSelectAll() {
-            allSelected = !allSelected;
-            const checkboxes = document.querySelectorAll('.video-checkbox');
-            checkboxes.forEach(cb => cb.checked = allSelected);
-            
-            const btn = document.getElementById('selectAllBtn');
-            btn.textContent = allSelected ? '☐ Deselect All' : '☑️ Select All';
-            
-            updateBulkDeleteButton();
-        }
-        
         function updateBulkDeleteButton() {
             const checkboxes = document.querySelectorAll('.video-checkbox:checked');
             const deleteBtn = document.getElementById('deleteSelectedBtn');
-            const selectBtn = document.getElementById('selectAllBtn');
             
             if (checkboxes.length > 0) {
                 deleteBtn.textContent = `🗑️ Delete Selected (${checkboxes.length})`;
                 deleteBtn.style.display = 'inline-block';
             } else {
                 deleteBtn.textContent = '🗑️ Delete Selected';
-            }
-            
-            // Update "Select All" button state
-            const totalCheckboxes = document.querySelectorAll('.video-checkbox').length;
-            if (checkboxes.length === totalCheckboxes && totalCheckboxes > 0) {
-                selectBtn.textContent = '☐ Deselect All';
-                allSelected = true;
-            } else {
-                selectBtn.textContent = '☑️ Select All';
-                allSelected = false;
+                deleteBtn.style.display = 'inline-block';
             }
         }
         
@@ -298,7 +271,6 @@ https://vimeo.com/123456, Squat Technique" style="width: 100%; padding: 10px; bo
             }
             
             deleteBtn.disabled = false;
-            allSelected = false;
         }
 
         function showUploadModal() {
