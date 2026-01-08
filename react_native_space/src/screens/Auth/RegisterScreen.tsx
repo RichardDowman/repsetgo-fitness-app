@@ -32,27 +32,35 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const [secureConfirmEntry, setSecureConfirmEntry] = useState(true);
 
   const handleRegister = async () => {
+    console.log('[RegisterScreen] handleRegister called');
+    console.log('[RegisterScreen] Email:', email, 'Name:', name, 'Password length:', password.length);
+    
     if (!email || !password || !name) {
+      console.log('[RegisterScreen] Validation failed: missing fields');
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
     if (password.length < 8) {
+      console.log('[RegisterScreen] Validation failed: password too short');
       Alert.alert('Error', 'Password must be at least 8 characters');
       return;
     }
 
     if (password !== confirmPassword) {
+      console.log('[RegisterScreen] Validation failed: passwords do not match');
       Alert.alert('Error', 'Passwords do not match');
       return;
     }
 
     try {
+      console.log('[RegisterScreen] Starting registration...');
       setLoading(true);
       await register(email, password, name);
+      console.log('[RegisterScreen] Registration successful');
       // Navigation handled by AuthContext
     } catch (error: any) {
-      console.error('Registration error:', error);
+      console.error('[RegisterScreen] Registration error:', error);
       
       // Extract error message from response
       const errorMessage = error.response?.data?.message || error.message || 'Failed to create account. Please try again.';

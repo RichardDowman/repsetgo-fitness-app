@@ -39,13 +39,13 @@ export const OnboardingScreen: React.FC = () => {
       const profile = await apiService.getUserProfile();
       console.log('OnboardingScreen: Loaded profile:', profile);
       
-      if (profile.skillLevel) setSkillLevel(profile.skillLevel);
+      if (profile.skill_level) setSkillLevel(profile.skill_level);
       if (profile.gender) setGender(profile.gender);
       if (profile.goals && Array.isArray(profile.goals)) setGoals(profile.goals);
       if (profile.tags && Array.isArray(profile.tags)) setTags(profile.tags);
-      if (profile.weightUnit) setWeightUnit(profile.weightUnit);
-      if (profile.distanceUnit) setDistanceUnit(profile.distanceUnit);
-      if (profile.weeklyWorkoutGoal) setWeeklyWorkoutGoal(profile.weeklyWorkoutGoal);
+      if (profile.weight_unit) setWeightUnit(profile.weight_unit);
+      if (profile.distance_unit) setDistanceUnit(profile.distance_unit);
+      if (profile.weekly_workout_goal) setWeeklyWorkoutGoal(profile.weekly_workout_goal);
     } catch (error) {
       console.error('OnboardingScreen: Error loading profile:', error);
     } finally {

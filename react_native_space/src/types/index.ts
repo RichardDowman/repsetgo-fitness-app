@@ -2,6 +2,21 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  skill_level?: string | null;
+  gender?: string | null;
+  goals?: string[] | null;
+  tags?: string[] | null;
+  sport?: string | null;
+  onboarding_completed?: boolean;
+  weekly_workout_goal?: number | null;
+  rest_timer_default?: number | null;
+  notifications_enabled?: boolean;
+  weight_unit?: string | null;
+  distance_unit?: string | null;
+  profile_picture_url?: string | null;
+  current_streak?: number;
+  longest_streak?: number;
+  last_workout_date?: string | null;
   created_at: string;
 }
 

@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   // Check if user needs onboarding (profile is incomplete)
-  const needsOnboarding = !!user && !user.skillLevel;
+  const needsOnboarding = !!user && !user.skill_level;
 
   const markOnboardingComplete = () => {
     setIsFirstTimeUser(false);
@@ -72,13 +72,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const register = async (email: string, password: string, name: string) => {
     try {
+      console.log('[AuthContext] Starting registration for:', email);
       const response: AuthResponse = await apiService.register({ email, password, name });
+      console.log('[AuthContext] Registration response received, saving token and user');
       await StorageService.saveToken(response.token);
       await StorageService.saveUser(response.user);
       setUser(response.user);
       setIsFirstTimeUser(true); // Mark as first-time user for welcome message
-    } catch (error) {
-      console.error('Register error:', error);
+      console.log('[AuthContext] Registration complete, user set:', response.user.email);
+    } catch (error: any) {
+      console.error('[AuthContext] Register error:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+      });
       throw error;
     }
   };

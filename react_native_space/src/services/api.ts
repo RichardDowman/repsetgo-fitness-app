@@ -41,8 +41,19 @@ class ApiService {
     password: string;
     name: string;
   }): Promise<{ token: string; user: any }> {
-    const response = await this.api.post('/auth/register', data);
-    return response.data;
+    try {
+      console.log('[API] Registering user:', { email: data.email, name: data.name });
+      const response = await this.api.post('/auth/register', data);
+      console.log('[API] Registration successful:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('[API] Registration failed:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+      });
+      throw error;
+    }
   }
 
   async login(data: {
