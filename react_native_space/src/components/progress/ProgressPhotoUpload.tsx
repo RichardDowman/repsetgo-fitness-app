@@ -106,21 +106,18 @@ export const ProgressPhotoUpload: React.FC<Props> = ({
       const manipulatedImage = await ImageManipulator.manipulateAsync(
         uri,
         [{ resize: { width: 400, height: 400 } }],
-        { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG }
+        { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG, base64: true }
       );
 
-      // Upload to backend
-      const formData = new FormData();
-      const filename = manipulatedImage.uri.split('/').pop() || 'progress.jpg';
-      
-      formData.append('file', {
-        uri: manipulatedImage.uri,
-        type: 'image/jpeg',
-        name: filename,
-      } as any);
-      formData.append('measurementId', measurementId);
+      // Upload to backend with base64 data
+      if (!manipulatedImage.base64) {
+        throw new Error('Failed to convert image to base64');
+      }
 
-      const response = await apiService.uploadProgressPhoto(formData);
+      const response = await apiService.uploadProgressPhoto({
+        measurementId,
+        imageData: `data:image/jpeg;base64,${manipulatedImage.base64}`,
+      });
       onPhotoUpdated(response.photoUrl);
     } catch (error: any) {
       console.error('Error uploading image:', error);

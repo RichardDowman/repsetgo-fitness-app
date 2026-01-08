@@ -655,12 +655,8 @@ class ApiService {
     await this.api.delete('/profile/remove-picture');
   }
 
-  async uploadProgressPhoto(formData: FormData): Promise<{ photoUrl: string; photoId: string }> {
-    const response = await this.api.post('/progress/upload-photo', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+  async uploadProgressPhoto(data: { measurementId: string; imageData: string }): Promise<{ photoUrl: string; photoId: string }> {
+    const response = await this.api.post('/progress/upload-photo', data);
     return response.data;
   }
 

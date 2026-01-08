@@ -78,8 +78,8 @@ export const ExerciseProgressionScreen: React.FC = () => {
           </View>
         ) : history.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No history for {selectedExercise}</Text>
-            <Text style={styles.emptySubtext}>Complete workouts to see your progress</Text>
+            <Text style={styles.emptyText}>No data for this exercise</Text>
+            <Text style={styles.emptySubtext}>To track this exercise, use it in your workouts!</Text>
           </View>
         ) : (
           <View>

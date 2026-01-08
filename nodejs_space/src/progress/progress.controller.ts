@@ -1,6 +1,5 @@
-import { Controller, Post, Get, Delete, Body, UseGuards, Request, Param, UseInterceptors, UploadedFile } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { Controller, Post, Get, Delete, Body, UseGuards, Request, Param } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { ProgressService } from './progress.service';
 import { CreateProgressDto } from './dto/create-progress.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -30,16 +29,13 @@ export class ProgressController {
   }
 
   @Post('upload-photo')
-  @UseInterceptors(FileInterceptor('file'))
-  @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Upload progress photo' })
   @ApiResponse({ status: 200, description: 'Progress photo uploaded successfully' })
   async uploadProgressPhoto(
     @Request() req: any,
-    @UploadedFile() file: Express.Multer.File,
-    @Body('measurementId') measurementId: string,
+    @Body() body: { measurementId: string; imageData: string },
   ) {
-    return this.progressService.uploadProgressPhoto(req.user.userId, measurementId, file);
+    return this.progressService.uploadProgressPhoto(req.user.userId, body.measurementId, body.imageData);
   }
 
   @Get('photos/:measurementId')

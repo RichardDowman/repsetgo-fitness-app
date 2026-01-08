@@ -73,15 +73,14 @@ export class ProgressService {
   /**
    * Upload progress photo
    */
-  async uploadProgressPhoto(userId: string, measurementId: string, file: Express.Multer.File) {
-    if (!file) {
-      throw new Error('No file provided');
+  async uploadProgressPhoto(userId: string, measurementId: string, imageData: string) {
+    if (!imageData) {
+      throw new Error('No image data provided');
     }
 
-    // Convert to base64 data URL for simple storage
-    const base64Data = file.buffer.toString('base64');
-    const mimeType = file.mimetype;
-    const dataUrl = `data:${mimeType};base64,${base64Data}`;
+    // imageData should already be a base64 data URL (data:image/jpeg;base64,...)
+    // If it's not, add the prefix
+    const dataUrl = imageData.startsWith('data:') ? imageData : `data:image/jpeg;base64,${imageData}`;
 
     // Verify measurement belongs to user
     const measurement = await this.prisma.body_measurements.findFirst({
