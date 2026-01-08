@@ -135,6 +135,48 @@ If you answered "No" to questions 2-4, **don't create a new exercise** - use exi
 
 ---
 
+## Form Videos Requirement
+
+### ✅ CRITICAL: Every Exercise in Library MUST Have a Form Video
+
+**Each exercise entry in the library should have a corresponding form demonstration video uploaded via the admin panel.**
+
+#### Video Upload Process:
+1. **Purchase Videos:** Get professional form videos from [GymVisual.com](https://www.gymvisual.com)
+2. **Upload via Admin Panel:** Go to Admin → Exercise Videos section
+3. **Link to Exercise:** Map the video to the exercise in the database
+4. **Verify:** Blue play button icon appears next to exercise in workout builder
+
+#### Video Display:
+- **Small blue play button icon** appears next to each exercise name in workouts
+- Clicking the icon opens the form demonstration video
+- Helps users learn proper technique and prevent injuries
+
+#### Video Tracking:
+- **Master List:** `/RepSetGo_Full_Workout_Video_List_UPDATED.csv`
+- This CSV tracks all exercises and their corresponding GymVisual Video IDs
+- **Status Column:**
+  - ✅ = Video purchased and uploaded
+  - ❌ NEED TO PURCHASE = Exercise used in workouts but video not yet acquired
+
+#### Adding New Exercises:
+When creating a new exercise for use in RepSetGo workouts:
+1. ✅ Add exercise to `exercise_library` table
+2. ✅ Add entry to `RepSetGo_Full_Workout_Video_List_UPDATED.csv` with status "❌ NEED TO PURCHASE"
+3. ✅ Purchase video from GymVisual.com
+4. ✅ Upload via admin panel
+5. ✅ Update CSV status to "✅"
+6. ✅ Link video to exercise in database
+
+#### Current Status (as of Jan 8, 2026):
+- **Total exercises in workouts:** 49
+- **Videos available:** 46
+- **Videos needed:** 3 (Bird Dog, Glute Bridge, Wall Slides)
+
+**NOTE:** All 3 missing videos are used in the "Recovery & Mobility" workout. These should be prioritized for purchase.
+
+---
+
 ## Summary
 
 **Input fields control variations, NOT exercise titles.**
@@ -144,5 +186,6 @@ This keeps the exercise library:
 - ✅ Intuitive for users
 - ✅ Flexible for any workout style
 - ✅ Easy to maintain and update
+- ✅ Every exercise has a professional form video
 
 **Remember:** If you can achieve the variation by changing speed, resistance, incline, time, or distance → use the SAME exercise with different input values.
