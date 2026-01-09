@@ -28,6 +28,9 @@ import { ExerciseNotesModal } from '../../components/ExerciseNotesModal';
 import { WorkoutAdviceModal } from '../../components/WorkoutAdviceModal';
 import { ExerciseVideoModal } from '../../../components/ExerciseVideoModal';
 import { useBadgeContext } from '../../context/BadgeContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { UpgradeModal } from '../../components/subscription/UpgradeModal';
+import { UPGRADE_MESSAGES } from '../../constants/upgradeMessages';
 
 type NewWorkoutScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NewWorkout'>;
 
@@ -122,6 +125,7 @@ const abbreviateExerciseName = (name: string): string => {
 export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const navigation = useNavigation<NewWorkoutScreenNavigationProp>();
   const { triggerBadgeCheck } = useBadgeContext();
+  const { hasPremiumAccess, limits } = useSubscription();
   const { template, repsetgoWorkout } = route?.params || {};
   
   const [workoutName, setWorkoutName] = useState('');
@@ -148,6 +152,7 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
   const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
   const [selectedExerciseName, setSelectedExerciseName] = useState('');
   const [saveTemplateDialogVisible, setSaveTemplateDialogVisible] = useState(false);
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
 
   // Set header buttons for save template and workout advice
   useLayoutEffect(() => {
@@ -976,6 +981,23 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
       return;
     }
 
+    // Check template limit for free users
+    if (!hasPremiumAccess) {
+      try {
+        const existingTemplates = await apiService.getTemplates();
+        const templateCount = Array.isArray(existingTemplates) ? existingTemplates.length : 0;
+        const templateLimit = limits?.workoutTemplatesLimit || 3;
+        
+        if (templateCount >= templateLimit) {
+          console.log(`Template limit reached: ${templateCount}/${templateLimit}`);
+          setUpgradeModalVisible(true);
+          return;
+        }
+      } catch (error) {
+        console.error('Error checking template limit:', error);
+      }
+    }
+
     try {
       const templateData = {
         name: workoutName,
@@ -1591,6 +1613,23 @@ export const NewWorkoutScreen: React.FC<any> = ({ route }) => {
           </Dialog.Actions>
         </Dialog>
       </Portal>
+
+      {/* Upgrade Modal for Template Limit */}
+      <UpgradeModal
+        visible={upgradeModalVisible}
+        onClose={() => setUpgradeModalVisible(false)}
+        title="Workout Template Limit Reached"
+        message="Free users can save up to 3 workout templates. Upgrade to Premium for unlimited templates!"
+        features={[
+          'Unlimited workout templates',
+          'RepSetGo professional workouts',
+          'Advanced training programs',
+          'Exercise progression tracking',
+          'AI smart goal suggestions',
+          'Unlimited recipe storage',
+        ]}
+        source="workout_templates"
+      />
     </SafeAreaView>
   );
 };

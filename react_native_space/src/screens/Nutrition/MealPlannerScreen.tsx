@@ -6,15 +6,19 @@ import { apiService } from '../../services/api';
 import { useNavigation } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
 import { Ionicons } from '@expo/vector-icons';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { UpgradeModal } from '../../components/subscription/UpgradeModal';
 
 const MealPlannerScreen: React.FC = () => {
   const navigation = useNavigation();
+  const { canAccessMealPlanner } = useSubscription();
   const [loading, setLoading] = useState(false);
   const [mealPlan, setMealPlan] = useState<any>(null);
   const [selectedDay, setSelectedDay] = useState('monday');
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingMessage, setLoadingMessage] = useState('Planning your week...');
+  const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
   const progressAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(1)).current;
 
@@ -107,6 +111,12 @@ const MealPlannerScreen: React.FC = () => {
   const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
   const generatePlan = async () => {
+    // Check premium access
+    if (!canAccessMealPlanner) {
+      setUpgradeModalVisible(true);
+      return;
+    }
+
     try {
       setLoading(true);
       const data = await apiService.generateWeeklyMealPlan(selectedPreferences.length > 0 ? selectedPreferences : undefined, 3);
@@ -329,6 +339,23 @@ const MealPlannerScreen: React.FC = () => {
         onPress={handleGroceryList} 
         label="Grocery List" 
         color="#FFFFFF"
+      />
+
+      {/* Upgrade Modal for Meal Planner */}
+      <UpgradeModal
+        visible={upgradeModalVisible}
+        onClose={() => setUpgradeModalVisible(false)}
+        title="7-Day Meal Planner - Premium Feature"
+        message="The 7-Day Meal Planner is a Premium feature. Upgrade to get complete weekly meal plans with automatic grocery lists!"
+        features={[
+          '7-Day personalized meal plans',
+          'Automatic grocery list generation',
+          'Unlimited recipe generation',
+          'Save unlimited recipes',
+          'Advanced nutrition tracking',
+          'All RepSetGo features',
+        ]}
+        source="meal_planner"
       />
     </SafeAreaView>
   );

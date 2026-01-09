@@ -10,6 +10,12 @@ interface SubscriptionLimits {
   can_generate_more: boolean;
   can_save_more: boolean;
   reset_date: string;
+  workoutTemplatesLimit: number;
+  bodyTrackingDaysLimit: number;
+  canAccessRepSetGoWorkouts: boolean;
+  canAccessPrograms: boolean;
+  canAccessGoalSuggestions: boolean;
+  canAccessExerciseTracking: boolean;
 }
 
 interface SubscriptionStatus {
@@ -103,10 +109,10 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
   // Premium features access (available to both premium and trial users)
   const hasPremiumAccess = isPremium || isTrial;
-  const canAccessRepSetGo = hasPremiumAccess;
-  const canAccessPrograms = hasPremiumAccess;
-  const canAccessGoalSuggestions = hasPremiumAccess;
-  const canAccessExerciseProgression = hasPremiumAccess;
+  const canAccessRepSetGo = limits?.canAccessRepSetGoWorkouts ?? hasPremiumAccess;
+  const canAccessPrograms = limits?.canAccessPrograms ?? hasPremiumAccess;
+  const canAccessGoalSuggestions = limits?.canAccessGoalSuggestions ?? hasPremiumAccess;
+  const canAccessExerciseProgression = limits?.canAccessExerciseTracking ?? hasPremiumAccess;
   const canAccessMealPlanner = hasPremiumAccess;
   const canAccessUnlimitedHistory = hasPremiumAccess;
 

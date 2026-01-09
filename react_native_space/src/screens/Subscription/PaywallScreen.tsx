@@ -14,11 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { NavigationProp } from '@react-navigation/native';
-import { apiService } from '../../services/api';
-import { useSubscription } from '../../contexts/SubscriptionContext';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
-import { PremiumCelebrationModal } from '../../components/subscription/PremiumCelebrationModal';
 
 interface Props {
   navigation: NavigationProp<any>;
@@ -78,11 +75,8 @@ const PREMIUM_FEATURES = [
 ];
 
 export default function PaywallScreen({ navigation, route }: Props) {
-  const { refreshStatus, refreshLimits } = useSubscription();
-  const { markPaywallSeen, refreshUser } = useAuth();
+  const { markPaywallSeen } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
-  const [loading, setLoading] = useState(false);
-  const [showCelebration, setShowCelebration] = useState(false);
   const source = route?.params?.source || 'unknown';
 
   // Animation values
@@ -97,54 +91,12 @@ export default function PaywallScreen({ navigation, route }: Props) {
     }).start();
   }, []);
 
-  const handleStartTrial = async () => {
-    setLoading(true);
-    try {
-      console.log('Starting free trial...');
-      await apiService.startFreeTrial();
-      console.log('Trial started successfully');
-      
-      // Refresh all data including user profile
-      await Promise.all([
-        refreshStatus(),
-        refreshLimits(),
-        refreshUser(),
-      ]);
-      console.log('Status, limits, and user profile refreshed');
-      
-      // Mark paywall as seen for first-time users
-      markPaywallSeen();
-      
-      // Show celebration modal instead of navigating away
-      setShowCelebration(true);
-    } catch (error: any) {
-      console.error('Failed to start trial:', error);
-      const message = error.response?.data?.message || 'Failed to start trial';
-      if (Platform.OS === 'web') {
-        window.alert('Error: ' + message);
-      } else {
-        console.error(message);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCelebrationDismiss = () => {
-    setShowCelebration(false);
+  const handleStartTrial = () => {
+    // Mark paywall as seen
+    markPaywallSeen();
     
-    // Navigate after celebration
-    if (source === 'signup') {
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'App' }],
-      });
-    } else {
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'App' }],
-      });
-    }
+    // Navigate to payment collection screen
+    navigation.navigate('PremiumUpgrade' as never);
   };
 
   const handleContinueWithFree = () => {
@@ -253,8 +205,6 @@ export default function PaywallScreen({ navigation, route }: Props) {
           style={styles.ctaButton}
           contentStyle={styles.ctaButtonContent}
           labelStyle={styles.ctaButtonLabel}
-          loading={loading}
-          disabled={loading}
         >
           Start 7-Day Free Trial
         </Button>
@@ -276,22 +226,23 @@ export default function PaywallScreen({ navigation, route }: Props) {
         <View style={styles.freeLimitsContainer}>
           <Text style={styles.freeLimitsTitle}>Free Version Includes:</Text>
           <View style={styles.freeLimitsList}>
-            <Text style={styles.freeLimitsText}>• 5 AI recipe generations per month</Text>
-            <Text style={styles.freeLimitsText}>• 1 saved recipe slot</Text>
-            <Text style={styles.freeLimitsText}>• Basic workout tracking</Text>
-            <Text style={styles.freeLimitsText}>• Nutrition logging</Text>
+            <Text style={styles.freeLimitsText}>• 3 saved workout templates</Text>
+            <Text style={styles.freeLimitsText}>• 5 AI meal generations per month</Text>
+            <Text style={styles.freeLimitsText}>• 1 saved recipe</Text>
+            <Text style={styles.freeLimitsText}>• 30 days body tracking</Text>
+            <Text style={styles.freeLimitsText}>• Basic nutrition logging</Text>
             <Text style={styles.freeLimitsText}>• Exercise form videos</Text>
-            <Text style={styles.freeLimitsText}>• Basic bodyweight tracking</Text>
+          </View>
+          <View style={styles.freeLimitsList}>
+            <Text style={[styles.freeLimitsText, styles.excludedText]}>✕ NO RepSetGo workouts</Text>
+            <Text style={[styles.freeLimitsText, styles.excludedText]}>✕ NO 7-day meal planner</Text>
+            <Text style={[styles.freeLimitsText, styles.excludedText]}>✕ NO exercise progression tracking</Text>
+            <Text style={[styles.freeLimitsText, styles.excludedText]}>✕ NO AI smart goal suggestions</Text>
+            <Text style={[styles.freeLimitsText, styles.excludedText]}>✕ NO professional programs</Text>
           </View>
         </View>
         </ScrollView>
       </Animated.View>
-
-      {/* Premium Celebration Modal */}
-      <PremiumCelebrationModal
-        visible={showCelebration}
-        onDismiss={handleCelebrationDismiss}
-      />
     </SafeAreaView>
   );
 }
@@ -494,11 +445,16 @@ const styles = StyleSheet.create({
   },
   freeLimitsList: {
     gap: 10,
+    marginTop: 10,
   },
   freeLimitsText: {
     fontSize: 14,
     color: '#555',
     lineHeight: 22,
     paddingLeft: 4,
+  },
+  excludedText: {
+    color: '#999',
+    fontStyle: 'italic',
   },
 });
