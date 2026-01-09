@@ -125,13 +125,20 @@ export default function PaywallScreen({ navigation, route }: Props) {
   };
 
   const handleStartTrial = async () => {
+    console.log('=== START TRIAL BUTTON CLICKED ===');
+    console.log('acceptedTerms:', acceptedTerms);
+    console.log('Platform:', Platform.OS);
+    console.log('cardComplete:', cardComplete);
+    
     if (!acceptedTerms) {
+      console.log('BLOCKED: Terms not accepted');
       Alert.alert('Terms Required', 'Please accept the Terms & Conditions to continue');
       return;
     }
 
     // On web, show info about native app store subscriptions
     if (Platform.OS === 'web') {
+      console.log('WEB FLOW: Showing native app store dialog');
       Alert.alert(
         'Native App Store Subscription',
         'In the production version, subscriptions will be handled through Apple App Store or Google Play Store. For testing purposes, this flow is being simulated.',
@@ -367,20 +374,25 @@ export default function PaywallScreen({ navigation, route }: Props) {
         {/* Terms & Conditions */}
         <View style={styles.termsSection}>
           <TouchableOpacity
-            onPress={() => setAcceptedTerms(!acceptedTerms)}
+            onPress={() => {
+              console.log('Terms checkbox clicked, current:', acceptedTerms, '-> new:', !acceptedTerms);
+              setAcceptedTerms(!acceptedTerms);
+            }}
             style={styles.checkboxRow}
             activeOpacity={0.7}
           >
             <Checkbox
               status={acceptedTerms ? 'checked' : 'unchecked'}
-              onPress={() => setAcceptedTerms(!acceptedTerms)}
               color={COLORS.primary}
             />
             <Text style={styles.termsText}>
               I accept the{' '}
               <Text
                 style={styles.termsLink}
-                onPress={() => Linking.openURL('https://repsetgo.com/terms')}
+                onPress={(e) => {
+                  e.stopPropagation();
+                  Linking.openURL('https://repsetgo.com/terms');
+                }}
               >
                 Terms & Conditions
               </Text>

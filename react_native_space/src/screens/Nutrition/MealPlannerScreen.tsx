@@ -365,15 +365,34 @@ const MealPlannerScreen: React.FC = () => {
       <UpgradeModal
         visible={upgradeModalVisible}
         onClose={() => setUpgradeModalVisible(false)}
-        title="7-Day Meal Planner - Premium Feature"
-        message="The 7-Day Meal Planner is a Premium feature. Upgrade to get complete weekly meal plans with automatic grocery lists!"
+        title="Upgrade to Premium"
+        message="Unlock the 7-Day Meal Planner and all premium features"
         features={[
-          '7-Day personalized meal plans',
-          'Automatic grocery list generation',
-          'Unlimited recipe generation',
-          'Save unlimited recipes',
-          'Advanced nutrition tracking',
-          'All RepSetGo features',
+          {
+            icon: 'chef-hat',
+            title: '7-Day Meal Planner',
+            description: 'Complete weekly meal plans with automatic grocery lists',
+          },
+          {
+            icon: 'robot',
+            title: 'Unlimited AI Recipes',
+            description: 'Generate unlimited custom recipes for your goals',
+          },
+          {
+            icon: 'dumbbell',
+            title: 'RepSetGo Workouts',
+            description: 'Elite training protocols with advanced techniques',
+          },
+          {
+            icon: 'chart-line-variant',
+            title: 'Exercise Progression',
+            description: 'Track personal records and monitor progress',
+          },
+          {
+            icon: 'bookmark-multiple',
+            title: 'Unlimited Storage',
+            description: 'Save unlimited recipes and workout templates',
+          },
         ]}
         source="meal_planner"
       />
