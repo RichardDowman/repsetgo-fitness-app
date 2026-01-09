@@ -9,13 +9,26 @@ import {
   Platform,
   Animated,
   Image,
+  Alert,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from 'react-native-paper';
+import { Button, Checkbox } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { NavigationProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../constants/colors';
+import { apiService } from '../../services/api';
+
+// Conditional imports for Stripe (not available on web)
+let useStripe: any;
+let CardField: any;
+
+if (Platform.OS !== 'web') {
+  const stripe = require('@stripe/stripe-react-native');
+  useStripe = stripe.useStripe;
+  CardField = stripe.CardField;
+}
 
 interface Props {
   navigation: NavigationProp<any>;
@@ -76,13 +89,22 @@ const PREMIUM_FEATURES = [
 
 export default function PaywallScreen({ navigation, route }: Props) {
   const { markPaywallSeen } = useAuth();
-  const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('annual');
+  const stripeHook = Platform.OS !== 'web' ? useStripe() : null;
+  
+  const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('monthly');
+  const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [cardComplete, setCardComplete] = useState(false);
+  const [pricing, setPricing] = useState<any>(null);
   const source = route?.params?.source || 'unknown';
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    loadPricing();
+    
     // Smooth fade-in animation for entire screen
     Animated.timing(fadeAnim, {
       toValue: 1,
@@ -91,12 +113,117 @@ export default function PaywallScreen({ navigation, route }: Props) {
     }).start();
   }, []);
 
-  const handleStartTrial = () => {
-    // Mark paywall as seen
-    markPaywallSeen();
+  const loadPricing = async () => {
+    try {
+      const data = await apiService.getSubscriptionPricing();
+      setPricing(data);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to load pricing information');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStartTrial = async () => {
+    if (!acceptedTerms) {
+      Alert.alert('Terms Required', 'Please accept the Terms & Conditions to continue');
+      return;
+    }
+
+    // On web, show info about native app store subscriptions
+    if (Platform.OS === 'web') {
+      Alert.alert(
+        'Native App Store Subscription',
+        'In the production version, subscriptions will be handled through Apple App Store or Google Play Store. For testing purposes, this flow is being simulated.',
+        [
+          {
+            text: 'Continue Testing',
+            onPress: () => {
+              markPaywallSeen();
+              if (source === 'signup') {
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: 'App' }],
+                });
+              } else {
+                navigation.goBack();
+              }
+            },
+          },
+        ],
+      );
+      return;
+    }
+
+    if (!cardComplete) {
+      Alert.alert('Card Required', 'Please enter your card details to continue');
+      return;
+    }
+
+    setProcessing(true);
     
-    // Navigate to payment collection screen
-    navigation.navigate('PremiumUpgrade' as never);
+    try {
+      // Step 1: Create SetupIntent
+      const { clientSecret } = await apiService.createSetupIntent();
+
+      // Step 2: Confirm card with Stripe
+      const { setupIntent, error } = await stripeHook.confirmSetupIntent(clientSecret, {
+        paymentMethodType: 'Card',
+      });
+
+      if (error) {
+        Alert.alert('Payment Error', error.message);
+        setProcessing(false);
+        return;
+      }
+
+      if (!setupIntent?.paymentMethodId) {
+        Alert.alert('Error', 'Failed to process payment method');
+        setProcessing(false);
+        return;
+      }
+
+      // Step 3: Create subscription with trial
+      const priceId = selectedPlan === 'monthly' 
+        ? pricing.monthly.priceId 
+        : pricing.annual.priceId;
+
+      const result = await apiService.createSubscriptionWithTrial(
+        setupIntent.paymentMethodId,
+        priceId,
+      );
+
+      // Mark paywall as seen
+      markPaywallSeen();
+
+      Alert.alert(
+        'Success!',
+        'Your 7-day free trial has started. You now have full access to RepSetGo Premium!',
+        [
+          {
+            text: 'Start Training',
+            onPress: () => {
+              if (source === 'signup') {
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: 'App' }],
+                });
+              } else {
+                navigation.goBack();
+              }
+            },
+          },
+        ],
+      );
+    } catch (error: any) {
+      console.error('Subscription error:', error);
+      Alert.alert(
+        'Error',
+        error.message || 'Failed to create subscription. Please try again.',
+      );
+    } finally {
+      setProcessing(false);
+    }
   };
 
   const handleContinueWithFree = () => {
@@ -112,6 +239,16 @@ export default function PaywallScreen({ navigation, route }: Props) {
       navigation.goBack();
     }
   };
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -154,7 +291,26 @@ export default function PaywallScreen({ navigation, route }: Props) {
         <View style={styles.pricingContainer}>
           <Text style={styles.pricingHeader}>Choose Your Plan</Text>
           
-          {/* Annual Plan */}
+          {/* Monthly Plan - SHOWN FIRST */}
+          <TouchableOpacity
+            style={[
+              styles.planCard,
+              selectedPlan === 'monthly' && styles.planCardSelected,
+            ]}
+            onPress={() => setSelectedPlan('monthly')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.planHeader}>
+              <View style={styles.radioButton}>
+                {selectedPlan === 'monthly' && <View style={styles.radioButtonInner} />}
+              </View>
+              <Text style={styles.planTitle}>Monthly</Text>
+            </View>
+            <Text style={styles.planPrice}>£12.99/month</Text>
+            <Text style={styles.planPriceDetail}>Billed monthly</Text>
+          </TouchableOpacity>
+
+          {/* Annual Plan - SHOWN SECOND */}
           <TouchableOpacity
             style={[
               styles.planCard,
@@ -177,40 +333,96 @@ export default function PaywallScreen({ navigation, route }: Props) {
             <Text style={styles.planPrice}>£129.99/year</Text>
             <Text style={styles.planPriceDetail}>£10.83 per month</Text>
           </TouchableOpacity>
+        </View>
 
-          {/* Monthly Plan */}
+        {/* Payment Card Field (Mobile Only) */}
+        {Platform.OS !== 'web' && CardField && (
+          <View style={styles.paymentSection}>
+            <Text style={styles.paymentSectionTitle}>Payment Details</Text>
+            <Text style={styles.paymentHelperText}>
+              You won't be charged during your 7-day trial
+            </Text>
+            
+            <View style={styles.cardFieldWrapper}>
+              <CardField
+                postalCodeEnabled={false}
+                placeholder={{
+                  number: '4242 4242 4242 4242',
+                }}
+                cardStyle={styles.cardStyle}
+                style={styles.cardField}
+                onCardChange={(cardDetails: any) => {
+                  setCardComplete(cardDetails.complete);
+                }}
+              />
+            </View>
+
+            <View style={styles.secureNotice}>
+              <Icon name="lock" size={16} color="#666" />
+              <Text style={styles.secureText}>Secured by Stripe</Text>
+            </View>
+          </View>
+        )}
+
+        {/* Terms & Conditions */}
+        <View style={styles.termsSection}>
           <TouchableOpacity
-            style={[
-              styles.planCard,
-              selectedPlan === 'monthly' && styles.planCardSelected,
-            ]}
-            onPress={() => setSelectedPlan('monthly')}
+            onPress={() => setAcceptedTerms(!acceptedTerms)}
+            style={styles.checkboxRow}
             activeOpacity={0.7}
           >
-            <View style={styles.planHeader}>
-              <View style={styles.radioButton}>
-                {selectedPlan === 'monthly' && <View style={styles.radioButtonInner} />}
-              </View>
-              <Text style={styles.planTitle}>Monthly</Text>
-            </View>
-            <Text style={styles.planPrice}>£12.99/month</Text>
-            <Text style={styles.planPriceDetail}>Billed monthly</Text>
+            <Checkbox
+              status={acceptedTerms ? 'checked' : 'unchecked'}
+              onPress={() => setAcceptedTerms(!acceptedTerms)}
+              color={COLORS.primary}
+            />
+            <Text style={styles.termsText}>
+              I accept the{' '}
+              <Text
+                style={styles.termsLink}
+                onPress={() => Linking.openURL('https://repsetgo.com/terms')}
+              >
+                Terms & Conditions
+              </Text>
+            </Text>
           </TouchableOpacity>
+        </View>
+
+        {/* Trial Info */}
+        <View style={styles.trialInfo}>
+          <Icon name="information" size={16} color="#666" />
+          <Text style={styles.trialInfoText}>
+            Your card will be charged{' '}
+            <Text style={styles.trialInfoBold}>
+              {selectedPlan === 'monthly' ? '£12.99' : '£129.99'}
+            </Text>{' '}
+            after your 7-day free trial ends on{' '}
+            <Text style={styles.trialInfoBold}>
+              {new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </Text>
+            . Cancel anytime before then in your Profile settings.
+          </Text>
         </View>
 
         {/* CTA Button */}
         <Button
           mode="contained"
           onPress={handleStartTrial}
+          loading={processing}
+          disabled={processing}
           style={styles.ctaButton}
           contentStyle={styles.ctaButtonContent}
           labelStyle={styles.ctaButtonLabel}
         >
-          Start 7-Day Free Trial
+          {processing ? 'Processing...' : 'Start 7-Day Free Trial'}
         </Button>
 
         <Text style={styles.disclaimer}>
-          No payment required now. Cancel anytime.
+          Cancel anytime. No questions asked.
         </Text>
 
         {/* Continue with Free */}
@@ -456,5 +668,81 @@ const styles = StyleSheet.create({
   excludedText: {
     color: '#999',
     fontStyle: 'italic',
+  },
+  paymentSection: {
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    borderRadius: 16,
+    marginBottom: 20,
+    borderWidth: 1.5,
+    borderColor: '#E0E0E0',
+  },
+  paymentSectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 8,
+  },
+  paymentHelperText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 16,
+  },
+  cardFieldWrapper: {
+    marginBottom: 12,
+  },
+  cardField: {
+    width: '100%',
+    height: 50,
+  },
+  cardStyle: {
+    backgroundColor: '#FFFFFF',
+    textColor: '#333',
+  },
+  secureNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  secureText: {
+    fontSize: 12,
+    color: '#666',
+    marginLeft: 4,
+  },
+  termsSection: {
+    marginBottom: 20,
+  },
+  checkboxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  termsText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#333',
+    marginLeft: 8,
+  },
+  termsLink: {
+    color: COLORS.primary,
+    textDecorationLine: 'underline',
+    fontWeight: '600',
+  },
+  trialInfo: {
+    flexDirection: 'row',
+    backgroundColor: '#E3F2FD',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+  trialInfoText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#555',
+    marginLeft: 8,
+    lineHeight: 19,
+  },
+  trialInfoBold: {
+    fontWeight: '600',
+    color: '#333',
   },
 });

@@ -41,12 +41,8 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
   const handleUpgrade = () => {
     onClose();
-    // Navigate to Paywall for web (has startFreeTrial), PremiumUpgrade for mobile (has Stripe)
-    if (Platform.OS === 'web') {
-      navigation.navigate('Paywall' as never, { source: 'upgrade' } as never);
-    } else {
-      navigation.navigate('PremiumUpgrade' as never);
-    }
+    // Navigate to unified Paywall screen
+    navigation.navigate('Paywall' as never, { source: 'upgrade' } as never);
   };
 
   return (
