@@ -21,6 +21,22 @@ export class GenerateMealPlanDto {
   @Max(6)
   @IsOptional()
   mealsPerDay?: number;
+
+  @ApiPropertyOptional({
+    description: 'Preferred foods to prioritize in meal plan',
+    example: ['Salmon', 'Brown Rice', 'Broccoli'],
+  })
+  @IsArray()
+  @IsOptional()
+  preferredFoods?: string[];
+
+  @ApiPropertyOptional({
+    description: 'Disliked foods to avoid in meal plan',
+    example: ['Shellfish', 'Peanuts'],
+  })
+  @IsArray()
+  @IsOptional()
+  dislikedFoods?: string[];
 }
 
 export class GenerateGroceryListDto {

@@ -497,6 +497,8 @@ export class NutritionService {
     userId: string,
     mealType: string,
     dietaryPreferences?: string[],
+    preferredFoods?: string[],
+    dislikedFoods?: string[],
   ) {
     // Get user's goals and daily summary
     console.log(`[NutritionService] getAiMealSuggestions called for user ${userId}, mealType: ${mealType}`);
@@ -517,13 +519,21 @@ export class NutritionService {
     const dietaryContext = dietaryPreferences?.length
       ? `Dietary preferences: ${dietaryPreferences.join(', ')}`
       : 'No specific dietary restrictions';
+    
+    // Add food preferences context
+    const preferredContext = preferredFoods?.length
+      ? `PREFERRED FOODS (prioritize these): ${preferredFoods.join(', ')}`
+      : '';
+    const dislikedContext = dislikedFoods?.length
+      ? `DISLIKED FOODS (AVOID these): ${dislikedFoods.join(', ')}`
+      : '';
 
-    const prompt = `Generate 3 ${mealType} meal suggestions for ${goals.goalType} goal. ${dietaryContext}. Remaining: ${summary.remaining.calories}kcal P${summary.remaining.protein} C${summary.remaining.carbs} F${summary.remaining.fats}.
+    const prompt = `Generate 3 ${mealType} meal suggestions for ${goals.goalType} goal. ${dietaryContext}. ${preferredContext} ${dislikedContext} Remaining: ${summary.remaining.calories}kcal P${summary.remaining.protein} C${summary.remaining.carbs} F${summary.remaining.fats}.
 
 Return ONLY valid JSON array:
 [{"name":"Meal name","description":"Brief description","calories":300,"protein":25,"carbs":30,"fats":10,"ingredients":["item1","item2"],"prepTime":15}]
 
-Keep each meal within remaining macros, realistic, and appropriate for ${mealType}.`;
+Keep each meal within remaining macros, realistic, and appropriate for ${mealType}. Prioritize preferred foods and strictly avoid disliked foods.`;
 
     try {
       console.log('[NutritionService] Calling LLM API for meal suggestions...');
@@ -760,12 +770,21 @@ Return ONLY the JSON object, no additional text.`;
     userId: string,
     dietaryPreferences?: string[],
     mealsPerDay: number = 3,
+    preferredFoods?: string[],
+    dislikedFoods?: string[],
   ) {
     const goals = await this.getNutritionGoals(userId);
 
     const dietaryContext = dietaryPreferences?.length
       ? `Dietary preferences: ${dietaryPreferences.join(', ')}`
       : 'No restrictions';
+    
+    const preferredContext = preferredFoods?.length
+      ? `PREFERRED FOODS (prioritize these in meals): ${preferredFoods.join(', ')}`
+      : '';
+    const dislikedContext = dislikedFoods?.length
+      ? `DISLIKED FOODS (NEVER use these): ${dislikedFoods.join(', ')}`
+      : '';
 
     const prompt = `You are a professional meal planning nutritionist. Create a 7-day meal plan for a user with the following requirements:
 
@@ -778,10 +797,13 @@ Daily Goals:
 
 Constraints:
 - ${dietaryContext}
+- ${preferredContext}
+- ${dislikedContext}
 - ${mealsPerDay} meals per day (breakfast, lunch, dinner)
 - Meals should be realistic, affordable, and easy to prepare
 - Variety across the week (don't repeat meals)
 - Each day should hit daily macro targets (within 10%)
+- IMPORTANT: Prioritize preferred foods and strictly avoid disliked foods
 
 Format your response as a JSON object with 7 days:
 {
@@ -1465,6 +1487,55 @@ Return ONLY the JSON object, no additional text.`;
     doc.end();
     
     return { pdfUrl: await pdfPromise };
+  }
+
+  /**
+   * Set user food preferences (preferred/disliked foods)
+   */
+  async setFoodPreferences(userId: string, preferences: Array<{ foodItem: string; category: string; preference: number }>) {
+    // Delete existing preferences for this user
+    await this.prisma.food_preferences.deleteMany({
+      where: { user_id: userId },
+    });
+
+    // Insert new preferences (skip neutral ones to reduce DB size)
+    const preferencesToSave = preferences.filter(p => p.preference !== 0);
+    
+    if (preferencesToSave.length > 0) {
+      await this.prisma.food_preferences.createMany({
+        data: preferencesToSave.map(p => ({
+          user_id: userId,
+          food_item: p.foodItem,
+          category: p.category,
+          preference: p.preference,
+        })),
+      });
+    }
+
+    return { message: 'Food preferences saved successfully' };
+  }
+
+  /**
+   * Get user food preferences
+   */
+  async getFoodPreferences(userId: string) {
+    const preferences = await this.prisma.food_preferences.findMany({
+      where: { user_id: userId },
+      orderBy: [
+        { category: 'asc' },
+        { food_item: 'asc' },
+      ],
+    });
+
+    return {
+      preferences: preferences.map(p => ({
+        foodItem: p.food_item,
+        category: p.category,
+        preference: p.preference,
+      })),
+      preferred: preferences.filter(p => p.preference === 1).map(p => p.food_item),
+      disliked: preferences.filter(p => p.preference === -1).map(p => p.food_item),
+    };
   }
 
 }

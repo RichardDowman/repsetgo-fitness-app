@@ -82,6 +82,7 @@ model users {
   user_shares         user_shares[]
   recipe_generations  recipe_generation_history[]
   feedback            feedback[]
+  food_preferences    food_preferences[]
 }
 
 model workouts {
@@ -577,4 +578,20 @@ model feedback {
   @@index([feedback_type])
   @@index([status])
   @@index([created_at])
+}
+
+model food_preferences {
+  id         String   @id @default(uuid())
+  user_id    String
+  food_item  String
+  category   String   // protein, carb, vegetable, fat, other
+  preference Int      @default(0) // -1 = dislike, 0 = neutral, 1 = preferred
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  @@unique([user_id, food_item])
+  @@index([user_id])
+  @@index([category])
 }

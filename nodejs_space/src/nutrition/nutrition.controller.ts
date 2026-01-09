@@ -128,6 +128,8 @@ export class NutritionController {
         req.user.userId,
         dto.mealType,
         dto.dietaryPreferences || [],
+        dto.preferredFoods || [],
+        dto.dislikedFoods || [],
       );
       console.log('[NutritionController] AI meal suggestions success');
       return result;
@@ -155,6 +157,9 @@ export class NutritionController {
   async generateAiRecipe(@Request() req: any, @Body() dto: AiRecipeDto) {
     const userId = req.user.userId;
     
+    // Check if this is from a meal suggestion (unlimited) or standalone (counts toward limit)
+    const fromSuggestion = dto.ingredients && dto.ingredients.length > 0;
+    
     // Generate the recipe
     const recipe = await this.nutritionService.generateAiRecipe(
       userId,
@@ -163,8 +168,11 @@ export class NutritionController {
       dto.ingredients,
     );
     
-    // Increment generation count (handles free tier limits automatically)
-    await this.subscriptionsService.incrementGenerationCount(userId, recipe);
+    // Only increment generation count if NOT from a meal suggestion
+    // Recipe generation from meal suggestions is unlimited for all users
+    if (!fromSuggestion) {
+      await this.subscriptionsService.incrementGenerationCount(userId, recipe);
+    }
     
     return recipe;
   }
@@ -177,6 +185,8 @@ export class NutritionController {
       req.user.userId,
       dto.dietaryPreferences,
       dto.mealsPerDay || 3,
+      dto.preferredFoods || [],
+      dto.dislikedFoods || [],
     );
   }
 
@@ -258,6 +268,20 @@ export class NutritionController {
   @ApiResponse({ status: 200, description: 'Returns PDF URL for all recipes' })
   async exportAllRecipesToPDF(@Request() req: any) {
     return this.nutritionService.exportAllRecipesToPDF(req.user.userId);
+  }
+
+  @Post('food-preferences')
+  @ApiOperation({ summary: 'Set user food preferences (preferred/disliked foods)' })
+  @ApiResponse({ status: 200, description: 'Food preferences saved successfully' })
+  async setFoodPreferences(@Request() req: any, @Body() dto: any) {
+    return this.nutritionService.setFoodPreferences(req.user.userId, dto.preferences);
+  }
+
+  @Get('food-preferences')
+  @ApiOperation({ summary: 'Get user food preferences' })
+  @ApiResponse({ status: 200, description: 'Returns user food preferences' })
+  async getFoodPreferences(@Request() req: any) {
+    return this.nutritionService.getFoodPreferences(req.user.userId);
   }
 
 }
