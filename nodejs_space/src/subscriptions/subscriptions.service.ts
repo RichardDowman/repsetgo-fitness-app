@@ -18,6 +18,12 @@ export interface FreeTierLimits {
   recipesSlotsAvailable: number;
   canGenerateRecipe: boolean;
   canSaveRecipe: boolean;
+  workoutTemplatesLimit: number;
+  bodyTrackingDaysLimit: number;
+  canAccessRepSetGoWorkouts: boolean;
+  canAccessPrograms: boolean;
+  canAccessGoalSuggestions: boolean;
+  canAccessExerciseTracking: boolean;
 }
 
 @Injectable()
@@ -25,6 +31,8 @@ export class SubscriptionsService {
   private readonly logger = new Logger(SubscriptionsService.name);
   private readonly FREE_AI_GENERATIONS_PER_MONTH = 5;
   private readonly FREE_RECIPE_SLOTS = 1;
+  private readonly FREE_WORKOUT_TEMPLATES = 3;
+  private readonly FREE_BODY_TRACKING_DAYS = 30;
   private readonly TRIAL_DAYS = 7;
 
   constructor(
@@ -147,6 +155,9 @@ export class SubscriptionsService {
     const recipesSaved = user.recipes_saved_count;
     const recipeSlotsAvailable = Math.max(0, this.FREE_RECIPE_SLOTS - recipesSaved);
 
+    // Check if user has premium access
+    const hasPremium = await this.hasPremiumAccess(userId);
+
     return {
       aiGenerationsRemaining: generationsRemaining,
       aiGenerationsTotal: this.FREE_AI_GENERATIONS_PER_MONTH,
@@ -154,6 +165,12 @@ export class SubscriptionsService {
       recipesSlotsAvailable: recipeSlotsAvailable,
       canGenerateRecipe: generationsRemaining > 0,
       canSaveRecipe: recipeSlotsAvailable > 0,
+      workoutTemplatesLimit: this.FREE_WORKOUT_TEMPLATES,
+      bodyTrackingDaysLimit: this.FREE_BODY_TRACKING_DAYS,
+      canAccessRepSetGoWorkouts: hasPremium, // Only premium users
+      canAccessPrograms: hasPremium, // Only premium users
+      canAccessGoalSuggestions: hasPremium, // Only premium users
+      canAccessExerciseTracking: hasPremium, // Only premium users
     };
   }
 
