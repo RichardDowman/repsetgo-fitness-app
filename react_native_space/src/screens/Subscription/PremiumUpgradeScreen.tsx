@@ -64,10 +64,17 @@ export const PremiumUpgradeScreen: React.FC = () => {
       return;
     }
 
+    // On web, show info about native app store subscriptions
     if (Platform.OS === 'web') {
       Alert.alert(
-        'Mobile App Required',
-        'Payment setup is only available on the mobile app. Please download the RepSetGo app from the App Store or Google Play to subscribe.',
+        'Native App Store Subscription',
+        'In the production version, subscriptions will be handled through Apple App Store or Google Play Store. For testing purposes, this flow is being simulated.',
+        [
+          {
+            text: 'Continue Testing',
+            onPress: () => navigation.goBack(),
+          },
+        ],
       );
       return;
     }
@@ -228,20 +235,6 @@ export const PremiumUpgradeScreen: React.FC = () => {
           </Card>
         )}
 
-        {/* Web Notice */}
-        {Platform.OS === 'web' && (
-          <Card style={styles.card}>
-            <Card.Content>
-              <View style={styles.webNotice}>
-                <Icon name="information" size={24} color={COLORS.primary} />
-                <Text style={styles.webNoticeText}>
-                  Payment setup is available on the RepSetGo mobile app. Download from the App Store or Google Play to subscribe.
-                </Text>
-              </View>
-            </Card.Content>
-          </Card>
-        )}
-
         {/* Terms & Conditions */}
         <Card style={styles.card}>
           <Card.Content>
@@ -289,7 +282,7 @@ export const PremiumUpgradeScreen: React.FC = () => {
           onPress={handleSubscribe}
           title={processing ? 'Processing...' : 'Start 7-Day Free Trial'}
           loading={processing}
-          disabled={processing || (Platform.OS === 'web')}
+          disabled={processing}
           style={styles.subscribeButton}
         />
 
@@ -407,20 +400,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.textSecondary,
     marginLeft: 4,
-  },
-  webNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    backgroundColor: `${COLORS.primary}10`,
-    borderRadius: 8,
-  },
-  webNoticeText: {
-    flex: 1,
-    fontSize: 14,
-    color: COLORS.text,
-    marginLeft: 12,
-    lineHeight: 20,
   },
   checkboxRow: {
     flexDirection: 'row',
