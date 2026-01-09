@@ -8,6 +8,7 @@ import { COLORS } from '../../constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { UpgradeModal } from '../../components/subscription/UpgradeModal';
+import { FoodPreferencesSelector } from '../../components/nutrition/FoodPreferencesSelector';
 
 const MealPlannerScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -16,6 +17,9 @@ const MealPlannerScreen: React.FC = () => {
   const [mealPlan, setMealPlan] = useState<any>(null);
   const [selectedDay, setSelectedDay] = useState('monday');
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
+  const [preferredFoods, setPreferredFoods] = useState<string[]>([]);
+  const [dislikedFoods, setDislikedFoods] = useState<string[]>([]);
+  const [showFoodPreferences, setShowFoodPreferences] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingMessage, setLoadingMessage] = useState('Planning your week...');
   const [upgradeModalVisible, setUpgradeModalVisible] = useState(false);
@@ -119,13 +123,23 @@ const MealPlannerScreen: React.FC = () => {
 
     try {
       setLoading(true);
-      const data = await apiService.generateWeeklyMealPlan(selectedPreferences.length > 0 ? selectedPreferences : undefined, 3);
+      const data = await apiService.generateWeeklyMealPlan(
+        selectedPreferences.length > 0 ? selectedPreferences : undefined, 
+        3,
+        preferredFoods,
+        dislikedFoods
+      );
       setMealPlan(data);
     } catch (error: any) {
       Alert.alert('Error', error.response?.data?.message || 'Failed to generate meal plan');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleFoodPreferencesChange = (preferred: string[], disliked: string[]) => {
+    setPreferredFoods(preferred);
+    setDislikedFoods(disliked);
   };
 
   const togglePreference = (pref: string) => {
@@ -219,10 +233,16 @@ const MealPlannerScreen: React.FC = () => {
   if (!mealPlan) {
     return (
       <SafeAreaView style={styles.container}>
-        <ScrollView style={styles.scrollView} contentContainerStyle={{ paddingTop: 16 }}>
+        <ScrollView style={styles.scrollView} contentContainerStyle={{ paddingTop: 16, paddingHorizontal: 16 }}>
+          {/* Food Preferences Selector */}
+          <FoodPreferencesSelector 
+            onPreferencesChange={handleFoodPreferencesChange}
+            autoSave={false}
+          />
+
           <Card style={styles.card}>
             <Card.Content>
-              <Text style={styles.cardTitle}>Dietary Preferences:</Text>
+              <Text style={styles.cardTitle}>Dietary Preferences (Optional):</Text>
               <View style={styles.chipsContainer}>
                 {dietaryOptions.map((option) => (
                   <Chip key={option} selected={selectedPreferences.includes(option)} onPress={() => togglePreference(option)} style={styles.chip} mode={selectedPreferences.includes(option) ? 'flat' : 'outlined'}>

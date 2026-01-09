@@ -25,6 +25,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
+import { FoodPreferencesSelector } from '../../components/nutrition/FoodPreferencesSelector';
 
 interface MealSuggestion {
   name: string;
@@ -48,6 +49,9 @@ export const AIMealSuggestionsScreen = () => {
   const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);  
   const [remaining, setRemaining] = useState<any>(null);
   const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
+  const [preferredFoods, setPreferredFoods] = useState<string[]>([]);
+  const [dislikedFoods, setDislikedFoods] = useState<string[]>([]);
+  const [showFoodPreferences, setShowFoodPreferences] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingMessage, setLoadingMessage] = useState('Analysing your nutritional goals...');
   const progressAnim = useRef(new Animated.Value(0)).current;
@@ -140,7 +144,9 @@ export const AIMealSuggestionsScreen = () => {
       
       const data = await apiService.getAiMealSuggestions(
         selectedMealType,
-        selectedPreferences
+        selectedPreferences,
+        preferredFoods,
+        dislikedFoods
       );
       
       // Smoothly complete the progress bar to 100%
@@ -205,6 +211,11 @@ export const AIMealSuggestionsScreen = () => {
         ? prev.filter(p => p !== preference)
         : [...prev, preference]
     );
+  };
+
+  const handleFoodPreferencesChange = (preferred: string[], disliked: string[]) => {
+    setPreferredFoods(preferred);
+    setDislikedFoods(disliked);
   };
 
   const getMealTypeLabel = (type: string) => {
@@ -452,14 +463,28 @@ export const AIMealSuggestionsScreen = () => {
               </View>
             </Surface>
 
-            {/* DIETARY PREFERENCES */}
-            <Surface style={styles.section}>
+            {/* FOOD PREFERENCES */}
+            <View style={{ paddingHorizontal: 16 }}>
               <View style={styles.sectionHeader}>
                 <View style={styles.stepBadge}>
                   <Text style={styles.stepNumber}>2</Text>
                 </View>
+                <Text style={styles.sectionTitleMain}>Food Preferences</Text>
+              </View>
+              <FoodPreferencesSelector 
+                onPreferencesChange={handleFoodPreferencesChange}
+                autoSave={false}
+              />
+            </View>
+
+            {/* DIETARY PREFERENCES */}
+            <Surface style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.stepBadge}>
+                  <Text style={styles.stepNumber}>3</Text>
+                </View>
                 <Text style={styles.sectionTitleMain}>
-                  Choose Dietary Preferences{' '}
+                  Dietary Preferences{' '}
                   <Text style={styles.optionalText}>(Optional)</Text>
                 </Text>
               </View>

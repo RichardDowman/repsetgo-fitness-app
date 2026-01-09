@@ -418,10 +418,17 @@ class ApiService {
     await this.api.delete(`/nutrition/meals/${id}`);
   }
 
-  async getAiMealSuggestions(mealType: string, dietaryPreferences?: string[]): Promise<any> {
+  async getAiMealSuggestions(
+    mealType: string, 
+    dietaryPreferences?: string[],
+    preferredFoods?: string[],
+    dislikedFoods?: string[],
+  ): Promise<any> {
     const response = await this.api.post('/nutrition/ai/meal-suggestions', {
       mealType,
       dietaryPreferences: dietaryPreferences || [],
+      preferredFoods: preferredFoods || [],
+      dislikedFoods: dislikedFoods || [],
     });
     return response.data;
   }
@@ -526,17 +533,34 @@ class ApiService {
     return response.data.pdfUrl;
   }
 
-  async generateWeeklyMealPlan(dietaryPreferences?: string[], mealsPerDay: number = 3): Promise<any> {
+  async generateWeeklyMealPlan(
+    dietaryPreferences?: string[], 
+    mealsPerDay: number = 3,
+    preferredFoods?: string[],
+    dislikedFoods?: string[],
+  ): Promise<any> {
     const response = await this.api.post(
       '/nutrition/ai/meal-plan',
       {
         dietaryPreferences: dietaryPreferences || [],
         mealsPerDay,
+        preferredFoods: preferredFoods || [],
+        dislikedFoods: dislikedFoods || [],
       },
       {
         timeout: 70000, // 70 seconds (longer than backend 60s timeout)
       }
     );
+    return response.data;
+  }
+
+  async setFoodPreferences(data: { preferences: Array<{ foodItem: string; category: string; preference: number }> }): Promise<any> {
+    const response = await this.api.post('/nutrition/food-preferences', data);
+    return response.data;
+  }
+
+  async getFoodPreferences(): Promise<any> {
+    const response = await this.api.get('/nutrition/food-preferences');
     return response.data;
   }
 

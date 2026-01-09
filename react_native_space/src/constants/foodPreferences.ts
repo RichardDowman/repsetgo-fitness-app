@@ -1,0 +1,105 @@
+export interface FoodItem {
+  name: string;
+  category: 'protein' | 'carb' | 'vegetable' | 'fat' | 'fruit' | 'other';
+  emoji: string;
+}
+
+export const FOOD_ITEMS: FoodItem[] = [
+  // Proteins
+  { name: 'Chicken Breast', category: 'protein', emoji: '🍗' },
+  { name: 'Turkey Breast', category: 'protein', emoji: '🦃' },
+  { name: 'Lean Beef', category: 'protein', emoji: '🥩' },
+  { name: 'Steak', category: 'protein', emoji: '🥩' },
+  { name: 'Ground Beef', category: 'protein', emoji: '🍖' },
+  { name: 'Salmon', category: 'protein', emoji: '🐟' },
+  { name: 'Tuna', category: 'protein', emoji: '🐟' },
+  { name: 'Cod', category: 'protein', emoji: '🐟' },
+  { name: 'Shrimp', category: 'protein', emoji: '🦐' },
+  { name: 'Prawns', category: 'protein', emoji: '🦐' },
+  { name: 'Eggs', category: 'protein', emoji: '🥚' },
+  { name: 'Egg Whites', category: 'protein', emoji: '🥚' },
+  { name: 'Greek Yogurt', category: 'protein', emoji: '🥛' },
+  { name: 'Cottage Cheese', category: 'protein', emoji: '🧀' },
+  { name: 'Tofu', category: 'protein', emoji: '🧈' },
+  { name: 'Tempeh', category: 'protein', emoji: '🧈' },
+  { name: 'Lentils', category: 'protein', emoji: '🫘' },
+  { name: 'Chickpeas', category: 'protein', emoji: '🫘' },
+  { name: 'Black Beans', category: 'protein', emoji: '🫘' },
+  { name: 'Kidney Beans', category: 'protein', emoji: '🫘' },
+  { name: 'Pork Chop', category: 'protein', emoji: '🥩' },
+  { name: 'Lamb', category: 'protein', emoji: '🍖' },
+  { name: 'Duck', category: 'protein', emoji: '🦆' },
+
+  // Carbs
+  { name: 'Brown Rice', category: 'carb', emoji: '🍚' },
+  { name: 'White Rice', category: 'carb', emoji: '🍚' },
+  { name: 'Basmati Rice', category: 'carb', emoji: '🍚' },
+  { name: 'Quinoa', category: 'carb', emoji: '🌾' },
+  { name: 'Pasta', category: 'carb', emoji: '🍝' },
+  { name: 'Whole Wheat Pasta', category: 'carb', emoji: '🍝' },
+  { name: 'Sweet Potato', category: 'carb', emoji: '🍠' },
+  { name: 'Regular Potato', category: 'carb', emoji: '🥔' },
+  { name: 'Oats', category: 'carb', emoji: '🥣' },
+  { name: 'Whole Wheat Bread', category: 'carb', emoji: '🍞' },
+  { name: 'Sourdough Bread', category: 'carb', emoji: '🍞' },
+  { name: 'Couscous', category: 'carb', emoji: '🌾' },
+  { name: 'Bulgur Wheat', category: 'carb', emoji: '🌾' },
+  { name: 'Noodles', category: 'carb', emoji: '🍜' },
+  { name: 'Tortillas', category: 'carb', emoji: '🌮' },
+
+  // Vegetables
+  { name: 'Broccoli', category: 'vegetable', emoji: '🥦' },
+  { name: 'Spinach', category: 'vegetable', emoji: '🥬' },
+  { name: 'Kale', category: 'vegetable', emoji: '🥬' },
+  { name: 'Asparagus', category: 'vegetable', emoji: '🎋' },
+  { name: 'Bell Peppers', category: 'vegetable', emoji: '🫑' },
+  { name: 'Tomatoes', category: 'vegetable', emoji: '🍅' },
+  { name: 'Carrots', category: 'vegetable', emoji: '🥕' },
+  { name: 'Cucumber', category: 'vegetable', emoji: '🥒' },
+  { name: 'Zucchini', category: 'vegetable', emoji: '🥒' },
+  { name: 'Mushrooms', category: 'vegetable', emoji: '🍄' },
+  { name: 'Cauliflower', category: 'vegetable', emoji: '🥦' },
+  { name: 'Brussels Sprouts', category: 'vegetable', emoji: '🥬' },
+  { name: 'Green Beans', category: 'vegetable', emoji: '🫛' },
+  { name: 'Lettuce', category: 'vegetable', emoji: '🥬' },
+  { name: 'Cabbage', category: 'vegetable', emoji: '🥬' },
+  { name: 'Eggplant', category: 'vegetable', emoji: '🍆' },
+  { name: 'Onions', category: 'vegetable', emoji: '🧅' },
+  { name: 'Garlic', category: 'vegetable', emoji: '🧄' },
+
+  // Fats
+  { name: 'Avocado', category: 'fat', emoji: '🥑' },
+  { name: 'Olive Oil', category: 'fat', emoji: '🫒' },
+  { name: 'Coconut Oil', category: 'fat', emoji: '🥥' },
+  { name: 'Almonds', category: 'fat', emoji: '🥜' },
+  { name: 'Walnuts', category: 'fat', emoji: '🥜' },
+  { name: 'Cashews', category: 'fat', emoji: '🥜' },
+  { name: 'Peanut Butter', category: 'fat', emoji: '🥜' },
+  { name: 'Almond Butter', category: 'fat', emoji: '🥜' },
+  { name: 'Chia Seeds', category: 'fat', emoji: '🌰' },
+  { name: 'Flax Seeds', category: 'fat', emoji: '🌰' },
+  { name: 'Pumpkin Seeds', category: 'fat', emoji: '🌰' },
+  { name: 'Sunflower Seeds', category: 'fat', emoji: '🌰' },
+  { name: 'Butter', category: 'fat', emoji: '🧈' },
+  { name: 'Cheese', category: 'fat', emoji: '🧀' },
+
+  // Fruits
+  { name: 'Banana', category: 'fruit', emoji: '🍌' },
+  { name: 'Apple', category: 'fruit', emoji: '🍎' },
+  { name: 'Berries', category: 'fruit', emoji: '🫐' },
+  { name: 'Strawberries', category: 'fruit', emoji: '🍓' },
+  { name: 'Blueberries', category: 'fruit', emoji: '🫐' },
+  { name: 'Orange', category: 'fruit', emoji: '🍊' },
+  { name: 'Mango', category: 'fruit', emoji: '🥭' },
+  { name: 'Pineapple', category: 'fruit', emoji: '🍍' },
+  { name: 'Watermelon', category: 'fruit', emoji: '🍉' },
+  { name: 'Grapes', category: 'fruit', emoji: '🍇' },
+];
+
+export const FOOD_CATEGORIES = [
+  { id: 'protein', label: 'Proteins', emoji: '🍗' },
+  { id: 'carb', label: 'Carbs', emoji: '🍚' },
+  { id: 'vegetable', label: 'Vegetables', emoji: '🥦' },
+  { id: 'fat', label: 'Healthy Fats', emoji: '🥑' },
+  { id: 'fruit', label: 'Fruits', emoji: '🍎' },
+];
