@@ -188,15 +188,13 @@ const RootNavigator = ({ navigationRef }: { navigationRef: React.RefObject<any> 
     });
   }, [isAuthenticated, isLoading, user, needsOnboarding, isFirstTimeUser]);
 
-  // Redirect new signups to Profile tab after auth
+  // Redirect new signups to FitnessProfile screen after auth
   React.useEffect(() => {
     if (isAuthenticated && isFirstTimeUser && needsOnboarding && navigationRef.current) {
-      console.log('New user detected - navigating to Profile tab for onboarding');
-      // Navigate to Profile tab for new signups to complete onboarding
+      console.log('New user detected - navigating to FitnessProfile for onboarding');
+      // Navigate directly to FitnessProfile for new signups
       setTimeout(() => {
-        navigationRef.current?.navigate('App', { 
-          screen: 'Profile'
-        });
+        navigationRef.current?.navigate('FitnessProfile');
       }, 100);
     }
   }, [isAuthenticated, isFirstTimeUser, needsOnboarding]);

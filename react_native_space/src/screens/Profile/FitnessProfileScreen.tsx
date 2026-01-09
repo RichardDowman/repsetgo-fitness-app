@@ -71,9 +71,10 @@ export default function FitnessProfileScreen() {
     }, [])
   );
 
-  // Intercept navigation for first-time users to show paywall
+  // Intercept navigation for first-time users with INCOMPLETE profiles
+  // If they back out without completing, show onboarding screen instead
   React.useEffect(() => {
-    if (!isFirstTimeUser || hasSeenPaywall) return;
+    if (!isFirstTimeUser || hasSeenPaywall || isProfileComplete) return;
 
     const unsubscribe = navigation.addListener('beforeRemove', (e) => {
       // Don't block if user is logging out
@@ -82,13 +83,13 @@ export default function FitnessProfileScreen() {
       // Prevent default navigation
       e.preventDefault();
 
-      // Navigate to Paywall instead
-      console.log('First-time user leaving Profile - showing Paywall');
-      navigation.navigate('Paywall', { source: 'signup' });
+      // If profile is incomplete, navigate to Onboarding
+      console.log('First-time user backing out with incomplete profile - showing Onboarding');
+      navigation.navigate('Onboarding');
     });
 
     return unsubscribe;
-  }, [navigation, isFirstTimeUser, hasSeenPaywall]);
+  }, [navigation, isFirstTimeUser, hasSeenPaywall, isProfileComplete]);
 
   const loadProfile = async () => {
     try {
