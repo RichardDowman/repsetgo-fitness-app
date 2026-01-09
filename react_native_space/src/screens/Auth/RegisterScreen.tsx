@@ -37,19 +37,31 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     
     if (!email || !password || !name) {
       console.log('[RegisterScreen] Validation failed: missing fields');
-      Alert.alert('Error', 'Please fill in all fields');
+      if (Platform.OS === 'web') {
+        window.alert('Please fill in all fields');
+      } else {
+        Alert.alert('Error', 'Please fill in all fields');
+      }
       return;
     }
 
-    if (password.length < 8) {
+    if (password.length < 6) {
       console.log('[RegisterScreen] Validation failed: password too short');
-      Alert.alert('Error', 'Password must be at least 8 characters');
+      if (Platform.OS === 'web') {
+        window.alert('Password must be at least 6 characters');
+      } else {
+        Alert.alert('Error', 'Password must be at least 6 characters');
+      }
       return;
     }
 
     if (password !== confirmPassword) {
       console.log('[RegisterScreen] Validation failed: passwords do not match');
-      Alert.alert('Error', 'Passwords do not match');
+      if (Platform.OS === 'web') {
+        window.alert('Passwords do not match');
+      } else {
+        Alert.alert('Error', 'Passwords do not match');
+      }
       return;
     }
 
@@ -80,13 +92,21 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
         message = errorMessage;
       }
       
-      Alert.alert(title, message, [
-        { text: 'OK', style: 'default' },
-        ...(title === 'Email Already in Use' 
-          ? [{ text: 'Go to Login', onPress: () => navigation.navigate('Login'), style: 'cancel' }]
-          : []
-        )
-      ]);
+      // Web-compatible alert
+      if (Platform.OS === 'web') {
+        const goToLogin = title === 'Email Already in Use' && window.confirm(`${title}\n\n${message}\n\nWould you like to go to the login screen?`);
+        if (goToLogin) {
+          navigation.navigate('Login');
+        }
+      } else {
+        Alert.alert(title, message, [
+          { text: 'OK', style: 'default' },
+          ...(title === 'Email Already in Use' 
+            ? [{ text: 'Go to Login', onPress: () => navigation.navigate('Login'), style: 'cancel' }]
+            : []
+          )
+        ]);
+      }
     } finally {
       setLoading(false);
     }
