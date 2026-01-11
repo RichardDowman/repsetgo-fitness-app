@@ -17,8 +17,10 @@ import { Button, Checkbox } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { NavigationProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
 import { COLORS } from '../../constants/colors';
 import { apiService } from '../../services/api';
+import { PremiumCelebrationModal } from '../../components/subscription/PremiumCelebrationModal';
 
 // Conditional imports for Stripe (not available on web)
 let useStripe: any;
@@ -89,6 +91,7 @@ const PREMIUM_FEATURES = [
 
 export default function PaywallScreen({ navigation, route }: Props) {
   const { markPaywallSeen } = useAuth();
+  const { refreshStatus, refreshLimits } = useSubscription();
   const stripeHook = Platform.OS !== 'web' ? useStripe() : null;
   
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly'>('monthly');
@@ -97,6 +100,7 @@ export default function PaywallScreen({ navigation, route }: Props) {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [cardComplete, setCardComplete] = useState(false);
   const [pricing, setPricing] = useState<any>(null);
+  const [showCelebration, setShowCelebration] = useState(false);
   const source = route?.params?.source || 'unknown';
 
   // Animation values
@@ -136,26 +140,34 @@ export default function PaywallScreen({ navigation, route }: Props) {
       return;
     }
 
-    // On web, proceed directly (Alert.alert doesn't work on React Native Web)
+    // On web, activate trial via API
     if (Platform.OS === 'web') {
-      console.log('WEB FLOW: Proceeding with trial activation');
+      console.log('WEB FLOW: Activating trial via API...');
       setProcessing(true);
       
-      // Simulate brief processing
-      setTimeout(() => {
+      try {
+        // Actually call the backend to start the trial
+        await apiService.startFreeTrial();
+        console.log('✅ Trial activated successfully!');
+        
+        // Refresh subscription status to update UI
+        await refreshStatus();
+        await refreshLimits();
+        console.log('✅ Subscription status refreshed');
+        
         setProcessing(false);
         markPaywallSeen();
         
-        console.log('Trial activated! Navigating...');
-        if (source === 'signup') {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'App' }],
-          });
-        } else {
-          navigation.goBack();
-        }
-      }, 800);
+        // Show celebration modal
+        console.log('🎉 Showing celebration modal');
+        setShowCelebration(true);
+        
+        // Don't navigate yet - let user dismiss celebration first
+      } catch (error) {
+        console.error('❌ Failed to activate trial:', error);
+        setProcessing(false);
+        Alert.alert('Error', 'Failed to start trial. Please try again.');
+      }
       return;
     }
 
@@ -464,6 +476,23 @@ export default function PaywallScreen({ navigation, route }: Props) {
         </View>
         </ScrollView>
       </Animated.View>
+
+      {/* Premium Celebration Modal */}
+      <PremiumCelebrationModal
+        visible={showCelebration}
+        onDismiss={() => {
+          setShowCelebration(false);
+          // Navigate after celebration dismissed
+          if (source === 'signup') {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'App' }],
+            });
+          } else {
+            navigation.goBack();
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }

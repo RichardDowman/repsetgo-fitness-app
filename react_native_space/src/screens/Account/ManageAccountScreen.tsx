@@ -11,7 +11,7 @@ import {
 import { IconButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { NavigationProp } from '@react-navigation/native';
+import { NavigationProp, useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { COLORS } from '../../constants/colors';
@@ -24,9 +24,18 @@ interface Props {
 
 export default function ManageAccountScreen({ navigation }: Props) {
   const { user } = useAuth();
-  const { status, isPremium, isTrial, trialDaysRemaining } = useSubscription();
+  const { status, isPremium, isTrial, trialDaysRemaining, refreshStatus, refreshLimits } = useSubscription();
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showCancellationModal, setShowCancellationModal] = useState(false);
+
+  // Refresh subscription status when screen is focused
+  useFocusEffect(
+    React.useCallback(() => {
+      console.log('ManageAccountScreen: Refreshing subscription status...');
+      refreshStatus();
+      refreshLimits();
+    }, [refreshStatus, refreshLimits])
+  );
 
   const getStatusText = () => {
     if (isTrial) return '7-Day Free Trial';
