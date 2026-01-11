@@ -136,29 +136,26 @@ export default function PaywallScreen({ navigation, route }: Props) {
       return;
     }
 
-    // On web, show info about native app store subscriptions
+    // On web, proceed directly (Alert.alert doesn't work on React Native Web)
     if (Platform.OS === 'web') {
-      console.log('WEB FLOW: Showing native app store dialog');
-      Alert.alert(
-        'Native App Store Subscription',
-        'In the production version, subscriptions will be handled through Apple App Store or Google Play Store. For testing purposes, this flow is being simulated.',
-        [
-          {
-            text: 'Continue Testing',
-            onPress: () => {
-              markPaywallSeen();
-              if (source === 'signup') {
-                navigation.reset({
-                  index: 0,
-                  routes: [{ name: 'App' }],
-                });
-              } else {
-                navigation.goBack();
-              }
-            },
-          },
-        ],
-      );
+      console.log('WEB FLOW: Proceeding with trial activation');
+      setProcessing(true);
+      
+      // Simulate brief processing
+      setTimeout(() => {
+        setProcessing(false);
+        markPaywallSeen();
+        
+        console.log('Trial activated! Navigating...');
+        if (source === 'signup') {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'App' }],
+          });
+        } else {
+          navigation.goBack();
+        }
+      }, 800);
       return;
     }
 

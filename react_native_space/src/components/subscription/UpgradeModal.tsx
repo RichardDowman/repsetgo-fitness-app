@@ -40,9 +40,13 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   const navigation = useNavigation<NavigationProp<any>>();
 
   const handleUpgrade = () => {
-    onClose();
-    // Navigate to unified Paywall screen
+    console.log('UpgradeModal: Navigating to Paywall immediately');
+    // Navigate FIRST, then close modal - this ensures Paywall appears on top immediately
     navigation.navigate('Paywall' as never, { source: 'upgrade' } as never);
+    // Close modal after a tiny delay to ensure navigation completes
+    setTimeout(() => {
+      onClose();
+    }, 100);
   };
 
   return (
