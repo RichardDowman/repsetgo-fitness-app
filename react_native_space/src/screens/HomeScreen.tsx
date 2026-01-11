@@ -14,6 +14,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../context/AuthContext';
+import { useSubscription } from '../contexts/SubscriptionContext';
 import { COLORS } from '../constants/colors';
 import { RootStackParamList } from '../navigation/types';
 import { WorkoutSourceModal } from './Journal/WorkoutSourceModal';
@@ -28,6 +29,7 @@ const CARD_WIDTH = (width - 56) / 2; // 16px padding * 2 + 12px margin * 2
 
 export const HomeScreen: React.FC = () => {
   const { user } = useAuth();
+  const { refreshStatus, refreshLimits } = useSubscription();
   const navigation = useNavigation<HomeScreenNavigationProp>();
   const [sourceModalVisible, setSourceModalVisible] = useState(false);
   const [badgeModalVisible, setBadgeModalVisible] = useState(false);
@@ -66,10 +68,15 @@ export const HomeScreen: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
+      console.log('[HomeScreen] Screen focused - refreshing data...');
+      // Refresh subscription status first (critical for showing/hiding locks)
+      refreshStatus();
+      refreshLimits();
+      // Then load other data
       loadUserProfile();
       loadStreaksAndBadges();
       checkForNewBadges();
-    }, [])
+    }, [refreshStatus, refreshLimits])
   );
 
   const loadUserProfile = async () => {

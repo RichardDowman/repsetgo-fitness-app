@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { apiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -56,33 +56,41 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const [limits, setLimits] = useState<SubscriptionLimits | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refreshStatus = async () => {
+  const refreshStatus = useCallback(async () => {
     if (!user) {
       setStatus(null);
       return;
     }
 
     try {
+      console.log('[SubscriptionContext] Refreshing status...');
       const response = await apiService.getSubscriptionStatus();
+      console.log('[SubscriptionContext] Status refreshed:', {
+        is_premium: response.is_premium,
+        is_trial: response.is_trial,
+        trial_days_remaining: response.trial_days_remaining,
+      });
       setStatus(response);
     } catch (error) {
-      console.error('Failed to fetch subscription status:', error);
+      console.error('[SubscriptionContext] Failed to fetch subscription status:', error);
     }
-  };
+  }, [user]);
 
-  const refreshLimits = async () => {
+  const refreshLimits = useCallback(async () => {
     if (!user) {
       setLimits(null);
       return;
     }
 
     try {
+      console.log('[SubscriptionContext] Refreshing limits...');
       const response = await apiService.getSubscriptionLimits();
+      console.log('[SubscriptionContext] Limits refreshed');
       setLimits(response);
     } catch (error) {
-      console.error('Failed to fetch subscription limits:', error);
+      console.error('[SubscriptionContext] Failed to fetch subscription limits:', error);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     const loadSubscriptionData = async () => {
@@ -98,7 +106,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       setLimits(null);
       setLoading(false);
     }
-  }, [user]);
+  }, [user, refreshStatus, refreshLimits]);
 
   const isPremium = status?.is_premium || false;
   const isTrial = status?.is_trial || false;
@@ -115,6 +123,19 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const canAccessExerciseProgression = limits?.canAccessExerciseTracking ?? hasPremiumAccess;
   const canAccessMealPlanner = hasPremiumAccess;
   const canAccessUnlimitedHistory = hasPremiumAccess;
+
+  // Log computed values when they change
+  useEffect(() => {
+    console.log('[SubscriptionContext] Computed values:', {
+      isPremium,
+      isTrial,
+      hasPremiumAccess,
+      canAccessRepSetGo,
+      canAccessPrograms,
+      canAccessMealPlanner,
+      trialDaysRemaining,
+    });
+  }, [isPremium, isTrial, hasPremiumAccess, canAccessRepSetGo, canAccessPrograms, canAccessMealPlanner, trialDaysRemaining]);
 
   return (
     <SubscriptionContext.Provider

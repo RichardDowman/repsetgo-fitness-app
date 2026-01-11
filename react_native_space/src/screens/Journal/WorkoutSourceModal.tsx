@@ -26,7 +26,7 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
   onSelectWorkout,
 }) => {
   const navigation = useNavigation<NavigationProp>();
-  const { canAccessRepSetGo } = useSubscription();
+  const { canAccessRepSetGo, refreshStatus, refreshLimits } = useSubscription();
   const [tab, setTab] = useState<'blank' | 'templates' | 'repsetgo'>('blank');
   const [templates, setTemplates] = useState<any[]>([]);
   const [repsetgoWorkouts, setRepsetgoWorkouts] = useState<any[]>([]);
@@ -39,17 +39,28 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
 
   useEffect(() => {
     if (visible) {
+      console.log('[WorkoutSourceModal] Modal opened - refreshing subscription status...');
+      // CRITICAL: Refresh subscription status when modal opens
+      refreshStatus();
+      refreshLimits();
       setTab('blank');
       setFilterMode('all');
       loadUserProfile();
     }
-  }, [visible]);
+  }, [visible, refreshStatus, refreshLimits]);
 
   useEffect(() => {
     if (visible && tab !== 'blank') {
       loadData();
     }
   }, [tab, filterMode, visible]);
+
+  // Log subscription status when it changes
+  useEffect(() => {
+    if (visible) {
+      console.log('[WorkoutSourceModal] canAccessRepSetGo:', canAccessRepSetGo);
+    }
+  }, [canAccessRepSetGo, visible]);
 
   const loadUserProfile = async () => {
     try {

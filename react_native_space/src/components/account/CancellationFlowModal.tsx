@@ -167,7 +167,7 @@ export const CancellationFlowModal: React.FC<Props> = ({
   );
 
   const renderInitialWarning = () => (
-    <View style={styles.content}>
+    <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
       <View style={styles.warningHeader}>
         <Icon name="alert-circle-outline" size={64} color="#F44336" />
         <Text style={styles.warningTitle}>
@@ -223,7 +223,7 @@ export const CancellationFlowModal: React.FC<Props> = ({
           style={styles.cancelButton}
         />
       </View>
-    </View>
+    </ScrollView>
   );
 
   const renderSuccess = () => (
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   scrollContent: {
-    maxHeight: 600,
+    padding: 20,
   },
   content: {
     padding: 20,
