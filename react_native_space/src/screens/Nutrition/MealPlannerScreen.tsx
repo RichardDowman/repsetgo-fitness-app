@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react';
 import { View, StyleSheet, ScrollView, Alert, Platform, Animated, TouchableOpacity } from 'react-native';
 import { Text, Card, Button, ActivityIndicator, Chip, FAB, ProgressBar, IconButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiService } from '../../services/api';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useSubscription } from '../../contexts/SubscriptionContext';
@@ -12,7 +12,7 @@ import { FoodPreferencesSelector } from '../../components/nutrition/FoodPreferen
 
 const MealPlannerScreen: React.FC = () => {
   const navigation = useNavigation();
-  const { canAccessMealPlanner } = useSubscription();
+  const { canAccessMealPlanner, refreshStatus, refreshLimits } = useSubscription();
   const [loading, setLoading] = useState(false);
   const [mealPlan, setMealPlan] = useState<any>(null);
   const [selectedDay, setSelectedDay] = useState('monday');
@@ -38,6 +38,15 @@ const MealPlannerScreen: React.FC = () => {
     'Preparing dinner selections...',
     'Finalising your meal plan...',
   ];
+
+  // Refresh subscription status when screen is focused
+  useFocusEffect(
+    useCallback(() => {
+      console.log('[MealPlannerScreen] Screen focused - refreshing subscription...');
+      refreshStatus();
+      refreshLimits();
+    }, [refreshStatus, refreshLimits])
+  );
 
   // Set header button for reload when meal plan exists
   useLayoutEffect(() => {

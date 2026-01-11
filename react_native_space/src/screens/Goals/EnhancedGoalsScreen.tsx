@@ -165,7 +165,7 @@ const detectGoalType = (title: string): { type: string; unit?: string } => {
 
 export const EnhancedGoalsScreen: React.FC = () => {
   const navigation = useNavigation<GoalsScreenNavigationProp>();
-  const { canAccessGoalSuggestions } = useSubscription();
+  const { canAccessGoalSuggestions, refreshStatus, refreshLimits } = useSubscription();
   const route = useRoute<RouteProp<RootStackParamList, 'Goals'>>();
   const initialTab = route.params?.initialTab || 'goals';
   
@@ -224,8 +224,11 @@ export const EnhancedGoalsScreen: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
+      console.log('[EnhancedGoalsScreen] Screen focused - refreshing subscription...');
+      refreshStatus();
+      refreshLimits();
       loadData();
-    }, [])
+    }, [refreshStatus, refreshLimits])
   );
 
   const loadData = async () => {

@@ -39,7 +39,7 @@ const screenWidth = Dimensions.get('window').width;
 
 export const ProgressScreen: React.FC = () => {
   const navigation = useNavigation<ProgressScreenNavigationProp>();
-  const { canAccessExerciseProgression } = useSubscription();
+  const { canAccessExerciseProgression, refreshStatus, refreshLimits } = useSubscription();
   const [progress, setProgress] = useState<ProgressEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -53,9 +53,12 @@ export const ProgressScreen: React.FC = () => {
 
   useFocusEffect(
     React.useCallback(() => {
+      console.log('[ProgressScreen] Screen focused - refreshing subscription...');
+      refreshStatus();
+      refreshLimits();
       loadProgress();
       loadWeightUnit();
-    }, [])
+    }, [refreshStatus, refreshLimits])
   );
 
   const loadWeightUnit = async () => {

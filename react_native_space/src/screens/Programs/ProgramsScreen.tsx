@@ -18,7 +18,7 @@ type ProgramsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList
 
 export const ProgramsScreen: React.FC = () => {
   const navigation = useNavigation<ProgramsScreenNavigationProp>();
-  const { canAccessPrograms } = useSubscription();
+  const { canAccessPrograms, refreshStatus, refreshLimits } = useSubscription();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [programs, setPrograms] = useState<any[]>([]);
@@ -29,8 +29,11 @@ export const ProgramsScreen: React.FC = () => {
 
   useFocusEffect(
     React.useCallback(() => {
+      console.log('[ProgramsScreen] Screen focused - refreshing subscription...');
+      refreshStatus();
+      refreshLimits();
       loadData();
-    }, [])
+    }, [refreshStatus, refreshLimits])
   );
 
   const loadData = async () => {

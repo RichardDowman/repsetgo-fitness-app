@@ -31,7 +31,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 const { width } = Dimensions.get('window');
 
 export default function NutritionDashboardScreen({ navigation }: any) {
-  const { canAccessMealPlanner } = useSubscription();
+  const { canAccessMealPlanner, refreshStatus, refreshLimits } = useSubscription();
   const [summary, setSummary] = useState<any>(null);
   const [todayMeals, setTodayMeals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,8 +42,11 @@ export default function NutritionDashboardScreen({ navigation }: any) {
 
   useFocusEffect(
     React.useCallback(() => {
+      console.log('[NutritionDashboardScreen] Screen focused - refreshing subscription...');
+      refreshStatus();
+      refreshLimits();
       loadData();
-    }, [])
+    }, [refreshStatus, refreshLimits])
   );
 
   useLayoutEffect(() => {
