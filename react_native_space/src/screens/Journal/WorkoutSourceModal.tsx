@@ -403,6 +403,10 @@ export const WorkoutSourceModal: React.FC<WorkoutSourceModalProps> = ({
         <UpgradeModal
           visible={upgradeModalVisible}
           onClose={() => setUpgradeModalVisible(false)}
+          onUpgrade={() => {
+            console.log('[WorkoutSourceModal] UpgradeModal navigating - closing parent modal');
+            onClose(); // Close WorkoutSourceModal so Paywall is visible on top
+          }}
           title={UPGRADE_MESSAGES.repsetgo_workouts.title}
           message={UPGRADE_MESSAGES.repsetgo_workouts.message}
           features={UPGRADE_MESSAGES.repsetgo_workouts.features}

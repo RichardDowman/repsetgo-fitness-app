@@ -27,6 +27,7 @@ interface UpgradeModalProps {
   message: string;
   features: Feature[];
   source: string; // For analytics tracking
+  onUpgrade?: () => void; // Optional callback when user upgrades (for closing parent modals)
 }
 
 export const UpgradeModal: React.FC<UpgradeModalProps> = ({
@@ -36,11 +37,16 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   message,
   features,
   source,
+  onUpgrade,
 }) => {
   const navigation = useNavigation<NavigationProp<any>>();
 
   const handleUpgrade = () => {
     console.log('UpgradeModal: Navigating to Paywall immediately');
+    // Call onUpgrade callback first (closes parent modal if provided)
+    if (onUpgrade) {
+      onUpgrade();
+    }
     // Navigate FIRST, then close modal - this ensures Paywall appears on top immediately
     navigation.navigate('Paywall' as never, { source: 'upgrade' } as never);
     // Close modal after a tiny delay to ensure navigation completes

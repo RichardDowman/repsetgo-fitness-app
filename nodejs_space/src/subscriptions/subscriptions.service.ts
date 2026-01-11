@@ -3,12 +3,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StripeService } from './stripe.service';
 
 export interface SubscriptionStatus {
-  tier: 'free' | 'premium';
-  status: 'free_trial' | 'free' | 'premium' | 'cancelled' | 'expired';
-  trialEndsAt?: Date;
-  subscriptionEndsAt?: Date;
-  cancelAtPeriodEnd: boolean;
-  platform?: 'stripe' | 'apple' | 'google';
+  is_premium: boolean;
+  is_trial: boolean;
+  trial_ends_at: string | null;
+  subscription_status: 'trial' | 'active' | 'free' | 'cancelled' | 'expired';
+  trial_days_remaining: number | null;
+  subscription_ends_at: string | null;
+  cancel_at_period_end: boolean;
+  platform: 'stripe' | 'apple' | 'google' | null;
 }
 
 export interface FreeTierLimits {
@@ -105,16 +107,21 @@ export class SubscriptionsService {
       trial_days_remaining: trialDaysRemaining,
       subscription_ends_at: user.subscription_end_date?.toISOString() || null,
       cancel_at_period_end: user.subscription_cancel_at_period_end || false,
-      platform: user.subscription_platform as any,
-    } as any;
+      platform: (user.subscription_platform as 'stripe' | 'apple' | 'google') || null,
+    };
   }
 
   /**
-   * Check if user has premium access
+   * Check if user has premium access (includes trial users)
    */
   async hasPremiumAccess(userId: string): Promise<boolean> {
     const status = await this.getSubscriptionStatus(userId);
-    return status.tier === 'premium' || status.status === 'free_trial';
+    console.log('[hasPremiumAccess] Checking access for user:', {
+      is_premium: status.is_premium,
+      is_trial: status.is_trial,
+      result: status.is_premium || status.is_trial,
+    });
+    return status.is_premium || status.is_trial;
   }
 
   /**
