@@ -17,7 +17,7 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "postinstall": "prisma generate",
-    "postbuild": "node -e \"require('fs').writeFileSync('dist/main.js', '// Wrapper\\nrequire(\\'./src/main\\');\\n')\""
+    "postbuild": "node scripts/postbuild.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
