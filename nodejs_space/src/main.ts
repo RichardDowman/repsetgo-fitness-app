@@ -28,10 +28,16 @@ async function bootstrap() {
   
   logger.log('✅ CORS enabled for all origins (including preview domains)');
 
-  // Root route redirect to admin panel - using getHttpAdapter for early middleware
+  // Root route - return API info (don't redirect to admin, it breaks mobile app access)
   const httpAdapter = app.getHttpAdapter();
   httpAdapter.get('/', (req: Request, res: Response) => {
-    res.redirect(302, '/admin/login.html');
+    res.json({
+      name: 'RepSetGo API',
+      version: '1.0.0',
+      status: 'running',
+      documentation: '/api-docs',
+      admin: '/admin/login',
+    });
   });
 
   // Global validation pipe
