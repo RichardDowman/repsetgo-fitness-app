@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "RepSetGo",
-    "slug": "repsetgo",
+    "slug": "abacusai-mobile-apps",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,14 +16,16 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.repsetgo.app"
+      "bundleIdentifier": "com.abacusai.app.t1769554072",
+      "buildNumber": "1"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
-      "package": "com.repsetgo.app"
+      "package": "com.abacusai.app.t1769554072",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png",

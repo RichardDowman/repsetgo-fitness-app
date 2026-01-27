@@ -60,8 +60,22 @@ class ApiService {
     email: string;
     password: string;
   }): Promise<{ token: string; user: any }> {
-    const response = await this.api.post('/auth/login', data);
-    return response.data;
+    try {
+      console.log('[API] Login attempt for:', data.email);
+      console.log('[API] Using API_BASE_URL:', API_BASE_URL);
+      const response = await this.api.post('/auth/login', data);
+      console.log('[API] Login successful');
+      return response.data;
+    } catch (error: any) {
+      console.error('[API] Login failed:', {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+        code: error.code,
+        url: API_BASE_URL + '/auth/login',
+      });
+      throw error;
+    }
   }
 
   async getUserProfile(): Promise<any> {

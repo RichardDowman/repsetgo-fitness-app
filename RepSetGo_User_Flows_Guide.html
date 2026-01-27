@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RepSetGo User Flows Guide</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            color: #333;
+            background-color: #fff;
+        }
+        h1 {
+            color: #1E293B;
+            border-bottom: 4px solid #ED1C24;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        h2 {
+            color: #1E293B;
+            background-color: #f0f0f0;
+            padding: 12px;
+            margin-top: 30px;
+            border-left: 5px solid #ED1C24;
+        }
+        h3 {
+            color: #ED1C24;
+            margin-top: 25px;
+        }
+        h4 {
+            color: #555;
+            margin-top: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 20px;
+        }
+        .header h1 {
+            border-bottom: none;
+            margin-bottom: 10px;
+            color: #1E293B;
+        }
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .toc {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border: 1px solid #ddd;
+        }
+        .toc h2 {
+            background-color: transparent;
+            border-left: none;
+            padding: 0;
+            margin-top: 0;
+        }
+        .toc ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .toc li {
+            margin: 8px 0;
+        }
+        .toc a {
+            color: #ED1C24;
+            text-decoration: none;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 90%;
+        }
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+        }
+        .flow-box {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .note-box {
+            background-color: #d1ecf1;
+            border-left: 5px solid #0c5460;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .warning-box {
+            background-color: #f8d7da;
+            border-left: 5px solid #ED1C24;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .success-box {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #1E293B;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin: 8px 0;
+        }
+        .emoji {
+            font-size: 1.2em;
+        }
+        .journey {
+            background-color: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 5px solid #2196F3;
+        }
+        .journey ol {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+        @media print {
+            body {
+                margin: 0;
+                padding: 20px;
+            }
+            h2 {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>RepSetGo User Flows Guide</h1>
+    <p><strong>Plain English Documentation</strong></p>
+    <p>Last Updated: January 11, 2026</p>
+</div>
+
+<div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+        <li><a href="#onboarding">1. Onboarding Flow</a></li>
+        <li><a href="#upgrade">2. Upgrade & Trial Flow</a></li>
+        <li><a href="#premium">3. Premium Features Access</a></li>
+        <li><a href="#cancellation">4. Subscription Management & Cancellation</a></li>
+        <li><a href="#comparison">5. Free vs Premium Comparison</a></li>
+    </ul>
+</div>
+
+<h2 id="onboarding">1. Onboarding Flow</h2>
+
+<h3>Step 1: Registration</h3>
+<p><strong>When:</strong> First time user opens the app<br>
+<strong>Screen:</strong> Registration Screen</p>
+
+<h4>What happens:</h4>
+<ul>
+    <li>User enters their email and password</li>
+    <li><strong>Email validation:</strong> System checks if email is already registered
+        <ul>
+            <li>If email exists: Red error message appears: <em>"This email is already registered. Please login instead."</em></li>
+            <li>If email is new: Registration proceeds</li>
+        </ul>
+    </li>
+    <li>System creates user account</li>
+    <li>Automatically logs user in after successful registration</li>
+    <li>Sends welcome email to user's inbox</li>
+</ul>
+
+<div class="flow-box">
+    <strong>Next:</strong> Automatically navigate to Onboarding Screen
+</div>
+
+<h3>Step 2: Fitness Profile Setup</h3>
+<p><strong>Screen:</strong> Onboarding Screen<br>
+<strong>First-time users only</strong></p>
+
+<h4>User fills in:</h4>
+<ol>
+    <li><strong>Personal Info:</strong>
+        <ul>
+            <li>Name</li>
+            <li>Gender (Male/Female/Other)</li>
+            <li>Age</li>
+        </ul>
+    </li>
+    <li><strong>Body Stats:</strong>
+        <ul>
+            <li>Height (cm or feet/inches)</li>
+            <li>Weight (kg or lbs)</li>
+        </ul>
+    </li>
+    <li><strong>Fitness Level:</strong>
+        <ul>
+            <li>Beginner (New to training)</li>
+            <li>Intermediate (6-12 months experience)</li>
+            <li>Advanced (1+ years experience)</li>
+        </ul>
+    </li>
+    <li><strong>Primary Goal:</strong>
+        <ul>
+            <li>Build Muscle (Hypertrophy)</li>
+            <li>Get Stronger (Strength)</li>
+            <li>Lose Weight (Fat Loss)</li>
+            <li>Stay Healthy (Maintenance)</li>
+            <li>Athletic Performance</li>
+            <li>Get Toned (Muscle Definition)</li>
+        </ul>
+    </li>
+    <li><strong>Available Equipment:</strong>
+        <ul>
+            <li>Full Gym</li>
+            <li>Home Gym (Dumbbells, bench, etc.)</li>
+            <li>Bodyweight Only</li>
+            <li>Limited Equipment</li>
+        </ul>
+    </li>
+</ol>
+
+<h4>Visual Design:</h4>
+<ul>
+    <li>Goal types shown as colored bubbles with icons</li>
+    <li>Selected bubble has white checkmark <span class="emoji">✓</span></li>
+    <li>"Save and Continue" button at bottom</li>
+    <li>"Finish Later" button (only for first-time users)</li>
+</ul>
+
+<div class="note-box">
+    <h4>What happens after clicking "Save and Continue":</h4>
+    <ul>
+        <li>Profile saved to database</li>
+        <li>System marks: "onboarding complete = true"</li>
+        <li>Automatically navigates to Paywall Screen (7-day trial offer)</li>
+    </ul>
+</div>
+
+<div class="note-box">
+    <h4>What happens if user clicks "Finish Later":</h4>
+    <ul>
+        <li>Profile saved as-is (can be incomplete)</li>
+        <li>Returns to Home Screen</li>
+        <li>User can complete profile later from Profile tab</li>
+    </ul>
+</div>
+
+<div class="flow-box">
+    <strong>Next:</strong> Paywall Screen (trial offer)
+</div>
+
+<h3>Step 3: Trial Offer (First-Time Users)</h3>
+<p><strong>Screen:</strong> Paywall Screen<br>
+<strong>Trigger:</strong> Automatically shown after completing fitness profile</p>
+
+<h4>What user sees:</h4>
+<ul>
+    <li>Large heading: "Start Your 7-Day Free Trial"</li>
+    <li>"Then £12.99/month or £129.99/year after trial ends"</li>
+    <li>List of 9 Premium Features with icons:
+        <ul>
+            <li>RepSetGo Workouts (elite training protocols)</li>
+            <li>Professional Programs (multi-week plans)</li>
+            <li>AI Smart Goal Suggestions</li>
+            <li>Exercise Progression Tracking</li>
+            <li>Unlimited Prep Chef Meals (AI recipes)</li>
+            <li>7-Day Meal Planner</li>
+            <li>Unlimited Recipe Storage</li>
+            <li>Unlimited Workout Templates</li>
+            <li>Unlimited History</li>
+        </ul>
+    </li>
+</ul>
+
+<h4>Pricing toggle:</h4>
+<ul>
+    <li><strong>Monthly:</strong> £12.99/month (£155.88 per year)</li>
+    <li><strong>Annual:</strong> £129.99/year (Save £25.89 = 17% off)</li>
+</ul>
+
+<h4>Trial Activation Process (Web Version):</h4>
+<ol>
+    <li>User reads features</li>
+    <li>Ticks checkbox: "I agree to Terms & Conditions and Privacy Policy"</li>
+    <li>Clicks blue button: "Start 7-Day Free Trial"</li>
+    <li>System processes:
+        <ul>
+            <li>Creates trial subscription in database</li>
+            <li>Sets: <code>subscription_status = 'free_trial'</code></li>
+            <li>Sets: <code>subscription_tier = 'premium'</code></li>
+            <li>Sets: <code>trial_end_date = today + 7 days</code></li>
+        </ul>
+    </li>
+    <li>Celebration modal appears with confetti animation <span class="emoji">🎉</span></li>
+    <li>User clicks "Let's Go!" button</li>
+    <li>Navigates to Home Screen</li>
+</ol>
+
+<h4>Trial Activation Process (Mobile Version - iOS/Android):</h4>
+<ol>
+    <li>User reads features</li>
+    <li><strong>Must enter credit card</strong> (required by Apple/Google, but won't be charged during trial)</li>
+    <li>Ticks checkbox: "I agree to Terms & Conditions"</li>
+    <li>Clicks "Start 7-Day Free Trial"</li>
+    <li>System:
+        <ul>
+            <li>Collects payment method via Stripe</li>
+            <li>Saves payment method (not charged yet)</li>
+            <li>Activates trial</li>
+        </ul>
+    </li>
+    <li>Celebration modal with confetti <span class="emoji">🎉</span></li>
+    <li>Navigate to Home Screen</li>
+</ol>
+
+<div class="warning-box">
+    <h4>Important Notes:</h4>
+    <ul>
+        <li><strong>No charge during 7 days</strong></li>
+        <li>User can cancel anytime during trial (no charge)</li>
+        <li>After 7 days, auto-converts to paid subscription (£12.99/month or £129.99/year)</li>
+        <li>Can skip trial and explore free features by clicking "X" (close button)</li>
+    </ul>
+</div>
+
+<div class="flow-box">
+    <strong>Next:</strong> Home Screen with full premium access
+</div>
+
+<h2 id="upgrade">2. Upgrade & Trial Flow</h2>
+
+<h3>Scenario A: User Completes Onboarding → Trial Offer</h3>
+<p><strong>This is the main path (covered in Step 3 above)</strong></p>
+
+<div class="journey">
+    <p><strong>User Journey:</strong></p>
+    <pre>Register → Fitness Profile → Paywall (trial offer) → Home Screen with Premium Access</pre>
+</div>
+
+<h3>Scenario B: Existing Free User Wants to Upgrade</h3>
+<p><strong>When:</strong> User clicks on locked premium features</p>
+
+<h4>Trigger Points (Where User Sees Locks):</h4>
+<ol>
+    <li><strong>RepSetGo Workouts Tab</strong>
+        <ul>
+            <li><strong>Location:</strong> Home Screen → "Start Workout" → "RepSetGo" tab</li>
+            <li><strong>What happens:</strong>
+                <ul>
+                    <li>Free user sees lock icon on all 11 premium workouts</li>
+                    <li>Clicks "Unlock RepSetGo Workouts" button</li>
+                    <li>Upgrade modal appears</li>
+                </ul>
+            </li>
+        </ul>
+    </li>
+    <li><strong>Professional Programs</strong>
+        <ul>
+            <li><strong>Location:</strong> Programs tab</li>
+            <li><strong>What happens:</strong>
+                <ul>
+                    <li>Free user sees "3 Programs Available (Premium)"</li>
+                    <li>All programs show lock icons</li>
+                    <li>Clicks any program → Upgrade modal appears</li>
+                </ul>
+            </li>
+        </ul>
+    </li>
+    <li><strong>7-Day Meal Planner</strong>
+        <ul>
+            <li><strong>Location:</strong> Nutrition tab → "Meal Plans" button</li>
+            <li><strong>What happens:</strong>
+                <ul>
+                    <li>Button shows lock icon</li>
+                    <li>Clicks button → Upgrade modal appears</li>
+                </ul>
+            </li>
+        </ul>
+    </li>
+    <li><strong>AI Goal Suggestions</strong>
+        <ul>
+            <li><strong>Location:</strong> Goals tab</li>
+            <li><strong>What happens:</strong>
+                <ul>
+                    <li>Free users don't see "Get AI Suggestions" button</li>
+                    <li>Premium banner at top: "Unlock AI-Powered Goal Suggestions"</li>
+                    <li>Clicks banner → Upgrade modal appears</li>
+                </ul>
+            </li>
+        </ul>
+    </li>
+    <li><strong>Exercise Progression Charts</strong>
+        <ul>
+            <li><strong>Location:</strong> Progress tab → Any exercise</li>
+            <li><strong>What happens:</strong>
+                <ul>
+                    <li>Free users see limited chart data</li>
+                    <li>"Upgrade for full progression tracking" message</li>
+                    <li>Clicks message → Upgrade modal appears</li>
+                </ul>
+            </li>
+        </ul>
+    </li>
+</ol>
+
+<h3>Upgrade Modal Flow</h3>
+
+<h4>What Upgrade Modal Shows:</h4>
+<ul>
+    <li><strong>Title:</strong> Specific to feature (e.g., "Unlock RepSetGo Workouts")</li>
+    <li><strong>Message:</strong> Brief explanation of feature value</li>
+    <li><strong>Features list:</strong> 3-5 key features with checkmarks</li>
+    <li><strong>Two buttons:</strong>
+        <ul>
+            <li>"Start 7-Day Free Trial" (blue primary button)</li>
+            <li>"X" Close button (top-right corner)</li>
+        </ul>
+    </li>
+</ul>
+
+<h4>What happens when clicking "Start 7-Day Free Trial":</h4>
+<ol>
+    <li><strong>Upgrade Modal closes</strong></li>
+    <li><strong>Parent modal closes</strong> (e.g., WorkoutSourceModal)<br>
+        <em style="color: #28a745;">(This fix was applied in latest update - prevents modals stacking behind paywall)</em>
+    </li>
+    <li><strong>Navigate to Paywall Screen</strong> (clean, no modals behind)</li>
+    <li><strong>User sees trial offer</strong> (same as onboarding)</li>
+    <li><strong>User accepts terms → Clicks "Start 7-Day Free Trial"</strong></li>
+    <li><strong>Trial activates</strong> → Celebration modal appears <span class="emoji">🎉</span></li>
+    <li><strong>User clicks "Let's Go!"</strong></li>
+    <li><strong>Navigate to Home Screen</strong> (NOT back to previous modal!)</li>
+    <li><strong>All premium features immediately unlocked</strong></li>
+</ol>
+
+<div class="success-box">
+    <h4>Critical Fix Applied (Jan 2026):</h4>
+    <ul>
+        <li><strong>Old behavior:</strong> After clicking trial button, WorkoutSourceModal stayed open behind Paywall → After trial activation, user navigated back to WorkoutSourceModal → Features still appeared locked</li>
+        <li><strong>New behavior:</strong> WorkoutSourceModal closes before navigating to Paywall → After trial activation, navigates to Home Screen → User can access features fresh with locks removed</li>
+    </ul>
+</div>
+
+<h3>What Happens During Trial Activation</h3>
+
+<h4>Backend Process:</h4>
+<ol>
+    <li>API call to: <code>POST /api/subscriptions/start-trial</code></li>
+    <li>Database updates:
+        <pre>subscription_status = 'free_trial'
+subscription_tier = 'premium'
+trial_start_date = current date/time
+trial_end_date = current date/time + 7 days</pre>
+    </li>
+    <li>Returns success response</li>
+</ol>
+
+<h4>Frontend Process:</h4>
+<ol>
+    <li>Receives success response</li>
+    <li>Calls <code>refreshStatus()</code> → Updates: <code>is_trial = true</code></li>
+    <li>Calls <code>refreshLimits()</code> → Updates:
+        <ul>
+            <li><code>canAccessRepSetGo = true</code></li>
+            <li><code>canAccessPrograms = true</code></li>
+            <li><code>canAccessMealPlanner = true</code></li>
+            <li>All premium flags = <code>true</code></li>
+        </ul>
+    </li>
+    <li>Shows celebration modal</li>
+    <li>After user clicks "Let's Go!": Navigate to Home Screen</li>
+</ol>
+
+<h4>Feature Gates Unlock:</h4>
+<ul>
+    <li>RepSetGo Workouts: All 11 workouts accessible</li>
+    <li>Professional Programs: All 3 programs accessible</li>
+    <li>Meal Planner: Full 7-day planning available</li>
+    <li>AI Recipes: Unlimited generations</li>
+    <li>Exercise Progression: Full analytics enabled</li>
+    <li>Goal Suggestions: AI recommendations enabled</li>
+</ul>
+
+<h2 id="premium">3. Premium Features Access</h2>
+
+<h3>Free Tier Limits</h3>
+
+<h4>Workout Features:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> Unlimited blank workouts (create custom workouts)</li>
+    <li><span style="color: green;">✅</span> 3 workout templates (can save 3 custom templates)</li>
+    <li><span style="color: red;">❌</span> RepSetGo Workouts (0 of 11 available)</li>
+    <li><span style="color: red;">❌</span> Professional Programs (0 of 3 available)</li>
+</ul>
+
+<h4>Nutrition Features:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> Track meals manually</li>
+    <li><span style="color: green;">✅</span> 10 AI recipe generations per month (resets monthly)</li>
+    <li><span style="color: green;">✅</span> Save 10 recipes</li>
+    <li><span style="color: red;">❌</span> 7-Day Meal Planner</li>
+    <li><span style="color: red;">❌</span> Unlimited AI recipes</li>
+    <li><span style="color: red;">❌</span> Unlimited recipe storage</li>
+</ul>
+
+<h4>Progress Features:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> View last 30 days of workout history</li>
+    <li><span style="color: green;">✅</span> Basic exercise stats</li>
+    <li><span style="color: red;">❌</span> Full historical data (all-time)</li>
+    <li><span style="color: red;">❌</span> Exercise progression charts</li>
+    <li><span style="color: red;">❌</span> Body measurement trends</li>
+</ul>
+
+<h4>Goals Features:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> Set manual goals</li>
+    <li><span style="color: red;">❌</span> AI-powered goal suggestions</li>
+    <li><span style="color: red;">❌</span> Smart goal recommendations</li>
+</ul>
+
+<h4>Other:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> All calculators (1RM, TDEE, Protein)</li>
+    <li><span style="color: green;">✅</span> Achievement badges</li>
+    <li><span style="color: green;">✅</span> Basic feedback system</li>
+</ul>
+
+<h3>Premium Tier Features</h3>
+
+<h4>Workout Features:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> All 11 RepSetGo Workouts:
+        <ul>
+            <li>Power Builder</li>
+            <li>Progressive Overload</li>
+            <li>Max Strength Protocol</li>
+            <li>Pump Chaser</li>
+            <li>Upper/Lower Split</li>
+            <li>Push/Pull/Legs - Push</li>
+            <li>Athletic Performance</li>
+            <li>Metabolic Conditioning</li>
+            <li>Full Body Basics</li>
+            <li>Introduction to Dropsets</li>
+            <li>Beginner Supersets</li>
+        </ul>
+    </li>
+    <li><span style="color: green;">✅</span> All 3 Professional Programs:
+        <ul>
+            <li>Beginner Strength Builder (4 weeks)</li>
+            <li>Hypertrophy Builder (6 weeks)</li>
+            <li>Powerlifting Protocol (8 weeks)</li>
+        </ul>
+    </li>
+    <li><span style="color: green;">✅</span> Unlimited workout templates</li>
+    <li><span style="color: green;">✅</span> Advanced workout techniques (dropsets, supersets, rest-pause)</li>
+</ul>
+
+<h4>Nutrition Features:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> Unlimited AI recipe generations (Prep Chef)</li>
+    <li><span style="color: green;">✅</span> 7-Day Meal Planner with auto-generated plans</li>
+    <li><span style="color: green;">✅</span> Unlimited recipe storage</li>
+    <li><span style="color: green;">✅</span> Automated grocery lists</li>
+    <li><span style="color: green;">✅</span> Meal-by-meal nutrition breakdown</li>
+    <li><span style="color: green;">✅</span> AI meal suggestions based on preferences</li>
+</ul>
+
+<h4>Progress Features:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> Unlimited workout history (all-time data)</li>
+    <li><span style="color: green;">✅</span> Exercise progression charts with trend analysis</li>
+    <li><span style="color: green;">✅</span> Personal record tracking for every exercise</li>
+    <li><span style="color: green;">✅</span> Body measurement trends (unlimited history)</li>
+    <li><span style="color: green;">✅</span> Advanced analytics dashboards</li>
+</ul>
+
+<h4>Goals Features:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> AI-powered goal suggestions</li>
+    <li><span style="color: green;">✅</span> Smart goal recommendations based on training data</li>
+    <li><span style="color: green;">✅</span> Performance-based goal adjustments</li>
+</ul>
+
+<h4>Enhanced Experience:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> No ads (none shown to free users either, but reserved for future)</li>
+    <li><span style="color: green;">✅</span> Priority support</li>
+    <li><span style="color: green;">✅</span> Early access to new features</li>
+</ul>
+
+<h3>How Premium Access is Checked</h3>
+
+<div class="note-box">
+    <h4>System Logic:</h4>
+    <pre>// User has premium access if EITHER:
+hasPremiumAccess = is_premium OR is_trial
+
+// Where:
+is_premium = user has active paid subscription
+is_trial = user is in 7-day trial period (trial_end_date > today)</pre>
+</div>
+
+<h4>Feature Gate Check Flow:</h4>
+<ol>
+    <li>User tries to access feature (e.g., clicks RepSetGo tab)</li>
+    <li>Frontend calls: <code>GET /api/subscriptions/limits</code></li>
+    <li>Backend checks: <code>hasPremiumAccess(userId)</code></li>
+    <li>Returns: <code>canAccessRepSetGo = true/false</code></li>
+    <li>Frontend shows/hides lock based on response</li>
+</ol>
+
+<h4>Real-time Refresh:</h4>
+<p><strong>Subscription status refreshed when:</strong></p>
+<ul>
+    <li>App loads</li>
+    <li>User opens modal requiring premium check</li>
+    <li>After trial activation</li>
+    <li>After subscription purchase</li>
+    <li>When navigating back to app from background</li>
+</ul>
+
+<h2 id="cancellation">4. Subscription Management & Cancellation</h2>
+
+<h3>Viewing Subscription Status</h3>
+
+<p><strong>Location:</strong> Profile Tab → "Manage Account" button (top of screen)</p>
+
+<h4>For Trial Users:</h4>
+<pre>Subscription Status: Free Trial
+Trial Ends: 7 days remaining
+Next Billing: None (trial active)</pre>
+
+<h4>For Premium Users:</h4>
+<pre>Subscription Status: Premium
+Billing: £12.99/month (or £129.99/year)
+Next Billing Date: DD/MM/YYYY
+Cancel at Period End: No</pre>
+
+<h4>For Free Users:</h4>
+<pre>Subscription Status: Free
+Upgrade to unlock all features
+[Start 7-Day Free Trial button]</pre>
+
+<h3>Cancellation Process</h3>
+
+<h4>Step 1: Access Cancellation</h4>
+<ol>
+    <li>Open app → Go to Profile tab</li>
+    <li>Tap "Manage Account" button (blue button, top of screen)</li>
+    <li>Scroll down to "Subscription Management" section</li>
+    <li>See current subscription details</li>
+</ol>
+
+<h4>Step 2: Cancel Subscription</h4>
+<ol>
+    <li>Tap red "Cancel Subscription" button</li>
+    <li>Confirmation dialog appears:
+        <pre>Are you sure you want to cancel?
+
+You'll still have access to Premium features until:
+[end date of current billing period]
+
+[Cancel Subscription] [Keep Premium]</pre>
+    </li>
+    <li>Tap "Cancel Subscription" to confirm</li>
+</ol>
+
+<h4>Step 3: What Happens After Cancellation</h4>
+
+<div class="note-box">
+    <h4>Backend Process:</h4>
+    <ol>
+        <li>API call to: <code>POST /api/subscriptions/cancel</code></li>
+        <li>System contacts Stripe to cancel subscription</li>
+        <li>Database updates:
+            <pre>subscription_cancel_at_period_end = true
+subscription_end_date = end of current billing period</pre>
+        </li>
+        <li>Sends cancellation confirmation email</li>
+    </ol>
+</div>
+
+<div class="note-box">
+    <h4>Subscription Status Changes:</h4>
+    <pre><strong>BEFORE:</strong> Premium (renews on DD/MM/YYYY)
+<strong>AFTER:</strong> Premium (ends on DD/MM/YYYY) - No renewal</pre>
+</div>
+
+<h4>Access During Notice Period:</h4>
+<ul>
+    <li><span style="color: green;">✅</span> <strong>Full premium access continues</strong> until end of paid period</li>
+    <li><span style="color: green;">✅</span> User can still use all premium features</li>
+    <li><span style="color: green;">✅</span> No immediate loss of access</li>
+</ul>
+
+<h4>After Billing Period Ends:</h4>
+<ul>
+    <li><span style="color: red;">❌</span> Subscription converts to Free tier</li>
+    <li><span style="color: red;">❌</span> Premium features become locked</li>
+    <li><span style="color: green;">✅</span> All workout history saved</li>
+    <li><span style="color: green;">✅</span> All data retained (recipes, measurements, etc.)</li>
+    <li><span style="color: green;">✅</span> Can re-subscribe anytime to regain access</li>
+</ul>
+
+<h3>Cancelling During Trial</h3>
+
+<h4>What happens if user cancels during 7-day trial:</h4>
+<ol>
+    <li>Go to Profile → Manage Account → Cancel Subscription</li>
+    <li>Confirmation dialog:
+        <pre>Cancel Your Free Trial?
+
+Your trial will end immediately and you'll lose access to:
+- RepSetGo Workouts
+- Professional Programs
+- 7-Day Meal Planner
+- Unlimited AI Recipes
+- Exercise Progression
+- And more...
+
+[Cancel Trial] [Keep Trial]</pre>
+    </li>
+    <li>If confirmed:
+        <ul>
+            <li>Trial ends <strong>immediately</strong></li>
+            <li>Account reverts to Free tier</li>
+            <li>No charge applied</li>
+            <li>Can start new trial later (1 trial per user)</li>
+        </ul>
+    </li>
+</ol>
+
+<div class="note-box">
+    <p><strong>Important:</strong> Web trial users (no payment method) can just stop using the app - trial expires automatically after 7 days with no charge.</p>
+</div>
+
+<h3>Re-subscribing After Cancellation</h3>
+
+<h4>Option 1: During Notice Period</h4>
+<ul>
+    <li><strong>Location:</strong> Manage Account screen</li>
+    <li>Button appears: "Reactivate Subscription" (green button)</li>
+    <li>Clicking reactivates: Sets <code>cancel_at_period_end = false</code></li>
+    <li>Subscription will renew normally at next billing date</li>
+</ul>
+
+<h4>Option 2: After Subscription Ended</h4>
+<ul>
+    <li>Same as new upgrade flow</li>
+    <li>Go to any premium feature → See lock</li>
+    <li>Click "Upgrade to Premium" button</li>
+    <li>Shows Paywall Screen with pricing</li>
+    <li><strong>Note:</strong> No trial available (already used)</li>
+    <li>User must choose monthly (£12.99) or annual (£129.99)</li>
+    <li>Must enter payment details</li>
+    <li>Charged immediately</li>
+    <li>Premium access restored instantly</li>
+</ul>
+
+<h2 id="comparison">5. Free vs Premium Comparison</h2>
+
+<h3>Quick Reference Table</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Feature</th>
+            <th>Free Tier</th>
+            <th>Premium Tier</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Blank Workouts</strong></td>
+            <td>Unlimited</td>
+            <td>Unlimited</td>
+        </tr>
+        <tr>
+            <td><strong>Workout Templates</strong></td>
+            <td>3 saved</td>
+            <td>Unlimited</td>
+        </tr>
+        <tr>
+            <td><strong>RepSetGo Workouts</strong></td>
+            <td>0 of 11</td>
+            <td>All 11 ✅</td>
+        </tr>
+        <tr>
+            <td><strong>Professional Programs</strong></td>
+            <td>0 of 3</td>
+            <td>All 3 ✅</td>
+        </tr>
+        <tr>
+            <td><strong>AI Recipe Generation</strong></td>
+            <td>10/month</td>
+            <td>Unlimited ✅</td>
+        </tr>
+        <tr>
+            <td><strong>Saved Recipes</strong></td>
+            <td>10 max</td>
+            <td>Unlimited ✅</td>
+        </tr>
+        <tr>
+            <td><strong>7-Day Meal Planner</strong></td>
+            <td>❌</td>
+            <td>✅</td>
+        </tr>
+        <tr>
+            <td><strong>Workout History</strong></td>
+            <td>Last 30 days</td>
+            <td>All-time ✅</td>
+        </tr>
+        <tr>
+            <td><strong>Exercise Progression</strong></td>
+            <td>Basic</td>
+            <td>Advanced charts ✅</td>
+        </tr>
+        <tr>
+            <td><strong>Body Measurements</strong></td>
+            <td>Last 30 days</td>
+            <td>All-time ✅</td>
+        </tr>
+        <tr>
+            <td><strong>AI Goal Suggestions</strong></td>
+            <td>❌</td>
+            <td>✅</td>
+        </tr>
+        <tr>
+            <td><strong>Calculators</strong></td>
+            <td>✅</td>
+            <td>✅</td>
+        </tr>
+        <tr>
+            <td><strong>Achievement Badges</strong></td>
+            <td>✅</td>
+            <td>✅</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>Pricing Summary</h3>
+
+<h4>7-Day Free Trial:</h4>
+<ul>
+    <li>Full premium access</li>
+    <li>No credit card required (web version)</li>
+    <li>Cancel anytime - no charge</li>
+    <li>Auto-converts to paid after 7 days</li>
+</ul>
+
+<h4>Monthly Subscription:</h4>
+<ul>
+    <li>£12.99 per month</li>
+    <li>Billed monthly on same day each month</li>
+    <li>Cancel anytime - access until period end</li>
+    <li>Total yearly cost: £155.88</li>
+</ul>
+
+<h4>Annual Subscription:</h4>
+<ul>
+    <li>£129.99 per year (save £25.89 = 17% discount)</li>
+    <li>Billed once per year</li>
+    <li>Cancel anytime - access until year end</li>
+    <li>Best value for committed users</li>
+</ul>
+
+<h3>User Journey Maps</h3>
+
+<div class="journey">
+    <h4>Journey 1: New User → Trial → Premium</h4>
+    <ol>
+        <li>Download app</li>
+        <li>Register account (email + password)</li>
+        <li>Complete fitness profile (name, goals, etc.)</li>
+        <li>Sees trial offer (7-day free)</li>
+        <li>Accepts terms → Starts trial</li>
+        <li>Celebration modal <span class="emoji">🎉</span></li>
+        <li>Explores app with full premium access</li>
+        <li>Day 7: Receives email reminder ("Trial ending soon")</li>
+        <li>Trial converts to £12.99/month</li>
+        <li>Continues as premium user</li>
+    </ol>
+</div>
+
+<div class="journey">
+    <h4>Journey 2: New User → Skip Trial → Free User → Later Upgrade</h4>
+    <ol>
+        <li>Download app</li>
+        <li>Register account</li>
+        <li>Complete fitness profile</li>
+        <li>Sees trial offer → Clicks "X" to skip</li>
+        <li>Uses free features (blank workouts, basic tracking)</li>
+        <li>Day 5: Tries to access RepSetGo workout → Sees lock</li>
+        <li>Clicks "Unlock" → Upgrade modal appears</li>
+        <li>Clicks "Start Trial" → Goes to Paywall</li>
+        <li>Accepts terms → Trial activates</li>
+        <li>Celebration modal <span class="emoji">🎉</span></li>
+        <li>Now has premium access</li>
+    </ol>
+</div>
+
+<div class="journey">
+    <h4>Journey 3: Free User Clicks Locked Feature</h4>
+    <ol>
+        <li>Free user on Home Screen</li>
+        <li>Taps "Start Workout"</li>
+        <li>WorkoutSourceModal opens</li>
+        <li>Taps "RepSetGo" tab</li>
+        <li>Sees all 11 workouts with locks 🔒</li>
+        <li>Taps "Unlock RepSetGo Workouts" button</li>
+        <li>UpgradeModal appears (overlay)</li>
+        <li>Reads features list</li>
+        <li>Taps "Start 7-Day Free Trial"</li>
+        <li>WorkoutSourceModal CLOSES (fixed behavior)</li>
+        <li>Navigates to PaywallScreen (clean)</li>
+        <li>Accepts terms → Taps "Start 7-Day Free Trial"</li>
+        <li>Trial activates → Celebration modal <span class="emoji">🎉</span></li>
+        <li>Taps "Let's Go!"</li>
+        <li>Navigates to Home Screen</li>
+        <li>Taps "Start Workout" again</li>
+        <li>WorkoutSourceModal opens fresh</li>
+        <li>Taps "RepSetGo" tab</li>
+        <li>All 11 workouts now UNLOCKED ✅</li>
+        <li>Taps any workout → Starts workout immediately</li>
+    </ol>
+</div>
+
+<div class="journey">
+    <h4>Journey 4: Premium User Cancels</h4>
+    <ol>
+        <li>Premium user (has been paying for 3 months)</li>
+        <li>Opens Profile tab</li>
+        <li>Taps "Manage Account"</li>
+        <li>Scrolls to "Subscription Management"</li>
+        <li>Sees: "Premium - £12.99/month - Renews 15/01/2026"</li>
+        <li>Taps red "Cancel Subscription" button</li>
+        <li>Confirmation dialog: "Still have access until 15/01/2026"</li>
+        <li>Taps "Cancel Subscription"</li>
+        <li>Sees: "Premium (ends 15/01/2026) - No renewal"</li>
+        <li>Receives cancellation email</li>
+        <li>Continues using premium features until 15/01</li>
+        <li>15/01: Account converts to Free</li>
+        <li>Premium features become locked again</li>
+        <li>Can re-subscribe anytime (no trial, must pay)</li>
+    </ol>
+</div>
+
+<h2>Support & Help</h2>
+
+<h3>Common User Questions:</h3>
+
+<div class="note-box">
+    <p><strong>Q: Why am I being charged after 7 days?</strong></p>
+    <p><strong>A:</strong> The 7-day free trial automatically converts to a paid subscription (£12.99/month or £129.99/year) unless you cancel before the trial ends.</p>
+</div>
+
+<div class="note-box">
+    <p><strong>Q: Can I cancel anytime?</strong></p>
+    <p><strong>A:</strong> Yes! You can cancel your subscription anytime from Profile → Manage Account. You'll keep access until the end of your current billing period.</p>
+</div>
+
+<div class="note-box">
+    <p><strong>Q: What happens to my data if I cancel?</strong></p>
+    <p><strong>A:</strong> All your data is saved (workouts, recipes, measurements). You just can't access premium features. If you re-subscribe, everything is still there.</p>
+</div>
+
+<div class="note-box">
+    <p><strong>Q: Can I change from monthly to annual?</strong></p>
+    <p><strong>A:</strong> Yes, contact support or cancel your current plan and re-subscribe with annual billing.</p>
+</div>
+
+<div class="note-box">
+    <p><strong>Q: I cancelled during the trial - can I get another trial?</strong></p>
+    <p><strong>A:</strong> Trials are limited to one per user. If you want premium access again, you'll need to subscribe (£12.99/month or £129.99/year).</p>
+</div>
+
+<div class="note-box">
+    <p><strong>Q: Why do I still see locks after starting trial?</strong></p>
+    <p><strong>A:</strong> Try force-closing the app and reopening. The subscription status should refresh automatically. If still locked, contact support.</p>
+</div>
+
+<hr>
+
+<div class="header" style="margin-top: 60px; border-top: 2px solid #ddd; padding-top: 20px;">
+    <p><strong>Document Version:</strong> 1.0</p>
+    <p><strong>Last Updated:</strong> January 11, 2026</p>
+    <p><strong>App Version:</strong> Latest Production Build</p>
+</div>
+
+</body>
+</html>
