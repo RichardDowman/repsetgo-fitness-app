@@ -16,7 +16,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.abacusai.app.t1769555581",
+      "bundleIdentifier": "com.abacusai.app.t1769556138",
       "buildNumber": "1"
     },
     "android": {
@@ -24,7 +24,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
-      "package": "com.abacusai.app.t1769555581",
+      "package": "com.abacusai.app.t1769556138",
       "versionCode": 1
     },
     "web": {
